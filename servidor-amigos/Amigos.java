@@ -1472,7 +1472,7 @@ public class Amigos {
     }
     static byte[] ler(InputStream in) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
-        while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 200_000) throw new IllegalArgumentException("pedido grande demais"); }
+        while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (o.size() > 4_500_000) throw new IllegalArgumentException("pedido grande demais"); }
         return o.toByteArray();
     }
     static void responder(HttpExchange ex, int cod, String js) throws IOException {
