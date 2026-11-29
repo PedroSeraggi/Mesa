@@ -664,6 +664,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante .grupoCampo{border-top:0}
 #vidasGig{position:absolute;left:0;right:0;height:0;z-index:30;pointer-events:none}
 #vidasGig.noPalco{z-index:7}
+#vidasGig:not(.noPalco) .vgPilha{transform:translate(-50%,-50%) scale(.72)}   /* visão Todos: brasões menores (na câmera livre o zoom cuida) */
 #vidasGig.oculto{display:none}
 .vgPilha{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .vgVida{position:relative}
