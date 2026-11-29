@@ -664,6 +664,43 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .joCores .auto.on{color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a)}
 .joCores small{flex-basis:100%;color:#b8a888;font-size:12.5px}
 /* Bolsa de ferramentas: a janela */
+/* Laboratório de Aberrações */
+#labJan{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 60%,#0f2a22e6 0%,#04090af5 65%);backdrop-filter:blur(4px);animation:bolsaFundo .35s ease-out}
+#labJan.minimizado{background:transparent;backdrop-filter:none;pointer-events:none}
+#labJan.minimizado>*{opacity:.06}
+#labJan.minimizado::after{content:'Clique para voltar ao laboratório';position:fixed;left:50%;bottom:120px;transform:translateX(-50%);pointer-events:auto;font:600 12px var(--ff-titulo);letter-spacing:.14em;color:#9ff5c8;background:#062018ee;padding:10px 18px;border-radius:20px;box-shadow:0 0 0 1px #5fe0a066,0 0 20px #3fd09055}
+#labJan .titulo{font-family:'Metamorphous',serif;font-size:34px;color:#b8ffd8;text-shadow:0 0 22px #3fe09a99,0 2px 0 #000}
+#labJan .sub{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.22em;color:#6fd0a0;text-transform:uppercase}
+#labJan .receita{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap;justify-content:center}
+#labJan .receita i{font-style:normal;color:#5fa080;font-size:20px}
+#labJan .peca{min-width:92px;text-align:center;padding:7px 14px;border-radius:10px;font:700 13px var(--ff-titulo);letter-spacing:.06em;color:#4a7a66;border:1.5px dashed #3a6a55}
+#labJan .peca.ok{color:#062018;background:linear-gradient(180deg,#b8ffd8,#4fd09a);border:0;box-shadow:0 0 16px #3fe09a88}
+#labJan .peca.agora{color:#b8ffd8;border-color:#7ff0b8;animation:pecaPulsa 1.2s ease-in-out infinite}
+@keyframes pecaPulsa{50%{box-shadow:0 0 18px #3fe09a99}}
+#labJan .receita em{flex-basis:100%;text-align:center;color:#8fbfa8;font-size:13px}
+#labJan .frascos{display:flex;gap:34px;flex-wrap:wrap;justify-content:center}
+#labJan .esp{width:200px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;animation:espEntra .55s cubic-bezier(.2,.8,.3,1.25) both;animation-delay:var(--d);transition:transform .25s,opacity .3s}
+@keyframes espEntra{from{opacity:0;transform:translateY(40px) scale(.8)}}
+#labJan .esp:hover{transform:translateY(-8px) scale(1.04)}
+#labJan .esp.some{opacity:0;transform:scale(.85)}
+#labJan .esp.escolhido{transform:scale(1.15) translateY(-20px);filter:drop-shadow(0 0 30px #3fe09a)}
+#labJan .vidro{position:relative;width:180px;height:240px;border-radius:90px 90px 26px 26px;overflow:hidden;box-shadow:inset 0 0 0 3px #9ff5c8aa,inset 0 0 30px #3fe09a55,0 0 30px #1a8a5a66,0 18px 40px #000c;background:#03120c}
+#labJan .vidro::before{content:'';position:absolute;left:50%;top:-6px;width:70px;height:20px;transform:translateX(-50%);border-radius:6px;background:linear-gradient(180deg,#6a5a3a,#2a2010);z-index:4;box-shadow:0 2px 6px #000}
+#labJan .vidro::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 30%,#ffffff2a 38%,transparent 46%);z-index:3;pointer-events:none}
+#labJan .arte{position:absolute;inset:10px;border-radius:80px 80px 18px 18px;background:center/cover;filter:saturate(.75) hue-rotate(40deg) brightness(.85);transition:filter .3s}
+#labJan .esp:hover .arte{filter:saturate(1.1) brightness(1.05)}
+#labJan .liquido{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,#3fe09a55,#0a6a44cc);mix-blend-mode:screen;animation:liquido 3.2s ease-in-out infinite;border-top:2px solid #9ff5c8aa;z-index:2}
+@keyframes liquido{50%{height:52%}}
+#labJan .bolhas{position:absolute;inset:0;z-index:2;pointer-events:none}
+#labJan .bolhas i{position:absolute;bottom:6px;width:8px;height:8px;border-radius:50%;background:#c8ffe4aa;animation:bolha 2.6s ease-in infinite}
+#labJan .bolhas i:nth-child(1){left:25%}#labJan .bolhas i:nth-child(2){left:48%;animation-delay:.7s;width:5px;height:5px}#labJan .bolhas i:nth-child(3){left:66%;animation-delay:1.3s}#labJan .bolhas i:nth-child(4){left:78%;animation-delay:1.9s;width:6px;height:6px}
+@keyframes bolha{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(-120px);opacity:0}}
+#labJan .rotulo{text-align:center;padding:8px 16px;border-radius:8px;background:linear-gradient(180deg,#efe4c4,#cbb88a);box-shadow:0 4px 12px #000a;min-width:150px}
+#labJan .rotulo b{display:block;font:700 16px var(--ff-titulo);color:#1a2a20}
+#labJan .rotulo small{font-size:11.5px;color:#4a5a40}
+#labJan .botoes{display:flex;gap:12px;margin-top:16px}
+#labJan .botoes button{font-family:var(--ff-titulo);letter-spacing:.06em}
+#labJan .botoes .pri{background:linear-gradient(180deg,#b8ffd8,#3fb07a);color:#062018;border:0}
 #bolsaJan{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 70%,#3a220ccc 0%,#0b0604f2 60%);backdrop-filter:blur(4px);animation:bolsaFundo .35s ease-out}
 @keyframes bolsaFundo{from{opacity:0}to{opacity:1}}
 #bolsaJan .titulo{font-family:'Metamorphous',serif;font-size:34px;color:#f6dc8c;text-shadow:0 0 18px #ffb84a88,0 2px 0 #000;letter-spacing:.02em}
@@ -1994,7 +2031,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option><option value="taverna:aberracao">Taverna: Laboratório de Aberrações</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2603,6 +2640,7 @@ const TAVERNA = [
   {k:'planar', nome:'Caos Planar', arte:'Planar Bridge', txt:'Um plano no meio da mesa muda as regras para todos. Na sua vez, role o dado planar: Planeswalk troca de plano, Caos dispara o efeito do plano. Cada rolagem a mais no turno custa 1 a mais.', rot:'O MULTIVERSO GIRA'},
   {k:'bolsa', nome:'Bolsa de ferramentas', arte:'Bag of Holding', txt:'Use o seu deck. Depois da compra, todo turno seu a bolsa oferece 3 cartas e você fica com uma. O custo sobe com os turnos: 1-2, 3-4, 5-6 e depois 7 ou mais. Você escolhe as cores.', rot:'ESCOLHA DO TURNO'},
   {k:'arqui', nome:'Arquinimigo', arte:'Nicol Bolas, Dragon-God', txt:'Um contra todos. O vilão começa com 20 de vida a mais e, no começo de cada turno dele, vira um esquema maligno: fichas, sacrifícios, fogo, dragões. Os outros jogam juntos, como um time. O vilão cai, os heróis vencem.', rot:'UM CONTRA TODOS'},
+  {k:'aberracao', nome:'Laboratório de Aberrações', arte:'Experiment Kraj', txt:'Use o seu deck. Uma vez por turno, no seu turno, pague X e monte uma criatura de custo X: escolha até 3 tipos, entre 3 opções sorteadas por vez (Zumbi + Guerreiro + Espírito...). Sai uma criatura aleatória com todos eles.', rot:'MONTE O SEU MONSTRO'},
   {k:'selecao', nome:'Seleção Natural', arte:'Natural Selection', txt:'Os mesmos decks de tribo da Teoria da Evolução, mas você decide: no começo do seu turno, se quiser, escolha UMA criatura sua para evoluir (custo +1, com ímpeto). As outras ficam como estão.', rot:'VOCÊ ESCOLHE'},
   {k:'evolucao', nome:'Teoria da Evolução', arte:'Evolutionary Leap', txt:'Decks prontos de tribo. No começo do seu turno, suas criaturas evoluem para outra aleatória do mesmo tipo, com um a mais de valor de mana e ímpeto. O comandante é o lorde e não evolui.', rot:'12 TRIBOS'},
 ];
@@ -6384,6 +6422,7 @@ const EMBLEMAS_TAVERNA = {
   'Taverna: Pressa geral': {nome:'Pressa geral', arte:'Hellrider', regras:[['Ímpeto', 'Todas as suas criaturas têm ímpeto: podem atacar e virar no turno em que entram.']]},
   'Taverna: Mana em dobro': {nome:'Mana em dobro', arte:'Mana Reflection', regras:[['Dobro', 'Sempre que você vira um terreno para gerar mana, ele gera uma mana a mais do mesmo tipo.']]},
   'Taverna: A Volta dos que Não Foram': {nome:'A Volta dos que Não Foram', arte:'Living Death', regras:[['Volta', 'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.']]},
+  'Taverna: Laboratório de Aberrações': {nome:'Laboratório de Aberrações', arte:'Experiment Kraj', regras:[['Aberração', 'X: monte uma criatura de valor de mana X. Escolha até 3 tipos, entre 3 opções por vez, e crie uma ficha cópia de uma criatura aleatória que tenha todos eles.'], ['Limite', 'Só no seu turno, quando a pilha está vazia, uma vez por turno. Clique no emblema para usar.']]},
   'Taverna: Seleção Natural': {nome:'Seleção Natural', arte:'Natural Selection', regras:[['Seleção', 'No começo da sua manutenção, você pode escolher uma criatura sua. Ela vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
   'Taverna: Teoria da Evolução': {nome:'Teoria da Evolução', arte:'Evolutionary Leap', regras:[['Evolução', 'No começo da sua manutenção, cada criatura sua vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
   'Taverna: Bolsa de ferramentas': {nome:'Bolsa de ferramentas', arte:'Bag of Holding', regras:[['Bolsa', 'Depois da compra de cada turno seu, escolha 1 de 3 cartas para a mão.'], ['Custo', 'Turnos 1 a 3: custo 1-2. Turnos 4 a 6: 3-4. Turnos 7 a 9: 5-6. Depois: 7 ou mais.']]},
@@ -7052,6 +7091,7 @@ let pularAteMeuTurno = false;
 let cancelandoAlvos = 0;   // Cancelar na escolha de alvos: desmarca um por vez (clicar de novo no alvo desmarca) e depois cancela
 function desenharPrompt(){
   if (!(E.prompt && E.prompt.tipo==='target' && /Bolsa de ferramentas/.test(semHtml(E.prompt.msg||'')))) fecharBolsa();
+  if (!(E.prompt && E.prompt.tipo==='choice' && /^Laboratório/.test(semHtml(E.prompt.msg||'')))) fecharLaboratorio();
   const box = $('#prompt'); const p = E.prompt;
   if (cancelandoAlvos){
     if (!p || p.tipo !== 'target') cancelandoAlvos = 0;
@@ -7341,6 +7381,8 @@ function animarTaverna(){
     if (m) return fxNaCarta(m[2], 'evo', usados, 'EVOLUIU');
     m = t.match(/\[Roll a planar die\]\s*(.+?) rolled (.+)$/i);
     if (m) return rolarDadoPlanar(m[1], m[2]);
+    m = t.match(/montou uma aberração: .+ = (.+?)\.$/);
+    if (m) return fxNaCarta(m[1], 'evo', usados, 'ABERRAÇÃO');
     m = t.match(/^Esquema: (.+?) \[(.+?)\] - (.+)$/);
     if (m) return mostrarEsquema(m[1], m[2], m[3]);
     m = t.match(/^(.+?) voltou do cemitério\.$/);
@@ -7418,6 +7460,36 @@ function abrirBolsa(p){
   $('#bolsaMesa').onclick = fecharBolsa;
   $('#bolsaNada').onclick = ()=>{ fecharBolsa(); responder('bool', false); };
 }
+// Laboratório de Aberrações: 3 espécimes por vez (tipo, quantas criaturas sobram, arte de uma delas)
+const TIPOS_PT = {Zombie:'Zumbi',Warrior:'Guerreiro',Spirit:'Espírito',Knight:'Cavaleiro',Dragon:'Dragão',Vampire:'Vampiro',Human:'Humano',Elf:'Elfo',Goblin:'Goblin',Wizard:'Mago',Soldier:'Soldado',Cleric:'Clérigo',Rogue:'Ladino',Shaman:'Xamã',Beast:'Fera',Elemental:'Elemental',Angel:'Anjo',Demon:'Demônio',Merfolk:'Tritão',Cat:'Felino',Bird:'Pássaro',Horror:'Horror',Giant:'Gigante',Dwarf:'Anão',Druid:'Druida',Faerie:'Fada',Insect:'Inseto',Wolf:'Lobo',Werewolf:'Lobisomem',Snake:'Serpente',Serpent:'Serpente marinha',Skeleton:'Esqueleto',Construct:'Constructo',Golem:'Golem',Artificer:'Artífice',Advisor:'Conselheiro',Assassin:'Assassino',Berserker:'Berserker',Monk:'Monge',Pirate:'Pirata',Ninja:'Ninja',Samurai:'Samurai',Scout:'Batedor',Archer:'Arqueiro',Hydra:'Hidra',Sphinx:'Esfinge',Kraken:'Kraken',Octopus:'Polvo',Fish:'Peixe',Crab:'Caranguejo',Frog:'Sapo',Rat:'Rato',Bat:'Morcego',Spider:'Aranha',Plant:'Planta',Treefolk:'Arbóreo',Fungus:'Fungo',Ooze:'Gosma',Illusion:'Ilusão',Shade:'Sombra',Specter:'Espectro',Wraith:'Aparição',Nightmare:'Pesadelo',Minotaur:'Minotauro',Centaur:'Centauro',Troll:'Troll',Ogre:'Ogro',Orc:'Orc',Kor:'Kor',Avatar:'Avatar',God:'Deus',Eldrazi:'Eldrazi',Sliver:'Fractius',Phyrexian:'Phyrexiano',Mutant:'Mutante',Dinosaur:'Dinossauro',Lizard:'Lagarto',Bear:'Urso',Boar:'Javali',Ox:'Boi',Horse:'Cavalo',Unicorn:'Unicórnio',Pegasus:'Pégaso',Griffin:'Grifo',Phoenix:'Fênix',Wurm:'Verme',Leviathan:'Leviatã',Whale:'Baleia',Turtle:'Tartaruga',Noble:'Nobre',Peasant:'Camponês',Citizen:'Cidadão',Mercenary:'Mercenário',Warlock:'Bruxo',Bard:'Bardo',Ranger:'Patrulheiro',Barbarian:'Bárbaro',Detective:'Detetive',Gnome:'Gnomo',Kithkin:'Kithkin',Devil:'Diabo',Imp:'Diabrete',Gargoyle:'Gárgula',Spellshaper:'Moldador',Mystic:'Místico',Pilot:'Piloto',Dog:'Cão',Fox:'Raposa',Rabbit:'Coelho',Squirrel:'Esquilo',Mouse:'Camundongo',Otter:'Lontra',Raccoon:'Guaxinim',Lhurgoyf:'Lhurgoyf',Thopter:'Tóptero',Myr:'Myr',Scarecrow:'Espantalho',Spirit_:'Espírito'};
+const tipoPt = t => TIPOS_PT[t] || t;
+function abrirLaboratorio(p){
+  const ja = $('#labJan'); if (ja && ja.dataset.seq == p.seq) return;   // a mesma pergunta: não remonta a janela
+  fecharBolsa(); fecharLaboratorio();
+  const msg = semHtml(p.msg||''), custo = (msg.match(/custo (\d+)/)||[])[1] || '?', passo = +((msg.match(/peça (\d)/)||[])[1] || 1);
+  const [pecasTxt, quantos] = String(p.sub||'').split('|');
+  const pecas = pecasTxt ? pecasTxt.split(' + ').filter(Boolean) : [];
+  const ops = (p.opcoes||[]).map(o=>{ const [tipo, n, ex] = String(o.texto).split('|'); return {chave:o.chave, tipo, n:+n, ex}; });
+  const espec = ops.filter(o=>o.chave !== 'INVOCAR'), inv = ops.find(o=>o.chave === 'INVOCAR');
+  const j = document.createElement('div'); j.id = 'labJan'; j.dataset.seq = p.seq;
+  j.innerHTML = `<div class="titulo">Laboratório de Aberrações</div>
+    <div class="sub">Custo ${custo} · peça ${passo} de 3</div>
+    <div class="receita">${[0,1,2].map(i=>pecas[i] ? `<span class="peca ok">${esc(tipoPt(pecas[i]))}</span>` : `<span class="peca ${i===pecas.length?'agora':''}">?</span>`).join('<i>+</i>')}
+      ${quantos ? `<em>${quantos} criatura${+quantos===1?'':'s'} possíve${+quantos===1?'l':'is'}</em>` : ''}</div>
+    <div class="frascos">${espec.map((o,i)=>`<div class="esp" data-k="${esc(o.chave)}" style="--d:${i*.12}s">
+      <div class="vidro"><div class="arte" style="background-image:url('${joSf(o.ex)}')"></div><div class="liquido"></div><div class="bolhas"><i></i><i></i><i></i><i></i></div></div>
+      <div class="rotulo"><b>${esc(tipoPt(o.tipo))}</b><small>${tipoPt(o.tipo)!==o.tipo?esc(o.tipo)+' · ':''}${o.n} criatura${o.n===1?'':'s'}</small></div></div>`).join('')}</div>
+    <div class="botoes"><button id="labMesa">Ver a mesa</button>${inv ? `<button class="pri" id="labInvocar">Invocar agora (${inv.n} possíve${inv.n===1?'l':'is'})</button>` : ''}</div>`;
+  document.body.appendChild(j);
+  j.querySelectorAll('.esp').forEach(el=>el.onclick = ()=>{
+    el.classList.add('escolhido'); j.querySelectorAll('.esp:not(.escolhido)').forEach(o=>o.classList.add('some'));
+    setTimeout(()=>{ fecharLaboratorio(); responder('str', el.dataset.k); }, 420);
+  });
+  $('#labMesa').onclick = ()=>{ j.classList.add('minimizado'); };
+  j.onclick = ev=>{ if (j.classList.contains('minimizado') && ev.target === j) j.classList.remove('minimizado'); };
+  const bi = $('#labInvocar'); if (bi) bi.onclick = ()=>{ fecharLaboratorio(); responder('str', 'INVOCAR'); };
+}
+function fecharLaboratorio(){ const j = $('#labJan'); if (j) j.remove(); }
 function fecharBolsa(){ const j = $('#bolsaJan'); if (j) j.remove(); }
 function abrirModal(html){ const m=$('#modal'); m.querySelector('.caixa').classList.remove('caixaEditor'); m.querySelector('.caixa').innerHTML=html; m.classList.remove('oculto'); return m.querySelector('.caixa'); }
 $('#modal').onclick = ev=>{ if(ev.target.id==='modal' && !document.querySelector('#modal .detalheDeck, #modal .oDeck')) fecharModal(); };
@@ -7617,6 +7689,8 @@ function abrirModalSePreciso(){
     const cx = abrirModal(`<h2>${msg||'Escolha uma habilidade'}</h2><div class="lista">${p.opcoes.map(o=>`<button data-id="${o.id}">${simbolos(semHtml(o.texto))}</button>`).join('')}</div><div class="rodape"><button data-c>Cancelar</button></div>`);
     cx.querySelectorAll('.lista button').forEach(b=>b.onclick=()=>responder('uuid', b.dataset.id));
     cx.querySelector('[data-c]').onclick=()=>responder('bool',false);
+  } else if (p.tipo==='choice' && /^Laboratório/.test(semHtml(p.msg||''))){
+    abrirLaboratorio(p);
   } else if (p.tipo==='choice'){
     const ops = p.opcoes||[];
     const cx = abrirModal(`<h2>${msg}</h2>${p.sub?`<div style="color:var(--txt2)">${esc(tr(semHtml(p.sub)))}</div>`:''}

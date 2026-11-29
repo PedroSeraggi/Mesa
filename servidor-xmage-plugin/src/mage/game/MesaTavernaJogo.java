@@ -78,6 +78,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         if (n.contains("volta")) return "volta";
         if (n.contains("evolu")) return "evolucao";
         if (n.contains("sele")) return "selecao";
+        if (n.contains("aberra")) return "aberracao";
         if (n.contains("bolsa")) return "bolsa";
         if (n.contains("arquinimigo")) return "arqui";
         return "";
@@ -113,13 +114,14 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
             for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
             if (fonte == null) fonte = p.getLibrary().getFromTop(this);
             if (fonte == null) continue;
-            Emblem e = modo.equals("pressa") ? new EmblemaPressa() : modo.equals("mana") ? new EmblemaMana() : modo.equals("volta") ? new EmblemaVolta() : modo.equals("evolucao") ? new EmblemaEvolucao() : modo.equals("selecao") ? new EmblemaSelecao() : modo.equals("bolsa") ? new EmblemaBolsa(coresBolsa.getOrDefault(p.getName(), "")) : null;
+            Emblem e = modo.equals("pressa") ? new EmblemaPressa() : modo.equals("mana") ? new EmblemaMana() : modo.equals("volta") ? new EmblemaVolta() : modo.equals("evolucao") ? new EmblemaEvolucao() : modo.equals("selecao") ? new EmblemaSelecao() : modo.equals("aberracao") ? new EmblemaAberracao() : modo.equals("bolsa") ? new EmblemaBolsa(coresBolsa.getOrDefault(p.getName(), "")) : null;
             if (e != null) addEmblem(e, fonte, p.getId());
         }
         if (modo.equals("pressa")) informPlayers("Taverna · Pressa geral: todas as criaturas têm ímpeto.");
         if (modo.equals("mana")) informPlayers("Taverna · Mana em dobro: cada terreno virado para gerar mana gera uma a mais.");
         if (modo.equals("bolsa")) informPlayers("Taverna · Bolsa de ferramentas: no começo de cada turno seu, depois da compra, escolha 1 de 3 cartas para a mão.");
         if (modo.equals("evolucao")) informPlayers("Taverna · Teoria da Evolução: no começo do seu turno, suas criaturas evoluem para outra do mesmo tipo com +1 de valor de mana, com ímpeto. O comandante não evolui.");
+        if (modo.equals("aberracao")) informPlayers("Taverna · Laboratório de Aberrações: uma vez por turno, no seu turno, pague X e monte uma criatura de custo X escolhendo até 3 tipos.");
         if (modo.equals("selecao")) informPlayers("Taverna · Seleção Natural: no começo do seu turno, você pode escolher uma criatura sua para evoluir (custo +1, com ímpeto). O comandante não evolui.");
         if (modo.equals("volta")) informPlayers("Taverna · A Volta dos que Não Foram: a cada 2 turnos seus, devolva uma criatura do seu cemitério para o campo.");
     }
@@ -423,6 +425,79 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
                 t.putOntoBattlefield(1, game, source, source.getControllerId(), false, false);
                 game.informPlayers(antes + " evoluiu para " + nova.getName() + ".");
             }
+            return true;
+        }
+    }
+
+    // ---------------- Laboratório de Aberrações: monte uma criatura juntando tipos ----------------
+    public static class EmblemaAberracao extends EmblemaMesa {
+        public EmblemaAberracao() {
+            super("Taverna: Laboratório de Aberrações");
+            mage.abilities.common.LimitedTimesPerTurnActivatedAbility a = new mage.abilities.common.LimitedTimesPerTurnActivatedAbility(Zone.COMMAND, new AberracaoEffect(), new mage.abilities.costs.mana.VariableManaCost(mage.abilities.costs.VariableCostType.NORMAL));
+            a.setTiming(mage.constants.TimingRule.SORCERY);
+            this.getAbilities().add(a);
+        }
+        private EmblemaAberracao(final EmblemaAberracao e) { super(e); }
+        @Override public EmblemaAberracao copy() { return new EmblemaAberracao(this); }
+    }
+
+    public static class AberracaoEffect extends OneShotEffect {
+        static final Map<Integer, List<CardInfo>> CRIATURAS = new ConcurrentHashMap<>();
+        public AberracaoEffect() { super(Outcome.PutCreatureInPlay); staticText = "Criar aberração: monte uma criatura de valor de mana X escolhendo até 3 tipos (3 opções sorteadas por vez) e crie uma ficha cópia dela"; }
+        private AberracaoEffect(final AberracaoEffect e) { super(e); }
+        @Override public AberracaoEffect copy() { return new AberracaoEffect(this); }
+
+        static List<CardInfo> criaturas(int mv) {
+            return CRIATURAS.computeIfAbsent(mv, k -> {
+                List<CardInfo> l = new ArrayList<>(); Set<String> nomes = new HashSet<>();
+                for (CardInfo ci : CardRepository.instance.findCards(new CardCriteria().types(CardType.CREATURE).manaValue(mv))) {
+                    try { if (!Sets.findSet(ci.getSetCode()).getSetType().isEternalLegal()) continue; } catch (Exception e) { continue; }
+                    if (tipos(ci).isEmpty() || !nomes.add(ci.getName())) continue;
+                    l.add(ci);
+                }
+                return l;
+            });
+        }
+        static List<String> tipos(CardInfo ci) {
+            List<String> t = new ArrayList<>();
+            for (SubType s : ci.getSubTypes()) if (SubType.getCreatureTypes().contains(s)) t.add(s.toString());
+            return t;
+        }
+
+        @Override
+        public boolean apply(Game game, Ability source) {
+            Player p = game.getPlayer(source.getControllerId());
+            if (p == null || game.isSimulation()) return false;
+            Object xo = mage.util.CardUtil.getSourceCostsTag(game, source, "X", 0);
+            int x = xo instanceof Integer ? (Integer) xo : 0;
+            List<CardInfo> cand = new ArrayList<>(criaturas(x));
+            if (cand.isEmpty()) { game.informPlayers("Laboratório: não existe criatura de custo " + x + "."); return true; }
+            List<String> pecas = new ArrayList<>();
+            for (int passo = 1; passo <= 3; passo++) {
+                Map<String, List<CardInfo>> porTipo = new HashMap<>();
+                for (CardInfo ci : cand) for (String t : tipos(ci)) if (!pecas.contains(t)) porTipo.computeIfAbsent(t, k -> new ArrayList<>()).add(ci);
+                if (porTipo.isEmpty()) break;
+                List<String> ops = new ArrayList<>(porTipo.keySet());
+                Collections.shuffle(ops, new Random(RandomUtil.nextInt()));
+                if (ops.size() > 3) ops = ops.subList(0, 3);
+                Map<String, String> chaves = new LinkedHashMap<>();
+                for (String t : ops) { List<CardInfo> l = porTipo.get(t); chaves.put(t, t + "|" + l.size() + "|" + l.get(RandomUtil.nextInt(l.size())).getName()); }
+                if (passo > 1) chaves.put("INVOCAR", "INVOCAR|" + cand.size() + "|" + cand.get(RandomUtil.nextInt(cand.size())).getName());
+                mage.choices.ChoiceImpl ch = new mage.choices.ChoiceImpl(true);
+                ch.setMessage("Laboratório · custo " + x + " · peça " + passo + " de 3");
+                ch.setSubMessage(String.join(" + ", pecas) + "|" + cand.size());
+                ch.setKeyChoices(chaves);
+                if (!p.choose(Outcome.PutCreatureInPlay, ch, game)) break;
+                String k = ch.getChoiceKey();
+                if (k == null || "INVOCAR".equals(k) || !porTipo.containsKey(k)) break;
+                pecas.add(k); cand = porTipo.get(k);
+            }
+            CardInfo nova = cand.get(RandomUtil.nextInt(cand.size()));
+            Card carta = nova.createCard();
+            if (carta == null) return false;
+            Token t = CopyTokenFunction.createTokenCopy(carta, game);
+            t.putOntoBattlefield(1, game, source, p.getId(), false, false);
+            game.informPlayers(p.getLogName() + " montou uma aberração: " + (pecas.isEmpty() ? "?" : String.join(" + ", pecas)) + " = " + nova.getName() + ".");
             return true;
         }
     }
