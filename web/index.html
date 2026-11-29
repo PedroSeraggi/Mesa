@@ -3263,6 +3263,8 @@ function mdSimples(t){
   let h = esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g,'$1<i>$2</i>');
   const linhas = h.split('\n'); let out = '', lista = false;
   for (const l of linhas){
+    const tit = l.match(/^\s*#{1,6}\s+(.*)$/);   // títulos (## ...) viram negrito
+    if (tit){ if (lista){ out += '</ul>'; lista = false; } out += `<b>${tit[1]}</b><br>`; continue; }
     const m = l.match(/^\s*[-•*]\s+(.*)$/);
     if (m){ if (!lista){ out += '<ul>'; lista = true; } out += `<li>${m[1]}</li>`; }
     else { if (lista){ out += '</ul>'; lista = false; } out += (l.trim() ? l : '') + '<br>'; }
