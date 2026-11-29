@@ -635,7 +635,61 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .joCouro{width:100%;font-family:'Metamorphous',serif;font-size:15px;color:#f0d890;padding:9px 18px;border:0;border-radius:10px;cursor:var(--cur-clique);background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 1px 0 #ffd88a33,inset 0 0 0 1px #00000088,0 4px 0 #0c0603}
 .joCouro:hover{filter:brightness(1.18)}
 .joVazio{grid-column:1/-1;text-align:center;padding:26px;color:#8a7a5a;font-style:italic}
-.joModos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.joModos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#joTav{position:fixed;inset:0;z-index:60;background:#050302d8;display:grid;place-items:center;backdrop-filter:blur(3px)}
+#joTav.oculto{display:none}
+#joTav .caixa{width:min(860px,94vw);max-height:90vh;overflow:auto;padding:26px 28px;border-radius:18px;background:linear-gradient(180deg,#24140a,#140a05);box-shadow:inset 0 0 0 1px #c9a24a55,0 30px 60px #000}
+#joTav h2{margin:0 0 4px;font-family:'Metamorphous',serif;font-weight:400;color:#f0d890;font-size:28px}
+#joTav .sub{color:#c8b48c;margin:0 0 18px;font-size:14px}
+.tavItem{display:flex;gap:16px;align-items:stretch;margin-bottom:12px;border-radius:14px;overflow:hidden;background:#0c0704;box-shadow:inset 0 0 0 1px #c9a24a33;cursor:var(--cur-clique);transition:transform .15s,box-shadow .15s}
+.tavItem:hover{transform:translateX(4px);box-shadow:inset 0 0 0 1px #E4C874,0 8px 18px #000a}
+.tavItem.on{box-shadow:inset 0 0 0 2px #E4C874}
+.tavItem.breve{opacity:.45;cursor:default;transform:none}
+.tavItem .a{flex:0 0 190px;min-height:112px;background:#140a06 center 30%/cover}
+.tavItem .t{padding:14px 16px 14px 0;display:flex;flex-direction:column;justify-content:center}
+.tavItem b{font-family:'Metamorphous',serif;font-weight:400;font-size:20px;color:#f0d890}
+.tavItem small{color:#d8c8a8;font-size:13.5px;line-height:1.45;margin-top:4px}
+.tavItem .rot{font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;color:#c9a24a;margin-top:6px}
+#joTav .fechar{margin-top:8px}
+/* Bolsa de ferramentas: escolha de cores */
+.joCores{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.joCores .cor{width:44px;height:44px;border-radius:50%;cursor:var(--cur-clique);display:grid;place-items:center;font-family:var(--ff-titulo);font-weight:700;font-size:15px;color:#1a0c06;opacity:.35;filter:saturate(.4);transition:all .18s;box-shadow:inset 0 0 0 2px #0006}
+.joCores .cor.on{opacity:1;filter:none;box-shadow:inset 0 0 0 2px #fff8,0 0 0 3px #E4C874,0 0 16px #E4C87488;transform:translateY(-2px)}
+.joCores .cor.W{background:radial-gradient(circle at 35% 30%,#fffbe8,#e8dcb0)}.joCores .cor.U{background:radial-gradient(circle at 35% 30%,#bfe4ff,#3a86c8)}
+.joCores .cor.B{background:radial-gradient(circle at 35% 30%,#b9a9b3,#3a2e36);color:#eee}.joCores .cor.R{background:radial-gradient(circle at 35% 30%,#ffb39a,#d2482a)}
+.joCores .cor.G{background:radial-gradient(circle at 35% 30%,#bfeab0,#3f8a3c)}
+.joCores .auto{padding:8px 14px;border-radius:20px;cursor:var(--cur-clique);font-size:13px;color:#d8c8a8;box-shadow:inset 0 0 0 1px #c9a24a55}
+.joCores .auto.on{color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a)}
+.joCores small{flex-basis:100%;color:#b8a888;font-size:12.5px}
+/* Bolsa de ferramentas: a janela */
+#bolsaJan{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 70%,#3a220ccc 0%,#0b0604f2 60%);backdrop-filter:blur(4px);animation:bolsaFundo .35s ease-out}
+@keyframes bolsaFundo{from{opacity:0}to{opacity:1}}
+#bolsaJan .titulo{font-family:'Metamorphous',serif;font-size:34px;color:#f6dc8c;text-shadow:0 0 18px #ffb84a88,0 2px 0 #000;letter-spacing:.02em}
+#bolsaJan .sub{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.2em;color:#c9a24a;text-transform:uppercase;margin-bottom:6px}
+#bolsaJan .palco{position:relative;width:min(980px,96vw);height:min(520px,62vh);display:flex;align-items:flex-end;justify-content:center}
+#bolsaJan .saco{position:absolute;bottom:-10px;left:50%;width:300px;transform:translateX(-50%);filter:drop-shadow(0 18px 24px #000c);z-index:1;animation:sacoAbre .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sacoAbre{0%{transform:translateX(-50%) scale(.6) rotate(-6deg);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+#bolsaJan .brilhoSaco{position:absolute;bottom:150px;left:50%;width:420px;height:300px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,#ffd77a66,#ffb84a22 45%,transparent 70%);z-index:0;animation:respira 2.4s ease-in-out infinite}
+@keyframes respira{0%,100%{opacity:.7}50%{opacity:1}}
+#bolsaJan .cartas{position:relative;z-index:2;display:flex;gap:34px;align-items:flex-end;margin-bottom:120px}
+#bolsaJan .op{position:relative;cursor:var(--cur-clique);border-radius:14px;opacity:0;animation:sobe .7s cubic-bezier(.2,1.3,.4,1) forwards;transition:transform .2s}
+#bolsaJan .op:nth-child(1){--rot:-8deg;animation-delay:.25s}#bolsaJan .op:nth-child(2){--rot:0deg;animation-delay:.4s;margin-bottom:26px}#bolsaJan .op:nth-child(3){--rot:8deg;animation-delay:.55s}
+@keyframes sobe{0%{opacity:0;transform:translateY(240px) scale(.3) rotate(0)}100%{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot))}}
+#bolsaJan .op::before{content:'';position:absolute;inset:-10px;border-radius:20px;background:conic-gradient(from var(--ang,0deg),#ffd77a,#fff3c4,#ff9e3a,#ffd77a,#fff3c4,#ff9e3a,#ffd77a);filter:blur(12px);opacity:.75;z-index:-1;animation:aura 3s linear infinite,pulsa 1.8s ease-in-out infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes aura{to{--ang:360deg}}
+@keyframes pulsa{0%,100%{opacity:.5}50%{opacity:.9}}
+#bolsaJan .op .vidro{position:absolute;inset:0;border-radius:12px;overflow:hidden;pointer-events:none;z-index:3}
+#bolsaJan .op .vidro::after{content:'';position:absolute;top:-60%;left:-80%;width:50%;height:220%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:rotate(18deg);animation:reflexo 3.2s ease-in-out infinite}
+#bolsaJan .op:nth-child(2) .vidro::after{animation-delay:.6s}#bolsaJan .op:nth-child(3) .vidro::after{animation-delay:1.2s}
+@keyframes reflexo{0%,55%{left:-80%}100%{left:140%}}
+#bolsaJan .op:hover{transform:translateY(-18px) scale(1.06) rotate(0) !important;z-index:5}
+#bolsaJan .op:hover::before{opacity:1;filter:blur(16px)}
+#bolsaJan .op .carta{width:210px !important;pointer-events:none}
+#bolsaJan .op .nome{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:13px;color:#f0d890;text-shadow:0 1px 2px #000}
+#bolsaJan .faisca{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px #ffd77a;pointer-events:none;z-index:4;animation:faisca linear infinite}
+@keyframes faisca{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-260px) scale(.2);opacity:0}}
+#bolsaJan .botoes{display:flex;gap:12px;margin-top:4px;z-index:3}
 .joModo{position:relative;height:140px;border-radius:14px;overflow:hidden;cursor:var(--cur-clique);background:#140a06 center 25%/cover;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;transition:transform .18s}
 .joModo::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0704f0 10%,#0c070488 55%,#0c070422)}
 .joModo:hover{transform:translateY(-3px)}
@@ -948,7 +1002,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .chTipo.brutal{background:#b8452a;color:#fff}.chTipo.estrategico{background:#2a4a6a;color:#dce9f5}
 .chEstr{font-size:12px;color:#d9c2a8;background:#00000055;border-radius:8px;padding:4px 8px}.chEstr summary{cursor:pointer;color:#ffb09a}.chEstr div{margin-top:4px;max-height:110px;overflow:auto;line-height:1.35}
 .chErro{font-size:12.5px;color:#e8a28f}
-.emblemaTile{position:relative;width:calc(var(--carta-w,92px)*1.35);aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#2a1b0e center/cover no-repeat;border:1px solid #c9a24a;box-shadow:0 0 14px #c9a24a44,0 4px 12px #000a;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 8px;box-sizing:border-box;cursor:default}
+.emblemaTile{position:relative;width:calc(var(--carta-w,92px)*1.35);aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#2a1b0e center/cover no-repeat;border:1px solid #c9a24a;box-shadow:0 0 14px #c9a24a44,0 4px 12px #000a;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 8px;box-sizing:border-box;cursor:var(--cur-clique)}
 .taxaCmd{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;background:#120d09ee;border:1px solid var(--ouro);border-radius:999px;color:var(--ouro);font-family:var(--ff-titulo);font-weight:700;font-size:max(10px,calc(var(--w,92px)*.11));padding:1px 8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #000a}
 .cmdComTaxa{position:relative}
 .emblemaTile::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0805ee 0%,#0c080566 45%,transparent 75%)}
@@ -960,7 +1014,38 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .emblemaTile.embChefe::before{border-radius:9px}
 .emblemaTile .embDica{position:absolute;right:calc(100% + 10px);top:0;z-index:50;width:260px;padding:12px 14px;border-radius:10px;background:#1a0c06f5;border:1px solid #ff6a2a99;box-shadow:0 10px 30px #000c;
   opacity:0;pointer-events:none;transform:translateX(6px);transition:opacity .2s,transform .2s;text-align:left}
-.emblemaTile.embChefe:hover .embDica{opacity:1;transform:none}
+.emblemaTile.embChefe:hover .embDica,.emblemaTile.embTav:hover .embDica,.emblemaTile.embComDica:hover .embDica{opacity:1;transform:none}
+.emblemaTile.embTav,.emblemaTile.embComDica{overflow:visible;background-position:center 30%}
+/* Taverna: animações nas cartas (camada por cima da carta, fora da mesa, para sobreviver aos redesenhos) */
+.fxCarta{position:fixed;pointer-events:none;z-index:7000}
+.fxCarta i{position:absolute;border-radius:50%;filter:blur(10px)}
+/* Evolução: nuvem de fumaça clara que cobre a carta e se desfaz, revelando a nova forma */
+.fxEvo .tampa{position:absolute;inset:0;border-radius:10px;background:radial-gradient(circle at 50% 55%,#f4f0e6,#cfc6b4 60%,#9e9482);animation:evoTampa 1.9s ease-in forwards}
+@keyframes evoTampa{0%,35%{opacity:1;filter:blur(2px)}100%{opacity:0;filter:blur(14px)}}
+.fxEvo i{background:radial-gradient(circle,#ffffffee,#e6dfcfaa 45%,transparent 70%);animation:evoFumaca 2.2s ease-out forwards}
+@keyframes evoFumaca{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2.2)}}
+.fxEvo .brilho{position:absolute;inset:-6px;border-radius:14px;box-shadow:0 0 0 2px #bdf5a0,0 0 26px 8px #8fe07a;opacity:0;animation:evoBrilho 2.6s ease-out forwards}
+@keyframes evoBrilho{0%,45%{opacity:0}60%{opacity:1}100%{opacity:0}}
+.fxEvo .rot,.fxVolta .rot{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font-family:var(--ff-titulo);font-size:11px;letter-spacing:.14em;padding:3px 10px;border-radius:8px;opacity:0;animation:fxRot 2.8s ease-out forwards}
+.fxEvo .rot{color:#1a2a10;background:linear-gradient(180deg,#d8ffc4,#8fd06e)}
+@keyframes fxRot{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* A Volta dos que Não Foram: trevas que sobem do chão, brilho verde de cemitério */
+.fxVolta .tampa{position:absolute;inset:0;border-radius:10px;background:radial-gradient(circle at 50% 70%,#1a0f22,#050307 70%);animation:voltaTampa 2.2s ease-in forwards}
+@keyframes voltaTampa{0%,40%{opacity:1}100%{opacity:0;filter:blur(10px)}}
+.fxVolta i{background:radial-gradient(circle,#2a1838ee,#120a1aaa 50%,transparent 72%);animation:voltaTreva 2.6s ease-out forwards}
+.fxVolta i.verde{background:radial-gradient(circle,#7dff9a88,#2a8a4a44 50%,transparent 72%);filter:blur(8px)}
+@keyframes voltaTreva{0%{opacity:0;transform:translate(0,30px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2)}}
+.fxVolta .chao{position:absolute;left:-30%;right:-30%;bottom:-18px;height:46px;border-radius:50%;background:radial-gradient(ellipse,#3a1f4acc,#0a050f99 55%,transparent 75%);filter:blur(6px);animation:voltaChao 2.8s ease-out forwards}
+@keyframes voltaChao{0%{opacity:0;transform:scaleX(.4)}25%{opacity:1;transform:scaleX(1)}100%{opacity:0}}
+.fxVolta .brilho{position:absolute;inset:-6px;border-radius:14px;box-shadow:0 0 0 2px #7dff9a,0 0 30px 10px #2fbf5c99;opacity:0;animation:evoBrilho 2.8s ease-out forwards}
+.fxVolta .rot{color:#c8ffd4;background:linear-gradient(180deg,#2a1838,#0e0814);box-shadow:0 0 0 1px #7dff9a66}
+.fxVolta .caveira{position:absolute;left:50%;top:38%;width:46px;height:46px;transform:translate(-50%,-50%);opacity:0;animation:caveira 2.2s ease-out forwards}
+@keyframes caveira{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}30%{opacity:.95;transform:translate(-50%,-50%) scale(1)}70%{opacity:.8}100%{opacity:0;transform:translate(-50%,-90%) scale(1.3)}}
+.emblemaTile.embTav::before,.emblemaTile.embComDica::before{border-radius:9px}
+.emblemaTile.embTav{border-color:#E4C874;box-shadow:0 0 14px #E4C87466,0 4px 12px #000a;animation:embTavBrilho 3.5s ease-in-out infinite}
+@keyframes embTavBrilho{0%,100%{box-shadow:0 0 10px #E4C87444,0 4px 12px #000a}50%{box-shadow:0 0 22px #E4C874aa,0 4px 12px #000a}}
+.emblemaTile.embTav .embDica,.emblemaTile.embComDica .embDica{border-color:#E4C87499}
+.emblemaTile.embTav .embDica b,.emblemaTile.embComDica .embDica b{color:#f0d890}
 .emblemaTile .embDica b{display:block;font-family:var(--ff-titulo);font-size:14px;color:#ffb070;margin-bottom:6px}
 .emblemaTile .embDica p{margin:0 0 6px;font-size:13px;line-height:1.3;color:#f3e6c8}
 .emblemaTile .embDica i{font-style:normal;font-weight:700;color:#ffd08a;margin-right:5px}
@@ -1788,6 +1873,8 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="joPainel oculto" id="joCriar">
           <div class="joBloco"><h3>MODO DE JOGO</h3><div class="joModos" id="joModos"></div></div>
+          <div class="joBloco oculto" id="joBlCores"><h3>CORES DA BOLSA</h3><div class="joCores" id="joCores"></div></div>
+          <div id="joTav" class="oculto"><div class="caixa"><h2>Taverna</h2><p class="sub">Regras da casa para variar a noite. Vale para todos na mesa.</p><div id="joTavLista"></div><button class="joCouro fechar" id="joTavFechar">Fechar</button></div></div>
           <div class="joBloco"><h3>SEU DECK</h3><div class="joDecks" id="joDeckC"></div></div>
           <div class="joBloco joLinha">
             <div class="joNome"><h3>NOME DA SALA</h3><input id="joNomeIn" placeholder="Ex.: Sexta do Commander"></div>
@@ -1814,7 +1901,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2365,7 +2452,7 @@ async function atualizarMesas(){
 }
 
 // ---------------- Jogar online: salas abertas + criar sala (botões; preenche os campos antigos e usa a mesma lógica) ----------------
-const JO = {modo:'todos', lug:4, bots:0, nivel:7, vida:40, mull:0, tempo:0, deckE:null, deckC:null};
+const JO = {cores:null, modo:'todos', lug:4, bots:0, nivel:7, vida:40, mull:0, tempo:0, deckE:null, deckC:null, tav:'pressa'};
 const joSf = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=art_crop`;
 const joArte = d => { const c = (d && d.comandantes || [])[0]; return c ? imgCarta(c, 'art') : ''; };
 function joAba(a){
@@ -2387,9 +2474,10 @@ function joSalas(mesas, eu){
   $('#joNSalas').textContent = abertas.length;
   box.innerHTML = mesas.length ? mesas.map(m=>{
     const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
-    const nome = String(m.nome||'').replace(/^2v2 · (Gigante · )?/, '');
+    const tv = TAVERNA.find(t=>String(m.nome||'').startsWith('Taverna · ' + t.nome + ' · '));
+    const nome = String(m.nome||'').replace(/^2v2 · (Gigante · )?/, '').replace(/^Taverna · .+? · /, '');
     const quem = (m.lugares||[]).map(l=>!l.nome ? '<i class="livre">?</i>' : `<i style="background:${l.bot?'#3a2a4a':corDe({nome:l.nome})};${l.bot?'color:#d8c8f0':''}" title="${esc(l.nome)}">${esc(l.bot?'B':(l.nome[0]||'?'))}</i>`).join('');
-    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(gig ? 'Kenrith, the Returned King' : 'The Ur-Dragon')}')"><span class="selo">${gig ? '2V2 GIGANTE' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
+    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(tv ? tv.arte : gig ? 'Kenrith, the Returned King' : 'The Ur-Dragon')}')"><span class="selo">${tv ? 'TAVERNA · ' + tv.nome.toUpperCase() : gig ? '2V2 GIGANTE' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
       <div class="corpo"><b>${esc(nome)}</b><small>de ${esc(m.dono)}</small><div class="quem">${quem}<span class="info">${aberta ? `${m.livres} livre${m.livres===1?'':'s'}` : m.estado==='DUELING' ? 'em andamento' : 'cheia'}</span></div>
       ${aberta ? `<button class="joCouro" data-entrar2="${m.id}">Entrar</button>` : m.estado==='DUELING' ? `<button class="joCouro" data-assistir2="${m.id}">Assistir</button>` : ''}</div></div>`;
   }).join('') : '<div class="joVazio">Nenhuma sala aberta agora. Crie uma na aba ao lado e chame os amigos.</div>';
@@ -2407,12 +2495,37 @@ function joSeg(id, ops, k, fmt, desligado){
 const JO_MODOS = [
   {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
   {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
+  {k:'taverna', nome:'Taverna', txt:'Regras da casa: Momir, Pressa geral e mais.', arte:'Tavern Brawler', p:'2 A 6'},
 ];
+const TAVERNA = [
+  {k:'momir', nome:'Momir', arte:'Momir Vig, Simic Visionary', txt:'Sem deck: todos jogam com 60 terrenos básicos e o avatar do Momir. Descarte uma carta e pague X para criar uma criatura aleatória de valor de mana X. 24 de vida.', rot:'SORTE PURA'},
+  {k:'pressa', nome:'Pressa geral', arte:'Hellrider', txt:'Todas as criaturas têm ímpeto. Baixou, atacou: partidas rápidas e sem piedade.', rot:'AGRESSIVO'},
+  {k:'mana', nome:'Mana em dobro', arte:'Mana Reflection', txt:'Cada terreno que você vira para gerar mana gera uma a mais do mesmo tipo. Comandantes caros chegam cedo.', rot:'RAMPA PARA TODOS'},
+  {k:'volta', nome:'A Volta dos que Não Foram', arte:'Living Death', txt:'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.', rot:'NADA FICA MORTO'},
+  {k:'bolsa', nome:'Bolsa de ferramentas', arte:'Bag of Holding', txt:'Use o seu deck. Depois da compra, todo turno seu a bolsa oferece 3 cartas e você fica com uma. O custo sobe com os turnos: 1-2, 3-4, 5-6 e depois 7 ou mais. Você escolhe as cores.', rot:'ESCOLHA DO TURNO'},
+  {k:'evolucao', nome:'Teoria da Evolução', arte:'Evolutionary Leap', txt:'Decks prontos de tribo. No começo do seu turno, suas criaturas evoluem para outra aleatória do mesmo tipo, com um a mais de valor de mana e ímpeto. O comandante é o lorde e não evolui.', rot:'12 TRIBOS'},
+];
+const EVO_DECKS = [['Goblins','Krenko, Mob Boss'],['Elfos','Lathril, Blade of the Elves'],['Zumbis','Wilhelt, the Rotcleaver'],['Vampiros','Edgar Markov'],['Tritões','Kumena, Tyrant of Orazca'],['Humanos','Kyler, Sigardian Emissary'],['Magos','Inalla, Archmage Ritualist'],['Felinos','Arahbo, Roar of the World'],['Espíritos','Millicent, Restless Revenant'],['Cavaleiros','Aryel, Knight of Windgrace'],['Fractius','Sliver Overlord'],['Fadas','Oona, Queen of the Fae']]
+  .map(([t,c])=>({arquivo:'@evolucao/evo-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase() + '.dck', tribo:t, cmd:c}));
+function joDecksEvo(id){
+  if (!EVO_DECKS.some(d=>d.arquivo===JO.deckEvo)) JO.deckEvo = EVO_DECKS[0].arquivo;
+  $(id).innerHTML = EVO_DECKS.map(d=>`<div class="joDeck ${JO.deckEvo===d.arquivo?'on':''}" data-a="${esc(d.arquivo)}" title="${esc(d.cmd)}"><div class="a" style="background-image:url('${joSf(d.cmd)}')"></div><b>${esc(d.tribo)}</b></div>`).join('');
+  $(id).querySelectorAll('.joDeck').forEach(el=>el.onclick=()=>{ JO.deckEvo = el.dataset.a; joDesenhar(); });
+}
+const tavNome = k => (TAVERNA.find(t=>t.k===k)||{}).nome || 'Taverna';
+function abrirTaverna(){
+  if ($('#joTav').parentNode !== document.body) document.body.appendChild($('#joTav'));
+  $('#joTavLista').innerHTML = TAVERNA.map(t=>`<div class="tavItem ${t.breve?'breve':''} ${JO.modo==='taverna'&&JO.tav===t.k?'on':''}" data-k="${t.k}"><div class="a" style="background-image:url('${joSf(t.arte)}')"></div><div class="t"><b>${t.nome}</b><small>${t.txt}</small><span class="rot">${t.rot}</span></div></div>`).join('');
+  $('#joTavLista').querySelectorAll('.tavItem:not(.breve)').forEach(el=>el.onclick=()=>{ JO.modo = 'taverna'; JO.tav = el.dataset.k; JO.vida = JO.tav === 'momir' ? 24 : (JO.vida === 60 || JO.vida === 24 ? 40 : JO.vida); $('#joTav').classList.add('oculto'); joDesenhar(); });
+  $('#joTav').classList.remove('oculto');
+}
+$('#joTavFechar').onclick = ()=>$('#joTav').classList.add('oculto');
 function joDesenhar(){
   if (!$('#joModos') || !decks) return;
-  joDecks('#joDeckE', 'deckE'); joDecks('#joDeckC', 'deckC');
-  $('#joModos').innerHTML = JO_MODOS.map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.txt}</small></div></div>`).join('');
-  $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ JO.modo = el.dataset.k; if (JO.modo === 'gigante'){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
+  joDecks('#joDeckE', 'deckE');
+  if (JO.modo === 'taverna' && JO.tav === 'evolucao') joDecksEvo('#joDeckC'); else if (JO.modo === 'taverna' && JO.tav === 'momir') $('#joDeckC').innerHTML = '<div class="joVazio">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</div>'; else joDecks('#joDeckC', 'deckC');
+  $('#joModos').innerHTML = JO_MODOS.map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.k==='taverna'&&JO.modo==='taverna' ? 'Modo: ' + tavNome(JO.tav) : m.txt}</small></div></div>`).join('');
+  $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ if (el.dataset.k === 'taverna') return abrirTaverna(); JO.modo = el.dataset.k; if (JO.vida === 24) JO.vida = 40; if (JO.modo === 'gigante'){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
   const gig = JO.modo === 'gigante';
   joSeg('#joLug', [2,3,4,5,6], 'lug', null, o=>gig && o !== 4);
   const opsBots = gig ? [0,2] : Array.from({length:JO.lug}, (_,i)=>i);
@@ -2421,19 +2534,32 @@ function joDesenhar(){
   $('#joDicaBots').textContent = gig ? (JO.bots ? 'Você e um amigo contra 2 bots.' : 'Quatro pessoas: os times se arrumam na sala.') : 'Os bots ficam com os lugares que os amigos não ocuparem.';
   joSeg('#joNivel', [4,7,8], 'nivel', v=>({4:'Fácil',7:'Normal',8:'Difícil'})[v]);
   $('#joBlNivel').style.visibility = JO.bots ? 'visible' : 'hidden';
-  joSeg('#joVida', gig ? [60] : [20,30,40,60], 'vida');
+  const tav = JO.modo === 'taverna';
+  $('#joBlCores').classList.toggle('oculto', !(tav && JO.tav === 'bolsa'));
+  if (tav && JO.tav === 'bolsa'){
+    const sel = JO.cores;   // null = as do comandante
+    $('#joCores').innerHTML = `<span class="auto ${sel===null?'on':''}" data-c="auto">Cores do comandante</span>` +
+      ['W','U','B','R','G'].map(c=>`<span class="cor ${c} ${sel!==null && sel.includes(c)?'on':''}" data-c="${c}" title="${({W:'Branco',U:'Azul',B:'Preto',R:'Vermelho',G:'Verde'})[c]}">${c}</span>`).join('') +
+      `<small>${sel===null ? 'A bolsa usa a identidade de cor do seu comandante.' : sel ? 'Cartas só dessas cores, mais as incolores.' : 'Nenhuma cor: só cartas incolores (artefatos, Eldrazi...).'}</small>`;
+    $('#joCores').querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{ const c = el.dataset.c;
+      if (c === 'auto') JO.cores = null; else { const s = JO.cores || ''; JO.cores = s.includes(c) ? s.replace(c,'') : 'WUBRG'.split('').filter(x=>x===c || s.includes(x)).join(''); }
+      joDesenhar(); });
+  }
+  joSeg('#joVida', gig ? [60] : tav && JO.tav === 'momir' ? [24] : [20,30,40,60], 'vida');
   joSeg('#joMull', [0,1,2], 'mull', v=>v===0 ? 'Nenhum' : v);
   joSeg('#joTempo', [0,30,60,90], 'tempo', v=>v===0 ? 'Sem limite' : v + ' min');
   const amigos = JO.lug - 1 - JO.bots;
   $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
-  const d = decks.find(x=>x.arquivo===JO.deckC);
-  $('#joResumo').innerHTML = `<b>${gig ? '2v2 Gigante' : 'Todos contra todos'}</b> · ${JO.lug} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${JO.vida} de vida${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+  const d = JO.modo === 'taverna' && JO.tav === 'evolucao' ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
+  $('#joResumo').innerHTML = `<b>${gig ? '2v2 Gigante' : tav ? 'Taverna · ' + tavNome(JO.tav) : 'Todos contra todos'}</b> · ${JO.lug} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${JO.vida} de vida${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
 }
 $('#joCriarBt').onclick = ()=>{
   // preenche os campos antigos e usa o mesmo botão de criar
   const gig = JO.modo === 'gigante';
-  $('#jgModoJogo').value = gig ? (JO.bots ? 'gigante' : 'giganteonline') : 'todos';
-  $('#jgDeckCriar').value = JO.deckC; $('#jgNome').value = $('#joNomeIn').value;
+  $('#jgModoJogo').value = gig ? (JO.bots ? 'gigante' : 'giganteonline') : JO.modo === 'taverna' ? 'taverna:' + JO.tav : 'todos';
+  const evo = JO.modo === 'taverna' && JO.tav === 'evolucao';
+  if (evo && ![...$('#jgDeckCriar').options].some(o=>o.value===JO.deckEvo)) $('#jgDeckCriar').add(new Option(JO.deckEvo, JO.deckEvo));
+  $('#jgDeckCriar').value = evo ? JO.deckEvo : JO.deckC; $('#jgNome').value = $('#joNomeIn').value;
   $('#jgLugares').disabled = false; $('#jgLugares').value = String(JO.lug);
   desenharBotsJogar();
   if (!gig){ $('#jgBots').value = String(JO.bots); desenharBotsJogar(); }
@@ -2447,7 +2573,7 @@ $('#jgCriar').onclick = async ()=>{
   localSet('meuDeck', $('#jgDeckCriar').value);
   const res = await post('/api/mesa/criar', {deck: $('#jgDeckCriar').value, lugares: +$('#jgLugares').value,
     bots: [...document.querySelectorAll('.jgBotDeck')].map(s=>s.value), nivel: +$('#jgNivel').value, nome: $('#jgNome').value,
-    opcoes: {modo: $('#jgModoJogo').value, mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
+    opcoes: {modo: $('#jgModoJogo').value, ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
   $('#jgCriar').disabled = false;
   if (res.erro) erroMesa(res.erro);
 };
@@ -5994,6 +6120,15 @@ const EMBLEMAS_CHEFE = {
     ['Guardas', 'No seu primeiro turno a partir do turno 5, os guardas te seguram: você perde esse turno.'],
     ['Fúria', 'Enquanto o Krenko tiver menos de 20 de vida, os Goblins dele recebem +1/+0.']]},
 };
+// emblemas da Taverna: arte de uma carta que combina e a regra em português ao passar o mouse
+const EMBLEMAS_TAVERNA = {
+  'Taverna: Pressa geral': {nome:'Pressa geral', arte:'Hellrider', regras:[['Ímpeto', 'Todas as suas criaturas têm ímpeto: podem atacar e virar no turno em que entram.']]},
+  'Taverna: Mana em dobro': {nome:'Mana em dobro', arte:'Mana Reflection', regras:[['Dobro', 'Sempre que você vira um terreno para gerar mana, ele gera uma mana a mais do mesmo tipo.']]},
+  'Taverna: A Volta dos que Não Foram': {nome:'A Volta dos que Não Foram', arte:'Living Death', regras:[['Volta', 'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.']]},
+  'Taverna: Teoria da Evolução': {nome:'Teoria da Evolução', arte:'Evolutionary Leap', regras:[['Evolução', 'No começo da sua manutenção, cada criatura sua vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
+  'Taverna: Bolsa de ferramentas': {nome:'Bolsa de ferramentas', arte:'Bag of Holding', regras:[['Bolsa', 'Depois da compra de cada turno seu, escolha 1 de 3 cartas para a mão.'], ['Custo', 'Turnos 1 a 3: custo 1-2. Turnos 4 a 6: 3-4. Turnos 7 a 9: 5-6. Depois: 7 ou mais.']]},
+  'Emblem Momir': {nome:'Momir', arte:'Momir Vig, Simic Visionary', regras:[['Momir', 'X, descarte uma carta: crie uma ficha cópia de uma criatura aleatória de valor de mana X.'], ['Limite', 'Só como feitiço, uma vez por turno. Clique no emblema para usar.']]},
+};
 // emblemas iguais (mesmo nome e mesmo texto) viram um quadro só com ×N
 function emblemasAgrupados(l){
   const m = new Map();
@@ -6066,7 +6201,11 @@ function tabuleiro(p, estilo){
       const chefe = EMBLEMAS_CHEFE[e.nome];
       if (chefe) return `<div class="emblemaTile embChefe" data-cid="${e.id}" style="background-image:url('${chefe.img}')"><span>Emblema do chefe</span><b>${esc(chefe.nome)}</b>
         <div class="embDica"><b>${esc(chefe.nome)}</b>${chefe.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
-      return `<div class="emblemaTile" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
+      const tav = EMBLEMAS_TAVERNA[e.nome];
+      if (tav) return `<div class="emblemaTile embTav" data-cid="${e.id}" style="background-image:url('${joSf(tav.arte)}')"><span>Taverna</span><b>${esc(tav.nome)}</b>
+        <div class="embDica"><b>${esc(tav.nome)}</b>${tav.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
+      const regrasE = (e.regras||[]).map(r=>semHtml(r)).filter(Boolean);
+      return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
   const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} Clique aqui para escolher <b>${esc(p.nome)}</b> como alvo</div>` : '';
   return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}</div></div>`;
 }
@@ -6426,6 +6565,8 @@ function avisoLocal(txt){
   $('#avisos').appendChild(d); setTimeout(()=>d.remove(), 3500);
 }
 
+// emblema com habilidade ativada (ex.: Momir): clicar ativa, como uma carta
+document.addEventListener("click", ev=>{ const t = ev.target.closest && ev.target.closest(".emblemaTile[data-cid]"); if (t){ ev.stopPropagation(); clicarCarta(t.dataset.cid); } }, true);
 function clicarCarta(id){
   if (ignorarClique) return;
   const p = E.prompt;
@@ -6487,6 +6628,7 @@ function desenharMao(){
 function desenharLateral(){
   indexarCartas();
   desenharPilha();
+  setTimeout(animarTaverna, 60);   // depois de a mesa estar no lugar
   const log = $('#log'); const fimLog = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
   desenharOraculoMesa(false);
   log.innerHTML = (E.log||[]).filter(l=>!/has (joined|reconnected)/.test(l.msg) && !RE_RESP.test(semHtml(l.msg).replace(/^[^:]{1,40}:\s*/, ''))).map(l=>{
@@ -6636,6 +6778,7 @@ function textoPassos(){ return [
 let pularAteMeuTurno = false;
 let cancelandoAlvos = 0;   // Cancelar na escolha de alvos: desmarca um por vez (clicar de novo no alvo desmarca) e depois cancela
 function desenharPrompt(){
+  if (!(E.prompt && E.prompt.tipo==='target' && /Bolsa de ferramentas/.test(semHtml(E.prompt.msg||'')))) fecharBolsa();
   const box = $('#prompt'); const p = E.prompt;
   if (cancelandoAlvos){
     if (!p || p.tipo !== 'target') cancelandoAlvos = 0;
@@ -6755,6 +6898,84 @@ document.addEventListener('keydown', ev=>{
   cartaSobMouse.animate([{transform:'rotate(0)'},{transform:'rotate(12deg)'},{transform:'rotate(0)'}], {duration:220});
   clicarCarta(id);
 });
+// Taverna: anima as cartas que evoluíram ou voltaram do cemitério (lê as frases do plugin no histórico)
+let fxVistos = null;
+function animarTaverna(){
+  const linhas = (E && E.log) || [];
+  const chave = l => (l.turno||'') + '|' + l.msg;
+  if (fxVistos === null){ fxVistos = new Set(linhas.map(chave)); return; }   // ao abrir a tela, nada do passado anima
+  const usados = new Set();
+  linhas.forEach(l=>{
+    const k = chave(l); if (fxVistos.has(k)) return; fxVistos.add(k);
+    const t = semHtml(l.msg);
+    let m = t.match(/^(.+?)(?: \[\w+\])? evoluiu para (.+?)\.$/);
+    if (m) return fxNaCarta(m[2], 'evo', usados, 'EVOLUIU');
+    m = t.match(/^(.+?) voltou do cemitério\.$/);
+    if (m) return fxNaCarta(m[1], 'volta', usados, 'VOLTOU');
+  });
+}
+function fxNaCarta(nome, tipo, usados, rotulo){
+  // a carta mais nova com esse nome no campo (a ficha que acabou de entrar)
+  const els = [...document.querySelectorAll('.campo .carta[data-id]')].filter(el=>{ const c = cacheCartas.get(el.dataset.id); return c && c.nome === nome && !usados.has(el.dataset.id); });
+  const el = els[els.length-1]; if (!el) return;
+  usados.add(el.dataset.id);
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  const fx = document.createElement('div'); fx.className = 'fxCarta ' + (tipo === 'evo' ? 'fxEvo' : 'fxVolta');
+  Object.assign(fx.style, {left: r.left+'px', top: r.top+'px', width: r.width+'px', height: r.height+'px'});
+  let h = `<div class="tampa"></div><div class="brilho"></div>`;
+  if (tipo === 'volta') h += `<div class="chao"></div><svg class="caveira" viewBox="0 0 64 64"><path d="M32 6C18 6 9 16 9 29c0 8 4 13 9 16v9h28v-9c5-3 9-8 9-16C55 16 46 6 32 6z" fill="#cfe9d6" opacity=".9"/><circle cx="23" cy="30" r="7" fill="#0b0610"/><circle cx="41" cy="30" r="7" fill="#0b0610"/><path d="M29 41l3-6 3 6z" fill="#0b0610"/><path d="M24 54v-6M30 54v-6M36 54v-6M42 54v-6" stroke="#0b0610" stroke-width="2"/><circle cx="23" cy="30" r="2.5" fill="#7dff9a"/><circle cx="41" cy="30" r="2.5" fill="#7dff9a"/></svg>`;
+  const n = tipo === 'evo' ? 14 : 16;
+  for (let i = 0; i < n; i++){
+    const tam = r.width * (.35 + Math.random()*.45);
+    const verde = tipo === 'volta' && i % 4 === 0;
+    h += `<i class="${verde?'verde':''}" style="width:${tam}px;height:${tam}px;left:${Math.random()*r.width - tam/2}px;top:${(tipo==='volta' ? r.height*.55 : r.height*.15) + Math.random()*r.height*.4 - tam/2}px;--dx:${(Math.random()-.5)*r.width*1.4}px;--dy:${tipo==='volta' ? -(40 + Math.random()*r.height) : (Math.random()-.5)*r.height}px;animation-delay:${Math.random()*.35}s"></i>`;
+  }
+  h += `<span class="rot">${rotulo}</span>`;
+  fx.innerHTML = h;
+  document.body.appendChild(fx);
+  setTimeout(()=>fx.remove(), 3200);
+}
+// Bolsa de ferramentas: o saco abre e 3 cartas sobem brilhando
+const SACO_SVG = `<svg viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg"><defs>
+  <radialGradient id="sCouro" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#a8692e"/><stop offset=".55" stop-color="#6e3d17"/><stop offset="1" stop-color="#3a1d09"/></radialGradient>
+  <linearGradient id="sBoca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b03"/><stop offset="1" stop-color="#3c2008"/></linearGradient>
+  <linearGradient id="sOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d9a53c"/><stop offset="1" stop-color="#8a5a14"/></linearGradient>
+  <radialGradient id="sLuz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffb84a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="150" cy="40" rx="118" ry="30" fill="url(#sLuz)"/>
+  <path d="M40 52 C 20 120, 18 190, 70 215 C 110 232, 190 232, 230 215 C 282 190, 280 120, 260 52 Z" fill="url(#sCouro)" stroke="#2a1405" stroke-width="3"/>
+  <path d="M70 80 C 60 130, 64 180, 96 205" fill="none" stroke="#c88a4a" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 120 Q150 140 240 120" fill="none" stroke="#2a1405" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 6"/>
+  <ellipse cx="150" cy="52" rx="112" ry="22" fill="url(#sBoca)" stroke="#2a1405" stroke-width="3"/>
+  <ellipse cx="150" cy="50" rx="96" ry="14" fill="#ffcf6a" opacity=".35"/>
+  <path d="M38 56 Q 150 82 262 56" fill="none" stroke="url(#sOuro)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M110 74 q-30 30 -18 64 M190 74 q30 30 18 64" fill="none" stroke="#e8c070" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="92" cy="140" r="7" fill="url(#sOuro)"/><circle cx="208" cy="140" r="7" fill="url(#sOuro)"/>
+  <g transform="translate(150 150)"><circle r="26" fill="url(#sOuro)" stroke="#5a3a0a" stroke-width="2"/>
+    <path d="M-11 -8 l8 -8 4 4 -8 8 z M-3 0 l14 14 M6 -14 l8 8 -16 16 -8 -8 z" fill="none" stroke="#5a3a0a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>`;
+function abrirBolsa(p){
+  fecharBolsa();
+  indexarCartasExtra(p.cartas);
+  const turno = (semHtml(p.msg).match(/turno (\d+)/)||[])[1];
+  const j = document.createElement('div'); j.id = 'bolsaJan';
+  j.innerHTML = `<div class="titulo">Bolsa de ferramentas</div><div class="sub">${turno ? 'Seu turno ' + turno + ' · ' : ''}escolha uma carta para a mão</div>
+    <div class="palco"><div class="brilhoSaco"></div><div class="saco">${SACO_SVG}</div>
+      <div class="cartas">${p.cartas.slice(0,3).map(c=>`<div class="op" data-id="${c.id}">${cartaHtml(c)}<div class="vidro"></div><div class="nome">${esc(c.nome||'')}</div></div>`).join('')}</div></div>
+    <div class="botoes"><button id="bolsaMesa">Ver a mesa</button><button id="bolsaNada">Não pegar nada</button></div>`;
+  document.body.appendChild(j);
+  const palco = j.querySelector('.palco');
+  for (let i = 0; i < 18; i++){ const f = document.createElement('i'); f.className = 'faisca';
+    f.style.left = (35 + Math.random()*30) + '%'; f.style.bottom = (150 + Math.random()*30) + 'px';
+    f.style.setProperty('--dx', (Math.random()*240 - 120) + 'px'); f.style.animationDuration = (1.8 + Math.random()*2.2) + 's'; f.style.animationDelay = (Math.random()*2.5) + 's';
+    palco.appendChild(f); }
+  j.querySelectorAll('.op').forEach(el=>{
+    el.onmouseenter = ()=>mostrarPreview(el.dataset.id);
+    el.onclick = ()=>{ el.animate([{transform:'scale(1.06)'},{transform:'scale(1.25) translateY(-40px)',opacity:0}],{duration:320,fill:'forwards'}); setTimeout(()=>{ fecharBolsa(); responder('uuid', el.dataset.id); }, 300); };
+  });
+  $('#bolsaMesa').onclick = fecharBolsa;
+  $('#bolsaNada').onclick = ()=>{ fecharBolsa(); responder('bool', false); };
+}
+function fecharBolsa(){ const j = $('#bolsaJan'); if (j) j.remove(); }
 function abrirModal(html){ const m=$('#modal'); m.querySelector('.caixa').classList.remove('caixaEditor'); m.querySelector('.caixa').innerHTML=html; m.classList.remove('oculto'); return m.querySelector('.caixa'); }
 $('#modal').onclick = ev=>{ if(ev.target.id==='modal' && !document.querySelector('#modal .detalheDeck, #modal .oDeck')) fecharModal(); };
 
@@ -6905,6 +7126,8 @@ function abrirModalSePreciso(){
   const msg = esc(tr(semHtml(p.msg)));
   if (p.tipo==='target' && p.cartas && p.cartas.length && ehOrdemGatilhos(p)){
     abrirOrdemGatilhos(p);
+  } else if (p.tipo==='target' && p.cartas && p.cartas.length && /Bolsa de ferramentas/.test(semHtml(p.msg))){
+    abrirBolsa(p);
   } else if (p.tipo==='target' && p.cartas && p.cartas.length){
     const alvos = new Set(p.alvos||[]);
     const ac = acaoDoPedido(semHtml(p.msg), p.obrigatorio);

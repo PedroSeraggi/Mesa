@@ -577,6 +577,12 @@ public class Ponte implements MageClient {
             if (!pc.startsWith(CACHE.resolve("chefe")) || !arquivo.endsWith(".dck")) throw new IllegalArgumentException("deck inválido");
             return pc;
         }
+        if (arquivo.startsWith("@evolucao/")) {   // decks prontos da Teoria da Evolução (vêm com a Mesa)
+            Path base = WEB.resolve("evolucao");
+            Path pe = base.resolve(arquivo.substring(10)).normalize();
+            if (!pe.startsWith(base) || !arquivo.endsWith(".dck")) throw new IllegalArgumentException("deck inválido");
+            return pe;
+        }
         Path p = DECKS.resolve(arquivo).normalize();
         if (!p.startsWith(DECKS) || !(arquivo.endsWith(".dck") || arquivo.endsWith(".txt"))) throw new IllegalArgumentException("deck inválido");
         return p;
@@ -2651,6 +2657,7 @@ public class Ponte implements MageClient {
                     break;
                 }
                 case "entrar":
+                    coresEntrar = b.has("cores") && !b.get("cores").isJsonNull() ? b.get("cores").getAsString() : null;
                     entrarMesa(UUID.fromString(b.get("mesa").getAsString()), b.get("deck").getAsString());
                     break;
                 case "times": {   // dono arruma os times na sala de espera (2v2 online)
@@ -2757,11 +2764,14 @@ public class Ponte implements MageClient {
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots) { return opcoesCommander(nomeMesa, humanos, bots, false); }
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots, boolean dupla) {
         GameTypeView tipo = null;
-        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
+        String tav = dupla ? "" : tavernaCriando;
+        boolean momir = "momir".equals(tav);
+        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
         for (GameTypeView g : session.getGameTypes()) if (g.getName().equals(nomeTipo)) tipo = g;
         if (tipo == null && dupla) throw new IllegalStateException(salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
+        if (tipo == null && !tav.isEmpty()) throw new IllegalStateException("O servidor do grupo ainda não tem os modos da Taverna instalados.");
         if (tipo == null) throw new IllegalStateException("Tipo de jogo Commander não encontrado no servidor");
-        String deckType = Arrays.asList(session.getDeckTypes()).contains("Variant Magic - Commander") ? "Variant Magic - Commander" : "Variant Magic - Freeform Commander";
+        String deckType = momir ? "Variant Magic - Momir Basic" : Arrays.asList(session.getDeckTypes()).contains("Variant Magic - Commander") ? "Variant Magic - Commander" : "Variant Magic - Freeform Commander";
         MatchOptions op = new MatchOptions(nomeMesa, tipo.getName(), true);
         if (dupla && bots == 0) {   // 2v2 online: 4 pessoas; os times vêm do servidor de amigos ao começar
             for (int i = 0; i < 4; i++) op.getPlayerTypes().add(PlayerType.HUMAN);
@@ -2778,7 +2788,7 @@ public class Ponte implements MageClient {
         op.setWinsNeeded(1);
         JsonObject o = opcoesSala == null ? new JsonObject() : opcoesSala;
         op.setFreeMulligans(Math.max(0, Math.min(2, opc(o, "mulligans", 0))));
-        int vida = dupla ? 60 : opc(o, "vida", 40);   // 2v2: cada um começa com 60
+        int vida = dupla ? 60 : momir ? 24 : opc(o, "vida", 40);   // 2v2: cada um começa com 60
         if (vida != 40 && vida > 0) { op.setCustomStartLifeEnabled(true); op.setCustomStartLife(vida); }
         int min = opc(o, "tempo", 0);
         MatchTimeLimit lim = MatchTimeLimit.NONE;
@@ -2820,8 +2830,24 @@ public class Ponte implements MageClient {
         DeckCardLists meu = carregarDeck(meuDeck);
         String nome = nomeMesa.trim().isEmpty() ? "Mesa de " + perfil().get("nome").getAsString() : nomeMesa.trim();
         if (dupla) nome = PREFIXO_2V2 + (gigante ? "Gigante · " : "") + nome;
+        String tav = !dupla && modoSala.startsWith("taverna:") ? modoSala.substring(8) : "";
+        if (!NOMES_TAVERNA.containsKey(tav)) tav = "";
+        if (!tav.isEmpty()) nome = PREFIXO_TAVERNA + NOMES_TAVERNA.get(tav) + " · " + nome;
+        if ("evolucao".equals(tav)) {
+            List<String> ev = decksEvolucao();
+            if (!meuDeck.startsWith("@evolucao/")) meuDeck = ev.get(0);
+            ev.remove(meuDeck);
+            meu = carregarDeck(meuDeck);
+            List<String> nb = new ArrayList<>();
+            for (int i = 0; i < decksBots.size(); i++) nb.add(ev.get(i % ev.size()));
+            decksBots = nb;
+        }
+        if ("bolsa".equals(tav)) meu.setName("bolsa:" + coresBolsa(meu, opcoesSala != null && opcoesSala.has("cores") ? opcoesSala.get("cores").getAsString() : null));
+        if ("momir".equals(tav)) { meu = deckMomir(); List<String> nb = new ArrayList<>(); for (String b : decksBots) nb.add(b); decksBots = nb; }
+        tavernaCriando = tav;
         modo2v2 = dupla; gigante2v2 = gigante; vitoriaTime = false; timesJogo = null;
-        TableView t = session.createTable(roomId, opcoesCommander(nome, humanos, bots, dupla));
+        TableView t;
+        try { t = session.createTable(roomId, opcoesCommander(nome, humanos, bots, dupla)); } finally { tavernaCriando = ""; }
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
         tableId = t.getTableId();
         donoDaMesa = true;
@@ -2830,7 +2856,7 @@ public class Ponte implements MageClient {
         botPendente2v2 = dupla && bots == 2 ? decksBots.get(1) : null; nivelBot2v2 = skill;
         for (int i = 0; i < (dupla && bots == 2 ? 1 : bots); i++) {
             long antesBot = System.currentTimeMillis();
-            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), PlayerType.COMPUTER_MAD, skill, carregarDeck(decksBots.get(i)), "")) {
+            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), PlayerType.COMPUTER_MAD, skill, "momir".equals(tav) ? deckMomir() : carregarDeck(decksBots.get(i)), "")) {
                 throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(decksBots.get(i)) + motivoRecusa(antesBot));
             }
         }
@@ -2852,6 +2878,9 @@ public class Ponte implements MageClient {
         DeckCardLists meu = carregarDeck(meuDeck);
         tableId = mesa;
         donoDaMesa = false;
+        try { String nmM = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Momir")) meu = deckMomir();
+            if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Bolsa")) meu.setName("bolsa:" + coresBolsa(meu, coresEntrar));
+            if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Teoria") && !meuDeck.startsWith("@evolucao/")) { meuDeck = decksEvolucao().get(0); meu = carregarDeck(meuDeck); } } catch (Exception ignored) { }
         try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
         vitoriaTime = false; timesJogo = null;
         long antesJoin = System.currentTimeMillis();
@@ -2993,6 +3022,7 @@ public class Ponte implements MageClient {
     }
 
     static String nomeDeck(String arquivo) {
+        if (arquivo.startsWith("@evolucao/evo-")) { String t = arquivo.substring(14).replace(".dck", ""); return t.isEmpty() ? "Evolução" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
         String n = arquivo.replace(".dck", "");
         int a = n.indexOf('('), b = n.indexOf(')');
         if (a >= 0 && b > a) return n.substring(a + 1, b);
@@ -3618,6 +3648,44 @@ public class Ponte implements MageClient {
 
     // ---------------- 2 contra 2 (beta): jogadores x bots ----------------
     static final String PREFIXO_2V2 = "2v2 · ";
+    static final String PREFIXO_TAVERNA = "Taverna · ";
+    static final Map<String, String> NOMES_TAVERNA = new LinkedHashMap<>();
+    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); }
+    volatile String coresEntrar = null;
+    /** Bolsa de ferramentas: as cores vão no nome do deck ("bolsa:WU"); sem escolha, a identidade de cor do comandante. */
+    static String coresBolsa(DeckCardLists d, String escolhidas) {
+        if (escolhidas != null) return escolhidas.toUpperCase().replaceAll("[^WUBRG]", "");
+        StringBuilder r = new StringBuilder();
+        try {
+            for (mage.cards.decks.DeckCardInfo ci : d.getSideboard()) {
+                List<mage.cards.repository.CardInfo> l = mage.cards.repository.CardRepository.instance.findCards(new mage.cards.repository.CardCriteria().name(ci.getCardName()));
+                if (l.isEmpty()) continue;
+                mage.cards.Card c = l.get(0).createCard();
+                if (c == null) continue;
+                mage.filter.FilterMana f = mage.util.ManaUtil.getColorIdentity(c);
+                if (f.isWhite() && r.indexOf("W") < 0) r.append('W'); if (f.isBlue() && r.indexOf("U") < 0) r.append('U'); if (f.isBlack() && r.indexOf("B") < 0) r.append('B');
+                if (f.isRed() && r.indexOf("R") < 0) r.append('R'); if (f.isGreen() && r.indexOf("G") < 0) r.append('G');
+            }
+        } catch (Exception e) { }
+        return r.toString();
+    }
+    /** Decks prontos da Teoria da Evolução, embaralhados (o primeiro que não estiver em uso vai para quem não escolheu). */
+    List<String> decksEvolucao() {
+        List<String> l = new ArrayList<>();
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(WEB.resolve("evolucao"), "*.dck")) { for (Path x : ds) l.add("@evolucao/" + x.getFileName()); } catch (IOException e) { }
+        if (l.isEmpty()) throw new IllegalStateException("Os decks da Teoria da Evolução não estão instalados.");
+        Collections.shuffle(l);
+        return l;
+    }
+    volatile String tavernaCriando = "";
+    /** Momir Basic: 60 terrenos básicos (12 de cada); o avatar do Momir vem do próprio modo. */
+    DeckCardLists deckMomir() {
+        try {
+            Path tmp = CACHE.resolve("deck_momir.txt");
+            Files.write(tmp, String.join(System.lineSeparator(), "12 Plains", "12 Island", "12 Swamp", "12 Mountain", "12 Forest").getBytes(StandardCharsets.UTF_8));
+            return DeckImporter.importDeckFromFile(tmp.toString(), new StringBuilder(), false);
+        } catch (IOException e) { throw new IllegalStateException("Não consegui montar o deck do Momir: " + e.getMessage()); }
+    }
     volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false, gigante2v2 = false;
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde
