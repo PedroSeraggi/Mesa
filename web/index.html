@@ -6,6 +6,8 @@
 <title>Mesa</title>
 <link rel="icon" type="image/png" href="icone.png">
 <script src="efeitos.js"></script>
+<link rel="stylesheet" href="foil.css">
+<script src="foil.js"></script>
 <script src="sons.js"></script>
 <script src="mundo.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -945,7 +947,10 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .colFiltros button.sel{border-color:var(--ouro);color:var(--ouro)}
 .colGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:4px}
 .colCarta{position:relative;aspect-ratio:63/88;border-radius:6px;background:#000 center/cover;box-shadow:0 4px 10px #000a;cursor:zoom-in}
-.colCarta b{position:absolute;right:4px;bottom:4px;background:#120d09ee;color:#ffe08a;border:1px solid #c9a24a88;border-radius:999px;font-size:11px;padding:0 6px}
+.edFoil.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff)!important;color:#1a0c06!important}
+.colCarta .usar{position:absolute;left:4px;bottom:4px;z-index:4;font:700 9px/1 var(--ff-titulo);letter-spacing:.08em;padding:4px 6px;border-radius:6px;border:1px solid #c9a24a88;background:#120d09ee;color:#e8d8b0;cursor:pointer}
+.colCarta .usar.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);color:#1a0c06;border-color:transparent}
+.colCarta b{z-index:4;position:absolute;right:4px;bottom:4px;background:#120d09ee;color:#ffe08a;border:1px solid #c9a24a88;border-radius:999px;font-size:11px;padding:0 6px}
 /* Ouro no fim da partida */
 .ouroFim{margin-top:10px;border-top:1px solid var(--borda);padding-top:10px}
 .ouroFim .xpTopo b{color:#ffe08a}
@@ -2002,6 +2007,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
       <label class="radioLinha"><input type="checkbox" id="cfgSemEfeitosMenu"> Remover efeitos especiais do menu</label>
       <label class="radioLinha"><input type="checkbox" id="cfgReduzir"> Reduzir todas as animações (para PCs mais lentos)</label>
       <label class="radioLinha"><input type="checkbox" id="cfgGradeAuto"> Grade automática no campo (desligada: você arruma as suas cartas onde quiser e precisa arrastar da mão até a mesa para jogar)</label>
+      <label class="radioLinha"><input type="checkbox" id="cfgFoil"> Mostrar o brilho das cartas foil na mesa</label>
       <label class="radioLinha"><input type="checkbox" id="cfgConfirmarPassar"> Perguntar "tem certeza?" ao passar a minha fase principal</label>
       <label class="radioLinha"><input type="checkbox" id="cfgEntradaCmd"> Animações épicas (comandante entrando, eliminação, golpe grande, varredura e vitória)</label>
     </div>
@@ -3045,6 +3051,7 @@ $('#btnColar').onclick = ()=>{
 let ed = null;   // {arquivo, nome, cartas:[{qtd,nome,set,num,comandante}]}
 const BASICOS = /^(Plains|Island|Swamp|Mountain|Forest|Wastes|Snow-Covered (Plains|Island|Swamp|Mountain|Forest))$/;
 function abrirEditor(arquivo, nome, cartas, opc={}){
+  carregarFoils().then(()=>{ if (ed && $('#edLista')) desenharEditor(); });
   ed = {arquivo: arquivo || null, nome: nome || '', cartas: (cartas||[]).map(c=>({qtd:c.qtd, nome:c.nome, set:c.set||'', num:c.num||'', comandante:!!c.comandante, side:!!c.side}))};
   // base = como o deck está salvo hoje (para marcar o que é "nova" e registrar o histórico ao salvar)
   ed.base = arquivo ? contarCartas((opc.base || cartas).filter(c=>!c.side)) : null;   // o sideboard não entra no histórico
@@ -3107,7 +3114,7 @@ function desenharEditor(){
       ${multi ? `<span class="qtdBox"><button class="peq edMenos" data-i="${i}">−</button><span class="q">${c.qtd}</span><button class="peq edMais" data-i="${i}">+</button></span>` : ''}
       <span class="nm">${esc(c.nome)}${ehNova(c)?`<span class="tagNova" title="${esc(ed.motivos[c.nome] || 'Entrou agora (ainda não salvo)')}">nova</span>`:''}</span>
       ${mcHtml(c)}
-      <span class="edAcoes"><button class="peq edArte ${ed.arteAtiva===c.nome?'on':''}" data-i="${i}" title="Escolher a arte desta carta">Arte</button><button class="peq edSide ${c.side?'on':''}" data-i="${i}" title="${c.side?'Voltar para o deck':'Mover para o sideboard (fica guardado, não entra na partida)'}">SB</button>${c.side?'':`<button class="peq edCmd ${c.comandante?'on':''}" data-i="${i}" title="Comandante">★</button>`}<button class="peq edTirar" data-i="${i}" title="Remover">✕</button></span></div>`;
+      <span class="edAcoes"><button class="peq edArte ${ed.arteAtiva===c.nome?'on':''}" data-i="${i}" title="Escolher a arte desta carta">Arte</button>${botaoFoilEd(c, i)}<button class="peq edSide ${c.side?'on':''}" data-i="${i}" title="${c.side?'Voltar para o deck':'Mover para o sideboard (fica guardado, não entra na partida)'}">SB</button>${c.side?'':`<button class="peq edCmd ${c.comandante?'on':''}" data-i="${i}" title="Comandante">★</button>`}<button class="peq edTirar" data-i="${i}" title="Remover">✕</button></span></div>`;
   };
   ed.cartas.forEach((c,i)=>cacheCartas.set('ed'+i, {id:'ed'+i, nome:c.nome, set:c.set, num:c.num, regras:[], tipo:(tiposCartas[c.nome]||{}).t||''}));
   const ordem = ['Comandante','Criaturas','Planeswalkers','Batalhas','Instantâneas','Feitiços','Artefatos','Encantamentos','Outras','Terrenos','Sideboard'];
@@ -3125,6 +3132,7 @@ function desenharEditor(){
   L.querySelectorAll('.edMenos').forEach(b=>b.onclick=()=>{ const c = ed.cartas[+b.dataset.i]; c.qtd--; if (c.qtd<=0) ed.cartas.splice(+b.dataset.i,1); desenharEditor(); });
   L.querySelectorAll('.edTirar').forEach(b=>b.onclick=()=>{ ed.cartas.splice(+b.dataset.i,1); desenharEditor(); });
   L.querySelectorAll('.edArte').forEach(b=>b.onclick=()=>escolherArte(+b.dataset.i));
+  L.querySelectorAll('.edFoil').forEach(b=>b.onclick=async ()=>{ await trocarFoilCarta(ed.cartas[+b.dataset.i]); desenharEditor(); });
   L.querySelectorAll('.edCmd').forEach(b=>b.onclick=()=>{ const c = ed.cartas[+b.dataset.i]; c.comandante = !c.comandante; if (c.comandante) c.qtd = 1; desenharEditor(); });
   L.querySelectorAll('.edSide').forEach(b=>b.onclick=()=>{ const c = ed.cartas[+b.dataset.i]; c.side = !c.side; if (c.side) c.comandante = false; desenharEditor(); });
   L.querySelectorAll('[data-cid]').forEach(el=>{ el.onmouseenter = ev=>{ mostrarPreview(el.dataset.cid); posicionarHover(ev); }; el.onmouseleave = esconderHover; });
@@ -3354,6 +3362,8 @@ function desenharConfig(){
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); };
   $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
   $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
+  $('#cfgFoil').checked = !cfgApp.semFoil;
+  $('#cfgFoil').onchange = e=>{ cfgApp.semFoil = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); };
   $('#cfgConfirmarPassar').checked = !!cfgApp.confirmarPassar;
   $('#cfgConfirmarPassar').onchange = e=>{ cfgApp.confirmarPassar = e.target.checked; salvarCfgApp(); };
   $('#cfgEntradaCmd').checked = cfgApp.entradaCmd !== false;
@@ -5039,6 +5049,7 @@ async function abrirEditorDeck(){
       fr.contentWindow.postMessage(r.erro ? {erro: r.erro} : {salvo: true}, '*');
     }
     if (a === 'desejo'){ const r = await post('/api/bazar', {acao:'desejo', nome: e.data.nome}); fr.contentWindow.postMessage(r.erro ? {erro: r.erro} : {desejos: r.desejos}, '*'); }
+    if (a === 'foil'){ const r = await post('/api/loja', {acao:'foil', nome: e.data.nome, tipo: e.data.tipo}); if (!r.erro) foilAtivoMeu = r.foilAtivo || {}; fr.contentWindow.postMessage(r.erro ? {erro: r.erro} : {foilAtivo: r.foilAtivo || {}}, '*'); }
     if (a === 'trocarCmd'){
       const r = await post('/api/campanha', {acao:'trocarComandante', nome: e.data.cmd.nome, set: e.data.cmd.set, num: e.data.cmd.num, deck: e.data.deck});
       if (r.erro){ fr.contentWindow.postMessage({erro: r.erro}, '*'); return; }
@@ -5151,7 +5162,7 @@ function animarBooster(cartas){
     cartas.forEach(c=>{ if (c.nova) nv.add(c.nome + '|' + c.set + '|' + c.num); });
     localStorage.setItem('mesaCartasNovas', JSON.stringify([...nv]));
   } catch(e){}
-  const dados = {mundo: 'Mundo 1', nomeMundo: 'Terras de Origem', arte: new URL('campanha/artes/krenko.jpg', location.href).href, foco: '42%', cartas: cartas.map(c=>({nome: c.nome, faixa: c.faixa, nova: !!c.nova, img: new URL(imgCarta(c), location.href).href}))};
+  const dados = {mundo: 'Mundo 1', nomeMundo: 'Terras de Origem', arte: new URL('campanha/artes/krenko.jpg', location.href).href, foco: '42%', cartas: cartas.map(c=>({nome: c.nome, faixa: c.faixa, nova: !!c.nova, foil: c.foil || '', img: new URL(imgCarta(c), location.href).href}))};
   const ouvir = e=>{
     if (!e.data || !e.data.booster) return;
     if (e.data.booster === 'pronta') fr.contentWindow.postMessage(dados, '*');
@@ -5165,21 +5176,107 @@ async function verColecao(){
   const cx = abrirModal('<div class="dicaMenu">Carregando a coleção...</div>');
   const r = await post('/api/loja', {acao:'colecao'});
   if (r.erro){ cx.innerHTML = `<div class="amErro">${esc(r.erro)}</div>`; return; }
-  const col = r.colecao || []; let filtro = '';
-  const nomesF = {'':'Todas', comum:'Comuns', incomum:'Incomuns', rara:'Raras', mitica:'Míticas'};
+  let ativo = r.foilAtivo || {};
+  minhasFoils = r.minhasFoils || {}; foilAtivoMeu = ativo; cmdGravadaMeu = !!r.cmdGravada;
+  // cada versão foil aparece como uma carta separada, logo depois da normal
+  const col = [];
+  for (const c of (r.colecao || [])){
+    const f = c.foils || {}, nf = Object.values(f).reduce((a,b)=>a+b, 0);
+    if (c.qtd - nf > 0) col.push({...c, qtd: c.qtd - nf, foil: ''});
+    for (const t of ['galaxia','gravada','foil']) if (f[t]) col.push({...c, qtd: f[t], foil: t});
+  }
+  let filtro = '';
+  const nomesF = {'':'Todas', comum:'Comuns', incomum:'Incomuns', rara:'Raras', mitica:'Míticas', foil:'Só foils'};
   const ordem = {mitica:0, rara:1, incomum:3, comum:4};
+  const passa = c => !filtro || (filtro === 'foil' ? !!c.foil : c.faixa === filtro);
   const desenhar = ()=>{
-    const lista = col.filter(c=>!filtro || c.faixa===filtro).sort((a,b)=>ordem[a.faixa]-ordem[b.faixa] || a.nome.localeCompare(b.nome));
-    cx.innerHTML = `<div class="lojaCx"><div class="lojaCab"><h3 class="subt" style="margin:0">Sua coleção <small style="font-family:inherit;text-transform:none;letter-spacing:0;color:var(--txt3)">${r.cartasNaColecao} cartas · ${r.cartasDiferentes} diferentes</small></h3>
+    const lista = col.filter(passa).sort((a,b)=>ordem[a.faixa]-ordem[b.faixa] || a.nome.localeCompare(b.nome) || (b.foil?1:0)-(a.foil?1:0));
+    cx.innerHTML = `<div class="lojaCx"><div class="lojaCab"><h3 class="subt" style="margin:0">Sua coleção <small style="font-family:inherit;text-transform:none;letter-spacing:0;color:var(--txt3)">${r.cartasNaColecao} cartas · ${r.cartasDiferentes} diferentes · ${col.filter(c=>c.foil).reduce((a,c)=>a+c.qtd,0)} foils</small></h3>
       <div style="display:flex;gap:8px"><button class="peq" id="colVoltar">Voltar à loja</button><button class="peq" id="colFechar">✕</button></div></div>
-      <div class="colFiltros">${Object.entries(nomesF).map(([k,n])=>`<button class="peq ${filtro===k?'sel':''}" data-f="${k}">${n} (${k ? col.filter(c=>c.faixa===k).length : col.length})</button>`).join('')}</div>
-      ${lista.length ? `<div class="colGrade">${lista.map(c=>`<div class="colCarta" style="background-image:url('${imgCarta(c)}')" data-img="${esc(imgCarta(c))}" title="${esc(c.nome)}">${c.qtd>1?`<b>${c.qtd}×</b>`:''}</div>`).join('')}</div>` : '<div class="dicaMenu">Nada aqui ainda. Abra um booster!</div>'}</div>`;
+      <div class="colFiltros">${Object.entries(nomesF).map(([k,n])=>`<button class="peq ${filtro===k?'sel':''}" data-f="${k}">${n} (${k ? col.filter(c=>k==='foil' ? c.foil : c.faixa===k).length : col.length})</button>`).join('')}</div>
+      ${filtro === 'foil' || col.some(c=>c.foil) ? '<div class="dicaMenu" style="margin:6px 0">"Usar" deixa a carta foil em todos os seus decks, e todos na mesa veem o brilho.</div>' : ''}
+      ${lista.length ? `<div class="colGrade">${lista.map(c=>`<div class="colCarta" style="background-image:url('${imgCarta(c)}')" data-img="${esc(imgCarta(c))}" title="${esc(c.nome)}${c.foil?' ('+FOIL_NOMES[c.foil]+')':''}">${c.foil ? foilCapaHtml(c.foil, true) + `<button class="usar ${ativo[c.nome]===c.foil?'on':''}" data-n="${esc(c.nome)}" data-t="${c.foil}">${ativo[c.nome]===c.foil?'EM USO':'USAR'}</button>` : ''}${c.qtd>1?`<b>${c.qtd}×</b>`:''}</div>`).join('')}</div>` : `<div class="dicaMenu">${filtro==='foil' ? 'Nenhuma foil ainda. Cerca de 1 a cada 3 boosters traz uma.' : 'Nada aqui ainda. Abra um booster!'}</div>`}</div>`;
     cx.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ filtro = b.dataset.f; desenhar(); });
     cx.querySelectorAll('.colCarta').forEach(el=>{ el.onmouseenter = ev=>{ const h = $('#hover'); h.innerHTML = `<img src="${el.dataset.img}" style="width:250px;border-radius:12px">`; h.classList.remove('oculto'); posicionarHover(ev); }; el.onmouseleave = esconderHover; });
+    cx.querySelectorAll('.usar').forEach(b=>b.onclick = async ev=>{
+      ev.stopPropagation();
+      const tipo = ativo[b.dataset.n] === b.dataset.t ? '' : b.dataset.t;
+      const x = await post('/api/loja', {acao:'foil', nome: b.dataset.n, tipo});
+      if (x.erro){ avisoLocal(x.erro); return; }
+      ativo = x.foilAtivo || {}; foilAtivoMeu = ativo; Sons.tocar('carta'); desenhar();
+    });
     $('#colVoltar').onclick = ()=>{ esconderHover(); abrirLoja(); };
     $('#colFechar').onclick = ()=>{ esconderHover(); fecharModal(true); };
   };
   desenhar();
+}
+// ---------------- Foil: as minhas (coleção) e as de quem está na partida ----------------
+// no editor: um botão por carta que alterna entre normal e as versões foil que a pessoa tem; o comandante pode ser gravado de graça
+function opcoesFoil(c){
+  const l = ['', ...(minhasFoils[c.nome] || [])];
+  if (c.comandante && !l.includes('gravada')) l.push('gravada*');
+  return l;
+}
+function foilAtualEd(c){ return c.comandante && cmdGravadaMeu ? (minhasFoils[c.nome]||[]).includes('gravada') ? 'gravada' : 'gravada*' : foilAtivoMeu[c.nome] || ''; }
+function botaoFoilEd(c, i){
+  if (c.side) return '';
+  const op = opcoesFoil(c); if (op.length < 2) return '';
+  const t = foilAtualEd(c), nome = t ? FOIL_NOMES[t.replace('*','')] : '';
+  const dica = c.comandante ? 'Foil do comandante (a gravada é de graça para todo comandante)' : 'Usar a versão foil desta carta (vale em todos os seus decks e todos na mesa veem)';
+  return `<button class="peq edFoil ${t?'on':''}" data-i="${i}" title="${dica}">${t ? nome : 'Foil'}</button>`;
+}
+async function trocarFoilCarta(c){
+  const op = opcoesFoil(c), prox = op[(op.indexOf(foilAtualEd(c)) + 1) % op.length];
+  if (c.comandante){
+    const quer = prox === 'gravada*';
+    if (quer !== cmdGravadaMeu){ const x = await post('/api/loja', {acao:'cmdGravada', valor: quer}); if (x.erro){ avisoLocal(x.erro); return; } cmdGravadaMeu = !!x.cmdGravada; }
+    if (prox === 'gravada*') return;
+  }
+  await escolherFoil(c.nome, prox.replace('*',''));
+  Sons.tocar('carta');
+}
+let minhasFoils = {}, foilAtivoMeu = {}, cmdGravadaMeu = false;
+async function carregarFoils(){
+  try { const r = await post('/api/loja', {acao:'saldo'}); if (!r.erro){ minhasFoils = r.minhasFoils || {}; foilAtivoMeu = r.foilAtivo || {}; cmdGravadaMeu = !!r.cmdGravada; } } catch(e){}
+}
+async function escolherFoil(nome, tipo){
+  const x = await post('/api/loja', {acao:'foil', nome, tipo});
+  if (x.erro){ avisoLocal(x.erro); return false; }
+  foilAtivoMeu = x.foilAtivo || {}; return true;
+}
+const foilsPartida = {};   // nome do jogador -> {foils:{carta:tipo}, cmdGravada, cmds:Set}
+let foilsJogo = null, foilsRodando = false, foilsUlt = 0;
+async function sincronizarFoils(){
+  if (foilsRodando || !E || !E.jogo || E.fase !== 'jogo') return;
+  const jogo = (E.jogo.jogadores||[]).map(p=>p.id).join(',');
+  if (jogo === foilsJogo && Date.now() - foilsUlt < 15000) return;
+  foilsRodando = true;
+  try {
+    const r = await post('/api/foils', {});
+    if (!r.erro){
+      if (jogo !== foilsJogo) for (const k of Object.keys(foilsPartida)) delete foilsPartida[k];
+      foilsJogo = jogo; foilsUlt = Date.now();
+      let mudou = false;
+      for (const j of (r.jogadores||[])){
+        const antes = JSON.stringify(foilsPartida[j.jogador] ? [foilsPartida[j.jogador].foils, foilsPartida[j.jogador].cmdGravada] : null);
+        const cmds = (foilsPartida[j.jogador] && foilsPartida[j.jogador].cmds) || new Set();
+        foilsPartida[j.jogador] = {foils: j.foils || {}, cmdGravada: !!j.cmdGravada, cmds};
+        if (antes !== JSON.stringify([j.foils || {}, !!j.cmdGravada])) mudou = true;
+      }
+      if (mudou) desenharMesa();
+    }
+  } catch(e){}
+  foilsRodando = false;
+}
+setInterval(sincronizarFoils, 3000);
+// qual foil a carta c (do jogador p) mostra na mesa
+function foilDaCarta(p, c){
+  if (!c || !c.nome || c.ficha || (c.viradaPraBaixo && !c.nome)) return '';
+  if (cfgApp && cfgApp.semFoil) return '';
+  const fp = p && foilsPartida[p.nome]; if (!fp) return '';
+  (p.comando||[]).forEach(x=>x.nome && fp.cmds.add(x.nome));
+  if (fp.cmdGravada && fp.cmds.has(c.nome)) return 'gravada';
+  return fp.foils[c.nome] || '';
 }
 function desenharMissoes(){
   desenharBtnOuro();
@@ -5945,8 +6042,19 @@ function telaEntradaCmd(p, c, rapida){
   depois(tIn*1000 + flutua + queda + 700, ()=>el.classList.add('sai'));
   depois(tIn*1000 + flutua + queda + 1250, ()=>{ el.className = ''; el.innerHTML = ''; $('#mesa').classList.remove('tremeCmd'); });
 }
+let foilPorId = {};
+function marcarFoils(){
+  foilPorId = {};
+  if (!E || !E.jogo) return;
+  for (const p of E.jogo.jogadores){
+    const l = [...(p.campo||[]), ...(p.comando||[]), ...(p.cemiterio||[]), ...(p.exilio||[]), ...(p.eu ? (E.jogo.mao||[]) : [])];
+    for (const c of l){ const t = foilDaCarta(p, c); if (t) foilPorId[c.id] = t; }
+  }
+  for (const c of (E.jogo.pilha||[])){ const p = E.jogo.jogadores.find(j=>j.nome===c.dono || j.id===c.dono); const t = p && foilDaCarta(p, c); if (t) foilPorId[c.id] = t; }
+}
 function desenharMesa(){
-  if (pegaLivre && pegaLivre.ativo){ pegaLivre.redesenhar = true; return; }   // não troca a mesa no meio do arraste: redesenha ao soltar
+  if (pegaLivre && pegaLivre.ativo){ pegaLivre.redesenhar = true; return; }
+  marcarFoils();   // não troca a mesa no meio do arraste: redesenha ao soltar
   const usar3d = visao==='3d' && E.jogo.jogadores.length <= 4;
   if (visao==='3d' && !usar3d){ visao = 'todos'; }        // 5 ou 6 jogadores: volta para a visão normal
   if (!usar3d && $('#mesa').querySelector('.cam3d')) $('#mesa').innerHTML = '';
@@ -6331,6 +6439,8 @@ function cartaHtml(c, o={}){
   if (c.portadorAnel) extra += `<div class="anelTag" title="Portador do Anel">${ICO.anel}</div>`;
   if (c.virada!==undefined && (c.chaves||[]).length)
     extra += `<div class="chaves">${c.chaves.map(k=>CHAVES[k]?`<span title="${esc(nomeChave(k, c))}">${CHAVES[k][0]}</span>`:'').join('')}</div>`;
+  const ft = dentro && foilPorId[c.id];
+  if (ft){ cls.push('ehFoil'); extra += foilCapaHtml(ft); }
   return `<div class="${cls.join(' ')}" ${w} data-id="${c.id}">${dentro}${extra}</div>`;
 }
 

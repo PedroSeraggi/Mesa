@@ -42,6 +42,9 @@ public class Amigos {
         String moldura = "", titulo = ""; int escolhaRara = 0, escolhaMitica = 0;   // moldura equipada (""/10/20/...), título, cartas à escolha pendentes
         String bazarDia = ""; List<JsonObject> bazarCartas = new ArrayList<>(); Set<Integer> bazarVendidas = new HashSet<>(); int bazarRenovou = 0;   // o Bazar: mercadoria do dia
         Set<String> desejos = new LinkedHashSet<>();   // lista de desejos (nomes de cartas)
+        Map<String, Map<String, Integer>> foils = new LinkedHashMap<>();   // "nome|set|num" -> {foil|gravada|galaxia -> quantas} (parte da quantidade da coleção)
+        Map<String, String> foilAtivo = new LinkedHashMap<>();   // nome da carta -> versão foil usada nos decks e na mesa
+        boolean cmdGravada = false;   // comandante sempre em foil gravada (de graça)
         JsonObject campanha;   // {cor, mundo, batalha, comandante:{nome,set,num}, deck:[{nome,set,num}]} (null = ainda não escolheu)
         long xp = 0; String diaVitoria = ""; String diaMissoes = ""; Map<String, Integer> progresso = new HashMap<>(); Set<String> missoesFeitas = new HashSet<>();
         JsonObject recordes = new JsonObject(); List<JsonObject> historico = new ArrayList<>();
@@ -80,6 +83,7 @@ public class Amigos {
         srv.createContext("/times", ex -> tratar(ex, Amigos::times));
         srv.createContext("/playmat", ex -> tratar(ex, Amigos::playmat));
         srv.createContext("/loja", ex -> tratar(ex, Amigos::loja));
+        srv.createContext("/foils", ex -> tratar(ex, Amigos::foilsPartida));
         srv.createContext("/campanha", ex -> tratar(ex, Amigos::campanha));
         srv.createContext("/nivel", ex -> tratar(ex, Amigos::nivel));
         srv.createContext("/bazar", ex -> tratar(ex, Amigos::bazar));
@@ -636,6 +640,57 @@ public class Amigos {
         l.add(sorte.nextInt(10) < 3 && p.getAsJsonArray("terreno").size() > 0 ? sortear(p, "terreno", ja) : sortear(p, "comum", ja));   // 30%: terreno
         return l;
     }
+    // ---------------- Foil: sorteada no booster, escolhida por carta, vista por todos na mesa ----------------
+    static final List<String> TIPOS_FOIL = Arrays.asList("foil", "gravada", "galaxia");
+    /** 1 em 3 boosters traz uma foil: 55% foil, 30% gravada, 15% galáxia (galáxia ~1 a cada 20 boosters). */
+    static String sortearFoil() {
+        if (sorte.nextInt(3) != 0) return null;
+        int r = sorte.nextInt(100);
+        return r < 15 ? "galaxia" : r < 45 ? "gravada" : "foil";
+    }
+    static void garantirFoils(Usuario u) {
+        if (u.foils == null) u.foils = new LinkedHashMap<>();
+        if (u.foilAtivo == null) u.foilAtivo = new LinkedHashMap<>();
+    }
+    /** As foils nunca passam da quantidade da carta na coleção (depois de troca ou desmanche); a escolha some se a foil sumiu. */
+    static void podarFoils(Usuario u) {
+        garantirFoils(u);
+        for (Iterator<Map.Entry<String, Map<String, Integer>>> it = u.foils.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Map<String, Integer>> e = it.next();
+            int tem = u.colecao.getOrDefault(e.getKey(), 0), soma = 0;
+            for (String t : TIPOS_FOIL) {
+                int q = Math.max(0, Math.min(e.getValue().getOrDefault(t, 0), tem - soma));
+                if (q > 0) e.getValue().put(t, q); else e.getValue().remove(t);
+                soma += q;
+            }
+            if (e.getValue().isEmpty()) it.remove();
+        }
+        u.foilAtivo.entrySet().removeIf(e -> !temFoil(u, e.getKey(), e.getValue()));
+    }
+    static boolean temFoil(Usuario u, String nome, String tipo) {
+        for (Map.Entry<String, Map<String, Integer>> e : u.foils.entrySet())
+            if (e.getKey().startsWith(nome + "|") && e.getValue().getOrDefault(tipo, 0) > 0) return true;
+        return false;
+    }
+    static final Map<String, Map<String, Object[]>> foilsPorJogo = new HashMap<>();
+    /** Na partida: cada um avisa quais foils está usando e recebe as dos outros. */
+    static Object foilsPartida(JsonObject c) {
+        Usuario u = usuario(c); garantirFoils(u);
+        String jogo = texto(c, "jogo", 64, ""), jogador = texto(c, "jogador", 64, "");
+        if (jogo.isEmpty()) throw new IllegalArgumentException("sem jogo");
+        long agora = System.currentTimeMillis();
+        List<Map<String, Object>> l = new ArrayList<>();
+        synchronized (foilsPorJogo) {
+            foilsPorJogo.values().forEach(m -> m.values().removeIf(x -> agora - (Long) x[3] > 4 * 3600_000L));
+            foilsPorJogo.values().removeIf(Map::isEmpty);
+            Map<String, Object[]> m = foilsPorJogo.computeIfAbsent(jogo, k -> new HashMap<>());
+            if (!jogador.isEmpty()) m.put(u.codigo, new Object[]{jogador, new LinkedHashMap<>(u.foilAtivo), u.cmdGravada, agora});
+            for (Object[] x : m.values()) {
+                Map<String, Object> y = new LinkedHashMap<>(); y.put("jogador", x[0]); y.put("foils", x[1]); y.put("cmdGravada", x[2]); l.add(y);
+            }
+        }
+        Map<String, Object> r = new LinkedHashMap<>(); r.put("jogadores", l); return r;
+    }
     static Object loja(JsonObject c) throws IOException {
         Usuario u = usuario(c);
         darBoasVindas(u);
@@ -651,10 +706,15 @@ public class Amigos {
                 if (u.boosters <= 0) throw new IllegalArgumentException("Você não tem booster para abrir.");
                 u.boosters--;
                 List<JsonObject> cartas = gerarBooster("mundo1");
+                String foil = sortearFoil(); int iFoil = foil == null ? -1 : sorte.nextInt(cartas.size());
+                garantirFoils(u);
                 JsonArray out = new JsonArray();
-                for (JsonObject x : cartas) {
+                for (int i = 0; i < cartas.size(); i++) {
+                    JsonObject x = cartas.get(i);
                     String k = chaveCarta(x); int q = u.colecao.merge(k, 1, Integer::sum);
-                    JsonObject y = x.deepCopy(); y.addProperty("nova", q == 1); out.add(y);
+                    JsonObject y = x.deepCopy(); y.addProperty("nova", q == 1);
+                    if (i == iFoil) { u.foils.computeIfAbsent(k, z -> new LinkedHashMap<>()).merge(foil, 1, Integer::sum); y.addProperty("foil", foil); }
+                    out.add(y);
                 }
                 sujo = true;
                 r.put("cartas", out);
@@ -667,13 +727,28 @@ public class Amigos {
                     JsonObject x = cartaPorChave.get(e.getKey()); if (x == null) continue;
                     Map<String, Object> m = new LinkedHashMap<>();
                     for (String k : new String[]{"nome", "set", "num", "tipo", "cores", "faixa"}) m.put(k, str(x, k));
-                    m.put("qtd", e.getValue()); l.add(m);
+                    m.put("qtd", e.getValue()); garantirFoils(u); if (u.foils.containsKey(e.getKey())) m.put("foils", u.foils.get(e.getKey()));
+                    l.add(m);
                 }
                 r.put("colecao", l);
                 break;
             }
+            case "foil": {   // escolhe a versão foil de uma carta (vale em todos os decks); tipo vazio = normal
+                garantirFoils(u);
+                String nome = texto(c, "nome", 200, ""), tipo = texto(c, "tipo", 10, "");
+                if (tipo.isEmpty()) u.foilAtivo.remove(nome);
+                else if (!TIPOS_FOIL.contains(tipo) || !temFoil(u, nome, tipo)) throw new IllegalArgumentException("Você não tem " + nome + " nessa versão foil.");
+                else u.foilAtivo.put(nome, tipo);
+                sujo = true; break;
+            }
+            case "cmdGravada": { u.cmdGravada = c.has("valor") && c.get("valor").getAsBoolean(); sujo = true; break; }
             default: break;
         }
+        garantirFoils(u);
+        r.put("foilAtivo", u.foilAtivo); r.put("cmdGravada", u.cmdGravada);
+        Map<String, Set<String>> minhas = new LinkedHashMap<>();   // nome -> versões foil que tem
+        for (Map.Entry<String, Map<String, Integer>> e : u.foils.entrySet()) minhas.computeIfAbsent(e.getKey().split("\\|")[0], z -> new LinkedHashSet<>()).addAll(e.getValue().keySet());
+        r.put("minhasFoils", minhas);
         r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("precoBooster", PRECO_BOOSTER);
         int total = 0; for (int q : u.colecao.values()) total += q;
         r.put("cartasNaColecao", total); r.put("cartasDiferentes", u.colecao.size());
@@ -741,10 +816,11 @@ public class Amigos {
                 Map<String, Object> m = new LinkedHashMap<>();
                 for (String k : new String[]{"nome", "set", "num", "tipo", "faixa", "cores", "identidade", "lendaria"}) m.put(k, str(x, k));
                 m.put("cmc", x.has("cmc") ? x.get("cmc").getAsDouble() : 0);
-                m.put("qtd", e.getValue()); col.add(m);
+                m.put("qtd", e.getValue()); garantirFoils(u); if (u.foils.containsKey(e.getKey())) m.put("foils", u.foils.get(e.getKey()));
+                col.add(m);
             }
             Map<String, Object> r = new LinkedHashMap<>();
-            r.put("colecao", col); r.put("campanha", u.campanha);
+            r.put("colecao", col); r.put("campanha", u.campanha); r.put("foilAtivo", u.foilAtivo); r.put("cmdGravada", u.cmdGravada);
             return r;
         }
         if (acao.equals("salvarDeck")) {   // valida: só cartas da coleção, uma de cada, nas cores do comandante, até 99
@@ -960,7 +1036,7 @@ public class Amigos {
                     if (info == null || q <= 0) continue;
                     u.colecao.put(k, tem - q); ganho += q * VALOR_DESMANCHE.getOrDefault(str(info, "faixa"), 0);
                 }
-                u.ouro += ganho; sujo = true; r.put("ganhou", ganho);
+                u.ouro += ganho; podarFoils(u); sujo = true; r.put("ganhou", ganho);
                 break;
             }
             default: break;
@@ -1113,6 +1189,7 @@ public class Amigos {
         for (JsonObject x : t.cartasA) { String k = chaveCarta(x); ua.colecao.merge(k, -1, Integer::sum); ub.colecao.merge(k, 1, Integer::sum); }
         for (JsonObject x : t.cartasB) { String k = chaveCarta(x); ub.colecao.merge(k, -1, Integer::sum); ua.colecao.merge(k, 1, Integer::sum); }
         ua.colecao.values().removeIf(q -> q <= 0); ub.colecao.values().removeIf(q -> q <= 0);
+        podarFoils(ua); podarFoils(ub);
         ua.ouro += t.ouroB - t.ouroA; ub.ouro += t.ouroA - t.ouroB;
         t.recebeuA = t.cartasB; t.recebeuB = t.cartasA;
         t.estado = "concluida"; t.mexida = System.currentTimeMillis(); t.versao++; sujo = true;

@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Cinzel:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/mana-font@1.18.0/css/mana.min.css" rel="stylesheet">
+<link rel="stylesheet" href="foil.css"><script src="foil.js"></script>
 <style>
 :root{--ff:'Metamorphous',serif;--fn:'Cinzel',serif;--ouro:#E4C874;--ouro2:#c9a24a;--ouro3:#8a6a2a}
 *{box-sizing:border-box}
@@ -191,6 +192,9 @@ html,body{margin:0;height:100%;overflow:hidden;color:#2a1a0e;font-family:'EB Gar
 .carta .desejoBt:hover{transform:scale(1.12)}
 .carta .desejoBt.on{opacity:1;background:radial-gradient(circle at 35% 30%,#fff2b0,#e0a020);box-shadow:0 0 0 2px #fff0b0,0 0 12px #ffb040,0 3px 6px #000a}
 .voando{position:fixed;z-index:20;pointer-events:none;border-radius:5%;box-shadow:0 10px 30px #000a;transition:all .5s cubic-bezier(.5,0,.3,1)}
+.carta .mold .foilCapa{border-radius:4.5%/3.3%}
+.carta .foilBt{position:absolute;right:-8px;top:-8px;z-index:4;font:700 9px/1 'Cinzel',serif;letter-spacing:.08em;padding:5px 7px;border-radius:8px;border:1px solid #c9a24a99;background:#120d09ee;color:#e8d8b0;cursor:pointer;opacity:.85}
+.carta .foilBt.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);color:#1a0c06;border-color:transparent;opacity:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="chama" x="-30%" y="-30%" width="160%" height="160%">
   <feTurbulence type="fractalNoise" baseFrequency="0.018 0.035" numOctaves="2" seed="3" result="r"><animate attributeName="baseFrequency" dur="7s" values="0.018 0.035;0.026 0.05;0.018 0.035" repeatCount="indefinite"/></feTurbulence>
@@ -260,12 +264,19 @@ function filtradas(){
 }
 const NOME_COR = {W:'Branco',U:'Azul',B:'Preto',R:'Vermelho',G:'Verde',C:'Incolor'};
 function tituloPagina(){ return filtroCor.size === 1 ? NOME_COR[[...filtroCor][0]] : filtroCor.size ? [...filtroCor].map(k=>NOME_COR[k]).join(' e ') : 'Coleção'; }
+// foil: a carta mostra o brilho da versão em uso; o botão alterna entre normal e as versões que a pessoa tem
+let FOIL_ATIVO = {};
+function foilBotao(c){
+  const tipos = Object.keys(c.foils || {}); if (!tipos.length) return '';
+  const t = FOIL_ATIVO[c.nome] || '';
+  return (t ? foilCapaHtml(t) : '') + `<button class="foilBt${t ? ' on' : ''}" data-nome="${encodeURIComponent(c.nome)}" title="Usar a versão foil (vale em todos os seus decks e todos na mesa veem)">${t ? FOIL_NOMES[t] : 'FOIL'}</button>`;
+}
 function desenharLivro(){
   const l = filtradas(), tot = Math.max(1, Math.ceil(l.length / POR_PAG)); pag = Math.min(pag, tot - 1);
   const fatia = l.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG);
   const html = c => { const st = !cabe(c) ? 'fora' : noDeck(c) ? 'no' : '';
     const nv = NOVAS.has(chave(c));
-    return `<div class="carta ${st}${nv?' novo':''}" data-f="${c.faixa}" data-k="${encodeURIComponent(chave(c))}">${nv?'<span class="tabNovo">Novo</span>':''}<div class="mold"><button class="desejoBt${DESEJOS.has(c.nome) ? ' on' : ''}" title="${DESEJOS.has(c.nome) ? 'Tirar da lista de desejos' : 'Pôr na lista de desejos (avisa quando aparecer no Bazar)'}" data-nome="${encodeURIComponent(c.nome)}">${ESTRELA_D(DESEJOS.has(c.nome))}</button><div class="aura"></div><img loading="lazy" src="${img(c)}" alt="${c.nome}">${st==='no' ? '<div class="selo">✓</div>' : ''}</div><div class="placa">${st==='fora' ? 'Fora das cores' : st==='no' ? 'No deck' : c.qtd > 1 ? `x${c.qtd}` : ''}</div></div>`; };
+    return `<div class="carta ${st}${nv?' novo':''}" data-f="${c.faixa}" data-k="${encodeURIComponent(chave(c))}">${nv?'<span class="tabNovo">Novo</span>':''}<div class="mold"><button class="desejoBt${DESEJOS.has(c.nome) ? ' on' : ''}" title="${DESEJOS.has(c.nome) ? 'Tirar da lista de desejos' : 'Pôr na lista de desejos (avisa quando aparecer no Bazar)'}" data-nome="${encodeURIComponent(c.nome)}">${ESTRELA_D(DESEJOS.has(c.nome))}</button><div class="aura"></div><img loading="lazy" src="${img(c)}" alt="${c.nome}">${foilBotao(c)}${st==='no' ? '<div class="selo">✓</div>' : ''}</div><div class="placa">${st==='fora' ? 'Fora das cores' : st==='no' ? 'No deck' : c.qtd > 1 ? `x${c.qtd}` : ''}</div></div>`; };
   const k = filtroCor.size === 1 ? [...filtroCor][0] : COR;
   const marca = `<i class="marca ms ms-${k.toLowerCase()}"></i>`, t = tituloPagina();
   document.getElementById('pE').innerHTML = marca + `<div class="faixa">${t}</div>` + (l.length ? fatia.slice(0,4).map(html).join('') : '<div class="vazio">Nenhuma carta com esses filtros.</div>') + `<div class="rodape" style="grid-row:4">Página ${pag*2+1}</div>`;
@@ -304,6 +315,10 @@ document.getElementById('paginas').addEventListener('mouseover', e => {   // pas
   try { localStorage.setItem('mesaCartasNovas', JSON.stringify([...NOVAS])); } catch(e){}
 });
 document.getElementById('paginas').addEventListener('click', e => {
+  const fb = e.target.closest('.foilBt');
+  if (fb){ e.stopPropagation(); const nome = decodeURIComponent(fb.dataset.nome), c = COL.find(x => x.nome === nome);
+    const op = ['', ...['foil','gravada','galaxia'].filter(t => COL.some(x => x.nome === nome && (x.foils||{})[t]))];
+    pai({acao:'foil', nome, tipo: op[(op.indexOf(FOIL_ATIVO[nome] || '') + 1) % op.length]}); return; }
   const dz = e.target.closest('.desejoBt');
   if (dz){ e.stopPropagation(); pai({acao:'desejo', nome: decodeURIComponent(dz.dataset.nome)}); return; }
   const el = e.target.closest('.carta'); if (!el) return;
@@ -386,7 +401,7 @@ function montarFiltros(){
 addEventListener('message', e => { const d = e.data; if (!d) return;
   if (d.dados){
     COL = d.dados.colecao.map(c => Object.assign(c, {cmc: +c.cmc || 0}));
-    DESEJOS = new Set(d.dados.desejos || []);
+    DESEJOS = new Set(d.dados.desejos || []); FOIL_ATIVO = d.dados.foilAtivo || {};
     const cp = d.dados.campanha; CP = cp; COR = cp.cor; CMD = cp.comandante; filtroCor.clear();
     document.getElementById('troca').classList.remove('on'); document.getElementById('trocaOk').disabled = false;
     if (d.trocou !== undefined){ sujo = false; aviso(`Novo comandante: ${CMD.nome.split(',')[0]}!` + (d.trocou ? ` ${d.trocou} carta${d.trocou > 1 ? 's saíram' : ' saiu'} do deck.` : '')); }
@@ -396,6 +411,7 @@ addEventListener('message', e => { const d = e.data; if (!d) return;
     document.getElementById('cab').style.backgroundImage = `url('${img(CMD,'art_crop')}')`;
     montarFiltros(); desenharLivro(); desenharLista();
   }
+  if (d.foilAtivo){ FOIL_ATIVO = d.foilAtivo; desenharLivro(); }
   if (d.desejos){ DESEJOS = new Set(d.desejos); desenharLivro(); }
   if (d.salvo){ sujo = false; document.getElementById('pronto').disabled = false; aviso('Deck salvo!'); setTimeout(() => pai({acao:'fecharDeck'}), 700); }
   if (d.erro){ document.getElementById('pronto').disabled = false; document.getElementById('trocaOk').disabled = false; aviso(d.erro); }

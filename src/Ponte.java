@@ -163,6 +163,17 @@ public class Ponte implements MageClient {
                 json(ex, 200, Collections.singletonMap("erro", "sem conexão com o servidor do grupo"));
             }
         });
+        srv.createContext("/api/foils", ex -> {   // foils na partida: aviso as minhas e trago as de todos (via Zera)
+            try {
+                UUID g = gameId;
+                if (g == null) { json(ex, 200, Collections.singletonMap("jogadores", new ArrayList<>())); return; }
+                JsonObject c = new JsonObject(); c.addProperty("id", idMesa()); c.addProperty("jogo", g.toString());
+                if (!assistindo) c.addProperty("jogador", meuNome);
+                json(ex, 200, postAmigos("foils", c));
+            } catch (Exception e) {
+                json(ex, 200, Collections.singletonMap("erro", "sem conexão com o servidor do grupo"));
+            }
+        });
         srv.createContext("/api/loja", ex -> {   // economia: saldo, comprar e abrir booster, coleção (tudo no Zera)
             try {
                 JsonObject c = "POST".equals(ex.getRequestMethod()) ? corpo(ex) : new JsonObject();

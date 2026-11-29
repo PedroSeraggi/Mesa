@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Abrir booster</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="foil.css"><script src="foil.js"></script>
 <style>
 :root{--ff:'Cinzel',serif}
 *{box-sizing:border-box}
@@ -137,6 +138,14 @@ body{margin:0;height:100vh;overflow:hidden;font-family:'EB Garamond',serif;color
 @keyframes zIn{from{opacity:0}}@keyframes zImg{from{transform:scale(.6)}}
 #pronto{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);font-family:var(--ff);font-size:16px;padding:10px 46px;border-radius:9px;border:1px solid #E4C874;background:linear-gradient(#e0b050,#a87a28);color:#1a1008;cursor:pointer;display:none}
 #novo{position:fixed;left:14px;top:12px;font-family:var(--ff);background:#3a2a18;border:1px solid #E4C874;color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;z-index:10}
+/* foil: a carta vem com brilho arco-íris e uma faixa extra; vira com suspense, como uma rara */
+.carta.ehFoil{--cor:#c2a5ff}
+.carta .lado.frente{overflow:hidden}
+.carta.ehFoil .foilSelo{opacity:0;top:auto;bottom:12px;right:50%;transform:translateX(50%);font-size:9px;padding:3px 9px}
+.carta.ehFoil.virada .foilSelo{opacity:1;transition:opacity .3s .5s}
+.carta.ehFoil.virada .aura{opacity:.95;background:conic-gradient(from 0deg,#ff5f6d,#ffc371,#47ff8f,#3ad6ff,#b06bff,#ff5f6d);animation:giraFoil 3s linear infinite;filter:blur(14px)}
+@keyframes giraFoil{to{transform:rotate(360deg)}}
+.faisca.arco{background:hsl(var(--h),100%,70%);box-shadow:0 0 10px hsl(var(--h),100%,60%)}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute"><filter id="chama" x="-30%" y="-30%" width="160%" height="160%">
@@ -254,10 +263,10 @@ function abrir(){
       // 8 em cima e 7 embaixo; a ordem foi embaralhada (a rara pode estar em qualquer lugar, como num pacote de verdade)
       if (i < 8){ const k = i - 3.5; x = W/2 + k * Math.min(128, W/9); y = H*.24 + Math.abs(k)*4; r = k*1.5; }
       else { const k = i - 8 - 3; x = W/2 + k * Math.min(132, W/8.5); y = H*.64 + Math.abs(k)*8; r = k*3; }
-      return `<div class="carta ${c.faixa}${c.nova?' ehNova':''}" style="--d:${i*.05}s;--r:${r}deg" data-x="${x}" data-y="${y}">
+      return `<div class="carta ${c.faixa}${c.nova?' ehNova':''}${c.foil?' ehFoil':''}" style="--d:${i*.05}s;--r:${r}deg" data-x="${x}" data-y="${y}">
         <div class="raios"></div><div class="aura"></div><div class="estouro"></div><div class="luz"></div>
-        <div class="gira"><div class="lado costas"></div><div class="lado frente" style="background-image:url('${img(c)}')"></div></div>
-        <span class="selo">${NOMES[c.faixa]}</span>${c.nova?'<span class="nova">Novo</span>':''}</div>`;
+        <div class="gira"><div class="lado costas"></div><div class="lado frente" style="background-image:url('${img(c)}')">${c.foil ? foilCapaHtml(c.foil) : ''}</div></div>
+        <span class="selo">${NOMES[c.faixa]}</span>${c.nova?'<span class="nova">Novo</span>':''}${c.foil ? `<span class="foilSelo ${c.foil}">${FOIL_NOMES[c.foil]}</span>` : ''}</div>`;
     }).join('');
     palco.insertAdjacentHTML('beforeend', cartas);
     const els = [...palco.querySelectorAll('.carta')];
@@ -280,9 +289,9 @@ function abrir(){
         document.getElementById('ver').style.display = 'none';
         const z = document.createElement('div'); z.id = 'zoom'; z.style.setProperty('--cor', getComputedStyle(el).getPropertyValue('--cor'));
         z.innerHTML = `<img src="${el.querySelector('.frente').style.backgroundImage.slice(5,-2)}">`; z.onclick = ()=>z.remove(); document.body.appendChild(z); return; }
-      const nivel = ordem[els.indexOf(el)].faixa;
+      const eFoil = !!ordem[els.indexOf(el)].foil, nivel = eFoil && ordem[els.indexOf(el)].faixa === 'comum' ? 'incomum' : ordem[els.indexOf(el)].faixa;
       if (el.classList.contains('carrega')) return;   // ainda juntando luz
-      if (nivel !== 'comum' && nivel !== 'incomum' && !el.classList.contains('revela')){   // rara/mítica/especial: suspense antes de virar
+      if ((eFoil || (nivel !== 'comum' && nivel !== 'incomum')) && !el.classList.contains('revela')){   // rara/mítica/especial: suspense antes de virar
         el.classList.add('carrega'); SOM.carrega(); setTimeout(()=>{ el.classList.remove('carrega'); el.classList.add('revela'); el.click(); }, 620); return; }
       if (el.classList.contains('virada')) return;
       el.classList.add('virada'); SOM.virar(); brilhoSom(nivel); if (el.matches(':hover')) setTimeout(()=>el.onmouseenter(), 600);
@@ -292,6 +301,11 @@ function abrir(){
         for (let i=0;i<n;i++){ const f = document.createElement('div'); f.className = 'faisca'; f.style.setProperty('--cor', getComputedStyle(el).getPropertyValue('--cor'));
           f.style.left = (r.left + r.width/2) + 'px'; f.style.top = (r.top + r.height/2) + 'px'; const g = Math.random()*Math.PI*2, d = 60 + Math.random()*(nivel==='mitica'?260:140);
           f.style.setProperty('--x', Math.cos(g)*d + 'px'); f.style.setProperty('--y', Math.sin(g)*d + 'px'); palco.appendChild(f); setTimeout(()=>f.remove(), 1000); } }
+      if (eFoil){ const r = el.getBoundingClientRect();   // chuva de faíscas arco-íris
+        for (let i=0;i<46;i++){ const f = document.createElement('div'); f.className = 'faisca arco'; f.style.setProperty('--h', Math.floor(Math.random()*360));
+          f.style.left = (r.left + r.width/2) + 'px'; f.style.top = (r.top + r.height/2) + 'px'; const g = Math.random()*Math.PI*2, d = 80 + Math.random()*240;
+          f.style.setProperty('--x', Math.cos(g)*d + 'px'); f.style.setProperty('--y', Math.sin(g)*d + 'px'); palco.appendChild(f); setTimeout(()=>f.remove(), 1000); }
+        bum(1.2, .5); }
       if (!palco.querySelector('.carta:not(.virada)')) document.getElementById('pronto').style.display = 'block';
     });
     document.getElementById('pronto').onclick = ()=>parent.postMessage({booster:'pronto'}, '*');
