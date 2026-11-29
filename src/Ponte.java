@@ -2897,7 +2897,13 @@ public class Ponte implements MageClient {
         donoDaMesa = false;
         try { String nmM = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Momir")) meu = deckMomir();
             if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Bolsa")) meu.setName("bolsa:" + coresBolsa(meu, coresEntrar));
-            if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Teoria") && !meuDeck.startsWith("@evolucao/")) { meuDeck = decksEvolucao().get(0); meu = carregarDeck(meuDeck); } } catch (Exception ignored) { }
+            if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Teoria") && !meuDeck.startsWith("@evolucao/")) {   // sorteio: uma tribo que ninguém da mesa está usando
+                Set<String> sentados = new HashSet<>();
+                try { for (mage.view.SeatView sv : session.getTable(roomId, mesa).get().getSeats()) if (sv.getPlayerName() != null) sentados.add(sv.getPlayerName().toLowerCase()); } catch (Exception ignored) { }
+                List<String> ev = decksEvolucao(); meuDeck = ev.get(0);
+                for (String d : ev) { String t = nomeDeck(d).toLowerCase(); if (sentados.stream().noneMatch(n -> n.endsWith("· " + t))) { meuDeck = d; break; } }
+                meu = carregarDeck(meuDeck);
+            } } catch (Exception ignored) { }
         try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
         vitoriaTime = false; timesJogo = null;
         long antesJoin = System.currentTimeMillis();

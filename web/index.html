@@ -970,6 +970,11 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #esquemaFx .tx small{display:block;margin-top:8px;color:#c89a9a;font-size:12.5px;letter-spacing:.06em}
 #esquemaFx .fumo{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 60%,#6a0a1a55,transparent 40%),radial-gradient(circle at 70% 40%,#3a0a3a55,transparent 45%);animation:esqFumo 6s linear infinite;filter:blur(20px)}
 @keyframes esqFumo{to{transform:rotate(25deg) scale(1.15)}}
+.triboEsc .joDecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:60vh;overflow:auto}
+.triboEsc .joDeck.usada{opacity:.35;filter:grayscale(1);cursor:not-allowed;position:relative}
+.triboEsc .joDeck.usada::after{content:'';position:absolute;left:8%;right:8%;top:45%;border-top:2px solid #e05a5a;transform:rotate(-14deg)}
+.triboEsc .joDeck.sorteio .a{background:radial-gradient(circle at 50% 40%,#c9a24a55,#1a0f08);display:grid;place-items:center}
+.triboEsc .joDeck.sorteio .a::after{content:'?';font:700 34px/1 var(--ff-titulo);color:#E4C874}
 .edFoil.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff)!important;color:#1a0c06!important}
 .colCarta .usar{position:absolute;left:4px;bottom:4px;z-index:4;font:700 9px/1 var(--ff-titulo);letter-spacing:.08em;padding:4px 6px;border-radius:6px;border:1px solid #c9a24a88;background:#120d09ee;color:#e8d8b0;cursor:pointer}
 .colCarta .usar.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);color:#1a0c06;border-color:transparent}
@@ -2574,7 +2579,10 @@ function joSalas(mesas, eu){
   box.querySelectorAll('[data-assistir2]').forEach(b=>b.onclick=()=>assistirMesa({mesa: b.dataset.assistir2}));
   box.querySelectorAll('[data-entrar2]').forEach(b=>b.onclick=async ()=>{
     b.disabled = true; localSet('meuDeck', JO.deckE);
-    const res = await post('/api/mesa/entrar', {mesa: b.dataset.entrar2, deck: JO.deckE});
+    const m = mesas.find(x=>x.id===b.dataset.entrar2);
+    let deck = JO.deckE;
+    if (m && ehSalaEvolucao(m.nome)){ deck = await escolherTribo(m.lugares || []); if (deck === null){ b.disabled = false; return; } }
+    const res = await post('/api/mesa/entrar', {mesa: b.dataset.entrar2, deck});
     if (res.erro){ erroMesa(res.erro); b.disabled = false; }
   });
 }
@@ -2603,6 +2611,22 @@ function joDecksEvo(id){
   if (!EVO_DECKS.some(d=>d.arquivo===JO.deckEvo)) JO.deckEvo = EVO_DECKS[0].arquivo;
   $(id).innerHTML = EVO_DECKS.map(d=>`<div class="joDeck ${JO.deckEvo===d.arquivo?'on':''}" data-a="${esc(d.arquivo)}" title="${esc(d.cmd)}"><div class="a" style="background-image:url('${joSf(d.cmd)}')"></div><b>${esc(d.tribo)}</b></div>`).join('');
   $(id).querySelectorAll('.joDeck').forEach(el=>el.onclick=()=>{ JO.deckEvo = el.dataset.a; joDesenhar(); });
+}
+// Teoria da Evolução: quem entra na sala escolhe a tribo (as dos bots sentados aparecem riscadas)
+const ehSalaEvolucao = nome => String(nome||'').startsWith('Taverna · Teoria');
+const chaveTribo = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function escolherTribo(lugares){
+  const usadas = new Set((lugares||[]).map(l=>String(l.nome||'').split(' · ').pop().toLowerCase()).map(chaveTribo));
+  return new Promise(res=>{
+    const cx = abrirModal(`<div class="triboEsc"><h3 class="subt" style="margin:0 0 4px">Escolha a sua tribo</h3><div class="dicaMenu" style="margin:0 0 12px">Teoria da Evolução: cada um joga com uma tribo pronta. As riscadas já estão na mesa.</div>
+      <div class="joDecks">${EVO_DECKS.map(d=>{ const u = usadas.has(chaveTribo(d.tribo)); return `<div class="joDeck ${u?'usada':''}" data-a="${esc(d.arquivo)}" title="${esc(d.cmd)}${u?' (já está na mesa)':''}"><div class="a" style="background-image:url('${joSf(d.cmd)}')"></div><b>${esc(d.tribo)}</b></div>`; }).join('')}
+      <div class="joDeck sorteio" data-a=""><div class="a"></div><b>Sorteio</b></div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="peq" id="triboCancelar">Cancelar</button></div></div>`);
+    let feito = false; const fim = v=>{ if (feito) return; feito = true; fecharModal(true); res(v); };
+    const livres = EVO_DECKS.filter(d=>!usadas.has(chaveTribo(d.tribo)));
+    cx.querySelectorAll('.joDeck:not(.usada)').forEach(el=>el.onclick=()=>fim(el.dataset.a || (livres[Math.floor(Math.random()*livres.length)] || EVO_DECKS[0]).arquivo));
+    cx.querySelector('#triboCancelar').onclick = ()=>fim(null);
+  });
 }
 const tavNome = k => (TAVERNA.find(t=>t.k===k)||{}).nome || 'Taverna';
 function abrirTaverna(){
@@ -4420,11 +4444,12 @@ async function escolherDeckEEntrar(sala){
   entrarSalaAmigo(sala, deck);
 }
 async function entrarSalaAmigo(sala, deck){
+  if (ehSalaEvolucao(sala.nome)){ const t = await escolherTribo(sala.lugares || []); if (t === null) return; deck = t; }
   avisoLocal('Entrando na sala...');
   await post('/api/config', {servidor: sala.servidor});
   const r = await post('/api/mesa/entrar', {mesa: sala.mesa, deck});
   if (r.erro){ erroMesa(r.erro); return; }
-  localSet('meuDeck', deck);
+  if (!String(deck).startsWith('@evolucao/') && deck) localSet('meuDeck', deck);
   painelAmigosAberto = false; $('#painelAmigos').classList.add('oculto');
   irPara('entrar');
 }
@@ -5622,7 +5647,12 @@ function avatarJogador(p){
   if (c && c.avatar) return `<div class="avatar comFotoJ" style="background:center/cover url('${c.avatar}')" title="${esc(c.nome||p.nome)}"></div>`;
   return `<div class="avatar" style="background:${(c && c.cor) || corDe(p)}">${esc((p.nome||'?')[0])}</div>`;
 }
-function corDe(p){ const i=E.jogo.jogadores.indexOf(p); return CORES[i%CORES.length]; }
+function corDe(p){
+  const js = E && E.jogo && E.jogo.jogadores, i = js ? js.indexOf(p) : -1;
+  if (i >= 0) return CORES[i%CORES.length];
+  let h = 0; for (const ch of String(p && p.nome || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;   // fora da partida (lista de salas): cor fixa pelo nome
+  return CORES[h % CORES.length];
+}
 
 // ---------------- configuração da divisão ----------------
 let cfg = Object.assign({duo:'lado', todos:'cima'}, JSON.parse(localGet('cfgMesa')||'{}'));
