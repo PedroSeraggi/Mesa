@@ -611,6 +611,45 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mao .carta.reordenando{opacity:.25}
 /* 2v2: espaço entre as duplas e cor de cada lado */
 #mesa.dupla2v2:not(.livre){row-gap:22px}
+/* 2v2 Gigante */
+#mesa.gigante:not(.livre){row-gap:150px;column-gap:0}
+#mesa.gigante .tab{border:0;border-radius:0;background:radial-gradient(ellipse at 50% 100%,#3a2210aa,transparent 70%),linear-gradient(180deg,#2a1810,#160b06);
+  box-shadow:inset 0 0 0 1px #00000099,inset 0 0 40px #000a,0 14px 30px #000c;overflow:visible}
+#mesa.gigante .tab.gtEsq{border-radius:16px 0 0 16px}#mesa.gigante .tab.gtDir{border-radius:0 16px 16px 0}
+#mesa.gigante .tab.gtNos{background:radial-gradient(ellipse at 50% 0%,#3a2210aa,transparent 70%),linear-gradient(180deg,#2a1810,#160b06);flex-direction:column-reverse}
+#mesa.gigante .tab.gtEles{background:radial-gradient(ellipse at 50% 100%,#3a1810aa,transparent 70%),linear-gradient(180deg,#22120e,#140806)}
+#mesa.gigante .tab::after{content:'';position:absolute;inset:6px;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #c9a24a26}
+#mesa.gigante .tab.gtDir::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:1px;background:linear-gradient(180deg,transparent,#c9a24a55,transparent)}
+#mesa.gigante .tab.ativo{background:radial-gradient(ellipse at 50% 0%,#5a3818,transparent 75%),linear-gradient(180deg,#2e1b10,#180c06)}
+#mesa.gigante .tab.gtEles.ativo{background:radial-gradient(ellipse at 50% 100%,#5a2818,transparent 75%),linear-gradient(180deg,#26140e,#160806)}
+#mesa.gigante .tab.ativo::after{box-shadow:inset 0 0 0 1px #e8c87066}
+#mesa.gigante .tab.ladoTime,#mesa.gigante .tab.ladoBot{box-shadow:inset 0 0 0 1px #00000099,inset 0 0 40px #000a,0 14px 30px #000c}
+#mesa.gigante .cab{background:none;border:0;font-family:var(--ff-titulo)}
+#mesa.gigante .vidaBox .vida{display:none}   /* a vida do time fica nos brasões do centro */
+#mesa.gigante .gtDir .corpoTab{flex-direction:row-reverse}   /* comandante colado no do parceiro, no meio */
+#mesa.gigante .ladoCmd{border:0;background:none}
+#mesa.gigante .gtEles .campo{flex-direction:column-reverse}   /* adversários: criaturas viradas para o meio, terrenos para fora */
+#mesa.gigante .gtEles .grupoCampo.terras{margin-top:0;margin-bottom:auto}
+#mesa.gigante .gtNos .grupoCampo.terras{margin-top:auto}
+#mesa.gigante .grupoCampo{border-top:0}
+#vidasGig{position:absolute;left:0;right:0;height:0;z-index:30;pointer-events:none}
+#vidasGig.oculto{display:none}
+.vgPilha{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.vgVida{position:relative}
+.vgAvs{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.vgAvs i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--ff-titulo);font-size:11px;color:#1a1208;background:#888 center/cover;box-shadow:0 0 0 2px #1a0e08}
+.vgEscudo{position:relative;width:76px;height:84px;display:grid;place-items:center;background:linear-gradient(180deg,#8a6a2a,#3a2410);clip-path:path('M38 0 L76 10 L76 46 C76 67 56 79 38 84 C20 79 0 67 0 46 L0 10 Z')}
+.vgEscudo::before{content:'';position:absolute;left:3px;top:3px;width:70px;height:78px;clip-path:path('M35 0 L70 9 L70 43 C70 62 52 73 35 78 C18 73 0 62 0 43 L0 9 Z');background:linear-gradient(180deg,#5a3418,#2a1408)}
+.vgVida.eles .vgEscudo{background:linear-gradient(180deg,#8a3a2a,#3a1008)}.vgVida.eles .vgEscudo::before{background:linear-gradient(180deg,#5a1a10,#2a0806)}
+.vgEscudo b{position:relative;font-family:'Metamorphous',serif;font-weight:400;font-size:28px;color:#fff4e0;text-shadow:0 2px 4px #000}
+.vgEscudo small{position:absolute;bottom:12px;font-family:var(--ff-titulo);font-size:8px;letter-spacing:.18em;color:#e8c870}
+.vgVida.eles .vgEscudo small{color:#ffb8a0}
+.vgEscudo.dano{animation:vgDano .9s}
+@keyframes vgDano{20%{filter:brightness(1.7) saturate(1.4)}}
+.vgSelo{position:absolute;left:18px;top:0;transform:translateY(-50%);font-family:'Metamorphous',serif;font-size:15px;padding:9px 18px;border-radius:12px;color:#f0d890;white-space:nowrap;
+  background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 1px 0 #ffd88a33,inset 0 0 0 1px #00000088,0 4px 0 #0c0603,0 8px 18px #000a}
+.vgSelo:not(.nosso){color:#ffc8b0;background:radial-gradient(ellipse at 50% 0%,#5a2418,transparent 70%),linear-gradient(180deg,#3a1610,#1e0a08)}
+.vgSelo small{display:block;font-family:'EB Garamond',serif;font-style:italic;font-size:12px;color:#c9b48a}
 #mesa.livre.dupla2v2 .palco{row-gap:180px}
 #mesa.dupla2v2 .tab.ladoTime{box-shadow:inset 0 0 0 1px #e0a04055}
 #mesa.dupla2v2 .tab.ladoBot{box-shadow:inset 0 0 0 1px #a07ad055}
@@ -4952,13 +4991,38 @@ function desenharMaoParceiroAntigo(){
   box.querySelectorAll('[data-img]').forEach(el=>{ el.onmouseenter = ev=>{ const h = $('#hover'); h.innerHTML = `<img src="${el.dataset.img}" style="width:250px;border-radius:12px">`; h.classList.remove('oculto'); posicionarHover(ev); }; el.onmouseleave = esconderHover; });
 }
 
+// 2v2 Gigante: brasões de vida dos dois times no centro (em cima, o adversário) e a placa do turno do time
+const vidaGigAntes = {};
+function desenharVidasGigante(on, ordem){
+  let box = $('#vidasGig');
+  if (!box){ box = document.createElement('div'); box.id = 'vidasGig'; $('#mesaWrap').appendChild(box); }
+  box.classList.toggle('oculto', !on);
+  if (!on) return;
+  const [z, w, eu, par] = ordem, js = E.jogo.jogadores;
+  const vidaDe = (a, b) => Math.max(0, Math.max(a.saiu ? -999 : a.vida, b.saiu ? -999 : b.vida));
+  const av = p => { const c = (E.cartoes||[]).find(x=>x.jogador===p.nome); return c && c.avatar ? `<i style="background-image:url('${c.avatar}')"></i>` : `<i style="background:${corDe(p)}">${esc((p.nome||'?')[0])}</i>`; };
+  const escudo = (cls, v, rot, a, b) => `<div class="vgVida ${cls}"><div class="vgEscudo" data-k="${cls}"><b>${v}</b><small>${rot}</small></div><div class="vgAvs">${av(a)}${av(b)}</div></div>`;
+  const ativo = js.find(p=>p.ativo), idx = ativo ? js.indexOf(ativo) : -1;
+  const doMeuTime = ativo && timeDe(ativo.nome) === timeDe(eu.nome);
+  const segundo = ativo && (E.jogo.turno || 1) % 2 === 0;   // o plugin começa pelo 1º de um time: turnos ímpares = 1º do time, pares = 2º (o ataque do time)
+  const nomeAtivo = ativo ? (ativo.eu ? 'sua vez' : 'vez de ' + ativo.nome) : '';
+  const selo = ativo ? `<div class="vgSelo ${doMeuTime ? 'nosso' : ''}">${segundo ? 'Ataque do time' : 'Turno do time'}<small>${nomeAtivo}${segundo ? (doMeuTime ? ' · os dois atacam juntos' : ' · defendam juntos') : ' · sem ataque neste turno'}</small></div>` : '';
+  box.innerHTML = selo + `<div class="vgPilha">${escudo('eles', vidaDe(z, w), 'ELES', z, w)}${escudo('nos', vidaDe(eu, par), 'SEU TIME', eu, par)}</div>`;
+  // posição: no meio do espaço entre as duas linhas da mesa
+  const tabs = $('#mesa').querySelectorAll('.tab');
+  if (tabs.length === 4){ const r1 = tabs[0].getBoundingClientRect(), r2 = tabs[2].getBoundingClientRect(), w0 = $('#mesaWrap').getBoundingClientRect();
+    box.style.top = ((r1.bottom + r2.top) / 2 - w0.top) + 'px'; }
+  ['eles', 'nos'].forEach(k=>{ const el = box.querySelector(`[data-k="${k}"]`), v = +el.querySelector('b').textContent;
+    if (vidaGigAntes[k] !== undefined && v < vidaGigAntes[k]){ el.classList.remove('dano'); void el.offsetWidth; el.classList.add('dano'); }
+    vidaGigAntes[k] = v; });
+}
 // 2v2: duas barras (seu time e os bots); cada metade é a vida de um jogador e cai do centro para fora
 const vidaInicial = {};
 function desenharVidaTime(){
   let box = $('#vidaTime');
   if (!box){ box = document.createElement('div'); box.id = 'vidaTime'; document.body.appendChild(box); }
   const js = (E && E.jogo && E.jogo.jogadores) || [];
-  const on = !!(E && E.modo2v2 && E.fase === 'jogo' && js.length === 4);
+  const on = !!(E && E.modo2v2 && !E.gigante && E.fase === 'jogo' && js.length === 4);
   box.classList.toggle('oculto', !on);
   if (!on) return;
   const ehBotJ = j => ehBotNome(j.nome);
@@ -5516,7 +5580,14 @@ function desenharMesa(){
   mesa.classList.toggle('livre', visao==='livre');
   const dupla2v2 = !!(E.modo2v2 && vis.length === 4);
   mesa.classList.toggle('dupla2v2', dupla2v2);
+  const gig = dupla2v2 && !!E.gigante && visao === 'todos';   // 2v2 Gigante: times espelhados, vida do time no centro
+  mesa.classList.toggle('gigante', gig);
   let ordem = vis, spanEu = '';
+  if (gig){
+    const mt = meuTime(), eu = vis.find(p=>p.eu) || vis.find(p=>timeDe(p.nome)===mt), par = vis.find(p=>p !== eu && timeDe(p.nome)===timeDe(eu.nome));
+    const eles = vis.filter(p=>timeDe(p.nome)!==timeDe(eu.nome));
+    if (eu && par && eles.length === 2) ordem = [eles[0], eles[1], eu, par];
+  }
   if (visao==='livre'){
     cw = 110;
   } else if (visao==='todos'){
@@ -5530,7 +5601,7 @@ function desenharMesa(){
       cw = total>=5 ? 62 : total>2 ? 74 : 92;
     } else if (dupla2v2){                    // 2v2: as duas duplas em linhas, com espaço entre elas
       mesa.style.gridTemplateColumns = R(2); mesa.style.gridTemplateRows = R(2);
-      cw = 74;
+      cw = gig ? 66 : 74;
     } else {                                 // oponentes em cima, você embaixo
       mesa.style.gridTemplateColumns = R(n);
       mesa.style.gridTemplateRows = meu && ops.length ? 'minmax(0,1fr) minmax(0,1.15fr)' : R(1);
@@ -5552,6 +5623,8 @@ function desenharMesa(){
   }
   const efeitosPendentes = capturarEfeitos();
   mesa.innerHTML = h;
+  if (gig) mesa.querySelectorAll('.tab').forEach((t,i)=>t.classList.add(i < 2 ? 'gtEles' : 'gtNos', i % 2 ? 'gtDir' : 'gtEsq'));
+  desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
   mesa.querySelectorAll('.tab').forEach((t,i)=>{
     const pm = playmatsJogo[(ordem[i]||{}).nome], bg = fundoPlaymat(pm);

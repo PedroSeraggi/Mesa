@@ -460,7 +460,7 @@ public class Ponte implements MageClient {
             m.put("pedido", pedido);
             m.put("reconexao", reconexao);
             m.put("assistindo", assistindo);
-            m.put("modo2v2", modo2v2);
+            m.put("modo2v2", modo2v2); m.put("gigante", modo2v2 && gigante2v2);
             if (modo2v2 && timesJogo != null) m.put("times", timesJogo);
             if ("lobby".equals(fase)) m.put("partidaSalva", partidaSalvaInfo());
             m.put("cartoes", "jogo".equals(fase) || "fim".equals(fase) ? cartoesPartida : null);
@@ -1082,7 +1082,7 @@ public class Ponte implements MageClient {
         status("Entrando como espectador...");
         mudou();
         assistindo = true; tableId = mesa; playerId = null;
-        try { modo2v2 = session.getTable(roomId, mesa).map(t -> t.getTableName() != null && t.getTableName().startsWith(PREFIXO_2V2)).orElse(false); } catch (Exception e) { modo2v2 = false; }
+        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
         timesJogo = null;
         if (!session.watchTable(roomId, mesa)) {
             assistindo = false; tableId = null;
@@ -2820,7 +2820,7 @@ public class Ponte implements MageClient {
         DeckCardLists meu = carregarDeck(meuDeck);
         String nome = nomeMesa.trim().isEmpty() ? "Mesa de " + perfil().get("nome").getAsString() : nomeMesa.trim();
         if (dupla) nome = PREFIXO_2V2 + (gigante ? "Gigante · " : "") + nome;
-        modo2v2 = dupla; vitoriaTime = false; timesJogo = null;
+        modo2v2 = dupla; gigante2v2 = gigante; vitoriaTime = false; timesJogo = null;
         TableView t = session.createTable(roomId, opcoesCommander(nome, humanos, bots, dupla));
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
         tableId = t.getTableId();
@@ -2852,7 +2852,7 @@ public class Ponte implements MageClient {
         DeckCardLists meu = carregarDeck(meuDeck);
         tableId = mesa;
         donoDaMesa = false;
-        try { modo2v2 = session.getTable(roomId, mesa).map(t -> t.getTableName() != null && t.getTableName().startsWith(PREFIXO_2V2)).orElse(false); } catch (Exception e) { modo2v2 = false; }
+        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
         vitoriaTime = false; timesJogo = null;
         long antesJoin = System.currentTimeMillis();
         if (!session.joinTable(roomId, mesa, meuNome, PlayerType.HUMAN, 1, meu, "")) {
@@ -3618,7 +3618,7 @@ public class Ponte implements MageClient {
 
     // ---------------- 2 contra 2 (beta): jogadores x bots ----------------
     static final String PREFIXO_2V2 = "2v2 · ";
-    volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false;
+    volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false, gigante2v2 = false;
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde
      *  e a partida acaba. A Mesa declara o resultado e sai (o XMage sozinho só termina com 1 sobrevivente). */
