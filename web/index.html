@@ -624,6 +624,20 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante .ladoCmd .carta{width:calc(var(--carta-w,66px)*.82)!important}
 #mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
 #mesa.gigante .stats{gap:6px}
+#mesa.gigante .stats .st[data-zona="cemiterio"]{display:none}
+#mesa.gigante .stats .st:not([data-zona]):nth-child(2){display:none}   /* grimório: vira a pilha do lado de dentro */
+#mesa.gigante .corpoTab{position:relative}
+.pilhasGig{position:absolute;display:flex;gap:10px;z-index:3}
+.gtEles .pilhasGig{top:10px}.gtNos .pilhasGig{bottom:14px}
+.gtEsq .pilhasGig{right:10px}.gtDir .pilhasGig{left:10px;flex-direction:row-reverse}
+.pilhasGig > div{position:relative;width:var(--carta-w,66px);aspect-ratio:63/88;border-radius:5px;background:#111 center/cover;box-shadow:0 4px 10px #000c}
+.pgBar{background-image:url('https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg')!important;box-shadow:1px 1px 0 #2a1a0e,2px 2px 0 #1a0e08,3px 3px 0 #2a1a0e,0 6px 12px #000c!important}
+.pgCem{cursor:var(--cur-clique)}
+.pgCem.vazio{background:none!important;box-shadow:inset 0 0 0 1px #c9a24a33!important}
+.pilhasGig b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);min-width:22px;text-align:center;padding:1px 6px;border-radius:9px;font-family:var(--ff-titulo);font-size:11px;color:#fff4e0;
+  background:linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 0 0 1px #c9a24a66,0 2px 4px #000a}
+#mesa.gigante .gtEsq .campo{padding-right:calc(var(--carta-w,66px) + 24px)}
+#mesa.gigante .gtDir .campo{padding-left:calc(var(--carta-w,66px) + 24px)}
 #mesa.gigante .stats .st{width:calc(var(--carta-w,66px)*.5);aspect-ratio:63/88;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:4px;font-size:8px;
   background:radial-gradient(circle at 50% 40%,#5a3418,#2a1408);box-shadow:inset 0 0 0 1px #c9a24a66,inset 0 0 0 3px #1a0c06,0 3px 6px #000c;color:#c9b48a}
 #mesa.gigante .stats .st b{font-size:15px;color:#fff4e0}
@@ -5003,7 +5017,7 @@ function desenharMaoParceiroAntigo(){
   if (assin === maoParcAssin) return;   // nada mudou: não redesenha
   maoParcAssin = assin;
   box.innerHTML = `<button class="mpBtn"><span class="seta">▸</span>Mão de ${esc(nome)}${p ? ` (${cartas.length})` : ''}</button>
-    <div class="mpCartas">${!p ? '<span class="mpVazio">Seu parceiro precisa estar na Mesa 1.3 para mostrar a mão.</span>' : cartas.length ? cartas.map(c=>`<img src="${imgCarta(c)}" alt="${esc(c.nome)}" data-img="${esc(imgCarta(c))}">`).join('') : '<span class="mpVazio">Sem cartas na mão.</span>'}</div>`;
+    <div class="mpCartas">${!p ? '<span class="mpVazio">A mão do seu parceiro ainda não chegou. Ela passa pelo servidor do grupo e aparece em alguns segundos.</span>' : cartas.length ? cartas.map(c=>`<img src="${imgCarta(c)}" alt="${esc(c.nome)}" data-img="${esc(imgCarta(c))}">`).join('') : '<span class="mpVazio">Sem cartas na mão.</span>'}</div>`;
   box.querySelector('.mpBtn').onclick = ()=>{ maoParcAberta = !maoParcAberta; try { localSet('maoParcAberta', maoParcAberta ? '1' : '0'); } catch(e){} desenharMaoParceiro(); };
   box.querySelectorAll('[data-img]').forEach(el=>{ el.onmouseenter = ev=>{ const h = $('#hover'); h.innerHTML = `<img src="${el.dataset.img}" style="width:250px;border-radius:12px">`; h.classList.remove('oculto'); posicionarHover(ev); }; el.onmouseleave = esconderHover; });
 }
@@ -5645,7 +5659,17 @@ function desenharMesa(){
   }
   const efeitosPendentes = capturarEfeitos();
   mesa.innerHTML = h;
-  if (gig) mesa.querySelectorAll('.tab').forEach((t,i)=>t.classList.add(i < 2 ? 'gtEles' : 'gtNos', i % 2 ? 'gtDir' : 'gtEsq'));
+  if (gig) mesa.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.add(i < 2 ? 'gtEles' : 'gtNos', i % 2 ? 'gtDir' : 'gtEsq');
+    // grimório (verso de carta) e cemitério (a última carta, virada para cima) do tamanho das cartas, do lado de dentro do campo
+    const p = ordem[i]; if (!p) return;
+    const topo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1];
+    const g = document.createElement('div'); g.className = 'pilhasGig';
+    g.innerHTML = `<div class="pgBar" data-z="grimorio" title="Grimório: ${p.grimorio} cartas"><b>${p.grimorio}</b></div>`
+      + `<div class="pgCem ${topo?'':'vazio'}" data-z="cemiterio" title="Cemitério: ${(p.cemiterio||[]).length} carta(s)" ${topo?`style="background-image:url('${imgCarta(topo)}')"`:''}><b>${(p.cemiterio||[]).length}</b></div>`;
+    g.querySelector('.pgCem').onclick = ev=>{ ev.stopPropagation(); mostrarZona(`Cemitério — ${p.nome}`, p.cemiterio||[]); };
+    (t.querySelector('.corpoTab') || t).appendChild(g);
+  });
   desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
   mesa.querySelectorAll('.tab').forEach((t,i)=>{
@@ -6268,7 +6292,7 @@ function desenharMao(){
     const nomeP = parc ? parc.nome : 'parceiro', cartasP = parc ? (parc.cartas||[]) : [];
     const abas = `<button class="abaMao ${abaMao==='eu'?'sel':''}" data-aba="eu">Sua mão · ${n}</button><button class="abaMao ${abaMao==='parc'?'sel':''}" data-aba="parc">Mão de ${esc(nomeP)}${parc?` · ${cartasP.length}`:''}</button>`;
     if (abaMao === 'parc'){
-      $('#mao').innerHTML = `<div id="maoInfo" class="abas">${abas}</div><div class="maoCartas parc">${!parc ? '<span class="mpVazio">A mão do seu parceiro ainda não chegou. Ele precisa estar na Mesa 1.3.</span>'
+      $('#mao').innerHTML = `<div id="maoInfo" class="abas">${abas}</div><div class="maoCartas parc">${!parc ? '<span class="mpVazio">A mão do seu parceiro ainda não chegou. Ela passa pelo servidor do grupo e aparece em alguns segundos.</span>'
         : cartasP.length ? cartasP.map((c,i)=>`<div class="carta" data-img="${esc(imgCarta(c))}" title="${esc(c.nome)}" style="background-image:url('${imgCarta(c)}');background-size:cover;width:var(--mao-w);aspect-ratio:63/88;border-radius:5%"></div>`).join('') : '<span class="mpVazio">Sem cartas na mão.</span>'}</div>`;
       $('#mao').classList.remove('aberta');
       $('#mao').querySelectorAll('[data-img]').forEach(el=>{ el.onmouseenter = ev=>{ const h = $('#hover'); h.innerHTML = `<img src="${el.dataset.img}" style="width:250px;border-radius:12px">`; h.classList.remove('oculto'); posicionarHover(ev); }; el.onmouseleave = esconderHover; });
