@@ -612,7 +612,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 /* 2v2: espaço entre as duplas e cor de cada lado */
 #mesa.dupla2v2:not(.livre){row-gap:22px}
 /* 2v2 Gigante */
-#mesa.gigante:not(.livre){row-gap:196px;column-gap:0}
+#mesa.gigante:not(.livre){row-gap:128px;column-gap:0}
 #mesa.livre.dupla2v2.gigante .palco{column-gap:0;row-gap:340px}
 #mesa.gigante .tab{position:relative}
 #mesa.gigante .ladoCmd{position:absolute;z-index:6;width:auto;padding:0;gap:2px;background:none;border:0}
@@ -622,6 +622,9 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante .gtDir .ladoCmd{left:122px;align-items:flex-start}
 #mesa.gigante .ladoCmd .rotCmdLado{display:none}
 #mesa.gigante .ladoCmd .carta{width:calc(var(--carta-w,66px)*.82)!important}
+#mesa.gigante:not(.livre) .ladoCmd .carta{width:calc(var(--carta-w,66px)*.6)!important}
+#mesa.gigante:not(.livre) .gtEles .ladoCmd{top:calc(100% + 4px)}#mesa.gigante:not(.livre) .gtNos .ladoCmd{bottom:calc(100% + 4px)}
+#mesa.gigante:not(.livre) .gtEsq .ladoCmd{right:48px}#mesa.gigante:not(.livre) .gtDir .ladoCmd{left:88px}
 #mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
 #mesa.gigante .stats{gap:6px}
 #mesa.gigante .stats .st[data-zona="cemiterio"]{display:none}
@@ -664,7 +667,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante .grupoCampo{border-top:0}
 #vidasGig{position:absolute;left:0;right:0;height:0;z-index:30;pointer-events:none}
 #vidasGig.noPalco{z-index:7}
-#vidasGig:not(.noPalco) .vgPilha{transform:translate(-50%,-50%) scale(.72)}   /* visão Todos: brasões menores (na câmera livre o zoom cuida) */
+#vidasGig:not(.noPalco) .vgPilha{transform:translate(-50%,-50%) scale(.6)}   /* visão Todos: brasões menores (na câmera livre o zoom cuida) */
 #vidasGig.oculto{display:none}
 .vgPilha{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .vgVida{position:relative}
