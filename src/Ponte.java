@@ -35,7 +35,7 @@ public class Ponte implements MageClient {
 
     static int PORTA_WEB = 8792;
     static Path WEB;
-    static final int PORTA_XMAGE = 17171;
+    static final int PORTA_XMAGE = Integer.getInteger("mesa.portaXmage", 17171);   // testes: outra porta
     static final Gson GSON = new GsonBuilder().serializeNulls().create();
 
     static Path MESA;      // Desktop\mesa-xmage
@@ -2856,6 +2856,8 @@ public class Ponte implements MageClient {
             decksBots = nb;
         }
         if ("bolsa".equals(tav)) meu.setName("bolsa:" + coresBolsa(meu, opcoesSala != null && opcoesSala.has("cores") ? opcoesSala.get("cores").getAsString() : null));
+        String vilaoOp = opcoesSala != null && opcoesSala.has("vilao") ? opcoesSala.get("vilao").getAsString() : "eu";
+        if ("arqui".equals(tav) && "eu".equals(vilaoOp)) meu.setName("vilao");
         if ("momir".equals(tav)) { meu = deckMomir(); List<String> nb = new ArrayList<>(); for (String b : decksBots) nb.add(b); decksBots = nb; }
         tavernaCriando = tav;
         modo2v2 = dupla; gigante2v2 = gigante; vitoriaTime = false; timesJogo = null;
@@ -2869,7 +2871,9 @@ public class Ponte implements MageClient {
         botPendente2v2 = dupla && bots == 2 ? decksBots.get(1) : null; nivelBot2v2 = skill;
         for (int i = 0; i < (dupla && bots == 2 ? 1 : bots); i++) {
             long antesBot = System.currentTimeMillis();
-            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), PlayerType.COMPUTER_MAD, skill, "momir".equals(tav) ? deckMomir() : carregarDeck(decksBots.get(i)), "")) {
+            DeckCardLists dBot = "momir".equals(tav) ? deckMomir() : carregarDeck(decksBots.get(i));
+            if ("arqui".equals(tav) && "bot".equals(vilaoOp) && i == 0) dBot.setName("vilao");
+            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), PlayerType.COMPUTER_MAD, skill, dBot, "")) {
                 throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(decksBots.get(i)) + motivoRecusa(antesBot));
             }
         }
@@ -3571,6 +3575,7 @@ public class Ponte implements MageClient {
             if (g != null) jogo = mapearJogo(g, Boolean.TRUE.equals(p.get("jogaveis")));
         }
         if (modo2v2 && g != null && !assistindo && !vitoriaTime) verificarVitoriaTime(g);   // a atualização pode chegar junto com uma pergunta
+        if (!modo2v2 && g != null && !assistindo && !vitoriaTime) verificarVitoriaArqui(g);
         mudou();
     }
 
@@ -3584,6 +3589,7 @@ public class Ponte implements MageClient {
         if (st != null) try { st.foto(jogo); } catch (Exception ignored) { }
         if (modo2v2) garantirTimes(g);
         if (modo2v2 && !assistindo && !vitoriaTime) verificarVitoriaTime(g);
+        if (!modo2v2 && !assistindo && !vitoriaTime) verificarVitoriaArqui(g);
         if (modo2v2 && !assistindo) enviarMaoSeMudou();
         mudou();
     }
@@ -3663,7 +3669,7 @@ public class Ponte implements MageClient {
     static final String PREFIXO_2V2 = "2v2 · ";
     static final String PREFIXO_TAVERNA = "Taverna · ";
     static final Map<String, String> NOMES_TAVERNA = new LinkedHashMap<>();
-    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); NOMES_TAVERNA.put("planar", "Caos Planar"); }
+    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); NOMES_TAVERNA.put("planar", "Caos Planar"); NOMES_TAVERNA.put("arqui", "Arquinimigo"); }
     volatile String coresEntrar = null;
     /** Bolsa de ferramentas: as cores vão no nome do deck ("bolsa:WU"); sem escolha, a identidade de cor do comandante. */
     static String coresBolsa(DeckCardLists d, String escolhidas) {
@@ -3703,6 +3709,41 @@ public class Ponte implements MageClient {
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde
      *  e a partida acaba. A Mesa declara o resultado e sai (o XMage sozinho só termina com 1 sobrevivente). */
+    static boolean ehEmblemaVilao(CommandObjectView co) { return co != null && !(co instanceof CardView) && String.valueOf(co.getName()).contains("Arquinimigo"); }
+    /** Arquinimigo: o vilão caiu, os heróis vencem juntos (o XMage sozinho só termina com 1 sobrevivente).
+     *  Se os heróis caem, sobra o vilão e o XMage termina a partida do jeito normal. */
+    void verificarVitoriaArqui(GameView g) {
+        PlayerView vilao = null;
+        for (PlayerView p : g.getPlayers()) for (CommandObjectView co : p.getCommandObjectList()) if (ehEmblemaVilao(co)) vilao = p;
+        if (vilao == null || !(vilao.hasLeft() || vilao.getLife() <= 0)) return;
+        boolean souVilao = meuNome.equals(vilao.getName());
+        boolean venceu = !souVilao;
+        vitoriaTime = true;
+        UUID gid = gameId;
+        int turnos = 0;
+        try { turnos = ((Number) jogo.get("turno")).intValue(); } catch (Exception ignored) { }
+        apagarPartida();
+        synchronized (trava) {
+            fase = "fim";
+            prompt = null;
+            resultado = new LinkedHashMap<>();
+            resultado.put("venceu", venceu);
+            resultado.put("time", true);
+            String txt = souVilao ? "Derrota. Os heróis derrubaram o Arquinimigo." : "Vitória dos heróis! O Arquinimigo " + vilao.getName() + " caiu.";
+            resultado.put("texto", txt);
+            if (stats != null) try {
+                Map<String, Object> rs = stats.resumo(jogo, txt);
+                List<String> vencedores = new ArrayList<>();
+                for (PlayerView pv : g.getPlayers()) if (!pv.getName().equals(vilao.getName())) vencedores.add(pv.getName());
+                rs.put("timeVencedor", vencedores);
+                resultado.put("resumo", rs);
+            } catch (Exception ignored) { }
+            resultado.put("revanche", ultimaCriacao != null);
+        }
+        registrarPartida(venceu, turnos);
+        if (gid != null) abandonados.add(gid);
+        new Thread(() -> { try { Thread.sleep(1500); if (session != null && gid != null) session.quitMatch(gid); } catch (Exception ignored) { } }).start();
+    }
     void verificarVitoriaTime(GameView g) {
         Map<String, String> tm = timesJogo;
         if (tm == null) return;
@@ -3823,6 +3864,7 @@ public class Ponte implements MageClient {
                     c.put("regras", co.getRules());
                     c.put("emblema", true);   // emblema, Anel, masmorra...: vai embaixo do comandante, com arte
                     if (co instanceof mage.view.PlaneView) { c.put("plano", true); c.put("jogavel", ((mage.view.PlaneView) co).isPlayable()); }
+                    if (ehEmblemaVilao(co)) j.put("vilao", true);
                     cmd.add(c);
                 }
             }

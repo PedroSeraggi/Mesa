@@ -49,6 +49,9 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
     final String modo;
     /** Bolsa de ferramentas: cores escolhidas por jogador (nome -> "WUBRG"), vindas do nome do deck ("bolsa:WU"). */
     public final Map<String, String> coresBolsa = new HashMap<>();
+    /** Arquinimigo: nome de quem é o vilão (deck com nome "vilao"); vazio = sorteio. */
+    public String vilaoNome = "";
+    UUID vilao;
 
     public MesaTavernaJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize, String modo) {
         super(attackOption, range, mulligan, startLife, startHandSize);
@@ -59,6 +62,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         super(game);
         this.modo = game.modo;
         this.coresBolsa.putAll(game.coresBolsa);
+        this.vilaoNome = game.vilaoNome; this.vilao = game.vilao;
     }
 
     @Override
@@ -74,12 +78,35 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         if (n.contains("volta")) return "volta";
         if (n.contains("evolu")) return "evolucao";
         if (n.contains("bolsa")) return "bolsa";
+        if (n.contains("arquinimigo")) return "arqui";
         return "";
     }
 
     @Override
     protected void init(UUID choosingPlayerId) {
+        if (modo.equals("arqui")) {   // o vilão: o marcado no lobby ou um sorteado; ele começa
+            List<UUID> ordem = new ArrayList<>(getState().getPlayerList());
+            for (UUID id : ordem) { Player p = getPlayer(id); if (p != null && p.getName().equals(vilaoNome)) vilao = id; }
+            if (vilao == null && !ordem.isEmpty()) vilao = ordem.get(RandomUtil.nextInt(ordem.size()));
+            if (startingPlayerId == null) startingPlayerId = vilao;
+        }
         super.init(choosingPlayerId);
+        if (modo.equals("arqui") && vilao != null) {
+            Player v = getPlayer(vilao);
+            if (v == null) return;
+            MesaGiganteJogo.mudarVida(v, v.getLife() + 20);
+            try {   // combate: os heróis não atacam um ao outro
+                java.lang.reflect.Field f = GameState.class.getDeclaredField("combat");
+                f.setAccessible(true);
+                f.set(getState(), new CombateArqui());
+            } catch (Exception e) { informPlayers("[Mesa] Não consegui ativar o combate do Arquinimigo: " + e); }
+            MageObject fonte = null;
+            for (UUID id : v.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+            if (fonte == null) fonte = v.getLibrary().getFromTop(this);
+            if (fonte != null) addEmblem(new EmblemaArqui(), fonte, vilao);
+            informPlayers("Taverna · Arquinimigo: " + v.getLogName() + " é o vilão (+20 de vida) e vira um esquema no começo de cada turno seu. Os outros jogam juntos contra ele.");
+            return;
+        }
         for (Player p : getPlayers().values()) {
             MageObject fonte = null;
             for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
@@ -93,6 +120,151 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         if (modo.equals("bolsa")) informPlayers("Taverna · Bolsa de ferramentas: no começo de cada turno seu, depois da compra, escolha 1 de 3 cartas para a mão.");
         if (modo.equals("evolucao")) informPlayers("Taverna · Teoria da Evolução: no começo do seu turno, suas criaturas evoluem para outra do mesmo tipo com +1 de valor de mana, com ímpeto. O comandante não evolui.");
         if (modo.equals("volta")) informPlayers("Taverna · A Volta dos que Não Foram: a cada 2 turnos seus, devolva uma criatura do seu cemitério para o campo.");
+    }
+
+    // ---------------- Arquinimigo ----------------
+    public UUID getVilao() { return vilao; }
+    boolean aliados(UUID a, UUID b) { return vilao != null && a != null && b != null && !a.equals(b) && !a.equals(vilao) && !b.equals(vilao); }
+
+    @Override
+    public Set<UUID> getOpponents(UUID playerId, boolean excludeDeadPlayers) {
+        Set<UUID> s = new LinkedHashSet<>(super.getOpponents(playerId, excludeDeadPlayers));
+        if (vilao != null) s.removeIf(o -> aliados(playerId, o));
+        return s;
+    }
+
+    @Override
+    public boolean isOpponent(Player player, UUID playerToCheckId) {
+        if (player != null && aliados(player.getId(), playerToCheckId)) return false;
+        return super.isOpponent(player, playerToCheckId);
+    }
+
+    public static class CombateArqui extends mage.game.combat.Combat {
+        public CombateArqui() { super(); }
+        protected CombateArqui(final CombateArqui c) { super(c); }
+        @Override public CombateArqui copy() { return new CombateArqui(this); }
+        @Override
+        public List<UUID> getAttackablePlayers(Game game) {
+            List<UUID> l = new ArrayList<>(super.getAttackablePlayers(game));
+            if (game instanceof MesaTavernaJogo && attackingPlayerId != null) { MesaTavernaJogo j = (MesaTavernaJogo) game; l.removeIf(o -> j.aliados(attackingPlayerId, o)); }
+            return l;
+        }
+    }
+
+    /** Os esquemas: [nome em português, carta de esquema de onde vem a arte, texto]. */
+    public static final String[][] ESQUEMAS = {
+        {"Minha horda desperta", "My Undead Horde Awakens", "Devolva a criatura de maior valor de mana do seu cemitério para o campo."},
+        {"Os podres sitiam", "Rotted Ones, Lay Siege", "Crie três fichas de Zumbi 2/2 pretas."},
+        {"Alimente a máquina", "Feed the Machine", "Cada oponente sacrifica uma criatura."},
+        {"Suas mentes não alcançam", "Your Puny Minds Cannot Fathom", "Compre três cartas."},
+        {"Olhem para o céu e desesperem", "Look Skyward and Despair", "Crie uma ficha de Dragão 4/4 vermelha com voar."},
+        {"Só conheçam o fogo", "Know Naught but Fire", "Cause 3 de dano a cada oponente e a cada criatura que eles controlam."},
+        {"Entreguem seus pensamentos", "Surrender Your Thoughts", "Cada oponente descarta duas cartas."},
+        {"A carne mortal é fraca", "Mortal Flesh Is Weak", "Cada oponente perde 3 de vida. Você ganha a vida perdida."},
+        {"Prendam esse insolente", "Imprison This Insolent Wretch", "Vire todas as criaturas dos oponentes."},
+        {"Contemplem o poder da destruição", "Behold the Power of Destruction", "Cada oponente sacrifica um terreno."},
+        {"Reinos à minha altura", "Realms Befitting My Majesty", "Crie três fichas de Tesouro."},
+        {"Dente, garra e cauda", "Tooth, Claw, and Tail", "Destrua o artefato ou encantamento mais caro de cada oponente."},
+        {"O próprio solo tremerá", "The Very Soil Shall Shake", "Contínuo: até o fim da partida, as suas criaturas recebem +1/+1 e têm atropelar."},
+        {"Encharquem o solo de sangue", "Drench the Soil in Their Blood", "Até o fim do turno, as suas criaturas recebem +2/+0 e têm atropelar."}
+    };
+    static final int[] BARALHO = {0,0,1,1,2,2,3,3,4,5,5,6,7,7,8,9,10,11,12,13};
+
+    public static class EmblemaArqui extends EmblemaMesa {
+        public EmblemaArqui() { super("Taverna: Esquemas do Arquinimigo"); this.getAbilities().add(new EsquemaAbility()); }
+        private EmblemaArqui(final EmblemaArqui e) { super(e); }
+        @Override public EmblemaArqui copy() { return new EmblemaArqui(this); }
+    }
+
+    /** No começo da fase principal do vilão: vira o próximo esquema. */
+    public static class EsquemaAbility extends TriggeredAbilityImpl {
+        public EsquemaAbility() { super(Zone.COMMAND, new EsquemaEffect(), false); }
+        private EsquemaAbility(final EsquemaAbility a) { super(a); }
+        @Override public EsquemaAbility copy() { return new EsquemaAbility(this); }
+        @Override public boolean checkEventType(GameEvent event, Game game) { return event.getType() == GameEvent.EventType.PRECOMBAT_MAIN_PHASE_PRE; }
+        @Override
+        public boolean checkTrigger(GameEvent event, Game game) {
+            if (!game.isActivePlayer(getControllerId())) return false;
+            String chave = "taverna:arqui:" + game.getTurnNum();
+            if (game.getState().getValue(chave) != null) return false;
+            game.getState().setValue(chave, Boolean.TRUE);
+            return true;
+        }
+        @Override public String getRule() { return "No começo da sua fase principal, vire o próximo esquema do seu deck de esquemas."; }
+    }
+
+    public static class EsquemaEffect extends OneShotEffect {
+        public EsquemaEffect() { super(Outcome.Benefit); staticText = "vire o próximo esquema"; }
+        private EsquemaEffect(final EsquemaEffect e) { super(e); }
+        @Override public EsquemaEffect copy() { return new EsquemaEffect(this); }
+
+        @SuppressWarnings("unchecked")
+        @Override
+        public boolean apply(Game game, Ability source) {
+            Player v = game.getPlayer(source.getControllerId());
+            if (v == null) return false;
+            String pl = (String) game.getState().getValue("taverna:arqui:pilha");
+            List<Integer> pilha = new ArrayList<>();
+            if (pl != null && !pl.isEmpty()) for (String x : pl.split(",")) pilha.add(Integer.parseInt(x));
+            if (pilha.isEmpty()) { for (int i : BARALHO) pilha.add(i); Collections.shuffle(pilha, new Random(RandomUtil.nextInt())); }
+            int idx = pilha.remove(0);
+            if (idx == 12 && game.getState().getValue("taverna:arqui:continuo") != null) idx = 13;   // o contínuo vale uma vez só
+            StringBuilder sb = new StringBuilder(); for (int x : pilha) { if (sb.length() > 0) sb.append(','); sb.append(x); }
+            game.getState().setValue("taverna:arqui:pilha", sb.toString());
+            String[] e = ESQUEMAS[idx];
+            game.informPlayers("Esquema: " + e[0] + " [" + e[1] + "] - " + e[2]);
+            Set<UUID> opos = game.getOpponents(v.getId());
+            List<Permanent> campo = new ArrayList<>(game.getBattlefield().getAllActivePermanents());
+            switch (idx) {
+                case 0: {
+                    Card melhor = null;
+                    for (Card c : v.getGraveyard().getCards(game)) if (c.isCreature(game) && (melhor == null || c.getManaValue() > melhor.getManaValue())) melhor = c;
+                    if (melhor != null) v.moveCards(melhor, Zone.BATTLEFIELD, source, game);
+                    break;
+                }
+                case 1: new mage.game.permanent.token.ZombieToken().putOntoBattlefield(3, game, source, v.getId()); break;
+                case 2: for (UUID o : opos) sacrificar(game, source, o, new mage.filter.common.FilterControlledCreaturePermanent()); break;
+                case 3: v.drawCards(3, source, game); break;
+                case 4: new mage.game.permanent.token.DragonToken().putOntoBattlefield(1, game, source, v.getId()); break;
+                case 5:
+                    for (UUID o : opos) { Player p = game.getPlayer(o); if (p != null) p.damage(3, source.getSourceId(), source, game); }
+                    for (Permanent x : campo) if (x.isCreature(game) && opos.contains(x.getControllerId())) x.damage(3, source.getSourceId(), source, game);
+                    break;
+                case 6: for (UUID o : opos) { Player p = game.getPlayer(o); if (p != null) p.discard(2, false, false, source, game); } break;
+                case 7: { int t = 0; for (UUID o : opos) { Player p = game.getPlayer(o); if (p != null) t += p.loseLife(3, game, source, false); } if (t > 0) v.gainLife(t, game, source); break; }
+                case 8: for (Permanent x : campo) if (x.isCreature(game) && opos.contains(x.getControllerId())) x.tap(source, game); break;
+                case 9: for (UUID o : opos) sacrificar(game, source, o, new mage.filter.common.FilterControlledLandPermanent()); break;
+                case 10: new mage.game.permanent.token.TreasureToken().putOntoBattlefield(3, game, source, v.getId()); break;
+                case 11:
+                    for (UUID o : opos) {
+                        Permanent melhor = null;
+                        for (Permanent x : campo) if (x.getControllerId().equals(o) && (x.isArtifact(game) || x.isEnchantment(game)) && !x.isLand(game) && (melhor == null || x.getManaValue() > melhor.getManaValue())) melhor = x;
+                        if (melhor != null) melhor.destroy(source, game);
+                    }
+                    break;
+                case 12:
+                    game.getState().setValue("taverna:arqui:continuo", Boolean.TRUE);
+                    game.addEffect(new mage.abilities.effects.common.continuous.BoostControlledEffect(1, 1, Duration.EndOfGame), source);
+                    game.addEffect(new GainAbilityControlledEffect(mage.abilities.keyword.TrampleAbility.getInstance(), Duration.EndOfGame, StaticFilters.FILTER_PERMANENT_CREATURES), source);
+                    break;
+                case 13:
+                    game.addEffect(new mage.abilities.effects.common.continuous.BoostControlledEffect(2, 0, Duration.EndOfTurn), source);
+                    game.addEffect(new GainAbilityControlledEffect(mage.abilities.keyword.TrampleAbility.getInstance(), Duration.EndOfTurn, StaticFilters.FILTER_PERMANENT_CREATURES), source);
+                    break;
+                default: break;
+            }
+            return true;
+        }
+
+        static void sacrificar(Game game, Ability source, UUID quem, mage.filter.common.FilterControlledPermanent filtro) {
+            Player p = game.getPlayer(quem);
+            if (p == null) return;
+            mage.target.common.TargetControlledPermanent t = new mage.target.common.TargetControlledPermanent(1, 1, filtro, true);
+            if (!t.canChoose(quem, source, game)) return;
+            p.choose(Outcome.Sacrifice, t, source, game);
+            Permanent x = game.getPermanent(t.getFirstTarget());
+            if (x != null) x.sacrifice(source, game);
+        }
     }
 
     /** Emblema próprio: a imagem vem da carta de origem (o XMage só conhece as fichas oficiais). */

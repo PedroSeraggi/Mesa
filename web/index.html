@@ -947,6 +947,25 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .colFiltros button.sel{border-color:var(--ouro);color:var(--ouro)}
 .colGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:4px}
 .colCarta{position:relative;aspect-ratio:63/88;border-radius:6px;background:#000 center/cover;box-shadow:0 4px 10px #000a;cursor:zoom-in}
+/* Arquinimigo */
+#mesa.arqui .tab.vilaoTab{box-shadow:0 0 0 2px #b0303a,0 0 34px #8a1a3a88,inset 0 0 60px #4a0a1a66;background-image:radial-gradient(ellipse at 50% 0%,#4a0a1a55,transparent 70%)}
+.tab.vilaoTab .cab::after{content:'ARQUINIMIGO';font:700 10px/1 var(--ff-titulo);letter-spacing:.2em;color:#ffb0b8;background:linear-gradient(180deg,#7a1424,#3a0610);padding:4px 9px;border-radius:7px;box-shadow:0 0 12px #b0303a88;margin-left:8px;align-self:center}
+#mesa.arqui .tab.heroiE{transform:perspective(1400px) rotateY(9deg) rotateZ(2deg);transform-origin:100% 50%}
+#mesa.arqui .tab.heroiD{transform:perspective(1400px) rotateY(-9deg) rotateZ(-2deg);transform-origin:0 50%}
+#mesa.arqui .tab.heroi,#mesa.arqui .tab.heroiE,#mesa.arqui .tab.heroiD{box-shadow:0 0 0 1px #6aa0ff44}
+/* esquema virando no centro */
+#esquemaFx{position:fixed;inset:0;z-index:9100;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#3a0610cc,#0a0204ee 70%);animation:esqFundo 6.2s ease forwards}
+@keyframes esqFundo{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+#esquemaFx .carta{width:min(620px,80vw);aspect-ratio:7/5;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 0 0 3px #b0303a,0 0 60px #b0303acc,0 30px 80px #000;transform-style:preserve-3d;animation:esqVira 1.1s cubic-bezier(.2,.8,.3,1.2) both;background:#1a0408 center/cover}
+@keyframes esqVira{0%{transform:perspective(1200px) rotateX(70deg) rotateZ(-8deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+#esquemaFx .carta::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0a0204f0 78%)}
+#esquemaFx .rot{position:absolute;left:0;right:0;top:16px;text-align:center;font:700 12px/1 var(--ff-titulo);letter-spacing:.35em;color:#ffb0b8;text-shadow:0 0 10px #b0303a;z-index:2}
+#esquemaFx .tx{position:absolute;left:28px;right:28px;bottom:22px;z-index:2;text-align:center}
+#esquemaFx .tx b{display:block;font:400 clamp(22px,3.2vw,34px)/1.15 'Metamorphous',serif;color:#ffe2c8;text-shadow:0 0 18px #ff3a3a88,0 2px 4px #000;margin-bottom:8px}
+#esquemaFx .tx span{font:500 16px/1.35 'EB Garamond',serif;color:#f0d8c8}
+#esquemaFx .tx small{display:block;margin-top:8px;color:#c89a9a;font-size:12.5px;letter-spacing:.06em}
+#esquemaFx .fumo{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 60%,#6a0a1a55,transparent 40%),radial-gradient(circle at 70% 40%,#3a0a3a55,transparent 45%);animation:esqFumo 6s linear infinite;filter:blur(20px)}
+@keyframes esqFumo{to{transform:rotate(25deg) scale(1.15)}}
 .edFoil.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff)!important;color:#1a0c06!important}
 .colCarta .usar{position:absolute;left:4px;bottom:4px;z-index:4;font:700 9px/1 var(--ff-titulo);letter-spacing:.08em;padding:4px 6px;border-radius:6px;border:1px solid #c9a24a88;background:#120d09ee;color:#e8d8b0;cursor:pointer}
 .colCarta .usar.on{background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);color:#1a0c06;border-color:transparent}
@@ -1937,6 +1956,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="joPainel oculto" id="joCriar">
           <div class="joBloco"><h3>MODO DE JOGO</h3><div class="joModos" id="joModos"></div></div>
+          <div class="joBloco oculto" id="joBlVilao"><h3>QUEM É O VILÃO</h3><div class="joSeg" id="joVilao"></div><div class="joDica" id="joDicaVilao"></div></div>
           <div class="joBloco oculto" id="joBlCores"><h3>CORES DA BOLSA</h3><div class="joCores" id="joCores"></div></div>
           <div id="joTav" class="oculto"><div class="caixa"><h2>Taverna</h2><p class="sub">Regras da casa para variar a noite. Vale para todos na mesa.</p><div id="joTavLista"></div><button class="joCouro fechar" id="joTavFechar">Fechar</button></div></div>
           <div class="joBloco"><h3>SEU DECK</h3><div class="joDecks" id="joDeckC"></div></div>
@@ -1965,7 +1985,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2570,6 +2590,7 @@ const TAVERNA = [
   {k:'volta', nome:'A Volta dos que Não Foram', arte:'Living Death', txt:'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.', rot:'NADA FICA MORTO'},
   {k:'planar', nome:'Caos Planar', arte:'Planar Bridge', txt:'Um plano no meio da mesa muda as regras para todos. Na sua vez, role o dado planar: Planeswalk troca de plano, Caos dispara o efeito do plano. Cada rolagem a mais no turno custa 1 a mais.', rot:'O MULTIVERSO GIRA'},
   {k:'bolsa', nome:'Bolsa de ferramentas', arte:'Bag of Holding', txt:'Use o seu deck. Depois da compra, todo turno seu a bolsa oferece 3 cartas e você fica com uma. O custo sobe com os turnos: 1-2, 3-4, 5-6 e depois 7 ou mais. Você escolhe as cores.', rot:'ESCOLHA DO TURNO'},
+  {k:'arqui', nome:'Arquinimigo', arte:'Nicol Bolas, Dragon-God', txt:'Um contra todos. O vilão começa com 20 de vida a mais e, no começo de cada turno dele, vira um esquema maligno: fichas, sacrifícios, fogo, dragões. Os outros jogam juntos, como um time. O vilão cai, os heróis vencem.', rot:'UM CONTRA TODOS'},
   {k:'evolucao', nome:'Teoria da Evolução', arte:'Evolutionary Leap', txt:'Decks prontos de tribo. No começo do seu turno, suas criaturas evoluem para outra aleatória do mesmo tipo, com um a mais de valor de mana e ímpeto. O comandante é o lorde e não evolui.', rot:'12 TRIBOS'},
 ];
 const EVO_DECKS = [['Goblins','Krenko, Mob Boss'],['Elfos','Lathril, Blade of the Elves'],['Zumbis','Wilhelt, the Rotcleaver'],['Vampiros','Edgar Markov'],['Tritões','Kumena, Tyrant of Orazca'],['Humanos','Kyler, Sigardian Emissary'],['Magos','Inalla, Archmage Ritualist'],['Felinos','Arahbo, Roar of the World'],['Espíritos','Millicent, Restless Revenant'],['Cavaleiros','Aryel, Knight of Windgrace'],['Fractius','Sliver Overlord'],['Fadas','Oona, Queen of the Fae']]
@@ -2612,6 +2633,12 @@ function joDesenhar(){
       if (c === 'auto') JO.cores = null; else { const s = JO.cores || ''; JO.cores = s.includes(c) ? s.replace(c,'') : 'WUBRG'.split('').filter(x=>x===c || s.includes(x)).join(''); }
       joDesenhar(); });
   }
+  $('#joBlVilao').classList.toggle('oculto', !(tav && JO.tav === 'arqui'));
+  if (tav && JO.tav === 'arqui'){
+    if (!JO.vilao || (JO.vilao === 'bot' && !JO.bots)) JO.vilao = 'eu';
+    joSeg('#joVilao', JO.bots ? ['eu','bot','sorteio'] : ['eu','sorteio'], 'vilao', v=>({eu:'Eu', bot:'Um bot', sorteio:'Sorteio'})[v]);
+    $('#joDicaVilao').textContent = ({eu:'Você é o Arquinimigo: todos os outros jogam contra você.', bot:'O primeiro bot é o vilão: você e os outros formam o time dos heróis.', sorteio:'O vilão é sorteado entre todos quando a partida começa.'})[JO.vilao];
+  }
   joSeg('#joVida', gig ? [60] : tav && JO.tav === 'momir' ? [24] : [20,30,40,60], 'vida');
   joSeg('#joMull', [0,1,2], 'mull', v=>v===0 ? 'Nenhum' : v);
   joSeg('#joTempo', [0,30,60,90], 'tempo', v=>v===0 ? 'Sem limite' : v + ' min');
@@ -2640,7 +2667,7 @@ $('#jgCriar').onclick = async ()=>{
   localSet('meuDeck', $('#jgDeckCriar').value);
   const res = await post('/api/mesa/criar', {deck: $('#jgDeckCriar').value, lugares: +$('#jgLugares').value,
     bots: [...document.querySelectorAll('.jgBotDeck')].map(s=>s.value), nivel: +$('#jgNivel').value, nome: $('#jgNome').value,
-    opcoes: {modo: $('#jgModoJogo').value, ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
+    opcoes: {modo: $('#jgModoJogo').value, ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
   $('#jgCriar').disabled = false;
   if (res.erro) erroMesa(res.erro);
 };
@@ -5728,7 +5755,9 @@ function caixa3(q, titulo, topoImg, extra='', dados=''){
 }
 function mesa3dHtml(){   // devolve o HTML de cada área (uma por jogador)
   const js = E.jogo.jogadores, iEu = Math.max(0, js.findIndex(p=>p.eu));
-  const ordem = js.map((_,k)=>js[(iEu+k) % js.length]);       // eu primeiro, depois a ordem da mesa
+  let ordem = js.map((_,k)=>js[(iEu+k) % js.length]);       // eu primeiro, depois a ordem da mesa
+  const vil3 = js.find(p=>p.vilao);
+  if (vil3 && !vil3.eu && ordem.length >= 3){ ordem = ordem.filter(p=>p !== vil3); ordem.splice(Math.ceil(ordem.length / 2), 0, vil3); }   // Arquinimigo: o vilão de frente para você
   // lugar fixo de cada jogador (largura W, altura H, distância R do centro): calculado para os vizinhos nunca se encostarem
   const n = ordem.length, W = n<=2 ? 1180 : n===3 ? 900 : 760, H = n<=2 ? 700 : n===3 ? 540 : 470, R = n<=2 ? 520 : n===3 ? 690 : 720;
   return ordem.map((p,i)=>{
@@ -5736,7 +5765,7 @@ function mesa3dHtml(){   // devolve o HTML de cada área (uma por jogador)
     const mao = p.eu ? `<div class="mao3d">${(E.jogo.mao||[]).map((c,k,a)=>{ const m=(a.length-1)/2; return `<div style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg);transform-origin:50% 100%">${cartaHtml(c)}</div>`; }).join('')}</div>`
       : `<div class="mao3d costas">${Array.from({length:Math.min(p.mao||0, 12)},(_,k,)=>{ const m=(Math.min(p.mao,12)-1)/2; return `<div class="carta" style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg)">✦</div>`; }).join('')}</div>`;
     return `<div class="zona3d" data-z3="${i}" style="--zw:${W}px;--zh:${H}px;transform:translate(-50%,-50%) rotate(${ang}deg) translateY(${R}px)">
-      ${tabuleiro(p, '')}
+      ${p.vilao ? tabuleiro(p, '').replace('<div class="tab ', '<div class="tab vilaoTab ') : tabuleiro(p, '')}
       <div class="lado3d">
         <div class="rot3d">Grimório</div><div>${caixa3(p.grimorio||0, 'Grimório')}</div>
         <div class="rot3d">Cemitério</div><div>${caixa3(p.cemiterio.length, 'Cemitério', topoCem, '', `data-zona="cemiterio" data-dono="${p.id}"`)}</div>
@@ -6094,8 +6123,22 @@ function desenharMesa(){
     const eles = vis.filter(p=>timeDe(p.nome)!==timeDe(eu.nome));
     if (eu && par && eles.length === 2) ordem = [eles[0], eles[1], eu, par];
   }
+  const vil = vis.length >= 3 && !dupla2v2 && (visao === 'todos') && cfg.todos !== 'colunas' && cfg.todos !== 'grade' ? vis.find(p=>p.vilao) : null;
+  mesa.classList.toggle('arqui', !!vil);
+  let spanVil = '';
+  if (vil){
+    const herois = vis.filter(p=>p !== vil), euH = herois.find(p=>p.eu);
+    const resto = herois.filter(p=>p !== euH), meio = Math.floor(resto.length / 2);
+    const fila = euH ? [...resto.slice(0, meio), euH, ...resto.slice(meio)] : herois;
+    ordem = [vil, ...fila];
+    spanVil = `grid-column:1 / span ${fila.length}`;
+  }
   if (visao==='livre'){
     cw = 110;
+  } else if (vil){                           // Arquinimigo: o vilão em cima, os heróis lado a lado embaixo
+    const n = ordem.length - 1;
+    mesa.style.gridTemplateColumns = R(n); mesa.style.gridTemplateRows = 'minmax(0,1fr) minmax(0,1.1fr)';
+    cw = n>=4 ? 56 : n===3 ? 66 : 80;
   } else if (visao==='todos'){
     const n = Math.max(ops.length,1), total = vis.length;
     if (cfg.todos==='colunas'){              // todas lado a lado
@@ -6122,7 +6165,12 @@ function desenharMesa(){
   if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
   document.documentElement.style.setProperty('--carta-w', cw+'px');
   let h='';
-  ordem.forEach(p=>{ h += tabuleiro(p, p.eu ? spanEu : ''); });
+  ordem.forEach((p,i)=>{
+    if (vil){
+      const n = ordem.length - 1, lado = i === 0 ? 'vilaoTab' : n >= 3 && i === 1 ? 'heroiE' : n >= 3 && i === n ? 'heroiD' : 'heroi';
+      h += tabuleiro(p, i === 0 ? spanVil : '').replace('<div class="tab ', `<div class="tab ${lado} `);
+    } else h += tabuleiro(p, p.eu ? spanEu : '');
+  });
   if (visao==='livre'){
     mesa.style.gridTemplateColumns=''; mesa.style.gridTemplateRows='';
     h = `<div class="palco" style="transform:translate(${cam.x}px,${cam.y}px) scale(${cam.z})">${h}</div>`;
@@ -6302,6 +6350,7 @@ const EMBLEMAS_TAVERNA = {
   'Taverna: A Volta dos que Não Foram': {nome:'A Volta dos que Não Foram', arte:'Living Death', regras:[['Volta', 'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.']]},
   'Taverna: Teoria da Evolução': {nome:'Teoria da Evolução', arte:'Evolutionary Leap', regras:[['Evolução', 'No começo da sua manutenção, cada criatura sua vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
   'Taverna: Bolsa de ferramentas': {nome:'Bolsa de ferramentas', arte:'Bag of Holding', regras:[['Bolsa', 'Depois da compra de cada turno seu, escolha 1 de 3 cartas para a mão.'], ['Custo', 'Turnos 1 a 3: custo 1-2. Turnos 4 a 6: 3-4. Turnos 7 a 9: 5-6. Depois: 7 ou mais.']]},
+  'Taverna: Esquemas do Arquinimigo': {nome:'Arquinimigo', arte:'Nicol Bolas, Dragon-God', regras:[['Esquema', 'No começo da fase principal de cada turno seu, o vilão vira um esquema do deck de 20 esquemas. O efeito acontece na hora, sem custo.'], ['Vilão', 'Começa com 20 de vida a mais. Se ele cair, os heróis vencem juntos.'], ['Heróis', 'Os outros jogadores são um time: não atacam um ao outro e "cada oponente" não pega um aliado.']]},
   'Caos Planar': {nome:'Caos Planar', arte:'Planar Bridge', regras:[['Plano', 'O plano no alto da mesa muda as regras para todos.'], ['Dado', 'Na sua vez, role o dado planar: Planeswalk troca de plano, Caos dispara o efeito do plano. A primeira rolagem do turno é grátis; cada outra custa 1 a mais.']]},
   'Emblem Momir': {nome:'Momir', arte:'Momir Vig, Simic Visionary', regras:[['Momir', 'X, descarte uma carta: crie uma ficha cópia de uma criatura aleatória de valor de mana X.'], ['Limite', 'Só como feitiço, uma vez por turno. Clique no emblema para usar.']]},
 };
@@ -7255,9 +7304,21 @@ function animarTaverna(){
     if (m) return fxNaCarta(m[2], 'evo', usados, 'EVOLUIU');
     m = t.match(/\[Roll a planar die\]\s*(.+?) rolled (.+)$/i);
     if (m) return rolarDadoPlanar(m[1], m[2]);
+    m = t.match(/^Esquema: (.+?) \[(.+?)\] - (.+)$/);
+    if (m) return mostrarEsquema(m[1], m[2], m[3]);
     m = t.match(/^(.+?) voltou do cemitério\.$/);
     if (m) return fxNaCarta(m[1], 'volta', usados, 'VOLTOU');
   });
+}
+function mostrarEsquema(nome, carta, texto){
+  const vil = E && E.jogo && E.jogo.jogadores.find(p=>p.vilao);
+  let fx = $('#esquemaFx'); if (fx) fx.remove();
+  fx = document.createElement('div'); fx.id = 'esquemaFx';
+  fx.innerHTML = `<div class="fumo"></div><div class="carta" style="background-image:url('${joSf(carta)}')"><span class="rot">ESQUEMA</span>
+    <div class="tx"><b>${esc(nome)}</b><span>${esc(texto)}</span><small>${vil ? esc(vil.nome) + ' põe o plano em ação' : ''}</small></div></div>`;
+  document.body.appendChild(fx);
+  try { Sons.tocar('chefe'); } catch(e){}
+  setTimeout(()=>fx.remove(), 6300);
 }
 function fxNaCarta(nome, tipo, usados, rotulo){
   // a carta mais nova com esse nome no campo (a ficha que acabou de entrar)

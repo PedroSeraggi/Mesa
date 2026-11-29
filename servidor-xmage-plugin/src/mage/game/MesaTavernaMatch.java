@@ -20,6 +20,7 @@ public class MesaTavernaMatch extends MatchImpl {
         for (mage.game.match.MatchPlayer mp : players) {
             String dn = mp.getDeck() == null ? null : mp.getDeck().getName();
             if (dn != null && dn.startsWith("bolsa:")) game.coresBolsa.put(mp.getName(), dn.substring(6));
+            if ("vilao".equals(dn)) game.vilaoNome = mp.getName();
         }
         game.setStartMessage(this.createGameStartMessage());
         initGame(game);
