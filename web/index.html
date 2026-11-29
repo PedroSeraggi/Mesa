@@ -952,8 +952,10 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .tab.vilaoTab .cab::after{content:'ARQUINIMIGO';font:700 10px/1 var(--ff-titulo);letter-spacing:.2em;color:#ffb0b8;background:linear-gradient(180deg,#7a1424,#3a0610);padding:4px 9px;border-radius:7px;box-shadow:0 0 12px #b0303a88;margin-left:8px;align-self:center}
 #mesa.arqui .tab.heroiE{transform:perspective(1400px) rotateY(9deg) rotateZ(2deg);transform-origin:100% 50%}
 #mesa.arqui .tab.heroiD{transform:perspective(1400px) rotateY(-9deg) rotateZ(-2deg);transform-origin:0 50%}
-#mesa.livre.arqui .tab.heroiE{transform:rotate(-18deg);transform-origin:100% 0}
-#mesa.livre.arqui .tab.heroiD{transform:rotate(18deg);transform-origin:0 0}
+/* câmera livre: os heróis num arco sorridente embaixo do vilão (o do meio mais baixo, os das pontas subindo e virados para o centro) */
+#mesa.livre.arqui .tab.heroi{transform:translateY(420px)}
+#mesa.livre.arqui .tab.heroiE{transform:translate(-200px,40px) rotate(24deg);transform-origin:50% 50%}
+#mesa.livre.arqui .tab.heroiD{transform:translate(200px,40px) rotate(-24deg);transform-origin:50% 50%}
 #mesa.arqui .tab.heroi,#mesa.arqui .tab.heroiE,#mesa.arqui .tab.heroiD{box-shadow:0 0 0 1px #6aa0ff44}
 /* esquema virando no centro */
 #esquemaFx{position:fixed;inset:0;z-index:9100;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#3a0610cc,#0a0204ee 70%);animation:esqFundo 6.2s ease forwards}
