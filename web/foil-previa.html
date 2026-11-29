@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><title>Prévia · cartas foil</title>
+<link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ff-titulo:'Cinzel',serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#2a1a0e,#0c0704 70%);color:#f3e6c8;font-family:Georgia,serif;padding:28px;box-sizing:border-box}
+h1{font-family:'Metamorphous',serif;font-weight:400;color:#f0d890;margin:0 0 4px}
+p.dica{color:#b8a888;margin:0 0 26px}
+.linha{display:flex;gap:46px;flex-wrap:wrap;justify-content:center}
+.bloco{display:flex;flex-direction:column;align-items:center;gap:14px}
+.bloco b{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.16em;color:#c9a24a}
+.bloco small{color:#b8a888;font-size:12.5px;max-width:230px;text-align:center}
+
+/* a carta: inclina com o mouse (--rx, --ry) e o brilho segue o ponto (--mx, --my) */
+.carta{--mx:50%;--my:50%;--rx:0deg;--ry:0deg;--o:0;position:relative;width:240px;aspect-ratio:63/88;border-radius:12px;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease;box-shadow:0 16px 34px #000c;cursor:pointer}
+.carta.movendo{transition:none}
+.carta img{width:100%;height:100%;border-radius:12px;display:block}
+.carta .brilho,.carta .reflexo,.carta .grao{position:absolute;inset:0;border-radius:12px;pointer-events:none}
+
+/* foil: arco-íris holográfico que muda com o ângulo */
+.foil .brilho{background:repeating-linear-gradient(115deg,transparent 0%,#ff5f6d55 4%,#ffc37155 7%,transparent 10%,transparent 14%,#47ff8f55 17%,#3ad6ff55 20%,#b06bff55 23%,transparent 26%,transparent 35%);background-size:320% 320%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:calc(.35 + var(--o)*.45)}
+.foil .reflexo{background:radial-gradient(circle at var(--mx) var(--my),#ffffff88,#ffffff11 22%,transparent 45%);mix-blend-mode:soft-light;opacity:calc(.3 + var(--o)*.5)}
+/* grão fino, como a textura de uma foil */
+.foil .grao{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light;opacity:.25}
+/* sozinha, a foil também respira um pouco (para a mesa, onde o mouse não está em cima) */
+.foil.vivo .brilho{animation:foilVivo 6s ease-in-out infinite}
+@keyframes foilVivo{0%,100%{background-position:20% 30%}50%{background-position:80% 70%}}
+
+/* foil gravada (etched): brilho metálico dourado nas bordas e nas partes claras */
+.etched .brilho{background:linear-gradient(115deg,transparent 35%,#fff1c088 46%,#ffd77a66 50%,transparent 60%);background-size:250% 250%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:calc(.25 + var(--o)*.45)}
+.etched .reflexo{box-shadow:inset 0 0 0 3px #e8c87099,inset 0 0 26px #ffd77a55}
+.etched .grao{background:repeating-linear-gradient(0deg,#ffffff0d 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+
+/* galáxia: estrelas que piscam por cima do arco-íris */
+.galaxia .brilho{background:conic-gradient(from 0deg at var(--mx) var(--my),#ff5f6d66,#ffc37166,#47ff8f66,#3ad6ff66,#b06bff66,#ff5f6d66);mix-blend-mode:color-dodge;opacity:calc(.15 + var(--o)*.3)}
+.galaxia .grao{background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:37px 41px,53px 47px;background-position:0 0,19px 23px;mix-blend-mode:screen;opacity:.55;animation:estrelas 3s ease-in-out infinite}
+@keyframes estrelas{0%,100%{opacity:.25}50%{opacity:.7}}
+.galaxia .reflexo{background:radial-gradient(circle at var(--mx) var(--my),#ffffff99,transparent 40%);mix-blend-mode:overlay}
+
+/* selo FOIL */
+.selo{position:absolute;right:-8px;top:-8px;z-index:3;font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;padding:3px 9px;border-radius:8px;color:#1a0c06;background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);box-shadow:0 4px 10px #0009}
+.etched .selo{background:linear-gradient(180deg,#fff1c0,#c9a24a)}
+
+/* na mesa: carta pequena no campo continua com brilho, sem precisar do mouse */
+.mesa{margin-top:40px;padding:22px;border-radius:16px;background:#0e2a12;box-shadow:inset 0 0 0 1px #c9a24a33;display:flex;gap:14px;justify-content:center}
+.mesa .carta{width:110px;border-radius:7px}.mesa .carta img,.mesa .carta .brilho,.mesa .carta .reflexo,.mesa .carta .grao{border-radius:7px}
+.mesa .selo{font-size:8px;padding:2px 6px}
+h2{font-family:var(--ff-titulo);font-size:13px;letter-spacing:.18em;color:#c9a24a;margin:34px 0 0;text-align:center}
+</style></head><body>
+<h1>Cartas foil · prévia</h1>
+<p class="dica">Passe o mouse por cima das cartas: elas inclinam e o brilho muda com o ângulo, como uma foil de verdade na luz.</p>
+<div class="linha">
+  <div class="bloco"><div class="carta" data-n="Krenko, Mob Boss"></div><b>NORMAL</b><small>Como é hoje.</small></div>
+  <div class="bloco"><div class="carta foil" data-n="Krenko, Mob Boss"></div><b>FOIL</b><small>Arco-íris holográfico que muda com o ângulo e um reflexo de luz seguindo o mouse.</small></div>
+  <div class="bloco"><div class="carta etched" data-n="Sliver Overlord"></div><b>FOIL GRAVADA</b><small>Brilho metálico dourado, mais sóbrio. Bom para lendárias e comandantes.</small></div>
+  <div class="bloco"><div class="carta galaxia" data-n="Oona, Queen of the Fae"></div><b>GALÁXIA</b><small>Arco-íris com estrelas que piscam. A mais rara.</small></div>
+</div>
+<h2>NO CAMPO (BRILHO VIVO, SEM O MOUSE)</h2>
+<div class="mesa">
+  <div class="carta" data-n="Goblin Matron"></div>
+  <div class="carta foil vivo" data-n="Goblin Rabblemaster"></div>
+  <div class="carta" data-n="Mountain"></div>
+  <div class="carta etched vivo" data-n="Krenko, Mob Boss"></div>
+  <div class="carta galaxia vivo" data-n="Siege-Gang Commander"></div>
+</div>
+<script>
+const img = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=normal`;
+document.querySelectorAll('.carta').forEach(c=>{
+  const tipo = c.classList.contains('foil') ? 'FOIL' : c.classList.contains('etched') ? 'GRAVADA' : c.classList.contains('galaxia') ? 'GALÁXIA' : '';
+  c.innerHTML = `<img src="${img(c.dataset.n)}" alt="${c.dataset.n}"><div class="brilho"></div><div class="grao"></div><div class="reflexo"></div>${tipo?`<span class="selo">${tipo}</span>`:''}`;
+  c.addEventListener('pointermove', ev=>{
+    const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    c.classList.add('movendo');
+    c.style.setProperty('--mx', (x*100)+'%'); c.style.setProperty('--my', (y*100)+'%');
+    c.style.setProperty('--ry', ((x-.5)*18)+'deg'); c.style.setProperty('--rx', ((.5-y)*18)+'deg');
+    c.style.setProperty('--o', Math.min(1, Math.hypot(x-.5, y-.5)*2).toFixed(2));
+  });
+  c.addEventListener('pointerleave', ()=>{ c.classList.remove('movendo'); ['--rx','--ry'].forEach(k=>c.style.setProperty(k,'0deg')); c.style.setProperty('--o', 0); });
+});
+</script></body></html>
