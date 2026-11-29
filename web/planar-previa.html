@@ -1,0 +1,94 @@
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Prévia · Caos Planar</title>
+<link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ff-titulo:'Cinzel',serif;--cur-clique:pointer}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#2c5a30,#173a1b 55%,#0b1a0c);font-family:Georgia,serif;color:#eee;overflow:hidden}
+#mesa{position:relative;height:100vh}
+.bar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px}
+.bar button{font-family:var(--ff-titulo);font-size:12px;padding:9px 14px;border-radius:9px;border:0;cursor:pointer;color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a)}
+.mesaFake{position:absolute;left:8%;right:8%;top:48%;bottom:14%;border-radius:18px;background:#0e2a12aa;box-shadow:inset 0 0 0 1px #c9a24a44}
+#planoBox{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#planoBox.oculto{display:none}
+#planoBox .portal{position:relative;width:280px;height:200px;pointer-events:auto;cursor:var(--cur-clique)}
+#planoBox.mini .portal{width:150px;height:107px}
+#planoBox .aura{position:absolute;inset:-26px;border-radius:50%;background:conic-gradient(from var(--angP,0deg),#6a3cff00,#8a5cffaa,#3ad6ffaa,#6a3cff00 40%,#c77dffaa,#3ad6ff88,#6a3cff00 80%);filter:blur(18px);animation:portalGira 9s linear infinite;opacity:.85}
+@property --angP{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes portalGira{to{--angP:360deg}}
+#planoBox .aura2{position:absolute;inset:-8px;border-radius:16px;box-shadow:0 0 0 1px #b99cff88,0 0 22px #8a5cffaa,inset 0 0 18px #3ad6ff55;animation:portalPulsa 3s ease-in-out infinite}
+@keyframes portalPulsa{0%,100%{opacity:.6}50%{opacity:1}}
+#planoBox .face{position:absolute;inset:0;border-radius:12px;background:#120a24 center/cover no-repeat;box-shadow:0 14px 30px #000c;overflow:hidden}
+#planoBox .face::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff22 50%,transparent 65%);background-size:250% 100%;animation:planoBrilho 6s ease-in-out infinite}
+@keyframes planoBrilho{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+#planoBox .rot{font-family:var(--ff-titulo);font-size:10px;letter-spacing:.2em;color:#cdb8ff;text-shadow:0 0 8px #8a5cff;pointer-events:auto}
+#planoBox .nomeP{font-family:'Metamorphous',serif;font-size:16px;color:#efe6ff;text-shadow:0 0 10px #8a5cffcc,0 2px 0 #000}
+#planoBox .acoes{display:flex;gap:8px;pointer-events:auto}
+#planoBox .btDado{display:flex;align-items:center;gap:8px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.06em;padding:7px 14px;border-radius:20px;border:0;cursor:var(--cur-clique);color:#f4eeff;background:linear-gradient(180deg,#5b3bb0,#2a1660);box-shadow:0 0 0 1px #b99cff88,0 6px 14px #000a}
+#planoBox .btDado.pode{animation:dadoChama 1.6s ease-in-out infinite}
+@keyframes dadoChama{0%,100%{box-shadow:0 0 0 1px #b99cff88,0 0 10px #8a5cff66,0 6px 14px #000a}50%{box-shadow:0 0 0 1px #e0d4ff,0 0 24px #8a5cffdd,0 6px 14px #000a}}
+#planoBox .btDado:disabled{opacity:.45;animation:none;cursor:default}
+#planoBox .btDado svg{width:18px;height:18px}
+#planoBox .btMini{font-size:11px;padding:6px 10px;border-radius:14px;border:0;cursor:var(--cur-clique);color:#cdb8ff;background:#1a1030cc;box-shadow:0 0 0 1px #b99cff55}
+#planoBox .dica{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:340px;padding:12px 14px;border-radius:10px;background:#140b26f5;border:1px solid #b99cff88;box-shadow:0 10px 30px #000c;color:#efe6ff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+#planoBox .portal:hover .dica{opacity:1}
+#planoBox .dica b{display:block;font-family:var(--ff-titulo);color:#cdb8ff;margin-bottom:6px}
+#planoBox .dica p{margin:0 0 6px}
+#planoBox.trocando .face{animation:planoEntra 1.3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes planoEntra{0%{transform:scale(.1) rotate(-200deg);filter:brightness(4) blur(6px);opacity:0}60%{filter:brightness(1.6)}100%{transform:none;filter:none;opacity:1}}
+#planoBox.trocando .aura{animation:portalGira 1.2s linear infinite;opacity:1;inset:-60px}
+.flashPlanar{position:fixed;inset:0;z-index:9500;pointer-events:none;background:radial-gradient(circle at 50% 22%,#ffffffee,#c7a8ffaa 18%,#3ad6ff33 40%,transparent 65%);animation:flashP 1.1s ease-out forwards}
+@keyframes flashP{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#dadoPlanar{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;background:radial-gradient(circle,#1a0f33aa,transparent 60%);animation:fadeDado 3.4s ease forwards}
+@keyframes fadeDado{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
+#dadoPlanar .cena{width:120px;height:120px;perspective:600px}
+#dadoPlanar .cubo{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rolaDado 1.6s cubic-bezier(.2,.8,.3,1) forwards}
+#dadoPlanar .f{position:absolute;inset:0;border-radius:16px;background:linear-gradient(145deg,#f4eeff,#cfc2ec);box-shadow:inset 0 0 0 3px #2a1660,inset 0 0 18px #8a5cff55;display:grid;place-items:center}
+#dadoPlanar .f svg{width:70%;height:70%}
+#dadoPlanar .f1{transform:translateZ(60px)}#dadoPlanar .f2{transform:rotateY(180deg) translateZ(60px)}#dadoPlanar .f3{transform:rotateY(90deg) translateZ(60px)}
+#dadoPlanar .f4{transform:rotateY(-90deg) translateZ(60px)}#dadoPlanar .f5{transform:rotateX(90deg) translateZ(60px)}#dadoPlanar .f6{transform:rotateX(-90deg) translateZ(60px)}
+@keyframes rolaDado{0%{transform:translateY(-260px) rotateX(0) rotateY(0) rotateZ(0)}55%{transform:translateY(20px) rotateX(900deg) rotateY(620deg) rotateZ(160deg)}75%{transform:translateY(-14px) rotateX(1060deg) rotateY(700deg) rotateZ(340deg)}100%{transform:translateY(0) rotateX(1080deg) rotateY(720deg) rotateZ(360deg)}}
+#dadoPlanar .res{font-family:'Metamorphous',serif;font-size:40px;opacity:0;animation:resDado .5s 1.5s ease-out forwards;text-shadow:0 0 22px currentColor,0 3px 0 #000}
+#dadoPlanar .res.pw{color:#c7a8ff}#dadoPlanar .res.caos{color:#ff7a5a}#dadoPlanar .res.nada{color:#d8d0e8;font-size:28px}
+#dadoPlanar .quem{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.18em;color:#cdb8ff;opacity:0;animation:resDado .5s 1.6s ease-out forwards}
+@keyframes resDado{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+</style></head><body><div id="mesa"><div class="mesaFake"></div>
+<div id="planoBox"></div>
+<div class="bar"><button onclick="trocar()">Planeswalk (trocar de plano)</button><button onclick="rolarDadoPlanar('Twelvez','Planar')">Dado: Planeswalk</button><button onclick="rolarDadoPlanar('Twelvez','Chaos')">Dado: Caos</button><button onclick="rolarDadoPlanar('Twelvez','Blank')">Dado: nada</button><button onclick="mini=!mini;desenhar()">Plano pequeno/grande</button></div></div>
+<script>
+const $ = s=>document.querySelector(s);
+const esc = t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const Sons = {tocar(){}};
+const SIMB_PW = `<svg viewBox="0 0 64 64"><path d="M32 6c-4 9-4 17 0 26-9-4-17-4-26 0 9 4 17 4 26 0-4 9-4 17 0 26 4-9 4-17 0-26 9 4 17 4 26 0-9-4-17-4-26 0 4-9 4-17 0-26z" fill="#2a1660"/><circle cx="32" cy="32" r="5" fill="#8a5cff"/></svg>`;
+const SIMB_CAOS = `<svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 1-17 7" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><path d="M32 18a14 14 0 1 1-10 4" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#7a1c10"/><path d="M9 12l8 3-3 8" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function rolarDadoPlanar(quem, resultado){
+  const r = String(resultado||'').toLowerCase();
+  const tipo = /chaos|caos/.test(r) ? 'caos' : /planar|planeswalk|\bpw\b/.test(r) ? 'pw' : 'nada';
+  // a face que aparece no fim da rolagem é a da frente (f1)
+  const face = tipo === 'pw' ? SIMB_PW : tipo === 'caos' ? SIMB_CAOS : '';
+  const d = document.createElement('div'); d.id = 'dadoPlanar';
+  d.innerHTML = `<div class="cena"><div class="cubo"><div class="f f1">${face}</div><div class="f f2">${SIMB_CAOS}</div><div class="f f3"></div><div class="f f4">${SIMB_PW}</div><div class="f f5"></div><div class="f f6"></div></div></div>
+    <div class="res ${tipo}">${tipo === 'pw' ? 'PLANESWALK!' : tipo === 'caos' ? 'CAOS!' : 'Nada acontece...'}</div><div class="quem">${esc(quem)} rolou o dado planar</div>`;
+  $('#dadoPlanar')?.remove();
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 3500);
+  try { Sons.tocar('moeda'); } catch(e){}
+}
+
+
+const PLANOS = [['Academy at Tolaria West','No começo da sua etapa final, se você não tiver cartas na mão, compre sete cartas.','Caos: descarte a sua mão.'],
+  ['Turri Island','As mágicas de criatura custam 2 a menos para conjurar.','Caos: revele as três cartas do topo do seu grimório. Coloque todas as cartas de criatura reveladas na sua mão e o resto no cemitério.'],
+  ['The Eon Fog','Os jogadores não desviram os permanentes durante as etapas de desvirar.','Caos: desvire todos os permanentes que você controla.']];
+let ip = 0, mini = false;
+function desenhar(trocou){
+  const [nome, r1, r2] = PLANOS[ip], box = $('#planoBox');
+  box.className = mini ? 'mini' : '';
+  box.innerHTML = `<span class="rot">PLANO ATUAL</span>
+    <div class="portal"><div class="aura"></div><div class="aura2"></div><div class="face" style="background-image:url('https://api.scryfall.com/cards/named?exact=${encodeURIComponent(nome)}&format=image&version=art_crop')"></div>
+      <div class="dica"><b>${esc(nome)}</b><p>${esc(r1)}</p><p>${esc(r2)}</p></div></div>
+    ${mini ? '' : `<span class="nomeP">${esc(nome)}</span>`}
+    <div class="acoes"><button class="btDado pode">${SIMB_PW.replace('<svg','<svg style="filter:invert(1)"')} Rolar o dado planar</button><button class="btMini">${mini?'+':'−'}</button></div>`;
+  box.querySelector('.btDado').onclick = ()=>{ const r = ['Planar','Chaos','Blank','Blank','Blank','Blank'][Math.floor(Math.random()*6)]; rolarDadoPlanar('Twelvez', r); if (r==='Planar') setTimeout(trocar, 2600); };
+  box.querySelector('.btMini').onclick = ()=>{ mini = !mini; desenhar(); };
+  if (trocou){ box.classList.add('trocando'); setTimeout(()=>box.classList.remove('trocando'), 1400); const f=document.createElement('div'); f.className='flashPlanar'; document.body.appendChild(f); setTimeout(()=>f.remove(),1200); }
+}
+function trocar(){ ip = (ip+1) % PLANOS.length; desenhar(true); }
+desenhar();
+</script></body></html>

@@ -2766,7 +2766,8 @@ public class Ponte implements MageClient {
         GameTypeView tipo = null;
         String tav = dupla ? "" : tavernaCriando;
         boolean momir = "momir".equals(tav);
-        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
+        boolean planar = "planar".equals(tav);   // Caos Planar: Commander normal com o Planechase do próprio XMage
+        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() && !planar ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
         for (GameTypeView g : session.getGameTypes()) if (g.getName().equals(nomeTipo)) tipo = g;
         if (tipo == null && dupla) throw new IllegalStateException(salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
         if (tipo == null && !tav.isEmpty()) throw new IllegalStateException("O servidor do grupo ainda não tem os modos da Taverna instalados.");
@@ -2786,6 +2787,7 @@ public class Ponte implements MageClient {
         op.setAttackOption(MultiplayerAttackOption.MULTIPLE);
         op.setRange(dupla && !salaGigante ? RangeOfInfluence.ONE : RangeOfInfluence.ALL);   // Gigante: alcance total (o plugin tira o parceiro dos oponentes)
         op.setWinsNeeded(1);
+        if (planar) op.setPlaneChase(true);
         JsonObject o = opcoesSala == null ? new JsonObject() : opcoesSala;
         op.setFreeMulligans(Math.max(0, Math.min(2, opc(o, "mulligans", 0))));
         int vida = dupla ? 60 : momir ? 24 : opc(o, "vida", 40);   // 2v2: cada um começa com 60
@@ -3650,7 +3652,7 @@ public class Ponte implements MageClient {
     static final String PREFIXO_2V2 = "2v2 · ";
     static final String PREFIXO_TAVERNA = "Taverna · ";
     static final Map<String, String> NOMES_TAVERNA = new LinkedHashMap<>();
-    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); }
+    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); NOMES_TAVERNA.put("planar", "Caos Planar"); }
     volatile String coresEntrar = null;
     /** Bolsa de ferramentas: as cores vão no nome do deck ("bolsa:WU"); sem escolha, a identidade de cor do comandante. */
     static String coresBolsa(DeckCardLists d, String escolhidas) {
@@ -3809,6 +3811,7 @@ public class Ponte implements MageClient {
                     c.put("set", co.getExpansionSetCode());
                     c.put("regras", co.getRules());
                     c.put("emblema", true);   // emblema, Anel, masmorra...: vai embaixo do comandante, com arte
+                    if (co instanceof mage.view.PlaneView) { c.put("plano", true); c.put("jogavel", ((mage.view.PlaneView) co).isPlayable()); }
                     cmd.add(c);
                 }
             }
