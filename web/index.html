@@ -612,7 +612,23 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 /* 2v2: espaço entre as duplas e cor de cada lado */
 #mesa.dupla2v2:not(.livre){row-gap:22px}
 /* 2v2 Gigante */
-#mesa.gigante:not(.livre){row-gap:150px;column-gap:0}
+#mesa.gigante:not(.livre){row-gap:196px;column-gap:0}
+#mesa.livre.dupla2v2.gigante .palco{column-gap:0;row-gap:340px}
+#mesa.gigante .tab{position:relative}
+#mesa.gigante .ladoCmd{position:absolute;z-index:6;width:auto;padding:0;gap:2px;background:none;border:0}
+#mesa.gigante .gtEles .ladoCmd{top:calc(100% + 8px)}
+#mesa.gigante .gtNos .ladoCmd{bottom:calc(100% + 8px);flex-direction:column-reverse}
+#mesa.gigante .gtEsq .ladoCmd{right:62px;align-items:flex-end}
+#mesa.gigante .gtDir .ladoCmd{left:122px;align-items:flex-start}
+#mesa.gigante .ladoCmd .rotCmdLado{display:none}
+#mesa.gigante .ladoCmd .carta{width:calc(var(--carta-w,66px)*.82)!important}
+#mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
+#mesa.gigante .stats{gap:6px}
+#mesa.gigante .stats .st{width:calc(var(--carta-w,66px)*.5);aspect-ratio:63/88;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:4px;font-size:8px;
+  background:radial-gradient(circle at 50% 40%,#5a3418,#2a1408);box-shadow:inset 0 0 0 1px #c9a24a66,inset 0 0 0 3px #1a0c06,0 3px 6px #000c;color:#c9b48a}
+#mesa.gigante .stats .st b{font-size:15px;color:#fff4e0}
+#mesa.gigante .stats .st[data-zona="cemiterio"]{background:radial-gradient(circle at 50% 40%,#4a2420,#1e0c0a);box-shadow:inset 0 0 0 1px #a8584a66,inset 0 0 0 3px #1a0c06,0 3px 6px #000c}
+#mesa.gigante .stats .st[data-zona="exilio"]{background:radial-gradient(circle at 50% 40%,#2a2a3a,#12121e);box-shadow:inset 0 0 0 1px #8a8ab066,inset 0 0 0 3px #0c0c14,0 3px 6px #000c}
 #mesa.gigante .tab{border:0;border-radius:0;background:radial-gradient(ellipse at 50% 100%,#3a2210aa,transparent 70%),linear-gradient(180deg,#2a1810,#160b06);
   box-shadow:inset 0 0 0 1px #00000099,inset 0 0 40px #000a,0 14px 30px #000c;overflow:visible}
 #mesa.gigante .tab.gtEsq{border-radius:16px 0 0 16px}#mesa.gigante .tab.gtDir{border-radius:0 16px 16px 0}
@@ -633,6 +649,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante .gtNos .grupoCampo.terras{margin-top:auto}
 #mesa.gigante .grupoCampo{border-top:0}
 #vidasGig{position:absolute;left:0;right:0;height:0;z-index:30;pointer-events:none}
+#vidasGig.noPalco{z-index:7}
 #vidasGig.oculto{display:none}
 .vgPilha{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .vgVida{position:relative}
@@ -4995,8 +5012,11 @@ function desenharMaoParceiroAntigo(){
 const vidaGigAntes = {};
 function desenharVidasGigante(on, ordem){
   let box = $('#vidasGig');
-  if (!box){ box = document.createElement('div'); box.id = 'vidasGig'; $('#mesaWrap').appendChild(box); }
+  if (!box){ box = document.createElement('div'); box.id = 'vidasGig'; }
+  const palco = document.querySelector('#mesa .palco'), pai = on && palco ? palco : $('#mesaWrap');
+  if (box.parentNode !== pai) pai.appendChild(box);
   box.classList.toggle('oculto', !on);
+  box.classList.toggle('noPalco', !!(on && palco));
   if (!on) return;
   const [z, w, eu, par] = ordem, js = E.jogo.jogadores;
   const vidaDe = (a, b) => Math.max(0, Math.max(a.saiu ? -999 : a.vida, b.saiu ? -999 : b.vida));
@@ -5010,8 +5030,10 @@ function desenharVidasGigante(on, ordem){
   box.innerHTML = selo + `<div class="vgPilha">${escudo('eles', vidaDe(z, w), 'ELES', z, w)}${escudo('nos', vidaDe(eu, par), 'SEU TIME', eu, par)}</div>`;
   // posição: no meio do espaço entre as duas linhas da mesa
   const tabs = $('#mesa').querySelectorAll('.tab');
-  if (tabs.length === 4){ const r1 = tabs[0].getBoundingClientRect(), r2 = tabs[2].getBoundingClientRect(), w0 = $('#mesaWrap').getBoundingClientRect();
-    box.style.top = ((r1.bottom + r2.top) / 2 - w0.top) + 'px'; }
+  if (tabs.length === 4){
+    if (palco) box.style.top = ((tabs[0].offsetTop + tabs[0].offsetHeight + tabs[2].offsetTop) / 2) + 'px';   // medidas sem o zoom da câmera
+    else { const r1 = tabs[0].getBoundingClientRect(), r2 = tabs[2].getBoundingClientRect(), w0 = $('#mesaWrap').getBoundingClientRect(); box.style.top = ((r1.bottom + r2.top) / 2 - w0.top) + 'px'; }
+  }
   ['eles', 'nos'].forEach(k=>{ const el = box.querySelector(`[data-k="${k}"]`), v = +el.querySelector('b').textContent;
     if (vidaGigAntes[k] !== undefined && v < vidaGigAntes[k]){ el.classList.remove('dano'); void el.offsetWidth; el.classList.add('dano'); }
     vidaGigAntes[k] = v; });
@@ -5580,7 +5602,7 @@ function desenharMesa(){
   mesa.classList.toggle('livre', visao==='livre');
   const dupla2v2 = !!(E.modo2v2 && vis.length === 4);
   mesa.classList.toggle('dupla2v2', dupla2v2);
-  const gig = dupla2v2 && !!E.gigante && visao === 'todos';   // 2v2 Gigante: times espelhados, vida do time no centro
+  const gig = dupla2v2 && !!E.gigante && (visao === 'todos' || visao === 'livre');   // 2v2 Gigante: times espelhados, vida do time no centro
   mesa.classList.toggle('gigante', gig);
   let ordem = vis, spanEu = '';
   if (gig){
