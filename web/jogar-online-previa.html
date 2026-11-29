@@ -43,7 +43,7 @@ h3{margin:0 0 10px;font-family:var(--ff);font-size:12px;letter-spacing:.2em;colo
 .btCouro:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffd88a33,0 1px 0 #0c0603}
 .vazio{grid-column:1/-1;text-align:center;padding:30px;color:#8a7a5a;font-style:italic}
 /* ---------- criar sala ---------- */
-.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .modo{position:relative;height:150px;border-radius:14px;overflow:hidden;cursor:pointer;background:#140a06 center 25%/cover;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;transition:transform .18s,box-shadow .18s}
 .modo::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0704f0 10%,#0c070488 55%,#0c070422)}
 .modo:hover{transform:translateY(-3px)}
@@ -128,7 +128,6 @@ $('salas').innerHTML = SALAS.map(s=>`<div class="sala"><div class="arte" style="
 
 const MODOS = [
   {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
-  {k:'2v2', nome:'2 contra 2', txt:'Duas duplas, cada um no seu turno. Vence o time que sobrar.', arte:'Zndrsplt, Eye of Wisdom', p:'4 JOGADORES'},
   {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
 ];
 const DECKS = [['Sapos (Clement)','Clement, the Worrywort'],['Fractius','The First Sliver'],['Vampiros (Edgar Markov)','Edgar Markov'],['Dragões (The Ur-Dragon)','The Ur-Dragon'],['Boros Equipamentos (Cloud)','Cloud, Planet\'s Champion'],['Monki','Kiki-Jiki, Mirror Breaker'],['Eldrazi (Ulalek)','Ulalek, Fused Atrocity']];

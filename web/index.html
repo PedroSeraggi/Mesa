@@ -610,6 +610,64 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mao .maoCartas.parc .carta{cursor:zoom-in}
 #mao .carta.reordenando{opacity:.25}
 /* 2v2: espaço entre as duplas e cor de cada lado */
+
+/* ---------- Jogar online ---------- */
+#joNovo h3{margin:0 0 10px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.2em;color:#c9a24a}
+.joAbas{display:flex;gap:10px;margin:4px 0 14px}
+.joAba{font-family:'Metamorphous',serif;font-size:17px;padding:9px 20px;border:0;border-radius:12px;cursor:var(--cur-clique);color:#c9b48a;background:linear-gradient(180deg,#2a1810,#160b06);box-shadow:inset 0 0 0 1px #00000099,inset 0 1px 0 #ffd88a1a,0 4px 0 #0c0603}
+.joAba.on{color:#f0d890;background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 0 0 1px #e8c87066,0 4px 0 #0c0603}
+.joAba .n{font-family:var(--ff-titulo);font-size:11px;margin-left:6px;padding:1px 7px;border-radius:8px;background:#e8b84a;color:#2a1606}
+.joPainel{position:relative;border-radius:16px;padding:20px 22px;background:radial-gradient(ellipse at 50% 0%,#3a2210aa,transparent 70%),linear-gradient(180deg,#2a1810f2,#160b06f2);box-shadow:inset 0 0 0 1px #00000099,inset 0 0 40px #000a,0 14px 30px #000c}
+.joPainel::after{content:'';position:absolute;inset:7px;border-radius:11px;pointer-events:none;box-shadow:inset 0 0 0 1px #c9a24a30}
+.joBloco{margin-bottom:20px}
+.joSalas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.joSala{border-radius:14px;overflow:hidden;background:#140a06;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;display:flex;flex-direction:column}
+.joSala .arte{height:84px;background:#2a1a0e center 30%/cover;position:relative}
+.joSala .arte::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#140a06,transparent 70%)}
+.joSala .selo{position:absolute;left:10px;top:10px;z-index:1;font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;padding:3px 9px;border-radius:6px;background:#0009;box-shadow:inset 0 0 0 1px #c9a24a66;color:#f0d890}
+.joSala .corpo{padding:8px 14px 14px}
+.joSala b{display:block;font-family:'Metamorphous',serif;font-weight:400;font-size:18px;color:#f0d890}
+.joSala small{color:#a8987a;font-size:13px}
+.joSala .quem{display:flex;gap:6px;margin:8px 0 12px;align-items:center}
+.joSala .quem i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--ff-titulo);font-size:12px;color:#1a1208;box-shadow:0 0 0 2px #1a0c06}
+.joSala .quem i.livre{background:none;box-shadow:inset 0 0 0 1px #c9a24a55;color:#6a5a3a}
+.joSala .info{font-size:13px;color:#a8987a;margin-left:auto}
+.joCouro{width:100%;font-family:'Metamorphous',serif;font-size:15px;color:#f0d890;padding:9px 18px;border:0;border-radius:10px;cursor:var(--cur-clique);background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 1px 0 #ffd88a33,inset 0 0 0 1px #00000088,0 4px 0 #0c0603}
+.joCouro:hover{filter:brightness(1.18)}
+.joVazio{grid-column:1/-1;text-align:center;padding:26px;color:#8a7a5a;font-style:italic}
+.joModos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.joModo{position:relative;height:140px;border-radius:14px;overflow:hidden;cursor:var(--cur-clique);background:#140a06 center 25%/cover;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;transition:transform .18s}
+.joModo::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0704f0 10%,#0c070488 55%,#0c070422)}
+.joModo:hover{transform:translateY(-3px)}
+.joModo.on{box-shadow:inset 0 0 0 2px #E4C874,0 0 0 4px #1a0c06,0 12px 24px #000c}
+.joModo.on::after{content:'✓';position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a)}
+.joModo .tx{position:absolute;left:14px;right:14px;bottom:12px}
+.joModo b{display:block;font-family:'Metamorphous',serif;font-weight:400;font-size:20px;color:#f0d890}
+.joModo small{font-size:13.5px;color:#d8c8a8}
+.joModo .pessoas{position:absolute;left:12px;top:12px;font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;padding:3px 9px;border-radius:6px;background:#0009;color:#f0d890}
+.joDecks{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;scrollbar-color:#c9a24a55 transparent}
+.joDeck{flex:none;width:140px;cursor:var(--cur-clique);border-radius:10px;overflow:hidden;background:#140a06;box-shadow:inset 0 0 0 1px #c9a24a33,0 6px 14px #000a;transition:transform .15s}
+.joDeck:hover{transform:translateY(-3px)}
+.joDeck .a{height:100px;background:#2a1a0e center 20%/cover}
+.joDeck b{display:block;padding:7px 9px 9px;font-size:14px;color:#f0e6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.joDeck.on{box-shadow:inset 0 0 0 2px #E4C874,0 0 0 3px #1a0c06,0 10px 20px #000c}.joDeck.on b{color:#f0d890}
+.joLinha{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.joSeg{display:flex;flex-wrap:wrap;gap:8px}
+.joSeg button{min-width:50px;font-family:var(--ff-titulo);font-size:14px;color:#c9b48a;padding:9px 14px;border:0;border-radius:10px;cursor:var(--cur-clique);background:linear-gradient(180deg,#24150c,#140a06);box-shadow:inset 0 0 0 1px #c9a24a33,0 3px 0 #0c0603}
+.joSeg button.on{color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a);box-shadow:0 3px 0 #6a4410}
+.joSeg button:disabled{opacity:.3;cursor:not-allowed}
+.joNome input{width:100%;font:17px 'EB Garamond',serif;color:#f0e6d0;padding:11px 14px;border:0;border-radius:10px;background:#0c0604;box-shadow:inset 0 0 0 1px #c9a24a44,inset 0 2px 6px #000}
+.joVis{display:flex;gap:8px;margin-top:10px}
+.joVis i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--ff-titulo);font-size:11px}
+.joVis .voce{background:#e8b84a;color:#2a1606}.joVis .gente{box-shadow:inset 0 0 0 1px #c9a24a77;color:#c9b48a}.joVis .bot{background:#3a2a4a;color:#d8c8f0}
+.joDica{font-size:13px;color:#8a7a5a;font-style:italic;margin-top:6px}
+.joMais summary{cursor:var(--cur-clique);font-family:var(--ff-titulo);font-size:12px;letter-spacing:.2em;color:#c9a24a;list-style:none;padding:6px 0}
+.joMais summary::before{content:'▸ '}.joMais[open] summary::before{content:'▾ '}
+.joMaisGrade{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:12px}
+.joRodape{display:flex;align-items:center;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid #c9a24a26}
+.joResumo{flex:1;font-size:15px;color:#c9b48a}.joResumo b{color:#f0d890;font-weight:600}
+.joOuro{font-family:'Metamorphous',serif;font-size:19px;color:#2a1606;padding:12px 30px;border:0;border-radius:12px;cursor:var(--cur-clique);background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 24px #e8b84a44}
+.joOuro:active{transform:translateY(4px);box-shadow:0 2px 0 #6a4410}
 #mesa.dupla2v2:not(.livre){row-gap:22px}
 /* 2v2 Gigante */
 #mesa.gigante:not(.livre){row-gap:128px;column-gap:0}
@@ -1686,8 +1744,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         <div id="cartaoChefe" class="cartaoChefe oculto"></div>
         <div id="cartaoDeckDia" class="cartaoDeckDia oculto"></div>
         <button class="btnMenu" data-ir="bots">Jogar com bots</button>
-        <button class="btnMenu" data-ir="entrar">Entrar numa sala</button>
-        <button class="btnMenu" data-ir="criar">Criar sala</button>
+        <button class="btnMenu" data-ir="online">Jogar online</button>
         <button class="btnMenu" id="mnDraft">Draft de Commander</button>
         <button class="btnMenu voltar" id="mnVoltar">Voltar</button>
       </div>
@@ -1723,7 +1780,32 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         <label class="radioLinha"><input type="radio" name="jgModo" value="amigo"> <b>Entrar no servidor de um amigo</b></label>
         <div class="linhaIp"><input id="jgIp" placeholder="Código da sala (MESA-XXXX-XXX) ou IP do anfitrião"><button class="pri" id="jgSalvarIp">Conectar</button></div>
       </div>
-      <div class="duasColunas">
+      <div id="joNovo">
+        <div class="joAbas"><button class="joAba on" data-a="entrar">Salas abertas<span class="n" id="joNSalas">0</span></button><button class="joAba" data-a="criar">Criar sala</button></div>
+        <div class="joPainel" id="joEntrar">
+          <h3>SEU DECK</h3><div class="joDecks" id="joDeckE"></div>
+          <h3 style="margin-top:6px">SALAS</h3><div class="joSalas" id="joSalas"><div class="joVazio">Carregando salas...</div></div>
+        </div>
+        <div class="joPainel oculto" id="joCriar">
+          <div class="joBloco"><h3>MODO DE JOGO</h3><div class="joModos" id="joModos"></div></div>
+          <div class="joBloco"><h3>SEU DECK</h3><div class="joDecks" id="joDeckC"></div></div>
+          <div class="joBloco joLinha">
+            <div class="joNome"><h3>NOME DA SALA</h3><input id="joNomeIn" placeholder="Ex.: Sexta do Commander"></div>
+            <div><h3>LUGARES</h3><div class="joSeg" id="joLug"></div><div class="joVis" id="joVis"></div></div>
+          </div>
+          <div class="joBloco joLinha">
+            <div><h3>BOTS COMPLETANDO</h3><div class="joSeg" id="joBots"></div><div class="joDica" id="joDicaBots"></div></div>
+            <div id="joBlNivel"><h3>NÍVEL DOS BOTS</h3><div class="joSeg" id="joNivel"></div></div>
+          </div>
+          <details class="joMais"><summary>MAIS OPÇÕES</summary><div class="joMaisGrade">
+            <div><h3>VIDA INICIAL</h3><div class="joSeg" id="joVida"></div></div>
+            <div><h3>MULLIGANS GRÁTIS</h3><div class="joSeg" id="joMull"></div></div>
+            <div><h3>TEMPO DA PARTIDA</h3><div class="joSeg" id="joTempo"></div></div>
+          </div></details>
+          <div class="joRodape"><div class="joResumo" id="joResumo"></div><button class="joOuro" id="joCriarBt">Criar sala</button></div>
+        </div>
+      </div>
+      <div class="duasColunas" style="display:none">
         <div class="blocoJogar" id="jgBlocoEntrar">
           <div class="tituloBloco">Escolha a sala</div>
           <label>Seu deck<select id="jgDeck"></select></label>
@@ -2079,7 +2161,7 @@ function conectarEventos(){
 // ---------------- menu e lobby ----------------
 let vista = 'menu', modoJogar = 'entrar';
 function irPara(v){
-  if (v === 'entrar' || v === 'criar'){ modoJogar = v; v = 'jogar'; }
+  if (v === 'entrar' || v === 'criar' || v === 'online'){ modoJogar = v; v = 'jogar'; }
   vista = v;
   $('#lobby').classList.toggle('naMenu', v === 'menu');
   if (v === 'menu'){ $('#grupoJogar').classList.add('oculto'); $('#grupoPrincipal').classList.remove('oculto'); }
@@ -2088,7 +2170,8 @@ function irPara(v){
   if (v === 'bots') iniciarLobby();
   if (v === 'jogar'){
     const entrar = modoJogar === 'entrar';
-    $('#jgTitulo').textContent = entrar ? 'Entrar numa sala' : 'Criar sala';
+    $('#jgTitulo').textContent = 'Jogar online';
+    joAba(modoJogar === 'criar' ? 'criar' : 'entrar');
     $('#jgBlocoEntrar').classList.toggle('oculto', !entrar);
     $('#jgBlocoCriar').classList.toggle('oculto', entrar);
     $('#jgBlocoEntrar').parentElement.classList.add('uma');
@@ -2212,6 +2295,7 @@ async function iniciarJogar(){
     : '';
   $('#jgIps').querySelectorAll('.ipChip').forEach(c=>c.onclick=()=>{ try{ navigator.clipboard.writeText(c.querySelector('b').textContent); avisoLocal('IP copiado.'); }catch(e){} });
   desenharBotsJogar();
+  joDesenhar();
   atualizarMesas();
   clearInterval(timerMesas);
   timerMesas = setInterval(()=>{ if (vista==='jogar' && !document.hidden){ atualizarMesas(); } else clearInterval(timerMesas); }, 3000);
@@ -2272,12 +2356,91 @@ async function atualizarMesas(){
       ${aberta?`<button class="pri" data-entrar="${m.id}">Entrar</button>`:''}${m.estado==='DUELING'?`<button data-assistir="${m.id}">Assistir</button>`:''}</div>`;
   }).join('') : '<div class="dicaMenu">Nenhuma mesa aberta. Crie uma ao lado ou espere um amigo criar.</div>';
   box.querySelectorAll('[data-assistir]').forEach(b=>b.onclick=()=>assistirMesa({mesa: b.dataset.assistir}));
+  joSalas(mesas, r.eu);
   box.querySelectorAll('[data-entrar]').forEach(b=>b.onclick=async ()=>{
     b.disabled = true; localSet('meuDeck', $('#jgDeck').value);
     const res = await post('/api/mesa/entrar', {mesa: b.dataset.entrar, deck: $('#jgDeck').value});
     if (res.erro){ erroMesa(res.erro); b.disabled = false; }
   });
 }
+
+// ---------------- Jogar online: salas abertas + criar sala (botões; preenche os campos antigos e usa a mesma lógica) ----------------
+const JO = {modo:'todos', lug:4, bots:0, nivel:7, vida:40, mull:0, tempo:0, deckE:null, deckC:null};
+const joSf = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=art_crop`;
+const joArte = d => { const c = (d && d.comandantes || [])[0]; return c ? imgCarta(c, 'art') : ''; };
+function joAba(a){
+  document.querySelectorAll('.joAba').forEach(x=>x.classList.toggle('on', x.dataset.a === a));
+  $('#joEntrar').classList.toggle('oculto', a !== 'entrar'); $('#joCriar').classList.toggle('oculto', a !== 'criar');
+  joDesenhar();
+}
+document.addEventListener('click', ev=>{ const b = ev.target.closest('.joAba'); if (b) joAba(b.dataset.a); });
+function joDecks(id, chave){
+  const salvo = localGet('meuDeck'); if (!JO[chave]) JO[chave] = (decks.find(d=>d.arquivo===salvo) || decks[0] || {}).arquivo;
+  const l = (decks||[]).filter(d=>!d.chefe);
+  $(id).innerHTML = l.map(d=>`<div class="joDeck ${JO[chave]===d.arquivo?'on':''}" data-a="${esc(d.arquivo)}"><div class="a" style="background-image:url('${joArte(d)}')"></div><b title="${esc(nomeDeckCurto(d))}">${esc(nomeDeckCurto(d))}</b></div>`).join('')
+    || '<div class="joVazio">Você ainda não tem decks. Importe um em Decks.</div>';
+  $(id).querySelectorAll('.joDeck').forEach(el=>el.onclick=()=>{ JO[chave] = el.dataset.a; localSet('meuDeck', JO[chave]); joDesenhar(); });
+}
+function joSalas(mesas, eu){
+  const box = $('#joSalas'); if (!box) return;
+  const abertas = mesas.filter(m=>m.estado==='WAITING' && m.livres>0);
+  $('#joNSalas').textContent = abertas.length;
+  box.innerHTML = mesas.length ? mesas.map(m=>{
+    const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
+    const nome = String(m.nome||'').replace(/^2v2 · (Gigante · )?/, '');
+    const quem = (m.lugares||[]).map(l=>!l.nome ? '<i class="livre">?</i>' : `<i style="background:${l.bot?'#3a2a4a':corDe({nome:l.nome})};${l.bot?'color:#d8c8f0':''}" title="${esc(l.nome)}">${esc(l.bot?'B':(l.nome[0]||'?'))}</i>`).join('');
+    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(gig ? 'Kenrith, the Returned King' : 'The Ur-Dragon')}')"><span class="selo">${gig ? '2V2 GIGANTE' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
+      <div class="corpo"><b>${esc(nome)}</b><small>de ${esc(m.dono)}</small><div class="quem">${quem}<span class="info">${aberta ? `${m.livres} livre${m.livres===1?'':'s'}` : m.estado==='DUELING' ? 'em andamento' : 'cheia'}</span></div>
+      ${aberta ? `<button class="joCouro" data-entrar2="${m.id}">Entrar</button>` : m.estado==='DUELING' ? `<button class="joCouro" data-assistir2="${m.id}">Assistir</button>` : ''}</div></div>`;
+  }).join('') : '<div class="joVazio">Nenhuma sala aberta agora. Crie uma na aba ao lado e chame os amigos.</div>';
+  box.querySelectorAll('[data-assistir2]').forEach(b=>b.onclick=()=>assistirMesa({mesa: b.dataset.assistir2}));
+  box.querySelectorAll('[data-entrar2]').forEach(b=>b.onclick=async ()=>{
+    b.disabled = true; localSet('meuDeck', JO.deckE);
+    const res = await post('/api/mesa/entrar', {mesa: b.dataset.entrar2, deck: JO.deckE});
+    if (res.erro){ erroMesa(res.erro); b.disabled = false; }
+  });
+}
+function joSeg(id, ops, k, fmt, desligado){
+  $(id).innerHTML = ops.map(o=>`<button data-v="${o}" class="${JO[k]==o?'on':''}" ${desligado && desligado(o) ? 'disabled' : ''}>${fmt ? fmt(o) : o}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ JO[k] = +b.dataset.v; joDesenhar(); });
+}
+const JO_MODOS = [
+  {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
+  {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
+];
+function joDesenhar(){
+  if (!$('#joModos') || !decks) return;
+  joDecks('#joDeckE', 'deckE'); joDecks('#joDeckC', 'deckC');
+  $('#joModos').innerHTML = JO_MODOS.map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.txt}</small></div></div>`).join('');
+  $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ JO.modo = el.dataset.k; if (JO.modo === 'gigante'){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
+  const gig = JO.modo === 'gigante';
+  joSeg('#joLug', [2,3,4,5,6], 'lug', null, o=>gig && o !== 4);
+  const opsBots = gig ? [0,2] : Array.from({length:JO.lug}, (_,i)=>i);
+  if (!opsBots.includes(JO.bots)) JO.bots = 0;
+  joSeg('#joBots', opsBots, 'bots', v=>v===0 ? 'Nenhum' : gig ? '2 bots (o outro time)' : v);
+  $('#joDicaBots').textContent = gig ? (JO.bots ? 'Você e um amigo contra 2 bots.' : 'Quatro pessoas: os times se arrumam na sala.') : 'Os bots ficam com os lugares que os amigos não ocuparem.';
+  joSeg('#joNivel', [4,7,8], 'nivel', v=>({4:'Fácil',7:'Normal',8:'Difícil'})[v]);
+  $('#joBlNivel').style.visibility = JO.bots ? 'visible' : 'hidden';
+  joSeg('#joVida', gig ? [60] : [20,30,40,60], 'vida');
+  joSeg('#joMull', [0,1,2], 'mull', v=>v===0 ? 'Nenhum' : v);
+  joSeg('#joTempo', [0,30,60,90], 'tempo', v=>v===0 ? 'Sem limite' : v + ' min');
+  const amigos = JO.lug - 1 - JO.bots;
+  $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
+  const d = decks.find(x=>x.arquivo===JO.deckC);
+  $('#joResumo').innerHTML = `<b>${gig ? '2v2 Gigante' : 'Todos contra todos'}</b> · ${JO.lug} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${JO.vida} de vida${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+}
+$('#joCriarBt').onclick = ()=>{
+  // preenche os campos antigos e usa o mesmo botão de criar
+  const gig = JO.modo === 'gigante';
+  $('#jgModoJogo').value = gig ? (JO.bots ? 'gigante' : 'giganteonline') : 'todos';
+  $('#jgDeckCriar').value = JO.deckC; $('#jgNome').value = $('#joNomeIn').value;
+  $('#jgLugares').disabled = false; $('#jgLugares').value = String(JO.lug);
+  desenharBotsJogar();
+  if (!gig){ $('#jgBots').value = String(JO.bots); desenharBotsJogar(); }
+  $('#jgNivel').value = String(JO.nivel); $('#jgMulligan').value = String(JO.mull); $('#jgTempo').value = String(JO.tempo);
+  $('#jgVida').disabled = false; $('#jgVida').value = String(JO.vida);
+  $('#jgCriar').click();
+};
 $('#jgMaisOpc').onclick = ()=>{ const o = $('#jgOpcoes'); o.classList.toggle('oculto'); $('#jgMaisOpc .seta').classList.toggle('aberta', !o.classList.contains('oculto')); };
 $('#jgCriar').onclick = async ()=>{
   $('#jgErro').textContent = ''; $('#jgCriar').disabled = true;
@@ -2420,7 +2583,7 @@ async function desenharSala(){
     : `<div class="lbFila">${dados.map(lbLugarHtml).join('')}</div>`;
   const novoHtml = `<div class="salaEspera"><h2>${esc(m.nome)}</h2>
     ${cod ? `<div class="codigoSala"><div><div class="rot">Código da sala</div><div class="cod">${cod}</div></div><button class="pri" id="salaConvite">Copiar convite</button></div>
-      <div class="dicaMenu">Amigos na mesma rede do Radmin veem esta sala sozinhos em "Entrar em sala". Se não aparecer, eles colam o código.</div>` : ''}
+      <div class="dicaMenu">Amigos na mesma rede do Radmin veem esta sala sozinhos em "Jogar online". Se não aparecer, eles colam o código.</div>` : ''}
     <div class="dicaMenu">${r.dono ? (cheia ? 'Todos sentados! Pode começar.' : 'Esperando os amigos entrarem...') : 'Esperando o dono da mesa começar...'}</div>
     ${lugaresHtml}
     <div style="display:flex;gap:10px">${r.dono?`<button class="pri" id="salaComecar" ${(cheia || (dupla && !online2 && dados.filter(d=>!d.bot && !d.vazio).length===2))?'':'disabled'}>Começar partida</button>`:''}<button id="salaSair">${r.dono?'Cancelar mesa':'Sair da mesa'}</button></div></div>`;
@@ -2431,7 +2594,7 @@ async function desenharSala(){
   const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
   const cv = $('#salaConvite'); if (cv) cv.onclick = ()=>{
-    const t = `Bora de Commander na Mesa! Abra a Mesa → Jogar → Entrar em sala. Se a sala "${m.nome}" não aparecer sozinha, cole este código: ${cod}`;
+    const t = `Bora de Commander na Mesa! Abra a Mesa → Jogar → Jogar online. Se a sala "${m.nome}" não aparecer sozinha, cole este código: ${cod}`;
     try { navigator.clipboard.writeText(t); avisoLocal('Convite copiado! Cole no Discord/WhatsApp.'); } catch(e){ prompt('Copie o convite:', t); }
   };
 }
