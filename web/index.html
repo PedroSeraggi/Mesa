@@ -952,6 +952,8 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .tab.vilaoTab .cab::after{content:'ARQUINIMIGO';font:700 10px/1 var(--ff-titulo);letter-spacing:.2em;color:#ffb0b8;background:linear-gradient(180deg,#7a1424,#3a0610);padding:4px 9px;border-radius:7px;box-shadow:0 0 12px #b0303a88;margin-left:8px;align-self:center}
 #mesa.arqui .tab.heroiE{transform:perspective(1400px) rotateY(9deg) rotateZ(2deg);transform-origin:100% 50%}
 #mesa.arqui .tab.heroiD{transform:perspective(1400px) rotateY(-9deg) rotateZ(-2deg);transform-origin:0 50%}
+#mesa.livre.arqui .tab.heroiE{transform:rotate(-18deg);transform-origin:100% 0}
+#mesa.livre.arqui .tab.heroiD{transform:rotate(18deg);transform-origin:0 0}
 #mesa.arqui .tab.heroi,#mesa.arqui .tab.heroiE,#mesa.arqui .tab.heroiD{box-shadow:0 0 0 1px #6aa0ff44}
 /* esquema virando no centro */
 #esquemaFx{position:fixed;inset:0;z-index:9100;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#3a0610cc,#0a0204ee 70%);animation:esqFundo 6.2s ease forwards}
@@ -6123,7 +6125,7 @@ function desenharMesa(){
     const eles = vis.filter(p=>timeDe(p.nome)!==timeDe(eu.nome));
     if (eu && par && eles.length === 2) ordem = [eles[0], eles[1], eu, par];
   }
-  const vil = vis.length >= 3 && !dupla2v2 && (visao === 'todos') && cfg.todos !== 'colunas' && cfg.todos !== 'grade' ? vis.find(p=>p.vilao) : null;
+  const vil = vis.length >= 3 && !dupla2v2 && (visao === 'livre' || (visao === 'todos' && cfg.todos !== 'colunas' && cfg.todos !== 'grade')) ? vis.find(p=>p.vilao) : null;
   mesa.classList.toggle('arqui', !!vil);
   let spanVil = '';
   if (vil){
@@ -6131,7 +6133,7 @@ function desenharMesa(){
     const resto = herois.filter(p=>p !== euH), meio = Math.floor(resto.length / 2);
     const fila = euH ? [...resto.slice(0, meio), euH, ...resto.slice(meio)] : herois;
     ordem = [vil, ...fila];
-    spanVil = `grid-column:1 / span ${fila.length}`;
+    spanVil = visao === 'livre' ? 'grid-column:1 / -1;justify-self:center;width:1750px' : `grid-column:1 / span ${fila.length}`;
   }
   if (visao==='livre'){
     cw = 110;
@@ -6173,7 +6175,7 @@ function desenharMesa(){
   });
   if (visao==='livre'){
     mesa.style.gridTemplateColumns=''; mesa.style.gridTemplateRows='';
-    h = `<div class="palco" style="transform:translate(${cam.x}px,${cam.y}px) scale(${cam.z})">${h}</div>`;
+    h = `<div class="palco" style="transform:translate(${cam.x}px,${cam.y}px) scale(${cam.z})${vil ? `;grid-template-columns:repeat(${ordem.length - 1},1750px);row-gap:140px` : ''}">${h}</div>`;
   }
   const efeitosPendentes = capturarEfeitos();
   mesa.innerHTML = h;
