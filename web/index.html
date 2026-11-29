@@ -1994,7 +1994,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2603,6 +2603,7 @@ const TAVERNA = [
   {k:'planar', nome:'Caos Planar', arte:'Planar Bridge', txt:'Um plano no meio da mesa muda as regras para todos. Na sua vez, role o dado planar: Planeswalk troca de plano, Caos dispara o efeito do plano. Cada rolagem a mais no turno custa 1 a mais.', rot:'O MULTIVERSO GIRA'},
   {k:'bolsa', nome:'Bolsa de ferramentas', arte:'Bag of Holding', txt:'Use o seu deck. Depois da compra, todo turno seu a bolsa oferece 3 cartas e você fica com uma. O custo sobe com os turnos: 1-2, 3-4, 5-6 e depois 7 ou mais. Você escolhe as cores.', rot:'ESCOLHA DO TURNO'},
   {k:'arqui', nome:'Arquinimigo', arte:'Nicol Bolas, Dragon-God', txt:'Um contra todos. O vilão começa com 20 de vida a mais e, no começo de cada turno dele, vira um esquema maligno: fichas, sacrifícios, fogo, dragões. Os outros jogam juntos, como um time. O vilão cai, os heróis vencem.', rot:'UM CONTRA TODOS'},
+  {k:'selecao', nome:'Seleção Natural', arte:'Natural Selection', txt:'Os mesmos decks de tribo da Teoria da Evolução, mas você decide: no começo do seu turno, se quiser, escolha UMA criatura sua para evoluir (custo +1, com ímpeto). As outras ficam como estão.', rot:'VOCÊ ESCOLHE'},
   {k:'evolucao', nome:'Teoria da Evolução', arte:'Evolutionary Leap', txt:'Decks prontos de tribo. No começo do seu turno, suas criaturas evoluem para outra aleatória do mesmo tipo, com um a mais de valor de mana e ímpeto. O comandante é o lorde e não evolui.', rot:'12 TRIBOS'},
 ];
 const EVO_DECKS = [['Goblins','Krenko, Mob Boss'],['Elfos','Lathril, Blade of the Elves'],['Zumbis','Wilhelt, the Rotcleaver'],['Vampiros','Edgar Markov'],['Tritões','Kumena, Tyrant of Orazca'],['Humanos','Kyler, Sigardian Emissary'],['Magos','Inalla, Archmage Ritualist'],['Felinos','Arahbo, Roar of the World'],['Espíritos','Millicent, Restless Revenant'],['Cavaleiros','Aryel, Knight of Windgrace'],['Fractius','Sliver Overlord'],['Fadas','Oona, Queen of the Fae']]
@@ -2613,12 +2614,13 @@ function joDecksEvo(id){
   $(id).querySelectorAll('.joDeck').forEach(el=>el.onclick=()=>{ JO.deckEvo = el.dataset.a; joDesenhar(); });
 }
 // Teoria da Evolução: quem entra na sala escolhe a tribo (as dos bots sentados aparecem riscadas)
-const ehSalaEvolucao = nome => String(nome||'').startsWith('Taverna · Teoria');
+const ehSalaEvolucao = nome => /^Taverna · (Teoria|Seleção)/.test(String(nome||''));
+const tavTribo = () => JO.modo === 'taverna' && (JO.tav === 'evolucao' || JO.tav === 'selecao');
 const chaveTribo = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function escolherTribo(lugares){
   const usadas = new Set((lugares||[]).map(l=>String(l.nome||'').split(' · ').pop().toLowerCase()).map(chaveTribo));
   return new Promise(res=>{
-    const cx = abrirModal(`<div class="triboEsc"><h3 class="subt" style="margin:0 0 4px">Escolha a sua tribo</h3><div class="dicaMenu" style="margin:0 0 12px">Teoria da Evolução: cada um joga com uma tribo pronta. As riscadas já estão na mesa.</div>
+    const cx = abrirModal(`<div class="triboEsc"><h3 class="subt" style="margin:0 0 4px">Escolha a sua tribo</h3><div class="dicaMenu" style="margin:0 0 12px">Cada um joga com uma tribo pronta. As riscadas já estão na mesa.</div>
       <div class="joDecks">${EVO_DECKS.map(d=>{ const u = usadas.has(chaveTribo(d.tribo)); return `<div class="joDeck ${u?'usada':''}" data-a="${esc(d.arquivo)}" title="${esc(d.cmd)}${u?' (já está na mesa)':''}"><div class="a" style="background-image:url('${joSf(d.cmd)}')"></div><b>${esc(d.tribo)}</b></div>`; }).join('')}
       <div class="joDeck sorteio" data-a=""><div class="a"></div><b>Sorteio</b></div></div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="peq" id="triboCancelar">Cancelar</button></div></div>`);
@@ -2639,7 +2641,7 @@ $('#joTavFechar').onclick = ()=>$('#joTav').classList.add('oculto');
 function joDesenhar(){
   if (!$('#joModos') || !decks) return;
   joDecks('#joDeckE', 'deckE');
-  if (JO.modo === 'taverna' && JO.tav === 'evolucao') joDecksEvo('#joDeckC'); else if (JO.modo === 'taverna' && JO.tav === 'momir') $('#joDeckC').innerHTML = '<div class="joVazio">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</div>'; else joDecks('#joDeckC', 'deckC');
+  if (tavTribo()) joDecksEvo('#joDeckC'); else if (JO.modo === 'taverna' && JO.tav === 'momir') $('#joDeckC').innerHTML = '<div class="joVazio">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</div>'; else joDecks('#joDeckC', 'deckC');
   $('#joModos').innerHTML = JO_MODOS.map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.k==='taverna'&&JO.modo==='taverna' ? 'Modo: ' + tavNome(JO.tav) : m.txt}</small></div></div>`).join('');
   $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ if (el.dataset.k === 'taverna') return abrirTaverna(); JO.modo = el.dataset.k; if (JO.vida === 24) JO.vida = 40; if (JO.modo === 'gigante'){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
   const gig = JO.modo === 'gigante';
@@ -2672,14 +2674,14 @@ function joDesenhar(){
   joSeg('#joTempo', [0,30,60,90], 'tempo', v=>v===0 ? 'Sem limite' : v + ' min');
   const amigos = JO.lug - 1 - JO.bots;
   $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
-  const d = JO.modo === 'taverna' && JO.tav === 'evolucao' ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
+  const d = tavTribo() ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
   $('#joResumo').innerHTML = `<b>${gig ? '2v2 Gigante' : tav ? 'Taverna · ' + tavNome(JO.tav) : 'Todos contra todos'}</b> · ${JO.lug} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${JO.vida} de vida${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
 }
 $('#joCriarBt').onclick = ()=>{
   // preenche os campos antigos e usa o mesmo botão de criar
   const gig = JO.modo === 'gigante';
   $('#jgModoJogo').value = gig ? (JO.bots ? 'gigante' : 'giganteonline') : JO.modo === 'taverna' ? 'taverna:' + JO.tav : 'todos';
-  const evo = JO.modo === 'taverna' && JO.tav === 'evolucao';
+  const evo = tavTribo();
   if (evo && ![...$('#jgDeckCriar').options].some(o=>o.value===JO.deckEvo)) $('#jgDeckCriar').add(new Option(JO.deckEvo, JO.deckEvo));
   $('#jgDeckCriar').value = evo ? JO.deckEvo : JO.deckC; $('#jgNome').value = $('#joNomeIn').value;
   $('#jgLugares').disabled = false; $('#jgLugares').value = String(JO.lug);
@@ -6382,6 +6384,7 @@ const EMBLEMAS_TAVERNA = {
   'Taverna: Pressa geral': {nome:'Pressa geral', arte:'Hellrider', regras:[['Ímpeto', 'Todas as suas criaturas têm ímpeto: podem atacar e virar no turno em que entram.']]},
   'Taverna: Mana em dobro': {nome:'Mana em dobro', arte:'Mana Reflection', regras:[['Dobro', 'Sempre que você vira um terreno para gerar mana, ele gera uma mana a mais do mesmo tipo.']]},
   'Taverna: A Volta dos que Não Foram': {nome:'A Volta dos que Não Foram', arte:'Living Death', regras:[['Volta', 'A cada 2 turnos seus, no começo da fase principal, você pode devolver uma criatura do seu cemitério para o campo.']]},
+  'Taverna: Seleção Natural': {nome:'Seleção Natural', arte:'Natural Selection', regras:[['Seleção', 'No começo da sua manutenção, você pode escolher uma criatura sua. Ela vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
   'Taverna: Teoria da Evolução': {nome:'Teoria da Evolução', arte:'Evolutionary Leap', regras:[['Evolução', 'No começo da sua manutenção, cada criatura sua vira outra aleatória de um dos seus tipos, com 1 a mais de valor de mana e ímpeto.'], ['Lorde', 'O comandante não evolui.']]},
   'Taverna: Bolsa de ferramentas': {nome:'Bolsa de ferramentas', arte:'Bag of Holding', regras:[['Bolsa', 'Depois da compra de cada turno seu, escolha 1 de 3 cartas para a mão.'], ['Custo', 'Turnos 1 a 3: custo 1-2. Turnos 4 a 6: 3-4. Turnos 7 a 9: 5-6. Depois: 7 ou mais.']]},
   'Taverna: Esquemas do Arquinimigo': {nome:'Arquinimigo', arte:'Nicol Bolas, Dragon-God', regras:[['Esquema', 'No começo da fase principal de cada turno seu, o vilão vira um esquema do deck de 20 esquemas. O efeito acontece na hora, sem custo.'], ['Vilão', 'Começa com 20 de vida a mais. Se ele cair, os heróis vencem juntos.'], ['Heróis', 'Os outros jogadores são um time: não atacam um ao outro e "cada oponente" não pega um aliado.']]},

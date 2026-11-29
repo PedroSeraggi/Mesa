@@ -2846,7 +2846,7 @@ public class Ponte implements MageClient {
         String tav = !dupla && modoSala.startsWith("taverna:") ? modoSala.substring(8) : "";
         if (!NOMES_TAVERNA.containsKey(tav)) tav = "";
         if (!tav.isEmpty()) nome = PREFIXO_TAVERNA + NOMES_TAVERNA.get(tav) + " · " + nome;
-        if ("evolucao".equals(tav)) {
+        if ("evolucao".equals(tav) || "selecao".equals(tav)) {
             List<String> ev = decksEvolucao();
             if (!meuDeck.startsWith("@evolucao/")) meuDeck = ev.get(0);
             ev.remove(meuDeck);
@@ -2897,7 +2897,7 @@ public class Ponte implements MageClient {
         donoDaMesa = false;
         try { String nmM = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Momir")) meu = deckMomir();
             if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Bolsa")) meu.setName("bolsa:" + coresBolsa(meu, coresEntrar));
-            if (nmM != null && nmM.startsWith(PREFIXO_TAVERNA + "Teoria") && !meuDeck.startsWith("@evolucao/")) {   // sorteio: uma tribo que ninguém da mesa está usando
+            if (nmM != null && (nmM.startsWith(PREFIXO_TAVERNA + "Teoria") || nmM.startsWith(PREFIXO_TAVERNA + "Seleção")) && !meuDeck.startsWith("@evolucao/")) {   // sorteio: uma tribo que ninguém da mesa está usando
                 Set<String> sentados = new HashSet<>();
                 try { for (mage.view.SeatView sv : session.getTable(roomId, mesa).get().getSeats()) if (sv.getPlayerName() != null) sentados.add(sv.getPlayerName().toLowerCase()); } catch (Exception ignored) { }
                 List<String> ev = decksEvolucao(); meuDeck = ev.get(0);
@@ -3675,7 +3675,7 @@ public class Ponte implements MageClient {
     static final String PREFIXO_2V2 = "2v2 · ";
     static final String PREFIXO_TAVERNA = "Taverna · ";
     static final Map<String, String> NOMES_TAVERNA = new LinkedHashMap<>();
-    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); NOMES_TAVERNA.put("planar", "Caos Planar"); NOMES_TAVERNA.put("arqui", "Arquinimigo"); }
+    static { NOMES_TAVERNA.put("momir", "Momir"); NOMES_TAVERNA.put("pressa", "Pressa geral"); NOMES_TAVERNA.put("mana", "Mana em dobro"); NOMES_TAVERNA.put("volta", "A Volta dos que Não Foram"); NOMES_TAVERNA.put("evolucao", "Teoria da Evolução"); NOMES_TAVERNA.put("bolsa", "Bolsa de ferramentas"); NOMES_TAVERNA.put("planar", "Caos Planar"); NOMES_TAVERNA.put("arqui", "Arquinimigo"); NOMES_TAVERNA.put("selecao", "Seleção Natural"); }
     volatile String coresEntrar = null;
     /** Bolsa de ferramentas: as cores vão no nome do deck ("bolsa:WU"); sem escolha, a identidade de cor do comandante. */
     static String coresBolsa(DeckCardLists d, String escolhidas) {

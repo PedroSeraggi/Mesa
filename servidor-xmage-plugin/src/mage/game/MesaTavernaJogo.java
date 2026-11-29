@@ -77,6 +77,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         if (n.contains("mana em dobro")) return "mana";
         if (n.contains("volta")) return "volta";
         if (n.contains("evolu")) return "evolucao";
+        if (n.contains("sele")) return "selecao";
         if (n.contains("bolsa")) return "bolsa";
         if (n.contains("arquinimigo")) return "arqui";
         return "";
@@ -112,13 +113,14 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
             for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
             if (fonte == null) fonte = p.getLibrary().getFromTop(this);
             if (fonte == null) continue;
-            Emblem e = modo.equals("pressa") ? new EmblemaPressa() : modo.equals("mana") ? new EmblemaMana() : modo.equals("volta") ? new EmblemaVolta() : modo.equals("evolucao") ? new EmblemaEvolucao() : modo.equals("bolsa") ? new EmblemaBolsa(coresBolsa.getOrDefault(p.getName(), "")) : null;
+            Emblem e = modo.equals("pressa") ? new EmblemaPressa() : modo.equals("mana") ? new EmblemaMana() : modo.equals("volta") ? new EmblemaVolta() : modo.equals("evolucao") ? new EmblemaEvolucao() : modo.equals("selecao") ? new EmblemaSelecao() : modo.equals("bolsa") ? new EmblemaBolsa(coresBolsa.getOrDefault(p.getName(), "")) : null;
             if (e != null) addEmblem(e, fonte, p.getId());
         }
         if (modo.equals("pressa")) informPlayers("Taverna · Pressa geral: todas as criaturas têm ímpeto.");
         if (modo.equals("mana")) informPlayers("Taverna · Mana em dobro: cada terreno virado para gerar mana gera uma a mais.");
         if (modo.equals("bolsa")) informPlayers("Taverna · Bolsa de ferramentas: no começo de cada turno seu, depois da compra, escolha 1 de 3 cartas para a mão.");
         if (modo.equals("evolucao")) informPlayers("Taverna · Teoria da Evolução: no começo do seu turno, suas criaturas evoluem para outra do mesmo tipo com +1 de valor de mana, com ímpeto. O comandante não evolui.");
+        if (modo.equals("selecao")) informPlayers("Taverna · Seleção Natural: no começo do seu turno, você pode escolher uma criatura sua para evoluir (custo +1, com ímpeto). O comandante não evolui.");
         if (modo.equals("volta")) informPlayers("Taverna · A Volta dos que Não Foram: a cada 2 turnos seus, devolva uma criatura do seu cemitério para o campo.");
     }
 
@@ -392,8 +394,14 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
             Player dono = game.getPlayer(source.getControllerId());
             if (dono == null || game.isSimulation()) return false;
             List<Permanent> criaturas = new ArrayList<>(game.getBattlefield().getAllActivePermanents(StaticFilters.FILTER_PERMANENT_CREATURE, source.getControllerId(), game));
-            for (Permanent p : criaturas) {
-                if (dono.getCommandersIds().contains(p.getId())) continue;
+            for (Permanent p : criaturas) evoluir(game, source, dono, p);
+            return true;
+        }
+
+        /** Troca a criatura por uma aleatória de um dos seus tipos com valor de mana 1 maior (ficha com ímpeto). O comandante não evolui. */
+        static boolean evoluir(Game game, Ability source, Player dono, Permanent p) {
+            {
+                if (dono.getCommandersIds().contains(p.getId())) return false;
                 int mv = p.getManaValue() + 1;
                 List<SubType> tipos = new ArrayList<>();
                 if (p.isAllCreatureTypes(game)) tipos.add(null);
@@ -405,9 +413,9 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
                     l.removeIf(ci -> ci.getName().equals(p.getName()));
                     if (!l.isEmpty()) { nova = l.get(RandomUtil.nextInt(l.size())); break; }
                 }
-                if (nova == null) continue;
+                if (nova == null) return false;
                 Card carta = nova.createCard();
-                if (carta == null) continue;
+                if (carta == null) return false;
                 Token t = CopyTokenFunction.createTokenCopy(carta, game);
                 t.addAbility(HasteAbility.getInstance());
                 String antes = p.getLogName();
@@ -415,6 +423,40 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
                 t.putOntoBattlefield(1, game, source, source.getControllerId(), false, false);
                 game.informPlayers(antes + " evoluiu para " + nova.getName() + ".");
             }
+            return true;
+        }
+    }
+
+    // ---------------- Seleção Natural: só a criatura que você escolher evolui, se quiser ----------------
+    public static class EmblemaSelecao extends EmblemaMesa {
+        public EmblemaSelecao() { super("Taverna: Seleção Natural"); this.getAbilities().add(new SelecaoAbility()); }
+        private EmblemaSelecao(final EmblemaSelecao e) { super(e); }
+        @Override public EmblemaSelecao copy() { return new EmblemaSelecao(this); }
+    }
+
+    public static class SelecaoAbility extends TriggeredAbilityImpl {
+        public SelecaoAbility() {
+            super(Zone.COMMAND, new SelecaoEffect(), true);   // "você pode"
+            addTarget(new mage.target.common.TargetControlledCreaturePermanent());
+        }
+        private SelecaoAbility(final SelecaoAbility a) { super(a); }
+        @Override public SelecaoAbility copy() { return new SelecaoAbility(this); }
+        @Override public boolean checkEventType(GameEvent event, Game game) { return event.getType() == GameEvent.EventType.UPKEEP_STEP_PRE; }
+        @Override public boolean checkTrigger(GameEvent event, Game game) { return game.isActivePlayer(getControllerId()); }
+        @Override public String getRule() { return "No começo da sua manutenção, você pode escolher uma criatura sua (menos o comandante). Ela evolui: vira uma criatura aleatória de um dos seus tipos com valor de mana 1 maior, com ímpeto."; }
+    }
+
+    public static class SelecaoEffect extends OneShotEffect {
+        public SelecaoEffect() { super(Outcome.Benefit); staticText = "a criatura escolhida evolui"; }
+        private SelecaoEffect(final SelecaoEffect e) { super(e); }
+        @Override public SelecaoEffect copy() { return new SelecaoEffect(this); }
+        @Override
+        public boolean apply(Game game, Ability source) {
+            Player dono = game.getPlayer(source.getControllerId());
+            Permanent p = game.getPermanent(getTargetPointer().getFirst(game, source));
+            if (dono == null || p == null || game.isSimulation()) return false;
+            if (dono.getCommandersIds().contains(p.getId())) { game.informPlayers("Seleção Natural: o comandante não evolui."); return false; }
+            if (!EvolucaoEffect.evoluir(game, source, dono, p)) game.informPlayers("Seleção Natural: " + p.getLogName() + " não tem para onde evoluir.");
             return true;
         }
     }

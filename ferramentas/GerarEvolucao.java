@@ -44,6 +44,7 @@ public class GerarEvolucao {
         if (f.isWhite()) r.add("W"); if (f.isBlue()) r.add("U"); if (f.isBlack()) r.add("B"); if (f.isRed()) r.add("R"); if (f.isGreen()) r.add("G");
         return r;
     }
+    static final Set<String> BANIDAS = new HashSet<>(Arrays.asList("Dockside Extortionist", "Hullbreacher", "Leovold, Emissary of Trest", "Golos, Tireless Pilgrim", "Iona, Shield of Emeria", "Emrakul, the Aeons Torn", "Sylvan Primordial", "Braids, Cabal Minion", "Primeval Titan", "Sundering Titan", "Griselbrand", "Rofellos, Llanowar Emissary", "Erayo, Soratami Ascendant", "Lutri, the Spellchaser", "Nadu, Winged Wisdom", "Prophet of Kruphix", "Jeweled Lotus", "Mana Crypt"));
     static boolean dentro(CardInfo ci, Set<String> cores) { return cores.containsAll(identidade(ci)); }
     static CardInfo uma(String nome) {
         for (CardInfo ci : CardRepository.instance.findCards(new CardCriteria().name(nome))) if (legal(ci)) return ci;
@@ -60,23 +61,29 @@ public class GerarEvolucao {
         for (String[] t : TRIBOS) {
             CardInfo cmd = uma(t[1]);
             Set<String> cores = identidade(cmd);
-            Map<String, CardInfo> escolhidas = new LinkedHashMap<>();
-            for (int mv = 1; mv <= 3; mv++) {
-                List<CardInfo> l = CardRepository.instance.findCards(new CardCriteria().types(CardType.CREATURE).subtypes(SubType.valueOf(t[2])).manaValue(mv));
-                Collections.shuffle(l, new Random(t[0].hashCode() + mv));
+            // curva: muitas baratas, mas também criaturas caras para quem perde o campo no fim do jogo ter algo à altura
+            int[][] cota = {{1, 12}, {2, 16}, {3, 14}, {4, 9}, {5, 7}, {6, 3}, {7, 2}};
+            List<CardInfo> lista = new ArrayList<>(), sobra = new ArrayList<>();
+            Set<String> nomes = new HashSet<>();
+            for (int[] q : cota) {
+                List<CardInfo> l = CardRepository.instance.findCards(new CardCriteria().types(CardType.CREATURE).subtypes(SubType.valueOf(t[2])).manaValue(q[0]));
+                Collections.shuffle(l, new Random(t[0].hashCode() + q[0]));
+                int n = 0;
                 for (CardInfo ci : l) {
-                    if (!legal(ci) || !dentro(ci, cores) || ci.getName().equals(cmd.getName())) continue;
+                    if (!legal(ci) || BANIDAS.contains(ci.getName()) || !dentro(ci, cores) || ci.getName().equals(cmd.getName())) continue;
                     if (ci.getTypes().contains(CardType.LAND) || ci.getSupertypes().contains(mage.constants.SuperType.BASIC)) continue;
-                    escolhidas.putIfAbsent(ci.getName(), ci);
+                    if (!nomes.add(ci.getName())) continue;
+                    if (n < q[1]) { lista.add(ci); n++; } else sobra.add(ci);
                 }
             }
-            List<CardInfo> lista = new ArrayList<>(escolhidas.values());
-            Collections.shuffle(lista, new Random(t[0].hashCode()));
-            if (lista.size() > 63) lista = lista.subList(0, 63);
+            Collections.shuffle(sobra, new Random(t[0].hashCode()));
+            for (CardInfo ci : sobra) { if (lista.size() >= 63) break; lista.add(ci); }   // faltou numa faixa: completa com as outras
             for (CardInfo m : metamorfos) {
                 if (lista.size() >= 63) break;
                 if (dentro(m, cores) && lista.stream().noneMatch(x -> x.getName().equals(m.getName()))) lista.add(m);
             }
+            Map<Integer, Integer> curva = new TreeMap<>(); for (CardInfo ci : lista) curva.merge(ci.getManaValue(), 1, Integer::sum);
+            System.out.println(t[0] + " curva " + curva);
             int terrenos = 99 - lista.size();
             List<String> cs = new ArrayList<>();
             String[] ordem = {"W", "U", "B", "R", "G"};
