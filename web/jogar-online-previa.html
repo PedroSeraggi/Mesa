@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Prévia: Jogar online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Metamorphous&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#E4C874;--ouro2:#c9a24a;--fa:'Metamorphous',serif;--ff:'Cinzel',serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'EB Garamond',serif;color:#f0e6d0;user-select:none;
+  background:linear-gradient(#0a0604cc,#0a0604ee),url('https://api.scryfall.com/cards/named?exact=Kenrith%2C%20the%20Returned%20King&format=image&version=art_crop') center/cover fixed}
+.tela{max-width:1180px;margin:0 auto;padding:34px 24px 40px}
+h1{margin:0;font-family:var(--fa);font-weight:400;font-size:38px;color:var(--ouro);text-shadow:0 0 18px #e8b84a44}
+.sub{font-style:italic;color:#c9b48a;margin:2px 0 18px}
+/* abas: entrar numa sala / criar sala */
+.abas{display:flex;gap:10px;margin-bottom:16px}
+.aba{font-family:var(--fa);font-size:18px;padding:10px 22px;border:0;border-radius:12px;cursor:pointer;color:#c9b48a;
+  background:linear-gradient(180deg,#2a1810,#160b06);box-shadow:inset 0 0 0 1px #00000099,inset 0 1px 0 #ffd88a1a,0 4px 0 #0c0603}
+.aba.on{color:#f0d890;background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 0 0 1px #e8c87066,0 4px 0 #0c0603}
+.aba .n{font-family:var(--ff);font-size:11px;margin-left:6px;padding:1px 7px;border-radius:8px;background:#e8b84a;color:#2a1606}
+.painel{position:relative;border-radius:16px;padding:22px 24px;background:radial-gradient(ellipse at 50% 0%,#3a2210aa,transparent 70%),linear-gradient(180deg,#2a1810f2,#160b06f2);
+  box-shadow:inset 0 0 0 1px #00000099,inset 0 0 40px #000a,0 20px 40px #000c}
+.painel::after{content:'';position:absolute;inset:7px;border-radius:11px;pointer-events:none;box-shadow:inset 0 0 0 1px #c9a24a30,inset 0 0 0 3px #00000040,inset 0 0 0 4px #c9a24a14}
+.oculto{display:none!important}
+h3{margin:0 0 10px;font-family:var(--ff);font-size:12px;letter-spacing:.2em;color:var(--ouro2)}
+.bloco{margin-bottom:22px}
+/* ---------- salas abertas ---------- */
+.salas{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.sala{position:relative;border-radius:14px;overflow:hidden;background:#140a06;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;display:flex;flex-direction:column}
+.sala .arte{height:92px;background:#2a1a0e center 30%/cover;position:relative}
+.sala .arte::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#140a06,transparent 70%)}
+.sala .selo{position:absolute;left:10px;top:10px;z-index:1;font-family:var(--ff);font-size:10px;letter-spacing:.14em;padding:3px 9px;border-radius:6px;background:#0009;box-shadow:inset 0 0 0 1px #c9a24a66;color:#f0d890}
+.sala .corpo{padding:10px 14px 14px}
+.sala b{display:block;font-family:var(--fa);font-weight:400;font-size:19px;color:#f0d890}
+.sala .quem{display:flex;gap:6px;margin:8px 0 12px;align-items:center}
+.sala .quem i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--ff);font-size:12px;color:#1a1208;box-shadow:0 0 0 2px #1a0c06}
+.sala .quem i.livre{background:none;box-shadow:inset 0 0 0 1px #c9a24a55;color:#6a5a3a}
+.sala .info{font-size:13px;color:#a8987a;margin-left:auto}
+/* botões estilo campanha */
+.btOuro{font-family:var(--fa);font-size:19px;letter-spacing:.06em;color:#2a1606;padding:12px 30px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 30px #e8b84a44;transition:transform .12s,box-shadow .12s}
+.btOuro:active{transform:translateY(4px);box-shadow:0 2px 0 #6a4410}
+.btCouro{font-family:var(--fa);font-size:15px;color:#f0d890;padding:9px 18px;border:0;border-radius:10px;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 0%,#5a3418,transparent 70%),linear-gradient(180deg,#3a2210,#1e1008);box-shadow:inset 0 1px 0 #ffd88a33,inset 0 0 0 1px #00000088,0 4px 0 #0c0603}
+.btCouro:hover{filter:brightness(1.18)}
+.btCouro:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffd88a33,0 1px 0 #0c0603}
+.vazio{grid-column:1/-1;text-align:center;padding:30px;color:#8a7a5a;font-style:italic}
+/* ---------- criar sala ---------- */
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modo{position:relative;height:150px;border-radius:14px;overflow:hidden;cursor:pointer;background:#140a06 center 25%/cover;box-shadow:inset 0 0 0 1px #c9a24a33,0 8px 18px #000a;transition:transform .18s,box-shadow .18s}
+.modo::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0704f0 10%,#0c070488 55%,#0c070422)}
+.modo:hover{transform:translateY(-3px)}
+.modo.on{box-shadow:inset 0 0 0 2px var(--ouro),0 0 0 4px #1a0c06,0 12px 24px #000c}
+.modo.on::after{content:'✓';position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a)}
+.modo .tx{position:absolute;left:14px;right:14px;bottom:12px}
+.modo b{display:block;font-family:var(--fa);font-weight:400;font-size:20px;color:#f0d890}
+.modo small{font-size:13.5px;color:#d8c8a8;line-height:1.25}
+.modo .pessoas{position:absolute;left:12px;top:12px;font-family:var(--ff);font-size:10px;letter-spacing:.14em;padding:3px 9px;border-radius:6px;background:#0009;color:#f0d890}
+/* decks: carrossel com a arte do comandante */
+.decks{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c9a24a55 transparent}
+.deck{flex:none;width:150px;scroll-snap-align:start;cursor:pointer;border-radius:10px;overflow:hidden;background:#140a06;box-shadow:inset 0 0 0 1px #c9a24a33,0 6px 14px #000a;transition:transform .15s}
+.deck:hover{transform:translateY(-3px)}
+.deck .a{height:110px;background:#2a1a0e center 20%/cover}
+.deck b{display:block;padding:7px 9px 9px;font-size:14px;line-height:1.15;color:#f0e6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck.on{box-shadow:inset 0 0 0 2px var(--ouro),0 0 0 3px #1a0c06,0 10px 20px #000c}
+.deck.on b{color:#f0d890}
+/* linha de opções com botões */
+.linhaOps{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:52px;font-family:var(--ff);font-size:14px;color:#c9b48a;padding:9px 14px;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,#24150c,#140a06);box-shadow:inset 0 0 0 1px #c9a24a33,0 3px 0 #0c0603}
+.seg button.on{color:#2a1606;background:linear-gradient(180deg,#ffe9a8,#c9a24a);box-shadow:0 3px 0 #6a4410}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.nome input{width:100%;font:17px 'EB Garamond';color:#f0e6d0;padding:11px 14px;border:0;border-radius:10px;background:#0c0604;box-shadow:inset 0 0 0 1px #c9a24a44,inset 0 2px 6px #000}
+.nome input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ouro),inset 0 2px 6px #000}
+.lugaresVis{display:flex;gap:8px;margin-top:10px}
+.lugaresVis i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--ff);font-size:12px}
+.lugaresVis .voce{background:#e8b84a;color:#2a1606}
+.lugaresVis .gente{box-shadow:inset 0 0 0 1px #c9a24a77;color:#c9b48a}
+.lugaresVis .bot{background:#3a2a4a;color:#d8c8f0;box-shadow:inset 0 0 0 1px #8a6ab066}
+.mais{margin-top:6px}
+.mais summary{cursor:pointer;font-family:var(--ff);font-size:12px;letter-spacing:.2em;color:var(--ouro2);list-style:none;padding:6px 0}
+.mais summary::before{content:'▸ '}.mais[open] summary::before{content:'▾ '}
+.maisGrade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding-top:12px}
+.rodape{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid #c9a24a26}
+.resumo{flex:1;font-size:15px;color:#c9b48a}.resumo b{color:#f0d890;font-weight:600}
+.dica{font-size:13px;color:#8a7a5a;font-style:italic;margin-top:6px}
+</style></head><body>
+<div class="tela">
+  <h1>Jogar online</h1>
+  <div class="sub">Entre numa sala de um amigo ou monte a sua. Conectado ao servidor do grupo como <b style="color:#f0d890">Twelvez</b>.</div>
+  <div class="abas"><button class="aba on" data-a="entrar">Salas abertas<span class="n">2</span></button><button class="aba" data-a="criar">Criar sala</button></div>
+
+  <!-- salas abertas -->
+  <div class="painel" id="pEntrar">
+    <div class="salas" id="salas"></div>
+  </div>
+
+  <!-- criar sala -->
+  <div class="painel oculto" id="pCriar">
+    <div class="bloco"><h3>MODO DE JOGO</h3><div class="modos" id="modos"></div></div>
+    <div class="bloco"><h3>SEU DECK</h3><div class="decks" id="decks"></div></div>
+    <div class="bloco linhaOps">
+      <div class="nome"><h3>NOME DA SALA</h3><input id="nome" placeholder="Ex.: Sexta do Commander"></div>
+      <div><h3>LUGARES</h3><div class="seg" id="lugares"></div><div class="lugaresVis" id="vis"></div></div>
+    </div>
+    <div class="bloco linhaOps" id="blBots">
+      <div><h3>BOTS COMPLETANDO</h3><div class="seg" id="bots"></div><div class="dica">Os bots ficam com os lugares que os amigos não ocuparem.</div></div>
+      <div id="blNivel"><h3>NÍVEL DOS BOTS</h3><div class="seg" id="nivel"></div></div>
+    </div>
+    <details class="mais"><summary>MAIS OPÇÕES</summary>
+      <div class="maisGrade">
+        <div><h3>VIDA INICIAL</h3><div class="seg" id="vida"></div></div>
+        <div><h3>MULLIGANS GRÁTIS</h3><div class="seg" id="mull"></div></div>
+        <div><h3>TEMPO DA PARTIDA</h3><div class="seg" id="tempo"></div></div>
+      </div>
+    </details>
+    <div class="rodape"><div class="resumo" id="resumo"></div><button class="btOuro" id="criar">Criar sala</button></div>
+  </div>
+</div>
+<script>
+const art = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n).replace(/'/g,'%27')}&format=image&version=art_crop`;
+const $ = id => document.getElementById(id);
+const SALAS = [
+  {nome:'Sexta do Commander', modo:'Todos contra todos', arte:'Atraxa, Praetors\' Voice', gente:[['Lucas','#7ac070'],['Ana','#d870a0']], lugares:4, bots:0, vida:40},
+  {nome:'Gigantes da madrugada', modo:'2v2 Gigante', arte:'Kenrith, the Returned King', gente:[['Bruno','#6ab0e8']], lugares:4, bots:0, vida:60},
+];
+$('salas').innerHTML = SALAS.map(s=>`<div class="sala"><div class="arte" style="background-image:url('${art(s.arte)}')"><span class="selo">${s.modo.toUpperCase()}</span></div>
+  <div class="corpo"><b>${s.nome}</b><div class="quem">${s.gente.map(([n,c])=>`<i style="background:${c}" title="${n}">${n[0]}</i>`).join('')}${Array.from({length:s.lugares - s.gente.length},()=>'<i class="livre">?</i>').join('')}
+  <span class="info">${s.vida} de vida · ${s.lugares - s.gente.length} livre${s.lugares - s.gente.length===1?'':'s'}</span></div><button class="btCouro" style="width:100%">Entrar</button></div></div>`).join('');
+
+const MODOS = [
+  {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
+  {k:'2v2', nome:'2 contra 2', txt:'Duas duplas, cada um no seu turno. Vence o time que sobrar.', arte:'Zndrsplt, Eye of Wisdom', p:'4 JOGADORES'},
+  {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
+];
+const DECKS = [['Sapos (Clement)','Clement, the Worrywort'],['Fractius','The First Sliver'],['Vampiros (Edgar Markov)','Edgar Markov'],['Dragões (The Ur-Dragon)','The Ur-Dragon'],['Boros Equipamentos (Cloud)','Cloud, Planet\'s Champion'],['Monki','Kiki-Jiki, Mirror Breaker'],['Eldrazi (Ulalek)','Ulalek, Fused Atrocity']];
+const S = {modo:'todos', deck:0, lugares:4, bots:0, nivel:'Normal', vida:40, mull:0, tempo:0};
+const seg = (id, ops, k, fmt) => { $(id).innerHTML = ops.map(o=>`<button data-v="${o}" class="${S[k]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ S[k] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; desenhar(); }); };
+function desenhar(){
+  $('modos').innerHTML = MODOS.map(m=>`<div class="modo ${S.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${art(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.txt}</small></div></div>`).join('');
+  $('modos').querySelectorAll('.modo').forEach(el=>el.onclick=()=>{ S.modo = el.dataset.k; if (S.modo !== 'todos'){ S.lugares = 4; S.vida = 60; } else if (S.vida === 60) S.vida = 40; desenhar(); });
+  $('decks').innerHTML = DECKS.map(([n,c],i)=>`<div class="deck ${S.deck===i?'on':''}" data-i="${i}"><div class="a" style="background-image:url('${art(c)}')"></div><b title="${n}">${n}</b></div>`).join('');
+  $('decks').querySelectorAll('.deck').forEach(el=>el.onclick=()=>{ S.deck = +el.dataset.i; desenhar(); });
+  const fixo = S.modo !== 'todos';
+  seg('lugares', [2,3,4,5,6], 'lugares');
+  $('lugares').querySelectorAll('button').forEach(b=>b.disabled = fixo && +b.dataset.v !== 4);
+  S.bots = Math.min(S.bots, S.lugares - 1);
+  const maxBots = fixo ? [0,2] : Array.from({length:S.lugares}, (_,i)=>i);
+  if (!maxBots.includes(S.bots)) S.bots = 0;
+  seg('bots', maxBots, 'bots', v=>v===0?'Nenhum':v===2&&fixo?'2 bots (o outro time)':v+'');
+  seg('nivel', ['Fácil','Normal','Difícil','Muito difícil'], 'nivel');
+  $('blNivel').style.visibility = S.bots ? 'visible' : 'hidden';
+  seg('vida', fixo ? [60] : [20,30,40,60], 'vida');
+  seg('mull', [0,1,2], 'mull', v=>v===0?'Nenhum':v+'');
+  seg('tempo', [0,30,60,90], 'tempo', v=>v===0?'Sem limite':v+' min');
+  const amigos = S.lugares - 1 - S.bots;
+  $('vis').innerHTML = '<i class="voce" title="Você">Você</i>' + Array.from({length:amigos},()=>'<i class="gente" title="Lugar para um amigo">?</i>').join('') + Array.from({length:S.bots},()=>'<i class="bot" title="Bot">Bot</i>').join('');
+  const m = MODOS.find(x=>x.k===S.modo);
+  $('resumo').innerHTML = `<b>${m.nome}</b> · ${S.lugares} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${S.bots ? ` · ${S.bots} bot${S.bots>1?'s':''} (${S.nivel.toLowerCase()})` : ''} · ${S.vida} de vida · deck <b>${DECKS[S.deck][0]}</b>`;
+}
+document.querySelectorAll('.aba').forEach(a=>a.onclick=()=>{ document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('on', x===a)); $('pEntrar').classList.toggle('oculto', a.dataset.a!=='entrar'); $('pCriar').classList.toggle('oculto', a.dataset.a!=='criar'); });
+desenhar();
+</script>
+</body></html>
