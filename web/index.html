@@ -1658,7 +1658,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2143,7 +2143,7 @@ async function iniciarJogar(){
   timerMesas = setInterval(()=>{ if (vista==='jogar' && !document.hidden){ atualizarMesas(); } else clearInterval(timerMesas); }, 3000);
 }
 function desenharBotsJogar(){
-  const online2 = $('#jgModoJogo').value === '2v2online';
+  const online2 = ['2v2online','giganteonline'].includes($('#jgModoJogo').value);
   $('#jgNivel').closest('label').classList.toggle('oculto', online2);
   if (online2){
     $('#jgLugares').value = '4'; $('#jgLugares').disabled = true;
@@ -2152,7 +2152,7 @@ function desenharBotsJogar(){
     return;
   }
   $('#jgNivel').closest('label').classList.remove('oculto');
-  const dupla = $('#jgModoJogo').value === '2v2';
+  const dupla = ['2v2','gigante'].includes($('#jgModoJogo').value);
   if (dupla){ $('#jgLugares').value = '4'; if (!$('#jgBots').options.length || +$('#jgBots').value !== 2){ $('#jgBots').innerHTML = '<option value="2">2 bots</option>'; } }
   $('#jgLugares').disabled = dupla; $('#jgBots').disabled = dupla;
   if (dupla) $('#jgVida').value = '60'; else if ($('#jgVida').disabled) $('#jgVida').value = '40';
@@ -2170,7 +2170,7 @@ function desenharBotsJogar(){
   document.querySelectorAll('.jgBotDeck').forEach((s,i)=>{ s.value = arqs[(i+1)%arqs.length]; });
 }
 $('#jgLugares').onchange = desenharBotsJogar;
-$('#jgModoJogo').onchange = ()=>{ if (!$('#jgModoJogo').value.startsWith('2v2')) { $('#jgBots').innerHTML = ''; $('#jgLugares').disabled = false; $('#jgBots').disabled = false; $('#jgVida').disabled = false; $('#jgVida').value = '40'; } desenharBotsJogar(); };
+$('#jgModoJogo').onchange = ()=>{ if (!/^(2v2|gigante)/.test($('#jgModoJogo').value)) { $('#jgBots').innerHTML = ''; $('#jgLugares').disabled = false; $('#jgBots').disabled = false; $('#jgVida').disabled = false; $('#jgVida').value = '40'; } desenharBotsJogar(); };
 $('#jgBots').onchange = desenharBotsJogar;
 document.querySelectorAll('input[name=jgModo]').forEach(r=>r.onchange=async ()=>{
   if (r.value==='anfitriao' && r.checked){ await post('/api/config',{servidor:'localhost'}); iniciarJogar(); }

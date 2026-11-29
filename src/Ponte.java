@@ -2757,9 +2757,9 @@ public class Ponte implements MageClient {
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots) { return opcoesCommander(nomeMesa, humanos, bots, false); }
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots, boolean dupla) {
         GameTypeView tipo = null;
-        String nomeTipo = dupla ? "Commander 2v2 Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
+        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
         for (GameTypeView g : session.getGameTypes()) if (g.getName().equals(nomeTipo)) tipo = g;
-        if (tipo == null && dupla) throw new IllegalStateException("O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
+        if (tipo == null && dupla) throw new IllegalStateException(salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
         if (tipo == null) throw new IllegalStateException("Tipo de jogo Commander não encontrado no servidor");
         String deckType = Arrays.asList(session.getDeckTypes()).contains("Variant Magic - Commander") ? "Variant Magic - Commander" : "Variant Magic - Freeform Commander";
         MatchOptions op = new MatchOptions(nomeMesa, tipo.getName(), true);
@@ -2774,7 +2774,7 @@ public class Ponte implements MageClient {
         op.setDeckType(deckType);
         op.setLimited(false);
         op.setAttackOption(MultiplayerAttackOption.MULTIPLE);
-        op.setRange(dupla ? RangeOfInfluence.ONE : RangeOfInfluence.ALL);
+        op.setRange(dupla && !salaGigante ? RangeOfInfluence.ONE : RangeOfInfluence.ALL);   // Gigante: alcance total (o plugin tira o parceiro dos oponentes)
         op.setWinsNeeded(1);
         JsonObject o = opcoesSala == null ? new JsonObject() : opcoesSala;
         op.setFreeMulligans(Math.max(0, Math.min(2, opc(o, "mulligans", 0))));
@@ -2807,8 +2807,10 @@ public class Ponte implements MageClient {
         sairDaSala();
         conectar();
         String modoSala = opcoesSala != null && opcoesSala.has("modo") ? opcoesSala.get("modo").getAsString() : "";
-        boolean online2v2 = "2v2online".equals(modoSala);
-        boolean dupla = "2v2".equals(modoSala) || online2v2;
+        boolean gigante = modoSala.startsWith("gigante");   // 2v2 Gigante (estilo Two-Headed Giant): plugin próprio
+        boolean online2v2 = "2v2online".equals(modoSala) || "giganteonline".equals(modoSala);
+        boolean dupla = "2v2".equals(modoSala) || online2v2 || gigante;
+        salaGigante = gigante;
         if (online2v2) decksBots = new ArrayList<>();   // 2 contra 2 online: só gente
         else if (dupla && decksBots.size() != 2) throw new IllegalStateException("O 2 contra 2 (beta) precisa de 2 bots.");
         if (dupla) lugares = 4;
@@ -2817,7 +2819,7 @@ public class Ponte implements MageClient {
         if (humanos < 1) throw new IllegalStateException("Precisa sobrar pelo menos o seu lugar.");
         DeckCardLists meu = carregarDeck(meuDeck);
         String nome = nomeMesa.trim().isEmpty() ? "Mesa de " + perfil().get("nome").getAsString() : nomeMesa.trim();
-        if (dupla) nome = PREFIXO_2V2 + nome;
+        if (dupla) nome = PREFIXO_2V2 + (gigante ? "Gigante · " : "") + nome;
         modo2v2 = dupla; vitoriaTime = false; timesJogo = null;
         TableView t = session.createTable(roomId, opcoesCommander(nome, humanos, bots, dupla));
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
@@ -3616,7 +3618,7 @@ public class Ponte implements MageClient {
 
     // ---------------- 2 contra 2 (beta): jogadores x bots ----------------
     static final String PREFIXO_2V2 = "2v2 · ";
-    volatile boolean modo2v2 = false, vitoriaTime = false;
+    volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false;
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde
      *  e a partida acaba. A Mesa declara o resultado e sai (o XMage sozinho só termina com 1 sobrevivente). */
