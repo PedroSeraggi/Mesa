@@ -774,7 +774,23 @@ public class Ponte implements MageClient {
         // renomeou ou trocou de formato: apaga o arquivo antigo
         if (b.has("arquivoAntigo") && !b.get("arquivoAntigo").isJsonNull()) {
             String antigo = b.get("arquivoAntigo").getAsString();
-            if (!antigo.isEmpty() && !antigo.equals(arq)) Files.deleteIfExists(arquivoDeck(antigo));
+            if (!antigo.isEmpty() && !antigo.equals(arq)) {
+                Files.deleteIfExists(arquivoDeck(antigo));
+                // as artes dos tokens são guardadas pelo nome do arquivo: vão junto com o deck renomeado
+                try {
+                    Path f = MESA.resolve("tokens-decks.json");
+                    synchronized (this) {
+                        if (Files.exists(f)) {
+                            JsonObject t = JsonParser.parseString(new String(Files.readAllBytes(f), StandardCharsets.UTF_8)).getAsJsonObject();
+                            if (t.has(antigo)) {
+                                if (!t.has(arq)) t.add(arq, t.get(antigo));
+                                t.remove(antigo);
+                                Files.write(f, GSON.toJson(t).getBytes(StandardCharsets.UTF_8));
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("ok", true);
@@ -4103,12 +4119,14 @@ public class Ponte implements MageClient {
         Map<String, String> q = query(ex.getRequestURI().getRawQuery());
         String set = q.getOrDefault("s", ""), num = q.getOrDefault("n", ""), nome = q.getOrDefault("nm", "");
         boolean ficha = "1".equals(q.get("f"));
+        // arte que o dono escolheu para a ficha (tela do deck → Tokens): usa exatamente essa edição/número
+        boolean escolhida = ficha && "1".equals(q.get("a")) && !set.isEmpty() && !num.isEmpty();
         boolean verso = "1".equals(q.get("b")), emblema = "1".equals(q.get("e"));
         String faceVerso = verso ? "&face=back" : "";
         if (ficha) nome = nome.replaceAll("(?i)\\s+token$", "").trim();   // "Vampire Token" -> "Vampire"
         String ver = "art".equals(q.get("v")) ? "art_crop" : "normal";   // art_crop = só a arte (cartas minimizadas)
         boolean pt = "pt".equals(q.get("l")) && !ficha;   // imagem em português, quando existir
-        String chave = (emblema ? "emb_" : "") + (verso ? "back_" : "") + (pt ? "pt_" : "") + (ver.equals("art_crop") ? "art_" : "") + (ficha ? "tok_" + nome : set + "_" + num + "_" + nome).replaceAll("[^A-Za-z0-9_.-]", "_");
+        String chave = (emblema ? "emb_" : "") + (verso ? "back_" : "") + (pt ? "pt_" : "") + (ver.equals("art_crop") ? "art_" : "") + (escolhida ? "tok_" + set + "_" + num + "_" + nome : ficha ? "tok_" + nome : set + "_" + num + "_" + nome).replaceAll("[^A-Za-z0-9_.-]", "_");
         if (chave.length() > 120) chave = chave.substring(0, 120);
         Path f = CACHE.resolve(chave + ".jpg");
         // fichas usam outro marcador de falha: as cópias (ex.: Necrotic Ooze copiada) antes falhavam e ficavam
@@ -4118,6 +4136,9 @@ public class Ponte implements MageClient {
             byte[] b = null;
             try {
                 if (emblema) b = imagemEmblema(nome, ver);
+                if (escolhida) {   // a ficha com a arte escolhida (token do Scryfall, ex.: TC21/12, ou a carta copiada)
+                    b = baixar("https://api.scryfall.com/cards/" + enc(set.toLowerCase()) + "/" + enc(num) + "?format=image&version=" + ver);
+                }
                 if (b == null && pt && !set.isEmpty() && !num.isEmpty()) {   // mesma edição, impressão em português
                     b = baixar("https://api.scryfall.com/cards/" + enc(set.toLowerCase()) + "/" + enc(num) + "/pt?format=image&version=" + ver + faceVerso);
                 }
