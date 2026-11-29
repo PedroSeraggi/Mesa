@@ -91,7 +91,7 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .m3d .mesa3d::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffd48a2e 0%,#ffd48a10 30%,transparent 55%),repeating-radial-gradient(circle at 50% 50%,transparent 0 6px,#00000008 6px 7px)}
 .m3d .zona3d{will-change:transform;position:absolute;left:50%;top:50%;transform-style:preserve-3d;display:flex;gap:12px;align-items:stretch;pointer-events:none}
 .m3d .zona3d>*{pointer-events:auto}
-.m3d .zona3d .tab{width:var(--zw);min-height:430px;background:#0f2a16cc;border:2px solid #d6b25a66;border-radius:14px;overflow:visible}
+.m3d .zona3d .tab{width:var(--zw);height:var(--zh);display:flex;flex-direction:column;overflow:hidden;background:#0f2a16cc;border:2px solid #d6b25a66;border-radius:14px;overflow:visible}
 .m3d .zona3d .tab.ativo{border-color:#ffe39a;box-shadow:0 0 0 3px #e8c87088,0 0 60px #ffd06a55}
 .m3d .zona3d .campo{overflow:visible}
 .m3d .lado3d{width:108px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;border-radius:10px;background:#00000022;transform-style:preserve-3d}
@@ -5632,12 +5632,13 @@ function caixa3(q, titulo, topoImg, extra='', dados=''){
 function mesa3dHtml(){   // devolve o HTML de cada área (uma por jogador)
   const js = E.jogo.jogadores, iEu = Math.max(0, js.findIndex(p=>p.eu));
   const ordem = js.map((_,k)=>js[(iEu+k) % js.length]);       // eu primeiro, depois a ordem da mesa
-  const n = ordem.length, W = n<=2 ? 1180 : n===3 ? 920 : 760, R = n<=2 ? 520 : n===3 ? 610 : 660;
+  // lugar fixo de cada jogador (largura W, altura H, distância R do centro): calculado para os vizinhos nunca se encostarem
+  const n = ordem.length, W = n<=2 ? 1180 : n===3 ? 900 : 760, H = n<=2 ? 700 : n===3 ? 540 : 470, R = n<=2 ? 520 : n===3 ? 690 : 720;
   return ordem.map((p,i)=>{
     const ang = i*360/n, topoCem = p.cemiterio.length ? imgCarta(p.cemiterio[p.cemiterio.length-1]) : '', topoExi = p.exilio.length ? imgCarta(p.exilio[p.exilio.length-1]) : '';
     const mao = p.eu ? `<div class="mao3d">${(E.jogo.mao||[]).map((c,k,a)=>{ const m=(a.length-1)/2; return `<div style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg);transform-origin:50% 100%">${cartaHtml(c)}</div>`; }).join('')}</div>`
       : `<div class="mao3d costas">${Array.from({length:Math.min(p.mao||0, 12)},(_,k,)=>{ const m=(Math.min(p.mao,12)-1)/2; return `<div class="carta" style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg)">✦</div>`; }).join('')}</div>`;
-    return `<div class="zona3d" data-z3="${i}" style="--zw:${W}px;transform:translate(-50%,-50%) rotate(${ang}deg) translateY(${R}px)">
+    return `<div class="zona3d" data-z3="${i}" style="--zw:${W}px;--zh:${H}px;transform:translate(-50%,-50%) rotate(${ang}deg) translateY(${R}px)">
       ${tabuleiro(p, '')}
       <div class="lado3d">
         <div class="rot3d">Grimório</div><div>${caixa3(p.grimorio||0, 'Grimório')}</div>
@@ -5662,6 +5663,7 @@ function atualizarMesa3d(){
     if (atual && atual.__h === h) return;
     const t = document.createElement('div'); t.innerHTML = h; const nova = t.firstElementChild; nova.__h = h;
     if (atual) atual.replaceWith(nova); else m3.appendChild(nova);
+    encaixar3d(nova);
   });
 }
 // sem aceleração gráfica o Chrome desenha tudo pelo processador e a Mesa 3D fica lentíssima
@@ -7072,6 +7074,15 @@ function podarPosicoes(){
 }
 function avisarPosicoes(){}   // a arrumação livre é só sua: os outros veem as suas cartas na grade normal
 
+// Mesa 3D: cada tabuleiro tem altura fixa; se as cartas não cabem, elas encolhem (sem invadir o vizinho)
+function encaixar3d(zona){
+  (zona ? zona.querySelectorAll('.tab') : document.querySelectorAll('#mesa .zona3d .tab')).forEach(tab=>{
+    const corpo = tab.querySelector('.corpoTab') || tab;
+    let w = 92; tab.style.setProperty('--carta-w', w + 'px');
+    for (let k = 0; k < 8 && tab.scrollHeight > tab.clientHeight + 2 && w > 48; k++){ w -= 7; tab.style.setProperty('--carta-w', w + 'px'); }
+    tab.classList.toggle('apertado', w < 92);
+  });
+}
 // ---------------- Caos Planar: o plano atual no alto da mesa ----------------
 const SIMB_PW = `<svg viewBox="0 0 64 64"><path d="M32 6c-4 9-4 17 0 26-9-4-17-4-26 0 9 4 17 4 26 0-4 9-4 17 0 26 4-9 4-17 0-26 9 4 17 4 26 0-9-4-17-4-26 0 4-9 4-17 0-26z" fill="#2a1660"/><circle cx="32" cy="32" r="5" fill="#8a5cff"/></svg>`;
 const SIMB_CAOS = `<svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 1-17 7" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><path d="M32 18a14 14 0 1 1-10 4" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#7a1c10"/><path d="M9 12l8 3-3 8" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
