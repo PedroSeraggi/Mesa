@@ -619,6 +619,14 @@ public class Amigos {
                     String fx = r;
                     if (r.equals("terreno")) { String ra = str(c, "raridade"); fx = ra.equals("Mythic") ? "mitica" : ra.equals("Rare") ? "rara" : ra.equals("Uncommon") ? "incomum" : "comum"; }   // terreno mostra a raridade real
                     c.addProperty("faixa", fx); cartaPorChave.put(chaveCarta(c), c); }
+            // cartas de pools antigos: não saem mais no booster, mas continuam na coleção de quem já tem
+            if (p.has("legado")) for (JsonElement e : p.getAsJsonArray("legado")) { JsonObject c = e.getAsJsonObject();
+                String ra = str(c, "raridade"); c.addProperty("faixa", ra.equals("Mythic") ? "mitica" : ra.equals("Rare") ? "rara" : ra.equals("Uncommon") ? "incomum" : "comum");
+                cartaPorChave.putIfAbsent(chaveCarta(c), c); }
+            // lendárias (criaturas que podem ser comandante), de qualquer raridade: um espaço garantido no booster
+            JsonArray lend = new JsonArray();
+            for (String r : new String[]{"incomum", "rara", "mitica"}) for (JsonElement e : p.getAsJsonArray(r)) if (!str(e.getAsJsonObject(), "lendaria").isEmpty()) lend.add(e);
+            p.add("lendaria", lend);
             pools.put(mundo, p);
         }
         return p;
@@ -630,14 +638,15 @@ public class Amigos {
         for (int t = 0; t < 30; t++) { JsonObject c = a.get(sorte.nextInt(a.size())).getAsJsonObject(); if (ja.add(str(c, "nome"))) return c; }
         return a.get(sorte.nextInt(a.size())).getAsJsonObject();
     }
-    /** Booster de 15, como no Magic: 10 comuns, 3 incomuns, 1 rara (1 em 6 vira mítica) e 1 terreno não básico (ou mais uma comum).
-     *  Com 290 raras, uma rara específica (ex.: Krenko) sai em ~1 a cada 350 boosters; uma mítica específica, ~1 a cada 500. */
+    /** Booster de 15, feito para Commander (cartas das coleções de Commander):
+     *  6 comuns, 5 incomuns, 1 lendária (uma criatura que pode ser comandante), 2 raras (cada uma vira mítica 1 em 5) e 1 terreno não básico. */
     static List<JsonObject> gerarBooster(String mundo) throws IOException {
         JsonObject p = pool(mundo); Set<String> ja = new HashSet<>(); List<JsonObject> l = new ArrayList<>();
-        for (int i = 0; i < 10; i++) l.add(sortear(p, "comum", ja));
-        for (int i = 0; i < 3; i++) l.add(sortear(p, "incomum", ja));
-        l.add(sortear(p, sorte.nextInt(6) == 0 && p.getAsJsonArray("mitica").size() > 0 ? "mitica" : "rara", ja));
-        l.add(sorte.nextInt(10) < 3 && p.getAsJsonArray("terreno").size() > 0 ? sortear(p, "terreno", ja) : sortear(p, "comum", ja));   // 30%: terreno
+        for (int i = 0; i < 6; i++) l.add(sortear(p, "comum", ja));
+        for (int i = 0; i < 5; i++) l.add(sortear(p, "incomum", ja));
+        l.add(sortear(p, p.has("lendaria") && p.getAsJsonArray("lendaria").size() > 0 ? "lendaria" : "rara", ja));
+        for (int i = 0; i < 2; i++) l.add(sortear(p, sorte.nextInt(5) == 0 && p.getAsJsonArray("mitica").size() > 0 ? "mitica" : "rara", ja));
+        l.add(p.getAsJsonArray("terreno").size() > 0 ? sortear(p, "terreno", ja) : sortear(p, "comum", ja));
         return l;
     }
     // ---------------- Foil: sorteada no booster, escolhida por carta, vista por todos na mesa ----------------
