@@ -1016,6 +1016,19 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
   opacity:0;pointer-events:none;transform:translateX(6px);transition:opacity .2s,transform .2s;text-align:left}
 .emblemaTile.embChefe:hover .embDica,.emblemaTile.embTav:hover .embDica,.emblemaTile.embComDica:hover .embDica{opacity:1;transform:none}
 .emblemaTile.embTav,.emblemaTile.embComDica{overflow:visible;background-position:center 30%}
+/* Mesa livre: cada um arruma as próprias cartas */
+.campo:has(> .campoLivre){display:flex;flex-direction:column}
+.campoLivre{position:relative;transform-style:flat;width:100%;flex:1 1 auto;align-self:stretch;height:auto;min-height:max(300px,calc(var(--carta-w,92px)*4.3));border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#ffffff06,transparent 70%)}
+.campoLivre[data-eu]{box-shadow:inset 0 0 0 1px #c9a24a1f}
+.campoLivre .livreItem{position:absolute;margin-left:calc(var(--carta-w,92px) * -.5);margin-top:calc(var(--carta-w,92px) * -.7);transition:left .35s ease,top .35s ease}
+.campoLivre .livreItem.pegando{transition:none;z-index:40;filter:drop-shadow(0 14px 18px #000c)}
+.campoLivre[data-eu] .livreItem{cursor:grab}
+.campoLivre .bandeja{position:absolute;left:1%;right:1%;bottom:2%;height:calc(var(--carta-w,92px)*1.55);border-radius:10px;border:1.5px dashed #c9a24a55;background:#c9a24a0a;pointer-events:none}
+.campoLivre .bandeja span{position:absolute;left:10px;top:-9px;padding:0 6px;font-family:var(--ff-titulo);font-size:9.5px;letter-spacing:.16em;color:#c9a24a;background:#1a0f08}
+.campoLivre .livreItem.chegou .carta{box-shadow:0 0 0 2px #E4C874,0 0 14px #E4C87488}
+.gradeHit{position:absolute;inset:0;display:grid;z-index:60}
+.gradeHit i{display:block}
+.campoLivre.alvoSolta{box-shadow:inset 0 0 0 2px #E4C874aa,inset 0 0 40px #E4C87422}
 /* Taverna: animações nas cartas (camada por cima da carta, fora da mesa, para sobreviver aos redesenhos) */
 .fxCarta{position:fixed;pointer-events:none;z-index:7000}
 .fxCarta i{position:absolute;border-radius:50%;filter:blur(10px)}
@@ -1772,7 +1785,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
     <button data-v="foco" title="Mostra a mesa de quem está jogando agora">Foco na vez</button>
     <button data-v="eu">Só eu</button>
     <button data-v="livre" title="Arraste o fundo para mover a câmera e use a rodinha do mouse para zoom">Câmera livre</button>
-    <button data-v="3d" id="btnV3d" title="Mesa redonda em 3D (beta): arraste o fundo para girar, rodinha = zoom. Só até 4 jogadores.">Mesa 3D <span class="beta">beta</span></button>
+    <button data-v="3d" id="btnV3d" title="Mesa redonda em 3D (beta): segure o botão direito para girar, rodinha = zoom. Só até 4 jogadores.">Mesa 3D <span class="beta">beta</span></button>
   </div>
   <span style="position:relative"><button class="peq" id="btnCfg" title="Configurações da partida: visão, paradas, som, atalhos">⚙</button><div id="menuCfg" class="oculto"></div></span>
   <button class="peq" id="btnLang" title="Imagens das cartas em português quando existirem">Cartas: PT</button>
@@ -1942,6 +1955,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
       <label class="radioLinha"><input type="checkbox" id="cfgAtaque"> Animação de ataque (a carta vai até o alvo e bate)</label>
       <label class="radioLinha"><input type="checkbox" id="cfgSemEfeitosMenu"> Remover efeitos especiais do menu</label>
       <label class="radioLinha"><input type="checkbox" id="cfgReduzir"> Reduzir todas as animações (para PCs mais lentos)</label>
+      <label class="radioLinha"><input type="checkbox" id="cfgGradeAuto"> Grade automática no campo (desligada: você arruma as suas cartas onde quiser e precisa arrastar da mão até a mesa para jogar)</label>
       <label class="radioLinha"><input type="checkbox" id="cfgConfirmarPassar"> Perguntar "tem certeza?" ao passar a minha fase principal</label>
       <label class="radioLinha"><input type="checkbox" id="cfgEntradaCmd"> Animações épicas (comandante entrando, eliminação, golpe grande, varredura e vitória)</label>
     </div>
@@ -3291,6 +3305,8 @@ function desenharConfig(){
   $('#cfgVolFx').oninput = e=>{ cfgApp.volFx = +e.target.value; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%'; salvarCfgApp(); };
   $('#cfgSomTeste').onclick = ()=>{ Sons.tocar('lancar','R'); setTimeout(()=>Sons.tocar('impacto','R'), 550); };
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); };
+  $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
+  $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
   $('#cfgConfirmarPassar').checked = !!cfgApp.confirmarPassar;
   $('#cfgConfirmarPassar').onchange = e=>{ cfgApp.confirmarPassar = e.target.checked; salvarCfgApp(); };
   $('#cfgEntradaCmd').checked = cfgApp.entradaCmd !== false;
@@ -3915,7 +3931,7 @@ function salvarPosLivre(){ try { sessionStorage.setItem('posLivre:'+posLivreDono
 function chaveSlot(slot){ const c = slot.querySelector(':scope > .carta[data-id], :scope > .anexoFrente > .carta[data-id]'); return c && c.dataset.id; }
 function campoMeu(){ const t = document.querySelector('#mesa .tab[data-eu]'); return t && t.querySelector('.campo'); }
 function aplicarPosLivre(){
-  if (visao === '3d') return;
+  if (visao === '3d' || mesaLivre()) return;   // na mesa livre quem cuida das posições é o campoLivre
   carregarPosLivre();
   const campo = campoMeu(); if (!campo) return;
   const tab = campo.closest('.tab');
@@ -3943,7 +3959,7 @@ function aplicarPosLivre(){
 // arrastar
 let arrLivre = null;
 document.addEventListener('pointerdown', ev=>{
-  if (ev.button !== 0 || visao === '3d' || !E || !E.jogo) return;
+  if (ev.button !== 0 || visao === '3d' || !E || !E.jogo || mesaLivre()) return;
   const carta = ev.target.closest && ev.target.closest('#mesa .tab[data-eu] .campo .slot .carta[data-id]'); if (!carta) return;
   const slot = carta.closest('.slot'); if (!chaveSlot(slot)) return;
   arrLivre = {slot, k: chaveSlot(slot), x0: ev.clientX, y0: ev.clientY, ativo: false};
@@ -5586,7 +5602,7 @@ function mesa3dHtml(){   // devolve o HTML de cada área (uma por jogador)
     </div>`; });
 }
 const ESQUELETO3D = `<div class="cam3d"><div class="mesa3d"></div></div>
-    <div class="dica3d">Mesa 3D (beta) · arraste o fundo para girar · rodinha = zoom · clique no nome de um jogador para olhar a área dele</div>
+    <div class="dica3d">Mesa 3D (beta) · botão direito segurado: girar e inclinar · rodinha: zoom · botão esquerdo: pegar e arrastar as cartas · clique no nome de um jogador para olhar a área dele</div>
     <div class="botoes3d"><button class="peq" id="cam3Centro">Centralizar</button><button class="peq" id="cam3Cima">De cima</button></div>`;
 // só troca a área do jogador que mudou: redesenhar a mesa 3D inteira a cada atualização derrubava o FPS
 function atualizarMesa3d(){
@@ -5648,8 +5664,9 @@ function ligarMesa3d(){
   const mesa = $('#mesa');
   let arr = null;
   mesa.addEventListener('pointerdown', ev=>{
-    if (visao!=='3d' || ev.button!==0 && ev.button!==2) return;
-    if (ev.target.closest('.carta, button, [data-zona], .mn, .moeda3d, .caixa3d, .cab, .st')) return;
+    // botão esquerdo é só das cartas; a câmera gira com o direito segurado
+    if (visao!=='3d' || ev.button!==2) return;
+    if (ev.target.closest('.carta, button, [data-zona], .mn, .moeda3d, .caixa3d')) return;
     arr = {x:ev.clientX, y:ev.clientY, t:cam3.tilt, g:cam3.giro, moveu:false}; mesa.classList.add('girando');
   });
   addEventListener('pointermove', ev=>{
@@ -5880,6 +5897,7 @@ function telaEntradaCmd(p, c, rapida){
   depois(tIn*1000 + flutua + queda + 1250, ()=>{ el.className = ''; el.innerHTML = ''; $('#mesa').classList.remove('tremeCmd'); });
 }
 function desenharMesa(){
+  if (pegaLivre && pegaLivre.ativo){ pegaLivre.redesenhar = true; return; }   // não troca a mesa no meio do arraste: redesenha ao soltar
   const usar3d = visao==='3d' && E.jogo.jogadores.length <= 4;
   if (visao==='3d' && !usar3d){ visao = 'todos'; }        // 5 ou 6 jogadores: volta para a visão normal
   if (!usar3d && $('#mesa').querySelector('.cam3d')) $('#mesa').innerHTML = '';
@@ -6193,6 +6211,8 @@ function tabuleiro(p, estilo){
   };
   let corpo = linha(cri,'cri',false,'Criaturas e planeswalkers') + linha([...out,...anex],'out',true,'Artefatos e encantamentos') + linha(ter,'terras',true,'Terrenos');
   if (!campo.length) corpo = `<div class="vazio">Sem permanentes</div>`;
+  const posJ = posicoesDe(p);
+  if (posJ) corpo = campoLivreHtml(p, [...cri, ...out, ...ter], posJ);
   const cmds = (p.comando||[]).filter(ehComandante);
   const embl = (p.comando||[]).filter(c=>!ehComandante(c) && c.emblema);
   const ladoCmd = (cmds.length || embl.length) ? `<div class="ladoCmd">${cmds.length?`<div class="rotCmdLado">Comandante</div>${cmds.map(c=>{ const n = (p.taxaCmd||{})[c.nome] || 0;
@@ -6505,6 +6525,7 @@ function moverArraste(ev){
     document.body.appendChild(c);
     a.copia = c; a.ultX = ev.clientX;
     a.el.style.opacity = '.25';
+    if (mesaLivre()) ligarGradeHit(document.querySelector('#mesa .tab[data-eu] .campoLivre'));
     $('#mao').classList.add('aberta');
   }
   // inclina para o lado do movimento, como quem segura a carta
@@ -6513,6 +6534,7 @@ function moverArraste(ev){
   a.copia.style.transform = `translate(${ev.clientX - a.dx}px,${ev.clientY - a.dy}px) rotate(${a.rot}deg) scale(1.08)`;
   const alvo = minhaMesaSob(ev.clientX, ev.clientY);
   document.querySelectorAll('#mesa .tab[data-eu]').forEach(t=>t.classList.toggle('soltarAqui', !!alvo));
+  if (mesaLivre()){ const q = posSob(ev.clientX, ev.clientY); document.querySelectorAll('.campoLivre[data-eu]').forEach(ar=>ar.classList.toggle('alvoSolta', !!(q && q.area === ar))); }
 }
 function soltarArraste(ev){
   document.removeEventListener('pointermove', moverArraste);
@@ -6522,6 +6544,8 @@ function soltarArraste(ev){
   document.querySelectorAll('.soltarAqui').forEach(t=>t.classList.remove('soltarAqui'));
   $('#mao').classList.remove('aberta');
   const mesa = minhaMesaSob(ev.clientX, ev.clientY);
+  if (mesaLivre()){ const q = posSob(ev.clientX, ev.clientY); if (q && mesa) posPendente[a.id] = {x: +q.x.toFixed(4), y: +q.y.toFixed(4), nome: (cacheCartas.get(a.id)||{}).nome, t: Date.now()}; }
+  desligarGradesHit();
   const rm = $('#mao').getBoundingClientRect(), alt = parseFloat(getComputedStyle($('#mao')).getPropertyValue('--alt')) || 150;
   if (!mesa && ev.clientY > rm.top - alt*.8 && document.querySelector(`#mao .carta[data-id="${a.id}"]`)){   // soltou de volta na mão: reorganiza
     a.copia.remove(); a.el.style.opacity = '';
@@ -6571,6 +6595,7 @@ function clicarCarta(id){
   if (ignorarClique) return;
   const p = E.prompt;
   if (!p || respondido) return;
+  if (mesaLivre() && p.tipo === 'select' && (E.jogo.mao||[]).some(c=>c.id===id)){ avisoLocal('Mesa livre: arraste a carta até o lugar da mesa onde quer jogá-la.'); return; }
   if (['select','mana','xmana','target'].includes(p.tipo)) responder('uuid', id);
 }
 
@@ -6628,6 +6653,7 @@ function desenharMao(){
 function desenharLateral(){
   indexarCartas();
   desenharPilha();
+  podarPosicoes();
   setTimeout(animarTaverna, 60);   // depois de a mesa estar no lugar
   const log = $('#log'); const fimLog = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
   desenharOraculoMesa(false);
@@ -6898,6 +6924,105 @@ document.addEventListener('keydown', ev=>{
   cartaSobMouse.animate([{transform:'rotate(0)'},{transform:'rotate(12deg)'},{transform:'rotate(0)'}], {duration:220});
   clicarCarta(id);
 });
+// ---------------- Mesa livre: posições das cartas no campo ----------------
+// x,y = centro da carta em frações (0..1) da área do campo; valem igual em qualquer tamanho de tela e no 3D.
+const BANDEJA_Y = .86;
+let posMinhas = {};
+try { posMinhas = JSON.parse(sessionStorage.getItem('posLivre') || '{}'); } catch(e){}
+const posPendente = {};  // carta solta da mão: id -> {x,y}
+function salvarPosMinhas(){ try { sessionStorage.setItem('posLivre', JSON.stringify(posMinhas)); } catch(e){} }
+function mesaLivre(){ return !!(typeof cfgApp !== 'undefined' && cfgApp.mesaLivre); }
+function posicoesDe(p){
+  return p.eu && mesaLivre() ? posMinhas : null;
+}
+function campoLivreHtml(p, lista, pos){
+  // a carta que acabou de entrar pela mão vai para onde foi solta
+  if (p.eu) for (const c of lista){
+    if (pos[c.id]) continue;
+    // o XMage às vezes dá outro id à carta quando ela entra no campo: casa pelo nome, com a soltura mais recente (até 60 s)
+    const k = posPendente[c.id] ? c.id : Object.keys(posPendente).filter(id=>posPendente[id].nome === c.nome && Date.now() - posPendente[id].t < 60000).sort((x,y)=>posPendente[y].t - posPendente[x].t)[0];
+    if (k){ const q = posPendente[k]; pos[c.id] = {x:q.x, y:q.y}; delete posPendente[k]; salvarPosMinhas(); avisarPosicoes(); }
+  }
+  let k = 0;
+  const itens = lista.map(c=>{
+    let q = pos[c.id], chegou = false;
+    if (!q){ q = {x: .05 + (k % 13) * .075, y: BANDEJA_Y - Math.floor(k / 13) * .06}; k++; chegou = true; }
+    return `<div class="livreItem ${chegou?'chegou':''}" data-pid="${c.id}" style="left:${(q.x*100).toFixed(2)}%;top:${(q.y*100).toFixed(2)}%;z-index:${Math.round(q.y*20)+(q.z||0)}">${slotHtml(c)}</div>`;
+  }).join('');
+  return `<div class="campoLivre" data-dono="${p.id}" ${p.eu?'data-eu="1"':''}>${p.eu && k ? '<div class="bandeja"><span>CHEGARAM · ARRASTE PARA O SEU LUGAR</span></div>' : ''}${itens}</div>`;
+}
+// grade invisível por cima da área: o navegador acha a célula sob o mouse mesmo com a mesa inclinada (3D)
+const GH_C = 48, GH_L = 24;
+function ligarGradeHit(area){
+  if (visao !== '3d') return;
+  if (!area || area.querySelector('.gradeHit')) return;
+  const g = document.createElement('div'); g.className = 'gradeHit';
+  g.style.gridTemplateColumns = `repeat(${GH_C},1fr)`; g.style.gridTemplateRows = `repeat(${GH_L},1fr)`;
+  let h = ''; for (let y = 0; y < GH_L; y++) for (let x = 0; x < GH_C; x++) h += `<i data-gx="${x}" data-gy="${y}"></i>`;
+  g.innerHTML = h; area.appendChild(g);
+}
+function desligarGradesHit(){ document.querySelectorAll('.gradeHit').forEach(g=>g.remove()); document.querySelectorAll('.campoLivre.alvoSolta').forEach(a=>a.classList.remove('alvoSolta')); }
+function posSob(x, y, area){
+  // fora do 3D a conta é direta (acompanha o mouse certinho, com qualquer zoom); no 3D, a grade invisível resolve a inclinação
+  if (visao !== '3d'){
+    area = area || [...document.querySelectorAll('.campoLivre[data-eu]')].find(a=>{ const r = a.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+    if (!area) return null;
+    const r = area.getBoundingClientRect();
+    const cx = (x - r.left) / r.width, cy = (y - r.top) / r.height;
+    if (cx < 0 || cx > 1 || cy < 0 || cy > 1) return null;
+    return {x: Math.max(.02, Math.min(.98, cx)), y: Math.max(.03, Math.min(.97, cy)), area};
+  }
+  const cel = document.elementsFromPoint(x, y).find(e=>e.dataset && e.dataset.gx !== undefined);
+  if (!cel) return null;
+  return {x: (+cel.dataset.gx + .5) / GH_C, y: (+cel.dataset.gy + .5) / GH_L, area: cel.closest('.campoLivre')};
+}
+// arrastar as cartas que já estão no seu campo
+var pegaLivre = null;
+document.addEventListener('pointerdown', ev=>{
+  if (ev.button !== 0) return;
+  const it = ev.target.closest && ev.target.closest('.campoLivre[data-eu] .livreItem');
+  if (!it) return;
+  pegaLivre = {it, x0: ev.clientX, y0: ev.clientY, ativo: false};
+  ev.stopPropagation();   // no 3D, não deixa a câmera girar junto
+}, true);
+document.addEventListener('pointermove', ev=>{
+  const a = pegaLivre; if (!a) return;
+  if (!a.ativo){
+    if (Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) < 7) return;
+    a.ativo = true; esconderHover(); a.it.classList.add('pegando'); a.area = a.it.closest('.campoLivre'); ligarGradeHit(a.area);
+    a.it.style.pointerEvents = 'none';
+    // segura a carta pelo ponto onde clicou (não pula o centro para o mouse)
+    const q0 = posSob(a.x0, a.y0, a.area);
+    a.off = q0 ? {x: parseFloat(a.it.style.left)/100 - q0.x, y: parseFloat(a.it.style.top)/100 - q0.y} : {x:0, y:0};
+  }
+  const q = posSob(ev.clientX, ev.clientY, a.area);
+  if (q && q.area === a.area){
+    const nx = Math.max(.02, Math.min(.98, q.x + a.off.x)), ny = Math.max(.03, Math.min(.97, q.y + a.off.y));
+    a.it.style.left = (nx*100)+'%'; a.it.style.top = (ny*100)+'%'; a.q = {x: nx, y: ny};
+  }
+});
+document.addEventListener('pointerup', ev=>{
+  const a = pegaLivre; pegaLivre = null; if (!a) return;
+  if (!a.ativo) return;   // foi clique: segue o clique normal (virar, escolher alvo...)
+  ignorarClique = true; setTimeout(()=>{ ignorarClique = false; }, 0);
+  a.it.classList.remove('pegando'); a.it.style.pointerEvents = '';
+  desligarGradesHit();
+  if (a.q){
+    const maxZ = Math.max(0, ...Object.values(posMinhas).map(v=>v.z||0));
+    posMinhas[a.it.dataset.pid] = {x: +a.q.x.toFixed(4), y: +a.q.y.toFixed(4), z: maxZ + 1};   // a última mexida fica por cima
+    salvarPosMinhas(); avisarPosicoes(); Sons.tocar('carta');
+  }
+  setTimeout(()=>{ if (E && E.jogo) desenharMesa(); }, 30);
+}, true);
+// limpa posições de cartas que já não estão mais no campo
+function podarPosicoes(){
+  const eu = E && E.jogo && E.jogo.jogadores.find(p=>p.eu); if (!eu) return;
+  const ids = new Set((eu.campo||[]).map(c=>c.id)); let mudou = false;
+  for (const id of Object.keys(posMinhas)) if (!ids.has(id)){ delete posMinhas[id]; mudou = true; }
+  if (mudou){ salvarPosMinhas(); avisarPosicoes(); }
+}
+function avisarPosicoes(){}   // a arrumação livre é só sua: os outros veem as suas cartas na grade normal
+
 // Taverna: anima as cartas que evoluíram ou voltaram do cemitério (lê as frases do plugin no histórico)
 let fxVistos = null;
 function animarTaverna(){
