@@ -4567,7 +4567,8 @@ const PLAYMATS = {
   'grade-verde':    {nome:'Grade verde',    bg:GRADE('#ffffff14') + ',radial-gradient(ellipse at center,#2f5c3c 0%,#1a3524 75%)'},
   'grade-azul':     {nome:'Grade azul',     bg:GRADE('#9fd0ff1a') + ',radial-gradient(ellipse at center,#22405f 0%,#13243a 75%)'},
   'grade-escura':   {nome:'Grade escura',   bg:GRADE('#e4c87414') + ',linear-gradient(#1c1612,#120e0b)'},
-  'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'}
+  'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'},
+  'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'}
 };
 function fundoPlaymat(pm){   // pm = {playmat, codigo, versao} -> valor CSS de background (ou '')
   if (!pm || !pm.playmat) return '';

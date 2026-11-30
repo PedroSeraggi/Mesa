@@ -42,26 +42,25 @@
     <path id="pmCirc" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"/></defs>
     <g fill="none" stroke="url(#pmSeloG)" stroke-width="1.6"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="86" stroke-width=".8"/><circle cx="100" cy="100" r="66"/>
     <path d="M100 34 L157 133 L43 133 Z" stroke-width="1"/><path d="M100 166 L43 67 L157 67 Z" stroke-width="1"/></g>
-    <text font-family="serif" font-size="11" fill="#ffb050" letter-spacing="3.2"><textPath href="#pmCirc">${runas}${runas.slice(0,6)}</textPath></text>
+    <text font-family="serif" font-size="11" fill="#ffb050"><textPath href="#pmCirc" textLength="488" lengthAdjust="spacing">${runas}${runas}</textPath></text>
     <text x="100" y="117" text-anchor="middle" font-family="Metamorphous,serif" font-size="52" fill="url(#pmSeloG)">M</text></svg>`;
   // brasas e faíscas: sempre as mesmas posições (sorteio fixo), para não "pular" ao redesenhar
   let semente = 11; const r = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
   const brasas = Array.from({length: 34}, () => { const t = 1.5 + r()*3.2, d = 7 + r()*9; return {l: r()*100, t, d, x: (r()-.5)*90, a: r()*d}; });
   const faiscas = Array.from({length: 6}, () => ({l: 10 + r()*80, b: 5 + r()*70, d: 5 + r()*7, x: (r()-.5)*60, rot: (r()-.5)*50, a: r()*8}));
   const fase = (dur) => `-${((performance.now() / 1000) % dur).toFixed(2)}s`;
-  window.playmatAnimado = {
-    brasas: {
-      nome: 'Brasas de Akros',
-      bg: 'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)',
-      html(){
+  const montar = (comRaios) => {
         const agora = performance.now() / 1000;
         const vars = `--f55:${fase(5.5)};--f32:${fase(3.2)};--f38:${fase(38)};--f52:${fase(52)};--f70:${fase(7)};--f160:${fase(160)}`;
         return `<div class="pmFx brasas" style="${vars}"><div class="placas"></div><div class="ruido"></div><div class="fumaca a"></div><div class="fumaca b"></div>
-          <div class="lava"></div><div class="calor"></div><div class="selo">${selo}</div>
+          ${comRaios ? '<div class="lava"></div>' : ''}<div class="calor"></div><div class="selo">${selo}</div>
           ${brasas.map(b => `<i class="b" style="left:${b.l.toFixed(1)}%;width:${b.t.toFixed(1)}px;height:${b.t.toFixed(1)}px;--d:${b.d.toFixed(1)}s;--x:${b.x.toFixed(0)}px;--a:-${((agora + b.a) % b.d).toFixed(2)}s"></i>`).join('')}
           ${faiscas.map(f => `<i class="fa" style="left:${f.l.toFixed(0)}%;bottom:${f.b.toFixed(0)}%;--d:${f.d.toFixed(1)}s;--x:${f.x.toFixed(0)}px;--r:${f.rot.toFixed(0)}deg;--a:-${((agora + f.a) % f.d).toFixed(2)}s"></i>`).join('')}
           <div class="vinheta"></div></div>`;
-      }
-    }
+  };
+  const BG = 'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)';
+  window.playmatAnimado = {
+    brasas: {nome: 'Brasas de Akros', bg: BG, html: () => montar(true)},                 // com os raios de lava
+    brasasCalmas: {nome: 'Brasas de Akros (sem raios)', bg: BG, html: () => montar(false)}
   };
 })();

@@ -1234,7 +1234,7 @@ public class Amigos {
         } else if (c.has("preset")) {
             String pr = texto(c, "preset", 30, "");
             if (!pr.matches("[a-z0-9-]*")) throw new IllegalArgumentException("modelo inválido");
-            if (pr.equals("brasas") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:brasas"))) throw new IllegalArgumentException("Esse playmat é o prêmio do nível 10.");
+            if (pr.startsWith("brasas") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:brasas"))) throw new IllegalArgumentException("Esse playmat é o prêmio do nível 10.");
             u.playmat = pr; u.playmatVer = System.currentTimeMillis(); sujo = true;
         }
         if (c.has("jogador")) u.xmage = texto(c, "jogador", 64, u.xmage);
