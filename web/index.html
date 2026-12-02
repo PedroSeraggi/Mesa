@@ -1279,6 +1279,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .itemPilha{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--borda);border-radius:5px;padding:6px}
 .itemPilha .num{font-family:var(--ff-titulo);color:var(--ouro);font-weight:700;width:18px;text-align:center;flex:none}
 .itemPilha .ip{font-size:12.5px;line-height:1.3;min-width:0}
+/* escolhendo alvo na pilha: a lista fica aberta e os itens que podem ser alvo ficam clicáveis */#pilhaF.escolhendoAlvo .listaPilha{display:flex;border-color:var(--ouro)}.dicaAlvoPilha{font-size:12px;color:var(--ouro2,#f0d68a);background:#e8c87018;border:1px dashed #e8c87066;border-radius:5px;padding:5px 7px}.itemPilha.alvo{cursor:pointer;border-color:#e8c870;box-shadow:0 0 0 1px #e8c87066,0 0 14px #e8c87033}.itemPilha.alvo:hover{background:#e8c87022}.itemPilha.escolhido{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 .itemPilha .ip b{display:block}
 .itemPilha .ip span{color:var(--txt2);display:block}
 #hover{position:fixed;z-index:70;pointer-events:none;width:270px}
@@ -2183,7 +2184,9 @@ const CHAVES = {   // ícone desenhado + nome em português
   'Indestructible':[ICO.escudo,'Indestrutível'], 'Defender':[ICO.torre,'Defensor'], 'Infect':[ICO.gota,'Infectar'], 'Flash':[ICO.brilho,'Lampejo'],
   'Ward':[ICO.losango,'Proteção (ward)'], 'Protection':[ICO.proibido,'Proteção']
 };
-function regrasTxt(c){ return (c.regras||[]).map(r=>simbolos(semHtml(r))).join('<br>'); }
+// o XMage marca dicas com ICON_GOOD / ICON_BAD (o cliente dele troca por ícones): aqui vira ✓ / ✗
+const semIcones = t => String(t).replace(/ICON_GOOD\s*/g, '✓ ').replace(/ICON_BAD\s*/g, '✗ ');
+function regrasTxt(c){ return (c.regras||[]).map(r=>simbolos(semIcones(semHtml(r)))).join('<br>'); }
 
 
 // ---------------- tradução (só o que aparece na tela; o que volta pro servidor não muda) ----------------
@@ -6924,7 +6927,7 @@ function tipoPilha(c){
 }
 // texto completo: para habilidades, só o efeito; para mágicas, as regras da carta
 function textoPilha(c){
-  const regras = (c.regras||[]).map(r=>simbolos(semHtml(r))).filter(Boolean);
+  const regras = (c.regras||[]).map(r=>simbolos(semIcones(semHtml(r)))).filter(Boolean);
   return regras.length ? regras.join('<br>') : esc(c.tipo||'');
 }
 // alvos de um item da pilha: carta (na mesa, cemitério...) ou jogador
@@ -6976,11 +6979,17 @@ function desenharPilha(){
   const atras = ordem.slice(1,4).reverse();
   const nomeH = c => c.origem ? c.origem : (c.nome==='Ability' ? 'Habilidade' : c.nome);
   const topo = ordem[0], tTopo = tipoPilha(topo);
+  // escolhendo alvo na pilha (ex.: Deflecting Swat mudando o alvo de outra mágica): as cartas de baixo ficam atrás
+  // da do topo e não dá para clicar nelas, então a lista "Ordem de resolução" fica aberta e cada item vira clicável
+  const alvosP = alvosAtivos(), escP = escolhidos();
+  const escolhendo = ordem.some(c=>alvosP.has(c.id));
+  box.classList.toggle('escolhendoAlvo', escolhendo);
   box.innerHTML = `<div class="rotPilha">Pilha · ${ordem.length}</div>
     <div class="tipoTopo ${tTopo[1]}">${tTopo[0]}</div>
     <div class="monte">${atras.map((c,i)=>`<div style="position:absolute;inset:0;transform:translate(${(atras.length-i)*-12}px,${(atras.length-i)*-9}px) rotate(${(atras.length-i)*-3}deg);opacity:.8">${cartaHtml(c,{w:'170px'})}</div>`).join('')}<div class="topoPilha">${cartaHtml(topo,{w:'170px'})}</div>
       <div class="listaPilha"><div style="font-family:var(--ff-titulo);color:var(--ouro);font-size:12px;letter-spacing:.1em">ORDEM DE RESOLUÇÃO</div>
-        ${ordem.map((c,i)=>{ const t = tipoPilha(c); return `<div class="itemPilha"><span class="num">${i+1}</span><div class="ip">
+        ${escolhendo?'<div class="dicaAlvoPilha">Clique no item da pilha que você quer escolher como alvo.</div>':''}
+        ${ordem.map((c,i)=>{ const t = tipoPilha(c); return `<div class="itemPilha ${alvosP.has(c.id)?'alvo':''} ${escP.has(c.id)?'escolhido':''}" data-pid="${c.id}"><span class="num">${i+1}</span><div class="ip">
           <b>${esc(nomeH(c))}${i===0?' <i style="color:var(--ok);font-weight:500">· resolve agora</i>':''}</b>
           <span class="tipoItem ${t[1]}">${t[0]}</span>
           ${(c.alvos||[]).length?`<span class="alvoItem">${ICO.alvo} Alvo: ${nomesAlvos(c)}</span>`:''}
@@ -6994,6 +7003,11 @@ function desenharPilha(){
   box.classList.remove('oculto');
   ligarCartas(box);
   const br = $('#btnResolver'); if (br) br.onclick = ()=>{ responder('bool', false); br.disabled = true; };
+  box.querySelectorAll('.itemPilha.alvo[data-pid]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); clicarCarta(el.dataset.pid); };
+    el.onmouseenter = ev=>{ mostrarPreview(el.dataset.pid); posicionarHover(ev); };
+    el.onmouseleave = esconderHover;
+  });
   // na pilha, a carta do topo aumenta no lugar (pelo CSS) em vez de abrir a carta grande ao lado
   box.querySelectorAll('.monte .carta[data-id]').forEach(el=>{ el.onmouseenter = esconderHover; });
 }
