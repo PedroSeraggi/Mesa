@@ -4261,8 +4261,11 @@ function arteToken(p, c){
   if (!cart) return c;
   const nm = String(c.nome||'').split(' // ')[0];
   // ficha que é cópia de uma carta do deck (ex.: Necrotic Ooze copiada): usa a arte escolhida para a carta
-  const e = c.ficha ? ((cart.tokens && cart.tokens[c.nome]) || (cart.artes && cart.artes[nm])) : (cart.artes && cart.artes[nm]);
-  return e ? Object.assign({}, c, {set: e.set, num: e.num}) : c;
+  // o XMage chama as fichas de "Goat Token", "Treasure Token"...; a escolha fica salva com o nome do Scryfall ("Goat")
+  const nmFicha = nm.replace(/\s+token$/i, '');
+  const e = c.ficha ? ((cart.tokens && (cart.tokens[c.nome] || cart.tokens[nmFicha])) || (cart.artes && (cart.artes[nm] || cart.artes[nmFicha]))) : (cart.artes && cart.artes[nm]);
+  // arteEscolhida: a ponte usa essa edição/número como está (sem ela, a ficha busca uma arte qualquer pelo nome)
+  return e ? Object.assign({}, c, {set: e.set, num: e.num}, c.ficha ? {arteEscolhida: true} : {}) : c;
 }
 
 // ---- Amigos: lista no servidor do grupo (Zera) ----
@@ -6645,7 +6648,7 @@ function cartaHtml(c, o={}){
   let dentro = '';
   if (!(c.viradaPraBaixo && !c.nome)){
     const vNoel = foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome, o.mini ? 'art' : '');
-    const src = vNoel ? vNoel : (ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c, o.mini ? 'art' : '') : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${o.mini?'&v=art':''}${langImg(c)}`;
+    const src = vNoel ? vNoel : (ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c, o.mini ? 'art' : '') : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.arteEscolhida?'&a=1':''}${c.verso?'&b=1':''}${o.mini?'&v=art':''}${langImg(c)}`;
     dentro = (o.mini?`<div class="nomeMini">${esc(ehCartaNoel(c) ? 'Papai Noel' : c.nome)}</div>`:'') + `<img class="arte" loading="lazy" src="${src}" onerror="this.remove()" alt="">` +
       `<div class="txt"><div class="n"><span>${esc(c.nome)}</span><span>${simbolos(c.custo||'')}</span></div><div class="t">${esc(c.tipo||'')}</div><div class="r">${regrasTxt(c)}</div></div>`;
   }
@@ -7141,7 +7144,7 @@ function desenharPilha(){
 function mostrarPreview(id){
   const c = cacheCartas.get(id); if(!c) return;
   hoverId = id;
-  const src = (foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome)) || ((ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c) : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${langImg(c)}`);
+  const src = (foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome)) || ((ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c) : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.arteEscolhida?'&a=1':''}${c.verso?'&b=1':''}${langImg(c)}`);
   const pt = c.poder!==undefined && c.criatura ? `<b>${esc(c.poder)}/${esc(c.resist)}</b>${c.dano?` (${c.dano} de dano)`:''}` : '';
   const ch = (c.chaves||[]).filter(k=>CHAVES[k]);
   const chHtml = (ch.length || c.portadorAnel) ? `<div class="chavesPrev">${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
@@ -7149,7 +7152,7 @@ function mostrarPreview(id){
   const estado = [c.origem?`<b style="color:var(--ouro)">Habilidade na pilha:</b> ${simbolos(semHtml((c.regras||[]).join(' ')))}`:'', pt, c.virada?'Virada':'', c.enjoo&&c.criatura?'Enjoo de invocação':'', c.ficha?'Ficha':'', marc].filter(Boolean).join(' · ');
   const presos = E && E.jogo ? anexosDe(c.id) : [];
   const presoEm = c.presoEm && cacheCartas.get(c.presoEm);
-  const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
+  const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
   const presoHtml = presoEm ? `<div style="color:var(--txt2);font-size:13px">Presa em: <b style="color:var(--txt)">${esc(presoEm.nome)}</b></div>` : '';
   const h = $('#hover');
   // deitada só a dividida de verdade ("Fire // Ice", Rooms); carta com Aventura (Midgar, City of Mako) é em pé
