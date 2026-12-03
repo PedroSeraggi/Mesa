@@ -86,8 +86,8 @@ public final class MesaChefeNatal {
             return;
         }
         int delta = (p[0] + 1) / 2 + p[1];
-        String motivo = p[0] > 0 && p[1] > 0 ? "bateu no Papai Noel (" + p[0] + " de dano) e derrubou " + p[1] + (p[1] == 1 ? " ajudante" : " ajudantes")
-                : p[0] > 0 ? "bateu no Papai Noel (" + p[0] + " de dano)" : "derrubou " + p[1] + (p[1] == 1 ? " ajudante dele" : " ajudantes dele");
+        String motivo = p[0] > 0 && p[1] > 0 ? "tirou " + p[0] + " de vida do Papai Noel e derrubou " + p[1] + (p[1] == 1 ? " ajudante" : " ajudantes")
+                : p[0] > 0 ? "tirou " + p[0] + " de vida do Papai Noel" : "derrubou " + p[1] + (p[1] == 1 ? " ajudante dele" : " ajudantes dele");
         mudarLista(game, quem, delta, motivo);
     }
     /** Observa a partida (MesaChefeJogo.fireEvent) sem usar a pilha: dano no Papai Noel, ajudantes dele morrendo no seu turno, doces comidos. */
@@ -97,10 +97,12 @@ public final class MesaChefeNatal {
         for (Player p : game.getPlayers().values()) if (ehNoel(p) && p.isInGame()) noel = p;
         if (noel == null) return;
         switch (ev.getType()) {
-            case DAMAGED_PLAYER: {
-                if (!noel.getId().equals(ev.getTargetId())) return;
-                UUID dono = game.getControllerId(ev.getSourceId());
-                if (dono != null && !dono.equals(noel.getId())) pendente(game, dono, ev.getAmount(), 0);
+            case LOST_LIFE: {   // dano também vira perda de vida: assim conta tudo uma vez só (combate, magias, drenos como o do Sephiroth)
+                if (!noel.getId().equals(ev.getTargetId()) && !noel.getId().equals(ev.getPlayerId())) return;
+                UUID dono = ev.getSourceId() == null ? null : game.getControllerId(ev.getSourceId());
+                if (dono == null && ev.getSourceId() != null) dono = game.getOwnerId(ev.getSourceId());   // mágica que já foi para o cemitério
+                if (dono == null && !noel.getId().equals(game.getActivePlayerId())) dono = game.getActivePlayerId();
+                if (dono != null && !dono.equals(noel.getId()) && game.getPlayer(dono) != null) pendente(game, dono, ev.getAmount(), 0);
                 return;
             }
             case ZONE_CHANGE: {
@@ -265,6 +267,11 @@ public final class MesaChefeNatal {
             Integer n = (Integer) game.getState().getValue(K_MANUT);
             n = (n == null ? 0 : n) + 1;
             game.getState().setValue(K_MANUT, n);
+            if (n == 1 && eu.getHand().size() < 7) {   // a IA às vezes faz mulligan até 5: o saco de presentes completa a mão
+                int falta = 7 - eu.getHand().size();
+                eu.drawCards(falta, source, game);
+                game.informPlayers("Papai Noel: Ho, ho, ho! O saco de presentes nunca está vazio. (compra " + falta + (falta == 1 ? " carta)" : " cartas)"));
+            }
             boolean krampus = fase2(game);
             for (UUID o : game.getOpponents(eu.getId())) {
                 Player op = game.getPlayer(o);
