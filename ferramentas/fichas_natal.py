@@ -176,7 +176,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     aw, ah = AX1 - AX0, AY1 - AY0
     cinza = ((150, 146, 140), (40, 38, 36)); verde = ((90, 130, 80), (24, 44, 22)); preto = ((70, 60, 64), (14, 10, 12))
-    carta(arte_carvao(aw, ah), 'Carvão', 'Ficha de Artefato — Carvão',
+    carta(arte_carvao(aw, ah), 'Carvão', 'Ficha de Encantamento — Carvão',
           'No começo da sua manutenção, Carvão causa 1 de dano a você.', cinza,
           flavor='Presente para quem bateu no Papai Noel.').save(os.path.join(out, 'carvao.jpg'), quality=90)
     carta(arte_caixa(aw, ah), 'Caixa Misteriosa', 'Ficha de Artefato',

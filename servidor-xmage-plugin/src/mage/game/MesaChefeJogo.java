@@ -76,6 +76,12 @@ public class MesaChefeJogo extends CommanderFreeForAll {
     }
 
     @Override
+    public boolean replaceEvent(mage.game.events.GameEvent event) {
+        if (MesaChefeNatal.peleGrossa(this, event)) return true;   // Krampus: no máximo 10 de vida por turno
+        return super.replaceEvent(event);
+    }
+
+    @Override
     public void fireEvent(mage.game.events.GameEvent event) {
         MesaChefeNatal.observar(this, event);   // a Lista do Papai Noel observa a partida
         super.fireEvent(event);

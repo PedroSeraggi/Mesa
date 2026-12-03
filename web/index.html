@@ -2988,7 +2988,8 @@ function ehCartaNoel(c){ return c && c.nome === 'Lathril, Blade of the Elves' &&
 const FICHAS_NATAL = {'Carvão': 'carvao', 'Caixa Misteriosa': 'caixa', 'Rena': 'rena', 'Diabrete': 'diabrete'};
 function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}.jpg` : ''; }
 function ehNatalJogo(){ return !!(E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||''))); }
-function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av; if (ehCartaNoel(c)) return v === 'art' ? 'campanha/artes/papai-noel.jpg' : 'campanha/artes/papai-noel-carta.jpg';
+function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av;
+  if (ehCartaNoel(c)){ const kr = krampusDesperto(); return v === 'art' ? (kr ? 'campanha/artes/krampus.jpg' : 'campanha/artes/papai-noel.jpg') : (kr ? 'campanha/artes/krampus-carta.jpg' : 'campanha/artes/papai-noel-carta.jpg'); }
   return `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'').replace(/'/g,'%27')}${v?'&v='+v:''}${c.verso?'&b=1':''}${c.emblema?'&e=1':''}${cartasPt&&!c.emblema?'&l=pt':''}`; }
 // opções de deck em grupos: os seus primeiro, os ganhos do Chefe do dia embaixo
 function opcoesDeck(render){
@@ -6528,7 +6529,7 @@ const EMBLEMAS_CHEFE = {
     ['Lista', 'O medidor no alto da tela é a sua nota: bater nele e derrubar os ajudantes dele te deixa malcriado; passar a rodada quieto e comer os doces dele te deixa bonzinho.'],
     ['Julgamento', 'Na manutenção dele: bonzinho ganha um doce (Comida) ou uma caixa misteriosa ({1}, vire e sacrifique para abrir); muito bonzinho ganha os dois. Malcriado ganha 1 Carvão, muito malcriado 2, e a lista negra ainda traz um Diabrete.'],
     ['Carvão', 'Artefato que causa 1 de dano a você no começo de cada manutenção sua.'],
-    ['Oficina', 'Toda manutenção ele cria um Elfo 1/1; a cada 3, uma Rena 2/2 voadora.'],
+    ['Oficina', 'Toda manutenção ele cria um Elfo 1/1; a cada 3, uma Rena 2/2 voadora. Se ele tiver 2 criaturas ou menos, a oficina faz 3 Elfos.'],
     ['Esquemas', 'Ele tem um deck de esquemas natalinos: vira um na fase principal de cada turno dele.'],
     ['Comandante', 'Nesta luta, dano de comandante só derruba com 40, não com 21.'],
     ['?', 'Dizem que o Papai Noel guarda um segredo...']]},
@@ -6669,7 +6670,7 @@ function cartaHtml(c, o={}){
   if (!(c.viradaPraBaixo && !c.nome)){
     const vNoel = foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome, o.mini ? 'art' : '');
     const src = vNoel ? vNoel : (ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c, o.mini ? 'art' : '') : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.arteEscolhida?'&a=1':''}${c.verso?'&b=1':''}${o.mini?'&v=art':''}${langImg(c)}`;
-    dentro = (o.mini?`<div class="nomeMini">${esc(ehCartaNoel(c) ? 'Papai Noel' : c.nome)}</div>`:'') + `<img class="arte" loading="lazy" src="${src}" onerror="this.remove()" alt="">` +
+    dentro = (o.mini?`<div class="nomeMini">${esc(ehCartaNoel(c) ? (krampusDesperto() ? 'Krampus' : 'Papai Noel') : c.nome)}</div>`:'') + `<img class="arte" loading="lazy" src="${src}" onerror="this.remove()" alt="">` +
       `<div class="txt"><div class="n"><span>${esc(c.nome)}</span><span>${simbolos(c.custo||'')}</span></div><div class="t">${esc(c.tipo||'')}</div><div class="r">${regrasTxt(c)}</div></div>`;
   }
   let extra = '';
@@ -7522,11 +7523,12 @@ function animarTaverna(){
     if (m) return fxNaCarta(m[1], 'volta', usados, 'VOLTOU');
   });
 }
-const KRAMPUS_REGRAS = [['Despertou', 'O Papai Noel era um disfarce: o Krampus voltou com 45 de vida.'],
-  ['Veneno', 'Cada doce (Comida) que você ganhou dele e comeu estava envenenado: 1 de dano por doce.'],
-  ['Armadilhas', 'Os presentes que sobraram explodiram (1 de dano cada) e os Carvões viraram Diabretes 2/1 dele.'],
-  ['Malcriado', 'Agora todo mundo está na lista dos malcriados: Carvão em toda manutenção dele, e a oficina faz Diabretes.'],
-  ['Fúria', 'As criaturas dele recebem +1/+0.']];
+const KRAMPUS_REGRAS = [['Despertou', 'O Papai Noel era um disfarce: o Krampus voltou com 45 de vida e 3 Diabretes 2/1.'],
+  ['Pele grossa', 'O Krampus perde no máximo 10 de vida por turno.'],
+  ['Comandante', 'O comandante dele virou o Krampus, o Verdadeiro: +3/+3 e atropelar. Quando ele causa dano de combate a você, sua criatura mais forte vai para o saco.'],
+  ['Veneno', 'Cada doce (Comida) que você ganhou dele e comeu estava envenenado: 1 de dano por doce. Os presentes que sobraram explodiram.'],
+  ['Saco', 'Em cada manutenção dele, sua criatura mais forte vai para o saco (até 5). A cada 5 de vida que você tirar dele, uma carta foge (no máximo 1 por turno).'],
+  ['Fúria', 'Todo turno um Carvão para você, a oficina faz Diabretes e as criaturas dele recebem +1/+0.']];
 let krampusJogo = false;   // volta a false quando uma partida nova começa (escolherDeckChefe)
 function krampusDesperto(){ return krampusJogo || ((E && E.log) || []).some(l=>/Krampus desperta/.test(l.msg||'')); }
 function mostrarKrampus(){

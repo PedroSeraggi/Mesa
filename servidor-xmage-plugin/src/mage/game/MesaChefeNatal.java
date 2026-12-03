@@ -90,6 +90,31 @@ public final class MesaChefeNatal {
                 : p[0] > 0 ? "tirou " + p[0] + " de vida do Papai Noel" : "derrubou " + p[1] + (p[1] == 1 ? " ajudante dele" : " ajudantes dele");
         mudarLista(game, quem, delta, motivo);
     }
+    /** Pele grossa: na fase 2 o Krampus perde no máximo 10 de vida por turno (MesaChefeJogo.replaceEvent). true = evento anulado. */
+    static final int PELE_MAX = 10;
+    static boolean peleGrossa(Game game, mage.game.events.GameEvent ev) {
+        if (ev.getType() != mage.game.events.GameEvent.EventType.LOSE_LIFE || !fase2(game)) return false;
+        Player p = game.getPlayer(ev.getPlayerId() != null ? ev.getPlayerId() : ev.getTargetId());
+        if (!ehNoel(p) || ev.getAmount() <= 0) return false;
+        String k = "natal:pele:" + game.getTurnNum();
+        Integer ja = (Integer) game.getState().getValue(k);
+        int usado = ja == null ? 0 : ja, resta = PELE_MAX - usado;
+        if (resta <= 0) {
+            if (!game.isSimulation() && game.getState().getValue(k + ":aviso") == null) {
+                game.getState().setValue(k + ":aviso", Boolean.TRUE);
+                game.informPlayers("Krampus: A pele do Krampus aguenta! (no máximo " + PELE_MAX + " de vida por turno)");
+            }
+            return true;
+        }
+        int vai = Math.min(resta, ev.getAmount());
+        if (vai < ev.getAmount()) {
+            ev.setAmount(vai);
+            if (!game.isSimulation()) game.informPlayers("Krampus: A pele do Krampus aguenta! (no máximo " + PELE_MAX + " de vida por turno)");
+        }
+        if (!game.isSimulation()) game.getState().setValue(k, usado + vai);
+        return false;
+    }
+
     /** Observa a partida (MesaChefeJogo.fireEvent) sem usar a pilha: dano no Papai Noel, ajudantes dele morrendo no seu turno, doces comidos. */
     static void observar(Game game, mage.game.events.GameEvent ev) {
         if (game.isSimulation()) return;
@@ -97,6 +122,17 @@ public final class MesaChefeNatal {
         for (Player p : game.getPlayers().values()) if (ehNoel(p) && p.isInGame()) noel = p;
         if (noel == null) return;
         switch (ev.getType()) {
+            case DAMAGED_PLAYER: {   // fase 2: o comandante do Krampus enfia uma criatura no saco quando causa dano de combate
+                if (!fase2(game) || !((mage.game.events.DamagedPlayerEvent) ev).isCombatDamage()) return;
+                Permanent fonteP = game.getPermanent(ev.getSourceId());
+                if (fonteP == null || !noel.getId().equals(fonteP.getControllerId()) || !noel.getCommandersIds().contains(fonteP.getMainCard().getId())) return;
+                Player alvo = game.getPlayer(ev.getTargetId());
+                Ability fonte = null;
+                for (CommandObject co : game.getState().getCommand())
+                    if (co instanceof NatalEmblema && co.getControllerId().equals(noel.getId()) && !co.getAbilities().isEmpty()) fonte = co.getAbilities().get(0);
+                if (alvo != null && fonte != null) { game.informPlayers("Krampus: peguei você!"); ensacar(game, fonte, alvo); }
+                return;
+            }
             case LOST_LIFE: {   // dano também vira perda de vida: assim conta tudo uma vez só (combate, magias, drenos como o do Sephiroth)
                 if (!noel.getId().equals(ev.getTargetId()) && !noel.getId().equals(ev.getPlayerId())) return;
                 UUID dono = ev.getSourceId() == null ? null : game.getControllerId(ev.getSourceId());
@@ -176,11 +212,15 @@ public final class MesaChefeNatal {
         Integer r = (Integer) game.getState().getValue(K_RESG + quem);
         int total = (r == null ? 0 : r) + dano;
         List<UUID> l = saco(game, quem);
-        while (total >= DANO_RESGATE && !l.isEmpty() && fonte != null) {
+        String kt = "natal:resgTurno:" + quem;
+        Integer ult = (Integer) game.getState().getValue(kt);
+        if (total >= DANO_RESGATE && !l.isEmpty() && fonte != null && (ult == null || ult != game.getTurnNum())) {   // no máximo 1 resgate por turno
             total -= DANO_RESGATE;
             soltarDoSaco(game, op, fonte);
+            game.getState().setValue(kt, game.getTurnNum());
             l = saco(game, quem);
         }
+        total = Math.min(total, DANO_RESGATE * 2);   // não acumula crédito sem fim
         if (l.isEmpty()) total = Math.min(total, DANO_RESGATE - 1);   // saco vazio: não guarda crédito infinito
         game.getState().setValue(K_RESG + quem, total);
         game.informPlayers("Saco do Krampus: resgate de " + op.getName() + " " + total + "/" + DANO_RESGATE + ".");
@@ -221,6 +261,15 @@ public final class MesaChefeNatal {
             this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new ConditionalContinuousEffect(
                     new BoostControlledEffect(1, 0, Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT_CREATURES, false),
                     new EmFase2(), "Krampus: enquanto ele estiver desperto, as criaturas que você controla recebem +1/+0")));
+            mage.filter.common.FilterCreaturePermanent cmd = new mage.filter.common.FilterCreaturePermanent("seu comandante");
+            cmd.add(mage.filter.predicate.mageobject.CommanderPredicate.instance);
+            cmd.add(TargetController.YOU.getControllerPredicate());
+            this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new ConditionalContinuousEffect(
+                    new mage.abilities.effects.common.continuous.BoostAllEffect(3, 3, Duration.WhileOnBattlefield, cmd, false),
+                    new EmFase2(), "Krampus, o Verdadeiro: seu comandante recebe +3/+3")));
+            this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new ConditionalContinuousEffect(
+                    new mage.abilities.effects.common.continuous.GainAbilityAllEffect(mage.abilities.keyword.TrampleAbility.getInstance(), Duration.WhileOnBattlefield, cmd),
+                    new EmFase2(), "e tem atropelar")));
         }
 
         @Override
@@ -317,7 +366,12 @@ public final class MesaChefeNatal {
                 new DiabreteToken().putOntoBattlefield(1, game, source, eu.getId());
                 game.informPlayers("Krampus: a oficina agora faz Diabretes.");
             } else {
-                new ElfWarriorToken().putOntoBattlefield(1, game, source, eu.getId());
+                int bichos = 0;
+                for (Permanent x : game.getBattlefield().getAllActivePermanents(eu.getId())) if (x.isCreature(game)) bichos++;
+                if (bichos <= 2) {   // oficina de emergência: depois de uma limpeza de campo ele se reergue
+                    new ElfWarriorToken().putOntoBattlefield(3, game, source, eu.getId());
+                    game.informPlayers("Papai Noel: Destruíram minha oficina? Elfos, turno extra!");
+                } else new ElfWarriorToken().putOntoBattlefield(1, game, source, eu.getId());
                 if (n % 3 == 0) {
                     new RenaToken().putOntoBattlefield(1, game, source, eu.getId());
                     game.informPlayers("Papai Noel: Ho ho ho! As renas estão prontas!");
@@ -392,6 +446,8 @@ public final class MesaChefeNatal {
             if (porVeneno) game.informPlayers("Krampus: veneno? Eu sou feito de veneno!");
             game.getState().setValue(K_VIDA, 45);
             game.informPlayers("Krampus desperta: o Papai Noel era só um disfarce! Vida de volta para 45.");
+            new DiabreteToken().putOntoBattlefield(3, game, fonte, p.getId());
+            game.informPlayers("Krampus: meus Diabretes chegaram para a festa.");
             MageObject origem = null;
             for (UUID id : p.getCommandersIds()) { origem = game.getCard(id); if (origem != null) break; }
             if (origem != null) for (UUID o : game.getOpponents(p.getId())) game.addEmblem(new ElfosEmblema(), origem, o);
@@ -407,7 +463,7 @@ public final class MesaChefeNatal {
                 int presentes = 0, carvoes = 0;
                 List<Permanent> dele = new ArrayList<>(game.getBattlefield().getAllActivePermanents(o));
                 for (Permanent x : dele) {
-                    if (x.hasSubtype(SubType.FOOD, game) || x.hasSubtype(SubType.TREASURE, game)) { if (x.sacrifice(fonte, game)) presentes++; }
+                    if (x.hasSubtype(SubType.FOOD, game) || x.hasSubtype(SubType.TREASURE, game) || "Caixa Misteriosa".equals(x.getName())) { if (x.sacrifice(fonte, game)) presentes++; }
                     else if ("Carvão".equals(x.getName())) { if (x.moveToExile(null, "", fonte, game)) carvoes++; }
                 }
                 if (presentes > 0) {
@@ -491,8 +547,8 @@ public final class MesaChefeNatal {
     // ---------------- fichas ----------------
     public static class CarvaoToken extends TokenImpl {
         public CarvaoToken() {
-            super("Carvão", "ficha de artefato Carvão com \"No começo da sua manutenção, Carvão causa 1 de dano a você.\"");
-            cardType.add(CardType.ARTIFACT);
+            super("Carvão", "ficha de encantamento Carvão com \"No começo da sua manutenção, Carvão causa 1 de dano a você.\"");
+            cardType.add(CardType.ENCHANTMENT);
             addAbility(new BeginningOfUpkeepTriggeredAbility(new DamageControllerEffect(1), false));
         }
         private CarvaoToken(final CarvaoToken t) { super(t); }
