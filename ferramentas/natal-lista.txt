@@ -1,0 +1,87 @@
+# Papai Noel: elfos da oficina, biscoitos de gengibre, ceia (Food) e neve. Golgari (B/G), comandante Lathril.
+CMD Lathril, Blade of the Elves
+# elfos ajudantes
+Llanowar Elves
+Elvish Mystic
+Fyndhorn Elves
+Elves of Deep Shadow
+Elvish Archdruid
+Priest of Titania
+Elvish Visionary
+Elvish Warmaster
+Dwynen's Elite
+Elvish Clancaller
+Imperious Perfect
+Elvish Champion
+Marwyn, the Nurturer
+Leaf-Crowned Visionary
+Elvish Harbinger
+Wirewood Symbiote
+Allosaurus Shepherd
+Jagged-Scar Archers
+Timberwatch Elf
+Elderfang Ritualist
+Elderfang Disciple
+Skemfar Avenger
+Skemfar Shadowsage
+Poison-Tip Archer
+Heritage Druid
+Nettle Sentinel
+Eyeblight Cullers
+Tyvar Kell
+Shaman of the Pack
+Ezuri, Renegade Leader
+Beast Whisperer
+# biscoitos de gengibre e ceia
+Syr Ginger, the Meal Ender
+Gingerbrute
+Gingerbread Cabin
+Tempting Witch
+Gilded Goose
+Savvy Hunter
+Trail of Crumbs
+Witch's Oven
+Bake into a Pie
+Tough Cookie
+# neve e presentes
+Blizzard Brawl
+Icehide Troll
+Gift of the Gargantuan
+# remoção
+Assassin's Trophy
+Beast Within
+Infernal Grasp
+Pernicious Deed
+Ezuri's Predation
+# mana e cartas
+Sol Ring
+Arcane Signet
+Golgari Signet
+Cultivate
+Nature's Lore
+Skullclamp
+Guardian Project
+Shamanic Revelation
+Return of the Wildspeaker
+Phyrexian Arena
+# o grande final
+Craterhoof Behemoth
+Overwhelming Stampede
+Elvish Promenade
+Coat of Arms
+Door of Destinies
+# terrenos
+Command Tower
+Path of Ancestry
+Llanowar Wastes
+Woodland Cemetery
+Overgrown Tomb
+Golgari Rot Farm
+Jungle Hollow
+Twilight Mire
+Gilt-Leaf Palace
+Temple of Malady
+Llanowar Reborn
+Myriad Landscape
+14 Snow-Covered Forest
+9 Snow-Covered Swamp

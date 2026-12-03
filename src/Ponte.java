@@ -124,6 +124,23 @@ public class Ponte implements MageClient {
         });
         srv.createContext("/api/atualizar", this::rotaAtualizar);
         srv.createContext("/api/amigos", this::rotaAmigos);
+        srv.createContext("/api/natal", ex -> {   // evento de Natal: GET = ranking; POST {deck} = enfrentar o Papai Noel
+            try {
+                if ("POST".equals(ex.getRequestMethod())) {
+                    String deck = corpo(ex).get("deck").getAsString();
+                    synchronized (trava) { fase = "conectando"; erro = null; }
+                    mudou();
+                    new Thread(() -> { try { enfrentarNatal(deck); }
+                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                    json(ex, 200, Collections.singletonMap("ok", true));
+                } else {
+                    JsonObject c = new JsonObject(); c.addProperty("id", idMesa());
+                    json(ex, 200, GSON.fromJson(postAmigos("natal", c), Map.class));
+                }
+            } catch (Exception e) {
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo. O Tailscale está ligado?" : String.valueOf(e.getMessage())));
+            }
+        });
         srv.createContext("/api/chefe", ex -> {
             try {
                 if ("POST".equals(ex.getRequestMethod())) {
@@ -1019,6 +1036,18 @@ public class Ponte implements MageClient {
         ultimaCriacao = new LinkedHashMap<>();
         ultimaCriacao.put("tipo", "chefe"); ultimaCriacao.put("deck", meuDeck); ultimaCriacao.put("nivel", NIVEL_CHEFE); ultimaCriacao.put("ciclo", ciclo);
     }
+    // ---------------- Evento de Natal: o Papai Noel (deck em web/natal, emblema no plugin dos chefes) ----------------
+    static final String DECK_NATAL = "natal-papai-noel.dck";
+    volatile boolean natalAtivo = false;
+    void enfrentarNatal(String meuDeck) throws Exception {
+        Path dir = CACHE.resolve("chefe"); Files.createDirectories(dir);
+        Files.copy(WEB.resolve("natal").resolve("papai-noel.dck"), dir.resolve(DECK_NATAL), StandardCopyOption.REPLACE_EXISTING);
+        chefeCiclo = null; chefeNome = null;
+        natalAtivo = true;
+        criarPartida(meuDeck, Collections.singletonList("@chefe/" + DECK_NATAL), NIVEL_CHEFE);
+        ultimaCriacao = new LinkedHashMap<>();
+        ultimaCriacao.put("tipo", "natal"); ultimaCriacao.put("deck", meuDeck); ultimaCriacao.put("nivel", NIVEL_CHEFE);
+    }
     // ---------------- Deck do dia (você joga com um deck do Zera contra um bot normal) ----------------
     static final int NIVEL_DECK_DIA = 7;
     volatile String deckDiaCiclo = null;
@@ -1219,7 +1248,7 @@ public class Ponte implements MageClient {
                 if (temBot) {
                     int nivel = ultimaCriacao != null && ultimaCriacao.get("nivel") instanceof Number ? ((Number) ultimaCriacao.get("nivel")).intValue() : 7;
                     mult = nivel >= 8 ? 0.5 : nivel <= 4 ? 0.3 : 0.4;   // fácil 4 = 30%, normal 7 = 40%, difícil 8 = 50%
-                    if (ultimaCriacao != null && "chefe".equals(ultimaCriacao.get("tipo"))) mult = 0.7;   // Chefe do dia: 70%
+                    if (ultimaCriacao != null && ("chefe".equals(ultimaCriacao.get("tipo")) || "natal".equals(ultimaCriacao.get("tipo")))) mult = 0.7;   // Chefe do dia e Natal: 70%
                 }
                 JsonObject p = new JsonObject();
                 p.addProperty("gameId", gid.toString());
@@ -1242,6 +1271,7 @@ public class Ponte implements MageClient {
                 if (chefeCiclo != null && ultimaCriacao != null && "chefe".equals(ultimaCriacao.get("tipo"))) p.addProperty("chefe", chefeCiclo);
                 if (deckDiaCiclo != null && ultimaCriacao != null && "deckDia".equals(ultimaCriacao.get("tipo"))) p.addProperty("deckDia", deckDiaCiclo);
                 if (campanhaBatalha > 0 && ultimaCriacao != null && "campanha".equals(ultimaCriacao.get("tipo"))) p.addProperty("campanha", campanhaBatalha);
+                if (natalAtivo && ultimaCriacao != null && "natal".equals(ultimaCriacao.get("tipo"))) p.addProperty("natal", true);
                 JsonObject c = new JsonObject();
                 c.addProperty("id", idMesa()); c.add("partida", p);
                 Map<String, Object> r = GSON.fromJson(postAmigos("partida", c), Map.class);
@@ -1254,6 +1284,11 @@ public class Ponte implements MageClient {
                     if (!Files.exists(arq)) Files.write(arq, String.valueOf(m.get("deck")).getBytes(StandardCharsets.UTF_8));
                     r.put("deckGanhoNome", String.valueOf(m.get("nome")));
                     r.remove("deckGanho");
+                }
+                if (Boolean.TRUE.equals(r.get("natalPremio"))) {   // primeira vitória no Natal: o deck do Papai Noel vira seu também
+                    Path pasta = DECKS.resolve("chefes"); Files.createDirectories(pasta);
+                    Path arq = pasta.resolve("Papai Noel.dck");
+                    if (!Files.exists(arq)) Files.copy(WEB.resolve("natal").resolve("papai-noel.dck"), arq);
                 }
                 synchronized (trava) { if (resultado != null) resultado.put("xp", r); }
                 mudou();
@@ -1638,6 +1673,7 @@ public class Ponte implements MageClient {
                     if (ops != null && !ops.isEmpty()) nome = ops.get(0).replaceFirst("^@chefe/", "").replaceFirst("[.]dck$", "") + (ops.size() > 1 ? " e mais " + (ops.size() - 1) : "");
                     return "na campanha, batalha " + cb + (nome.isEmpty() ? "" : " (" + nome + ")") + turno;
                 }
+                if (natalAtivo) return "contra o Papai Noel (evento de Natal)" + turno;
                 if (chefeNome != null) return "contra o Chefe do dia (" + chefeNome + ")" + turno;
                 return "em partida" + turno;
             }
@@ -2727,6 +2763,9 @@ public class Ponte implements MageClient {
                     } else if ("deckDia".equals(u.get("tipo"))) {
                         new Thread(() -> { try { jogarDeckDia(); }
                             catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                    } else if ("natal".equals(u.get("tipo"))) {
+                        new Thread(() -> { try { enfrentarNatal((String) u.get("deck")); }
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
                     } else if ("chefe".equals(u.get("tipo"))) {
                         new Thread(() -> { try { enfrentarChefe((String) u.get("deck")); }
                             catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
@@ -2986,6 +3025,7 @@ public class Ponte implements MageClient {
         deckAtual = meuDeck;
         oponentesAtuais = new ArrayList<>(oponentes);
         if (!(oponentes.size() == 1 && oponentes.get(0).startsWith("@chefe/"))) { chefeCiclo = null; chefeNome = null; }
+        if (!(oponentes.size() == 1 && oponentes.get(0).equals("@chefe/" + DECK_NATAL))) natalAtivo = false;
         deckDiaCiclo = null;   // jogarDeckDia marca de novo depois de criar
         campanhaBatalha = 0;   // jogarCampanha marca de novo depois de criar
         modo2v2 = false; vitoriaTime = false; timesJogo = null;
@@ -3034,8 +3074,8 @@ public class Ponte implements MageClient {
         }
         for (int i = 0; i < decks.size(); i++) {
             String nome = nomeDeck(oponentes.get(i));
-            boolean daCampanha = oponentes.get(i).startsWith("@chefe/") && chefeCiclo == null;   // campanha: o nome do deck do bot, sem "IA n"
-            String nomeBot = chefeCiclo != null && i == 0 ? "Chefe · " + chefeNome : daCampanha ? oponentes.get(i).substring(7).replace(".dck", "") : "IA " + (i + 1) + " · " + nome;
+            boolean daCampanha = oponentes.get(i).startsWith("@chefe/") && chefeCiclo == null && !natalAtivo;   // campanha: o nome do deck do bot, sem "IA n"
+            String nomeBot = natalAtivo && i == 0 ? "Chefe · Papai Noel" : chefeCiclo != null && i == 0 ? "Chefe · " + chefeNome : daCampanha ? oponentes.get(i).substring(7).replace(".dck", "") : "IA " + (i + 1) + " · " + nome;
             if (!session.joinTable(roomId, tableId, nomeBot, PlayerType.COMPUTER_MAD, skill, decks.get(i), "")) {
                 throw new IllegalStateException("Deck da IA recusado: " + oponentes.get(i));
             }

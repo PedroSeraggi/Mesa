@@ -49,12 +49,22 @@ public class MesaChefeJogo extends CommanderFreeForAll {
         // contra o Krenko o jogador sempre começa: assim o turno 5 é dele (é nele que os Guardas agem)
         boolean temChefe = false; UUID humano = null;
         for (Player p : getPlayers().values()) {
-            if (p.getName() != null && p.getName().contains("Krenko")) temChefe = true;
+            if (p.getName() != null && (p.getName().contains("Krenko") || MesaChefeNatal.ehNoel(p))) temChefe = true;
             else if (p.isHuman() && humano == null) humano = p.getId();
         }
         if (temChefe && humano != null && startingPlayerId == null) startingPlayerId = humano;
         super.init(choosingPlayerId);
         for (Player p : getPlayers().values()) {
+            if (MesaChefeNatal.ehNoel(p)) {   // evento de Natal: emblema do Papai Noel + deck de esquemas do Arquinimigo
+                MageObject fonte = null;
+                for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+                if (fonte == null) fonte = p.getLibrary().getFromTop(this);
+                if (fonte == null) continue;
+                addEmblem(new MesaChefeNatal.NatalEmblema(), fonte, p.getId());
+                addEmblem(new MesaTavernaJogo.EmblemaNatalEsquemas(), fonte, p.getId());
+                informPlayers("Papai Noel chegou com a Lista de bons e malcriados e o deck de esquemas.");
+                continue;
+            }
             if (p.getName() == null || !p.getName().contains("Krenko")) continue;
             MageObject fonte = null;
             for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
@@ -63,6 +73,19 @@ public class MesaChefeJogo extends CommanderFreeForAll {
             addEmblem(new KrenkoEmblema(), fonte, p.getId());
             informPlayers("Krenko recebe o Emblema do Chefe: Horda, Guardas e Fúria.");
         }
+    }
+
+    @Override
+    public void fireEvent(mage.game.events.GameEvent event) {
+        MesaChefeNatal.observar(this, event);   // a Lista do Papai Noel observa a partida
+        super.fireEvent(event);
+    }
+
+    @Override
+    protected boolean checkStateBasedActions() {
+        MesaChefeNatal.limitarCmd(this);         // contra o Papai Noel, dano de comandante só derruba em 40
+        MesaChefeNatal.talvezDespertar(this);   // o Krampus desperta antes de o Papai Noel perder o jogo
+        return super.checkStateBasedActions();
     }
 
     @Override

@@ -3,6 +3,27 @@
 // Observa a partida (variável global E do index.html) a cada meio segundo; cada fala acontece uma vez por partida.
 (function(){
   const CHEFES = {
+    // evento de Natal (vozes em cutscenes/natal); depois que o Krampus desperta, o retrato e o nome trocam (fase2)
+    'Papai Noel': {
+      pasta: 'natal', nome: 'Papai Noel', retrato: 'campanha/artes/papai-noel.jpg', cor: '#ff4a4a', playmat: 'neve',
+      fase2: {quando: s => s.log.includes('Krampus desperta'), nome: 'Krampus', retrato: 'campanha/artes/krampus.jpg', cor: '#ff2a0a', playmat: 'krampus'},
+      falas: [
+        {id: 'inicio',    quando: s => s.turno >= 1, texto: 'Ho, ho, ho! Mais uma criança para a minha lista. Vamos ver se você foi boazinha este ano...'},
+        {id: 'doce',      quando: s => s.log.includes('Ganhou um presente!'), texto: 'Toma, um docinho! Pode comer, foi feito com muito... carinho.'},
+        {id: 'caixa',     quando: s => s.log.includes('Ganhou uma caixa misteriosa!'), texto: 'Uma caixa especial, só para você. Abre, abre! O que será que tem dentro?'},
+        {id: 'carvao',    quando: s => s.log.includes('Ganhou um Carvão!'), texto: 'Que feio! Bateu no Papai Noel? CARVÃO para você!'},
+        {id: 'comeu',     quando: s => s.comeuDoce, texto: 'Hehehe... isso, come mais um. Está gostoso, não está?'},
+        {id: 'armadilha', quando: s => s.log.includes('era uma armadilha!'), texto: 'Surpresa! Hehehe! Nem todo presente é bonzinho.'},
+        {id: 'renas',     quando: s => s.log.includes('As renas estão prontas!'), texto: 'Corram, renas! Ho, ho, ho! Ninguém escapa do trenó!'},
+        {id: 'apanhando', quando: s => !s.fase2 && s.chefeVida > 15 && s.chefeVida <= 25, texto: 'Ai, ai, ai... criança, você está ficando na lista errada.'},
+        {id: 'krampus',   quando: s => s.fase2, texto: 'CHEGA DE DISFARCE! O Papai Noel nunca existiu. Agora você conhece o KRAMPUS!'},
+        {id: 'veneno',    quando: s => s.log.includes('estavam envenenados'), texto: 'Gostou dos doces? Eu avisei que eram feitos com carinho. HEHEHEHE!'},
+        {id: 'elfos',     quando: s => s.log.includes('Elfos da Resistência: o Elfo'), texto: 'Elfos traidores! Quando eu acabar aqui, VOCÊS vão para o saco também!'},
+        {id: 'krFuria',   quando: s => s.fase2 && s.chefeVida > 0 && s.chefeVida <= 15, texto: 'NÃO! Eu sou o Krampus! Eu não perco para uma criança malcriada!'},
+        {id: 'derrota',   quando: s => s.fim && s.venci, texto: 'O feitiço... quebrou... Obrigado, criança. Feliz Natal... de verdade.'},
+        {id: 'vitoria',   quando: s => s.fim && !s.venci, texto: 'Ho, ho... HAHAHA! Carvão para você. Para SEMPRE!'},
+      ]
+    },
     'Exército de Krenko': {
       pasta: 'krenko', nome: 'Krenko', retrato: 'campanha/artes/krenko.jpg', cor: '#ff6a2a',
       falas: [
@@ -45,6 +66,9 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
   const pôr = () => { if (!heroi.isConnected && document.body){ document.body.appendChild(heroi); document.body.appendChild(bal); } };
   document.addEventListener('DOMContentLoaded', pôr); pôr();
 
+  // volume das vozes: Configurações > Volume das vozes (0 a 100)
+  const volVoz = () => Math.max(0, Math.min(1, ((typeof cfgApp !== 'undefined' && cfgApp.volVoz != null) ? cfgApp.volVoz : 90) / 100));
+  window.vozVolume = () => { if (audio) audio.volume = volVoz(); };
   let jogoAtual = null, ditas = new Set(), fila = [], falando = false, base = {}, audio = null, chefeAtual = null, chefeId = null;
 
   // coloca o perfil atrás do playmat e o retrato na borda de baixo do campo do chefe (a mesa é redesenhada a todo momento)
@@ -53,7 +77,19 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     const cab = chefeId && mesa && mesa.querySelector(`.cab[data-jog="${chefeId}"]`), tab = cab && cab.closest('.tab');
     if (!tab || !chefeAtual || mesa.offsetParent === null){ heroi.classList.remove('on'); bal.style.display = 'none'; return; }
     const corpo = tab.querySelector('.corpoTab');
-    if (corpo && !corpo.querySelector('.chefePerfil')){
+    // chefe com playmat animado próprio (Natal): no lugar do perfil grande, o playmat da fase atual
+    const pmCh = chefeAtual.playmat && window.playmatAnimado && playmatAnimado[chefeAtual.playmat];
+    if (corpo && pmCh){
+      const ja = corpo.querySelector(':scope > .chefePm');
+      if (!ja || ja.dataset.pm !== chefeAtual.playmat){
+        if (ja) ja.remove();
+        corpo.querySelectorAll(':scope > .pmFx').forEach(x => x.remove());   // o playmat do jogador (bot) sai
+        corpo.classList.add('pmAnim', 'comChefe');
+        corpo.insertAdjacentHTML('afterbegin', `<div class="chefePm" data-pm="${chefeAtual.playmat}" style="position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;overflow:hidden">${pmCh.html()}</div>`);
+      }
+    }
+    if (corpo && !pmCh && corpo.style.getPropertyValue('--chefeImg') !== `url('${chefeAtual.retrato}')`) corpo.style.setProperty('--chefeImg', `url('${chefeAtual.retrato}')`);
+    if (corpo && !pmCh && !corpo.querySelector('.chefePerfil')){
       corpo.classList.add('comChefe'); corpo.style.setProperty('--chefeImg', `url('${chefeAtual.retrato}')`);
       corpo.insertAdjacentHTML('afterbegin', '<div class="chefePerfil"></div>');
     }
@@ -77,9 +113,10 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     let acabou = false;
     const terminar = (espera) => { if (acabou) return; acabou = true; setTimeout(() => {
       document.body.classList.remove('chefeFalando'); setTimeout(() => { falando = false; proxima(); }, 500); }, espera); };
+    if (ch.semVoz){ terminar(Math.max(3500, f.texto.length * 70)); setTimeout(() => terminar(0), 20000); return; }
     try {
       if (audio) audio.pause();
-      audio = new Audio(`cutscenes/${ch.pasta}/${f.id}.mp3`); audio.volume = .95;
+      audio = new Audio(`cutscenes/${ch.pasta}/${f.id}.mp3`); audio.volume = volVoz();
       audio.onended = () => terminar(700);
       audio.onerror = () => terminar(Math.max(3500, f.texto.length * 70));
       audio.play().catch(audio.onerror);
@@ -143,20 +180,25 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     const E_ = (typeof E !== 'undefined') ? E : null;
     const js = (E_ && E_.jogo && E_.jogo.jogadores) || [], chaveDe = n => Object.keys(CHEFES).find(k => (n || '').endsWith(k)), chefeJ = js.find(j => chaveDe(j.nome));
     if (!chefeJ){ chefeAtual = chefeId = null; posicionar(); return; }
-    const ch = CHEFES[chaveDe(chefeJ.nome)], gid = chefeJ.id;   // o id do jogador muda a cada partida
-    if (gid !== jogoAtual){ jogoAtual = gid; ditas = new Set(); fila = []; base = {cem: (chefeJ.cemiterio || []).length}; logsVistos = new Set(); logIni = false; }
+    const base_ = CHEFES[chaveDe(chefeJ.nome)], gid = chefeJ.id;   // o id do jogador muda a cada partida
+    let retomou = false;
+    if (gid !== jogoAtual){ retomou = (E_.jogo.turno || 0) > 1; jogoAtual = gid; ditas = new Set(); fila = []; base = {cem: (chefeJ.cemiterio || []).length}; logsVistos = new Set(); logIni = false; }
     olharLog(E_.log || []);
-    if (chefeAtual !== ch){
+    const logTxt = JSON.stringify(E_.log || []);
+    const f2 = base_.fase2 && base_.fase2.quando({log: logTxt});
+    const ch = f2 ? Object.assign({}, base_, base_.fase2, {falas: base_.falas}) : base_;
+    if (!chefeAtual || chefeAtual.retrato !== ch.retrato){
       heroi.querySelector('.ft').style.backgroundImage = `url('${ch.retrato}')`; heroi.querySelector('.nm').textContent = ch.nome.toUpperCase();
     }
     chefeAtual = ch; chefeId = gid; posicionar();
     const eu = js.find(j => j.eu) || {};
     const s = {turno: E_.jogo.turno || 0, minhaVida: eu.vida, chefeVida: chefeJ.vida, chefeCemiterio: (chefeJ.cemiterio || []).length, chefeCemiterioIni: base.cem,
-               fim: E_.fase === 'fim' || !!E_.resultado, venci: !!(E_.resultado && E_.resultado.venceu), log: JSON.stringify(E_.log || [])};
+               fim: E_.fase === 'fim' || !!E_.resultado, venci: !!(E_.resultado && E_.resultado.venceu), log: logTxt, fase2: !!f2,
+               comeuDoce: !!eu.nome && (E_.log || []).some(l => { const m = String(l.msg || '').replace(/<[^>]*>/g, ''); return m.startsWith(eu.nome + ' sacrificed Food'); })};
     for (const f of ch.falas){
       if (ditas.has(f.id)) continue;
       if ((f.id === 'derrota' || f.id === 'vitoria') !== s.fim) continue;   // as falas de fim só no fim
-      if (f.quando(s)){ ditas.add(f.id); fila.push([ch, f]); }
+      if (f.quando(s)){ ditas.add(f.id); if (!retomou) fila.push([ch, f]); }   // página recarregada no meio da partida: o que já aconteceu não fala de novo
     }
     proxima();
   }, 500);

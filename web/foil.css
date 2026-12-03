@@ -18,6 +18,7 @@
 /* selo pequeno */
 .foilSelo{position:absolute;right:3px;top:3px;z-index:3;font:700 8px/1 'Cinzel',serif;letter-spacing:.12em;padding:3px 5px;border-radius:5px;color:#1a0c06;background:linear-gradient(110deg,#ff9a9e,#fad0c4,#a1ffce,#8fd3f4,#c2a5ff);box-shadow:0 2px 6px #0009;pointer-events:none}
 .foilSelo.gravada{background:linear-gradient(180deg,#fff1c0,#c9a24a)}
+.foilSelo.noel{background:linear-gradient(180deg,#e8303a,#8a1018);color:#fff;box-shadow:0 0 0 1px #fff8,0 2px 6px #0009}
 .foilSelo.galaxia{background:linear-gradient(110deg,#3a2a6a,#7a4ab0,#2a6aa0);color:#fff}
 @media (prefers-reduced-motion: reduce){.foilCapa i{animation:none!important}}
 .semFoilAnim .foilCapa i{animation:none!important}

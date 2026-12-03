@@ -62,6 +62,8 @@ public class Amigos {
         Map<String, Object> liderChefe = null;              // último a assumir o 1º lugar (para o aviso)
         Map<String, String> deckDiaPorCiclo = new HashMap<>();   // ciclo -> arquivo do Deck do dia (em deckdia/usados)
         Map<String, List<String>> venceramDeckDia = new HashMap<>();   // ciclo -> códigos de quem venceu com ele
+        List<Map<String, Object>> natal = new ArrayList<>();   // evento de Natal: [{codigo, quando, turnos, vida}] (a melhor vitória de cada um)
+        boolean natalPremiado = false;                          // o 1º lugar do evento já recebeu o prêmio
     }
     static Banco b = new Banco();
     static volatile boolean sujo = false;
@@ -78,6 +80,7 @@ public class Amigos {
         srv.createContext("/perfil", ex -> tratar(ex, Amigos::perfil));
         srv.createContext("/partida", ex -> tratar(ex, Amigos::partida));
         srv.createContext("/chefe", ex -> tratar(ex, Amigos::chefe));
+        srv.createContext("/natal", ex -> tratar(ex, Amigos::natal));
         srv.createContext("/deckDia", ex -> tratar(ex, Amigos::deckDia));
         srv.createContext("/mao", ex -> tratar(ex, Amigos::mao));
         srv.createContext("/times", ex -> tratar(ex, Amigos::times));
@@ -109,7 +112,7 @@ public class Amigos {
         srv.start();
         // grava no arquivo a cada 20 s se algo mudou ("visto por último" muda o tempo todo; não precisa gravar a cada ping)
         new Timer(true).scheduleAtFixedRate(new TimerTask() { public void run() { gravar(); } }, 20_000, 20_000);
-        new Timer(true).scheduleAtFixedRate(new TimerTask() { public void run() { try { synchronized (b) { talvezRodarFabrica(false); premiarCiclosFechados(); } } catch (Exception e) { e.printStackTrace(); } } }, 60_000, 300_000);
+        new Timer(true).scheduleAtFixedRate(new TimerTask() { public void run() { try { synchronized (b) { talvezRodarFabrica(false); premiarCiclosFechados(); premiarNatal(); } } catch (Exception e) { e.printStackTrace(); } } }, 60_000, 300_000);
         Runtime.getRuntime().addShutdownHook(new Thread(Amigos::gravar));
         System.out.println("Amigos da Mesa no ar na porta " + porta);
     }
@@ -249,6 +252,10 @@ public class Amigos {
         boolean primeiraContraChefe = venceuPartida(p) && !cicloChefe.isEmpty() && cicloChefe.equals(cicloAtual())
                 && b.derrotaramChefe.getOrDefault(cicloChefe, Collections.emptyList()).stream().noneMatch(d -> u.codigo.equals(d.get("codigo")));
         if (primeiraContraChefe) mult = 1.0;   // a primeira vitória contra o chefe vale 100%
+        boolean natalPartida = p.has("natal") && p.get("natal").getAsBoolean() && natalAtivo();
+        boolean primeiraNatal = natalPartida && venceuPartida(p) && b.natal.stream().noneMatch(d -> u.codigo.equals(d.get("codigo")));
+        if (primeiraNatal) mult = 1.0;
+        boolean[] natalPremio = {false};
         boolean primeiraVitoriaDoDia = venceu && !hoje().equals(u.diaVitoria);   // antes do XP marcar o dia
         List<Map<String, Object>> ouroGanhos = new ArrayList<>();
         int elim = p.getAsJsonArray("eliminou").size();
@@ -299,6 +306,26 @@ public class Amigos {
                     b.liderChefe = l;
                 }
             }
+            if (venceu && natalPartida) {   // evento de Natal: ranking (menos turnos, depois mais vida) e prêmios da primeira vitória
+                int vida = p.has("vida") ? p.get("vida").getAsInt() : 0;
+                Map<String, Object> minha = b.natal.stream().filter(d -> u.codigo.equals(d.get("codigo"))).findFirst().orElse(null);
+                if (minha == null) {
+                    Map<String, Object> d = new LinkedHashMap<>(); d.put("codigo", u.codigo); d.put("quando", System.currentTimeMillis());
+                    d.put("turnos", turnos); d.put("vida", vida); b.natal.add(d);
+                    ganho.add("Derrotou o Papai Noel (e o Krampus)", null, 300, false, false);
+                    u.desbloqueios.add("pm:neve"); u.desbloqueios.add("titulo:natal");
+                    // a carta do Papai Noel: um Lathril na coleção já na versão "noel" (vale em qualquer deck, online e na campanha)
+                    garantirFoils(u);
+                    u.colecao.merge(LATHRIL_NOEL, 1, Integer::sum);
+                    u.foils.computeIfAbsent(LATHRIL_NOEL, z -> new LinkedHashMap<>()).merge("noel", 1, Integer::sum);
+                    u.foilAtivo.put("Lathril, Blade of the Elves", "noel");
+                    u.boosters += 5;
+                    if (u.titulo == null || u.titulo.isEmpty()) u.titulo = TITULO_NATAL;
+                    natalPremio[0] = true;
+                } else if (melhor(turnos, vida, minha)) {
+                    minha.put("turnos", turnos); minha.put("vida", vida); minha.put("quando", System.currentTimeMillis());
+                }
+            }
             String cicloDeck = str(p, "deckDia");
             if (venceu && !cicloDeck.isEmpty() && cicloDeck.equals(cicloAtual())) {
                 List<String> v = b.venceramDeckDia.computeIfAbsent(cicloDeck, k -> new ArrayList<>());
@@ -318,6 +345,7 @@ public class Amigos {
                 int campN = p.has("campanha") ? p.get("campanha").getAsInt() : 0;
                 ganhoOuro(ouroGanhos, "Jogar a partida", null, 60, false);
                 if (venceu && campN > 0) ganhoOuro(ouroGanhos, "Vitória na campanha (batalha " + campN + ")", null, batalhaTripla(campN) ? 500 : 250, false);
+                else if (venceu && natalPartida) ganhoOuro(ouroGanhos, natalPremio[0] ? "Salvou o Natal (primeira vitória)" : "Vitória contra o Papai Noel", null, natalPremio[0] ? 2500 : 300, false);
                 else if (venceu) ganhoOuro(ouroGanhos, ehChefe ? "Vitória contra o Chefe do dia" : ehDeckDia ? "Vitória com o Deck do dia" : "Vitória", null, ehChefe ? 200 : 150, false);
                 if (criaturasReais > 0) ganhoOuro(ouroGanhos, "Criaturas abatidas", criaturasReais, Math.min(35, criaturasReais), criaturasReais >= 35);
                 if (comprasReais > 0) ganhoOuro(ouroGanhos, "Cartas compradas", comprasReais, Math.min(20, comprasReais), comprasReais >= 20);
@@ -369,6 +397,7 @@ public class Amigos {
         r.put("ganhos", ganhos);
         r.put("multiplicador", mult);
         if (primeiraContraChefe) r.put("xpCheioChefe", true);
+        if (natalPremio[0]) r.put("natalPremio", true);
         if (deckGanho[0] != null) r.put("deckGanho", deckGanho[0]);
         r.put("total", ganhos.stream().mapToInt(g -> (Integer) g.get("xp")).sum());
         Map<String, Object> ni = nivelInfo(u);
@@ -539,6 +568,37 @@ public class Amigos {
         return r;
     }
 
+    // ---------------- Evento de Natal: o Papai Noel (e o Krampus) ----------------
+    static final java.time.ZonedDateTime NATAL_FIM = java.time.LocalDate.of(2027, 1, 7).atStartOfDay(BR);   // vai até 6 de janeiro (Dia de Reis)
+    static final String LATHRIL_NOEL = "Lathril, Blade of the Elves|KHC|1";
+    static final String TITULO_NATAL = "Salvador do Natal", TITULO_NATAL_TOP = "Rei do Polo Norte";
+    static boolean natalAtivo() { return java.time.ZonedDateTime.now(BR).isBefore(NATAL_FIM); }
+    static Object natal(JsonObject c) {
+        Usuario u = usuario(c);
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("ativo", natalAtivo()); r.put("fim", NATAL_FIM.toInstant().toEpochMilli());
+        List<Map<String, Object>> rk = new ArrayList<>(); int pos = 0;
+        for (Map<String, Object> d : ranking(b.natal)) {
+            Usuario o = porCodigo(String.valueOf(d.get("codigo"))); if (o == null) continue;
+            Map<String, Object> x = resumo(o); x.put("turnos", d.get("turnos")); x.put("vida", d.get("vida")); x.put("quando", d.get("quando")); x.put("eu", o == u); x.put("pos", ++pos);
+            rk.add(x);
+        }
+        r.put("ranking", rk);
+        r.put("euVenci", b.natal.stream().anyMatch(d -> u.codigo.equals(d.get("codigo"))));
+        r.put("premiado", b.natalPremiado);
+        return r;
+    }
+    /** Fim do evento: o 1º lugar ganha o título Rei do Polo Norte, o playmat Neve dourada e 1500 de Ouro (uma vez). */
+    static void premiarNatal() {
+        if (natalAtivo() || b.natalPremiado || b.natal.isEmpty()) return;
+        Usuario u = porCodigo(String.valueOf(ranking(b.natal).get(0).get("codigo")));
+        if (u != null) {
+            u.desbloqueios.add("pm:neve-ouro"); u.desbloqueios.add("titulo:natal-top"); u.titulo = TITULO_NATAL_TOP; u.ouro += 1500;
+            System.out.println("Natal: 1º lugar " + u.nome + " ganhou o prêmio");
+        }
+        b.natalPremiado = true; sujo = true;
+    }
+
     // ---------------- Conquistas ----------------
     // {id, nome, descrição, ícone, moldura (bronze/prata/ouro/lendaria), recorde que conta, meta, "max" (recorde máximo) ou "min" (menor é melhor)}
     static final Object[][] CONQ = {
@@ -650,7 +710,7 @@ public class Amigos {
         return l;
     }
     // ---------------- Foil: sorteada no booster, escolhida por carta, vista por todos na mesa ----------------
-    static final List<String> TIPOS_FOIL = Arrays.asList("foil", "gravada", "galaxia");
+    static final List<String> TIPOS_FOIL = Arrays.asList("foil", "gravada", "galaxia", "noel");   // noel: a carta do Papai Noel (versão do Lathril, prêmio do Natal)
     /** 1 em 3 boosters traz uma foil: 55% foil, 30% gravada, 15% galáxia (galáxia ~1 a cada 20 boosters). */
     static String sortearFoil() {
         if (sorte.nextInt(3) != 0) return null;
@@ -1235,6 +1295,8 @@ public class Amigos {
             String pr = texto(c, "preset", 30, "");
             if (!pr.matches("[a-z0-9-]*")) throw new IllegalArgumentException("modelo inválido");
             if (pr.startsWith("brasas") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:brasas"))) throw new IllegalArgumentException("Esse playmat é o prêmio do nível 10.");
+            if (pr.equals("neve-ouro") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:neve-ouro"))) throw new IllegalArgumentException("Esse playmat é do 1º lugar do evento de Natal.");
+            else if (pr.startsWith("neve") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:neve"))) throw new IllegalArgumentException("Esse playmat é o prêmio do evento de Natal.");
             u.playmat = pr; u.playmatVer = System.currentTimeMillis(); sujo = true;
         }
         if (c.has("jogador")) u.xmage = texto(c, "jogador", 64, u.xmage);

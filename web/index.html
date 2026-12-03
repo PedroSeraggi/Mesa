@@ -474,6 +474,39 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .cartaoChefe{position:relative;border-radius:12px;overflow:hidden;border:1px solid #e8a83088;background:#2a1208 center 25%/cover no-repeat;margin:4px 0 10px;box-shadow:0 0 24px #b8573233,0 10px 30px #000a;min-height:270px;display:flex}
 .cartaoChefe::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0503f2 0%,#0c0503b0 38%,#0c050322 70%,transparent 100%)}
 .cartaoChefe.oculto{display:none}
+/* Evento de Natal */
+.cartaoNatal{position:relative;border-radius:12px;overflow:hidden;border:1px solid #bfe0ff88;background:#0e1a2c url('campanha/artes/papai-noel.jpg') center 18%/cover no-repeat;margin:4px 0 10px;box-shadow:0 0 26px #6ab8ff33,0 10px 30px #000a;min-height:250px;display:flex}
+.cartaoNatal.oculto{display:none}
+#grupoJogar .cartaoNatal{position:fixed;top:24px;left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 32px));z-index:20;margin:0;min-height:330px;background-position:center 8%;animation:ntEntra .7s ease-out both}
+@keyframes ntEntra{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}
+@media (max-width:1100px){#grupoJogar .cartaoNatal{position:relative;top:auto;left:auto;transform:none;width:auto;margin:4px 0 10px;animation:none}}
+.cartaoNatal::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#050a12f4 0%,#050a12b8 40%,#050a1222 72%,transparent 100%)}
+.cartaoNatal .ntNeve{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cartaoNatal .ntNeve i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.8;animation:ntCai linear infinite}
+@keyframes ntCai{to{transform:translate(var(--x),280px);opacity:0}}
+.cartaoNatal .chRotulo{color:#bfe0ff;text-shadow:0 0 10px #6ab8ff88}
+.cartaoNatal .chLinha button{background:linear-gradient(#d23a3a,#8a1a1a)!important;border-color:#ff9a9a!important}
+.cartaoNatal .chLinha button:hover:not(:disabled){box-shadow:0 0 14px #ff5a5a99}
+.cartaoNatal .chRankTit{color:#bfe0ff}
+.ntFases{display:flex;gap:6px;font-size:12px;color:#dce9f6;flex-wrap:wrap}.ntFases span{background:#00000066;border:1px solid #ffffff22;border-radius:999px;padding:1px 8px}
+.ntFases span.k{border-color:#ff5a5a66;color:#ffb0b0}
+.ntPremio{font-size:12.5px;color:#dce9f6}.ntPremio b{color:#ffe08a}
+@media (prefers-reduced-motion:reduce){.cartaoNatal .ntNeve{display:none}}
+/* Krampus desperta */
+#krampusFx{position:fixed;inset:0;z-index:9150;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#3a0608dd,#000000f2 70%);animation:krFundo 7s ease forwards}
+@keyframes krFundo{0%{opacity:0}6%{opacity:1}86%{opacity:1}100%{opacity:0}}
+#krampusFx .quadro{position:relative;width:min(640px,82vw);aspect-ratio:4/3;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #b0303a,0 0 70px #ff2a0acc,0 30px 80px #000}
+#krampusFx .quadro div{position:absolute;inset:0;background:center/cover no-repeat}
+#krampusFx .noel{background-image:url('campanha/artes/papai-noel.jpg');animation:krSome 2.4s 1s ease-in forwards}
+#krampusFx .kr{background-image:url('campanha/artes/krampus.jpg');opacity:0;animation:krSurge 1.6s 1.4s ease-out forwards}
+@keyframes krSome{0%{filter:none}40%{filter:brightness(2) saturate(0) blur(1px)}100%{opacity:0;filter:brightness(3) blur(6px);transform:scale(1.08)}}
+@keyframes krSurge{0%{opacity:0;transform:scale(1.25);filter:brightness(3) blur(8px)}100%{opacity:1;transform:none;filter:none}}
+#krampusFx .tx{position:absolute;left:0;right:0;bottom:7%;text-align:center;opacity:0;animation:krTexto 1s 2.6s forwards}
+#krampusFx .tx b{display:block;font:400 clamp(30px,5vw,54px)/1 'Metamorphous',serif;color:#ffd0c0;text-shadow:0 0 22px #ff2a0a,0 3px 4px #000}
+#krampusFx .tx span{font:500 17px/1.4 'EB Garamond',serif;color:#f0c8b8}
+@keyframes krTexto{to{opacity:1}}
+#krampusFx.tremer .quadro{animation:krTreme .5s 1.4s}
+@keyframes krTreme{20%,60%{transform:translate(-8px,4px)}40%,80%{transform:translate(8px,-4px)}}
 /* reflexo de luz passando de vez em quando, como nas cartas */
 .cartaoChefe::after{content:'';position:absolute;inset:-40%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 42%,#fff2d022 47%,#fff6e055 50%,#fff2d022 53%,transparent 58%);transform:translateX(-75%);animation:chReflexo 7s 1.5s ease-in-out infinite}
 @keyframes chReflexo{0%{transform:translateX(-75%)}22%,100%{transform:translateX(75%)}}
@@ -1889,7 +1922,9 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 <body>
 <script src="molduras.js"></script>
 <script src="playmats/brasas.js"></script>
+<script src="playmats/neve.js"></script>
 <script src="chefe-falas.js" defer></script>
+<script src="natal.js" defer></script>
 <div id="topo">
   <div id="logo">Me<b>sa</b></div>
   <div id="turnoInfo"></div>
@@ -1955,6 +1990,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
       </div>
       <div id="grupoJogar" class="grupoMenu oculto">
         <div class="subtituloMenu">Jogar</div>
+        <div id="cartaoNatal" class="cartaoNatal oculto"></div>
         <div id="cartaoChefe" class="cartaoChefe oculto"></div>
         <div id="cartaoDeckDia" class="cartaoDeckDia oculto"></div>
         <button class="btnMenu" data-ir="bots">Jogar com bots</button>
@@ -2086,6 +2122,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
       <div class="tituloBloco" style="margin-top:6px">Desenho e ping (Câmera livre)</div>
       <div class="linhaVolume"><span>Cor do pincel</span><span id="cfgPincelBox"></span></div>
       <div class="linhaVolume"><span>Volume dos efeitos</span><input type="range" id="cfgVolFx" min="0" max="100"><span id="cfgVolFxTxt"></span><button class="peq" id="cfgSomTeste">Testar</button></div>
+      <div class="linhaVolume"><span>Volume das vozes</span><input type="range" id="cfgVolVoz" min="0" max="100"><span id="cfgVolVozTxt"></span></div>
       <div class="tocando" id="cfgTocando"></div>
     </div>
     <div class="blocoJogar">
@@ -2942,7 +2979,14 @@ function controlarSala(){
 }
 
 // ---- Meus decks ----
-function imgCarta(c, v){ return `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'').replace(/'/g,'%27')}${v?'&v='+v:''}${c.verso?'&b=1':''}${c.emblema?'&e=1':''}${cartasPt&&!c.emblema?'&l=pt':''}`; }
+// luta de Natal: o comandante do Papai Noel (Lathril) aparece como a carta custom dele
+function ehCartaNoel(c){ return c && c.nome === 'Lathril, Blade of the Elves' && E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||'')); }
+// fichas próprias do evento de Natal (o XMage não tem imagem para elas)
+const FICHAS_NATAL = {'Carvão': 'carvao', 'Caixa Misteriosa': 'caixa', 'Rena': 'rena', 'Diabrete': 'diabrete'};
+function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}.jpg` : ''; }
+function ehNatalJogo(){ return !!(E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||''))); }
+function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av; if (ehCartaNoel(c)) return v === 'art' ? 'campanha/artes/papai-noel.jpg' : 'campanha/artes/papai-noel-carta.jpg';
+  return `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'').replace(/'/g,'%27')}${v?'&v='+v:''}${c.verso?'&b=1':''}${c.emblema?'&e=1':''}${cartasPt&&!c.emblema?'&l=pt':''}`; }
 // opções de deck em grupos: os seus primeiro, os ganhos do Chefe do dia embaixo
 function opcoesDeck(render){
   const meus = (decks||[]).filter(d=>!d.chefe), chefes = (decks||[]).filter(d=>d.chefe);
@@ -3406,7 +3450,7 @@ async function salvarEditor(ficar){
 // ---------------- configurações do app (guardadas neste navegador) ----------------
 const PONTAS_CURSOR = {"esqueleto-aberta": [12, 0], "esqueleto-apontando": [2, 0], "cavaleiro-aberta": [14, 0], "cavaleiro-apontando": [3, 0], "maga-aberta": [10, 1], "maga-apontando": [3, 1], "druida-apontando": [4, 0], "druida-aberta": [11, 0], "dragao-apontando": [1, 0], "dragao-aberta": [11, 0]};
 const TEMAS_CURSOR = [['esqueleto','Esqueleto'],['cavaleiro','Cavaleiro'],['maga','Maga'],['druida','Druida'],['dragao','Dragão'],['sistema','Padrão do Windows']];
-let cfgApp = Object.assign({cursor:'esqueleto', fundoAnimado:true, ataque:true, reduzir:false, musica:true, volume:35, somUi:true, somFx:true, volFx:50}, JSON.parse(localGet('cfgApp')||'{}'));
+let cfgApp = Object.assign({cursor:'esqueleto', fundoAnimado:true, ataque:true, reduzir:false, musica:true, volume:35, somUi:true, somFx:true, volFx:50, volVoz:90}, JSON.parse(localGet('cfgApp')||'{}'));
 if (!cfgApp.volFxV3){ cfgApp.volFx = 50; cfgApp.volFxV3 = true; localSet('cfgApp', JSON.stringify(cfgApp)); }   // novo padrão: 5%
 // telas em iframe (campanha, loja, booster, bazar...): usam o mesmo cursor escolhido nas configurações
 function cursorNoFrame(fr){
@@ -3452,6 +3496,8 @@ function desenharConfig(){
   $('#cfgSomUi').checked = cfgApp.somUi; $('#cfgSomFx').checked = cfgApp.somFx; $('#cfgVolFx').value = cfgApp.volFx; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%';
   $('#cfgSomUi').onchange = e=>{ cfgApp.somUi = e.target.checked; salvarCfgApp(); };
   $('#cfgSomFx').onchange = e=>{ cfgApp.somFx = e.target.checked; salvarCfgApp(); };
+  $('#cfgVolVoz').value = cfgApp.volVoz; $('#cfgVolVozTxt').textContent = cfgApp.volVoz + '%';
+  $('#cfgVolVoz').oninput = e=>{ cfgApp.volVoz = +e.target.value; $('#cfgVolVozTxt').textContent = cfgApp.volVoz + '%'; localSet('cfgApp', JSON.stringify(cfgApp)); if (window.vozVolume) vozVolume(); };
   $('#cfgVolFx').oninput = e=>{ cfgApp.volFx = +e.target.value; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%'; salvarCfgApp(); };
   $('#cfgSomTeste').onclick = ()=>{ Sons.tocar('lancar','R'); setTimeout(()=>Sons.tocar('impacto','R'), 550); };
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); };
@@ -3464,7 +3510,7 @@ function desenharConfig(){
   $('#cfgEntradaCmd').checked = cfgApp.entradaCmd !== false;
   $('#cfgEntradaCmd').onchange = e=>{ cfgApp.entradaCmd = e.target.checked; salvarCfgApp(); };
   $('#cfgMusica').onchange = e=>{ cfgApp.musica = e.target.checked; salvarCfgApp(); desenharConfig(); };
-  $('#cfgVolume').oninput = e=>{ cfgApp.volume = +e.target.value; $('#cfgVolumeTxt').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); };
+  $('#cfgVolume').oninput = e=>{ cfgApp.volume = +e.target.value; $('#cfgVolumeTxt').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); };
   musica.carregar().then(n=>{
     $('#cfgTocando').innerHTML = musica.atual() ? `Tocando: <b>${esc(musica.atual())}</b> <button class="peq" id="cfgProxima">Próxima ›</button>` : '';
     const px = $('#cfgProxima'); if (px) px.onclick = ()=>{ musica.proxima(); setTimeout(desenharConfig, 300); };
@@ -4568,7 +4614,9 @@ const PLAYMATS = {
   'grade-azul':     {nome:'Grade azul',     bg:GRADE('#9fd0ff1a') + ',radial-gradient(ellipse at center,#22405f 0%,#13243a 75%)'},
   'grade-escura':   {nome:'Grade escura',   bg:GRADE('#e4c87414') + ',linear-gradient(#1c1612,#120e0b)'},
   'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'},
-  'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'}
+  'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'},
+  'neve':           {nome:'Noite de Neve', bg:'radial-gradient(ellipse at 50% 35%,#1c2e4a 0%,#0e1a2c 55%,#060b14 100%)', premio:'pm:neve', anim:'neve'},
+  'neve-ouro':      {nome:'Neve dourada', bg:'radial-gradient(ellipse at 50% 35%,#2e2414 0%,#1a140a 55%,#0a0805 100%)', premio:'pm:neve-ouro', anim:'neveOuro'}
 };
 function fundoPlaymat(pm){   // pm = {playmat, codigo, versao} -> valor CSS de background (ou '')
   if (!pm || !pm.playmat) return '';
@@ -4851,6 +4899,33 @@ function desenharChefe(){
     if (Date.now() >= chefeInfo.fim){ clearInterval(chefeTimer); carregarChefe(true); return; }
     t.textContent = `troca em ${tempoAte(chefeInfo.fim)}`; }, 1000);
 }
+// ---------------- Evento de Natal: o Papai Noel (e o Krampus), 1 contra 1 ----------------
+let natalInfo = null;
+async function carregarNatal(){
+  try { natalInfo = await (await fetch('/api/natal')).json(); } catch(e){ natalInfo = null; }
+  desenharNatal();
+}
+function desenharNatal(){
+  const box = $('#cartaoNatal'), N = natalInfo;
+  if (!N || N.erro || !N.ativo){ box.classList.add('oculto'); return; }
+  box.classList.remove('oculto');
+  const rk = N.ranking || [], dias = Math.max(0, Math.ceil((N.fim - Date.now()) / 86400000));
+  let neve = ''; for (let i=0;i<26;i++){ const d = 6 + Math.random()*8; neve += `<i style="left:${Math.random()*100}%;width:${1.5+Math.random()*2.5}px;height:${1.5+Math.random()*2.5}px;--x:${(Math.random()-.5)*60}px;animation-duration:${d}s;animation-delay:-${Math.random()*d}s"></i>`; }
+  box.innerHTML = `<div class="ntNeve">${neve}</div><div class="chDentro">
+    <div class="chRotulo">Evento de Natal <span class="chTempo">${dias > 1 ? `acaba em ${dias} dias` : 'último dia'}</span></div>
+    <div class="chNome">Papai Noel</div>
+    <div class="chSub">Ele sabe quem foi bonzinho este ano. Você foi?</div>
+    ${N.euVenci ? '<div class="chVenci">Você salvou o Natal! O playmat Noite de Neve e o título já são seus. Vença mais rápido para subir no ranking.</div>'
+      : '<div class="ntPremio">Primeira vitória: <b>2500 de Ouro</b>, <b>5 boosters</b>, <b>+300 XP</b>, a carta do <b>Papai Noel</b>, o playmat <b>Noite de Neve</b>, o título <b>Salvador do Natal</b> e o deck dele</div>'}
+    <div class="chLinha"><button class="pri" id="natalEnfrentar">${N.euVenci ? 'Enfrentar de novo' : 'Enfrentar o Papai Noel'}</button></div>
+    ${rk.length ? `<div class="chRank"><div class="chRankTit">Ranking do Natal</div>${rk.slice(0,3).map(a=>`<div class="chRankLin ${a.eu?'eu':''}"><b>${a.pos}º</b><span class="chDerAv">${avAmigo(a)}</span><span class="nm">${esc(a.nome)}</span><span class="rd">turno ${a.turnos} · ${a.vida} de vida</span></div>`).join('')}
+      ${rk.length > 3 ? `<div class="chRankMais">e mais ${rk.length-3} que venceram</div>` : ''}${!rk.slice(0,3).some(a=>a.eu) && rk.some(a=>a.eu) ? `<div class="chRankMais">você: ${rk.find(a=>a.eu).pos}º lugar</div>` : ''}
+      <div class="chRankDica">No fim do evento (6 de janeiro), o 1º lugar ganha o título Rei do Polo Norte, o playmat Neve dourada e 1500 de Ouro</div></div>`
+      : '<div class="chDer"><span>Ninguém derrotou o Papai Noel ainda. O 1º lugar no fim do evento ganha o título Rei do Polo Norte, o playmat Neve dourada e 1500 de Ouro.</span></div>'}
+  </div>`;
+  $('#natalEnfrentar').onclick = ()=>escolherDeckChefe({nome: 'Papai Noel', comandante: {nome: 'Papai Noel', img: 'campanha/artes/papai-noel.jpg'},
+    rota: '/api/natal', botao: '#natalEnfrentar', papel: 'Evento de Natal', redesenhar: desenharNatal}, localGet('meuDeck'));
+}
 // escolher o deck para enfrentar o chefe: cartões com a arte do comandante, igual à tela Decks
 async function escolherDeckChefe(C, salvo){
   if (!(decks||[]).length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){}
@@ -4870,14 +4945,15 @@ async function escolherDeckChefe(C, salvo){
     const deck = escolhido; if (!deck) return;
     fecharModal(true);
     localSet('meuDeck', deck);
-    $('#chEnfrentar').disabled = true; $('#chEnfrentar').textContent = 'Preparando o chefe...';
+    krampusJogo = false;
+    const bt = $(C.botao || '#chEnfrentar'); if (bt){ bt.disabled = true; bt.textContent = 'Preparando o chefe...'; }
     const meu = ((decks||[]).find(d=>d.arquivo===deck)||{}).comandantes || [];
-    const fim = telaVsChefe(meu[0] || {nome: nomeDeckCurto((decks||[]).find(d=>d.arquivo===deck)||{nome:'Você'})}, C.comandante || {nome:C.nome});
-    const r = await post('/api/chefe', {deck});
-    if (r.erro){ fim(r.erro); avisoLocal(r.erro); desenharChefe(); }
+    const fim = telaVsChefe(meu[0] || {nome: nomeDeckCurto((decks||[]).find(d=>d.arquivo===deck)||{nome:'Você'})}, C.comandante || {nome:C.nome}, C.papel);
+    const r = await post(C.rota || '/api/chefe', {deck});
+    if (r.erro){ fim(r.erro); avisoLocal(r.erro); (C.redesenhar || desenharChefe)(); }
   };
 }
-$('#mnJogar').addEventListener('click', async ()=>{ if (!decks.length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){} carregarChefe(); carregarDeckDia(); });
+$('#mnJogar').addEventListener('click', async ()=>{ if (!decks.length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){} carregarNatal(); carregarChefe(); carregarDeckDia(); });
 
 // ---------------- Deck do dia: jogar com um deck diferente contra um bot normal
 let deckDiaInfo = null;
@@ -4971,7 +5047,7 @@ function telaVsChefe(cmdEu, cmdChefe, papelDir){
   vs.innerHTML = `<div class="vsFundo"></div><canvas class="vsFaiscas"></canvas><div class="vsRisco"></div>
     <div class="vsPalco">
       <div class="vsLado esq"><div class="vsFlutua"><div class="vsCarta" style="background-image:url('${imgCarta(cmdEu)}')"></div></div><div class="vsNome">${esc(cmdEu.nome||'')}</div><div class="vsPapel">Você</div></div>
-      <div class="vsLado dir"><div class="vsFlutua"><div class="vsCarta" style="background-image:url('${imgCarta(cmdChefe)}')"></div></div><div class="vsNome">${esc(cmdChefe.nome||'')}</div><div class="vsPapel">${esc(papelDir || 'Chefe do dia')}</div></div>
+      <div class="vsLado dir"><div class="vsFlutua"><div class="vsCarta" style="background-image:url('${cmdChefe.img || imgCarta(cmdChefe)}');${cmdChefe.img ? 'background-size:cover;background-position:center' : ''}"></div></div><div class="vsNome">${esc(cmdChefe.nome||'')}</div><div class="vsPapel">${esc(papelDir || 'Chefe do dia')}</div></div>
     </div><div class="vsMeio">VS</div><div class="vsCarregando">Embaralhando<i>.</i><i>.</i><i>.</i></div>`;
   vs.className = ''; void vs.offsetWidth; vs.classList.add('on');
   const cv = vs.querySelector('.vsFaiscas'), cx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
@@ -5418,6 +5494,7 @@ function desenharXpFim(r){
       ${(x.conquistasNovas||[]).length ? `<div class="cqNovas"><div class="xpNota" style="color:var(--ouro)">Conquista desbloqueada!</div>${x.conquistasNovas.map(c=>conquistaHtml(Object.assign({quando:Date.now()}, c))).join('')}</div>` : ''}
       ${(x.premiosNivel||[]).length ? `<div class="deckGanho"><b>Recompensas de nível:</b> ${x.premiosNivel.map(p=>`nível ${p.nivel}: ${esc(p.itens.join(', '))}`).join(' · ')} <button class="peq" onclick="abrirTrilha()">Ver trilha</button></div>` : ''}
       ${x.campanha ? `<div class="deckGanho">${x.campanha.venceu ? `<b>Batalha ${x.campanha.batalha} vencida!</b>${x.campanha.booster ? ' Você ganhou 1 booster.' : ''}${x.campanha.liberou && x.campanha.liberou <= 15 ? ` A batalha ${x.campanha.liberou} foi liberada.` : x.campanha.liberou > 15 ? ' Você completou o Mundo 1!' : ''}${x.campanha.mundoConcluido ? ` <button class="pri peq" onclick="fimDoMundo1()">Ver o que aconteceu</button>` : ''}` : `Batalha ${x.campanha.batalha} perdida. Ajuste o deck e tente de novo quando quiser.`} <button class="peq" onclick="voltarCampanha()">Voltar à campanha</button></div>` : ''}
+      ${x.natalPremio ? `<div class="deckGanho"><b>Você salvou o Natal!</b> Ganhou <b>2500 de Ouro</b>, <b>5 boosters</b>, a carta do <b>Papai Noel</b> (o Lathril nessa versão, já ativa: vale em qualquer deck, online e na campanha; troque em Coleção), o playmat <b>Noite de Neve</b> (em Perfil, Playmat), o título <b>Salvador do Natal</b> e o deck do Papai Noel (em Decks, "Decks de chefe").</div>` : ''}
       ${x.deckGanhoNome ? `<div class="deckGanho">Você ganhou o deck do chefe: <b>${esc(x.deckGanhoNome)}</b>. Ele está em Decks, na seção "Decks de chefe".</div>` : ''}
       ${x.multiplicador && x.multiplicador < 1 ? `<div class="xpNota">Partida com bots: os itens com % valem ${Math.round(x.multiplicador*100)}% (fácil 30%, normal 40%, difícil 50%, Chefe do dia 70%).</div>` : ''}`
       : '<div class="xpNota">Partida curta demais (menos de 3 turnos): sem XP.</div>'}
@@ -5714,6 +5791,7 @@ function desenharMenuCfg(){
     <label><input type="checkbox" id="mcMusica" ${cfgApp.musica?'checked':''}> Música de fundo</label>
     <div class="linhaVol"><span>Música</span><input type="range" id="mcVolMus" min="0" max="100" value="${cfgApp.volume}"><span id="mcVolMusT">${cfgApp.volume}%</span></div>
     <div class="linhaVol"><span>Efeitos</span><input type="range" id="mcVolFx" min="0" max="100" value="${cfgApp.volFx}"><span id="mcVolFxT">${cfgApp.volFx}%</span></div>
+    <div class="linhaVol"><span>Vozes</span><input type="range" id="mcVolVoz" min="0" max="100" value="${cfgApp.volVoz ?? 90}"><span id="mcVolVozT">${cfgApp.volVoz ?? 90}%</span></div>
     <div class="tit">Outros jogadores (só na Câmera livre)</div>
     <label><input type="checkbox" id="mcCursores" ${cfgApp.verCursores!==false?'checked':''}> Ver o cursor dos outros jogadores</label>
     <label><input type="checkbox" id="mcDesenhos" ${cfgApp.verDesenhos!==false?'checked':''}> Ver desenhos e pings dos outros</label>
@@ -5724,7 +5802,8 @@ function desenharMenuCfg(){
       <kbd>Shift + P</kbd><span>ping: marca um ponto para todos verem — Câmera livre</span>
       <kbd>Esc</kbd><span>fechar janelas / sair do modo desenho</span></div>`;
   $('#mcMusica').onchange = e=>{ cfgApp.musica = e.target.checked; salvarCfgApp(); };
-  $('#mcVolMus').oninput = e=>{ cfgApp.volume = +e.target.value; $('#mcVolMusT').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); };
+  $('#mcVolMus').oninput = e=>{ cfgApp.volume = +e.target.value; $('#mcVolMusT').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); };
+  $('#mcVolVoz').oninput = e=>{ cfgApp.volVoz = +e.target.value; $('#mcVolVozT').textContent = cfgApp.volVoz + '%'; localSet('cfgApp', JSON.stringify(cfgApp)); if (window.vozVolume) vozVolume(); };
   $('#mcVolFx').oninput = e=>{ cfgApp.volFx = +e.target.value; $('#mcVolFxT').textContent = cfgApp.volFx + '%'; salvarCfgApp(); };
   ligarCorPincel('mcPincel');
   $('#mcCursores').onchange = e=>{ cfgApp.verCursores = e.target.checked; salvarCfgApp(); };
@@ -6413,6 +6492,22 @@ function jogaveisOcultos(){
 const PROT_PT = {white:'branco', blue:'azul', black:'preto', red:'vermelho', green:'verde', everything:'tudo', creatures:'criaturas', 'each color':'todas as cores', 'all colors':'todas as cores', 'monocolored':'monocoloridos', 'multicolored':'multicoloridos', instants:'mágicas instantâneas', sorceries:'feitiços', artifacts:'artefatos', enchantments:'encantamentos', 'the chosen color':'a cor escolhida', 'the chosen player':'o jogador escolhido'};
 // emblemas dos chefes da campanha (plugin da Mesa): arte própria e as regras em português ao passar o mouse
 const EMBLEMAS_CHEFE = {
+  'Natal: Elfos da Resistência': {nome: 'Elfos da Resistência', rot: 'Seus aliados', img: joSf('Elvish Clancaller'), regras: [
+    ['Ajuda', 'Os elfos verdadeiros do Papai Noel se revoltaram contra o Krampus. Uma vez por turno, pague {3} (clique neste emblema) e um elfo aleatório vem ajudar:'],
+    ['Ladrão', 'Entra no Saco do Krampus e traz uma carta sua de volta.'],
+    ['Curandeiro', 'Você ganha 4 de vida e um Carvão seu some.'],
+    ['Arqueiro', '3 de dano numa criatura do Krampus, à sua escolha.'],
+    ['Mensageiro', 'Você compra duas cartas.']]},
+  'Natal: Esquemas do Polo Norte': {nome: 'Esquemas do Polo Norte', img: joSf('Evil Presents'), regras: [
+    ['Esquema', 'No começo da fase principal de cada turno dele, o Papai Noel vira um esquema natalino do deck de 20 esquemas. O efeito acontece na hora, sem custo.']]},
+  'Emblema do Chefe: Papai Noel': {nome: 'Papai Noel', img: 'campanha/artes/papai-noel.jpg', regras: [
+    ['Lista', 'O medidor no alto da tela é a sua nota: bater nele e derrubar os ajudantes dele te deixa malcriado; passar a rodada quieto e comer os doces dele te deixa bonzinho.'],
+    ['Julgamento', 'Na manutenção dele: bonzinho ganha um doce (Comida) ou uma caixa misteriosa ({1}, vire e sacrifique para abrir); muito bonzinho ganha os dois. Malcriado ganha 1 Carvão, muito malcriado 2, e a lista negra ainda traz um Diabrete.'],
+    ['Carvão', 'Artefato que causa 1 de dano a você no começo de cada manutenção sua.'],
+    ['Oficina', 'Toda manutenção ele cria um Elfo 1/1; a cada 3, uma Rena 2/2 voadora.'],
+    ['Esquemas', 'Ele tem um deck de esquemas natalinos: vira um na fase principal de cada turno dele.'],
+    ['Comandante', 'Nesta luta, dano de comandante só derruba com 40, não com 21.'],
+    ['?', 'Dizem que o Papai Noel guarda um segredo...']]},
   'Emblema do Chefe: Krenko': {nome: 'Krenko', img: 'campanha/artes/krenko.jpg', regras: [
     ['Horda', 'A cada 3 manutenções do Krenko, ele cria duas fichas Goblin 1/1.'],
     ['Guardas', 'No seu primeiro turno a partir do turno 5, os guardas te seguram: você perde esse turno.'],
@@ -6502,9 +6597,10 @@ function tabuleiro(p, estilo){
   const ladoCmd = (cmds.length || embl.length) ? `<div class="ladoCmd">${cmds.length?`<div class="rotCmdLado">Comandante</div>${cmds.map(c=>{ const n = (p.taxaCmd||{})[c.nome] || 0;
       return n ? `<div class="cmdComTaxa" title="Conjurado ${n} vez(es): custa ${2*n} a mais">${cartaHtml(c)}<span class="taxaCmd">Taxa +${2*n}</span></div>` : cartaHtml(c); }).join('')}`:''}
     ${emblemasAgrupados(embl).map(([e, qtd])=>{ cacheCartas.set(e.id, e); const nm = String(e.nome||'').replace(/^emblem\s*/i,''); const anel = /^the ring$/i.test(e.nome||'');
-      const chefe = EMBLEMAS_CHEFE[e.nome];
-      if (chefe) return `<div class="emblemaTile embChefe" data-cid="${e.id}" style="background-image:url('${chefe.img}')"><span>Emblema do chefe</span><b>${esc(chefe.nome)}</b>
-        <div class="embDica"><b>${esc(chefe.nome)}</b>${chefe.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
+      const chefe = EMBLEMAS_CHEFE[e.nome], kr = chefe && chefe.nome === 'Papai Noel' && krampusDesperto();
+      const regrasCh = kr ? KRAMPUS_REGRAS : chefe && chefe.regras;
+      if (chefe) return `<div class="emblemaTile embChefe" data-cid="${e.id}" style="background-image:url('${kr ? 'campanha/artes/krampus.jpg' : chefe.img}')"><span>${chefe.rot || 'Emblema do chefe'}</span><b>${kr ? 'Krampus' : esc(chefe.nome)}</b>
+        <div class="embDica"><b>${kr ? 'Krampus' : esc(chefe.nome)}</b>${regrasCh.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
       const tav = EMBLEMAS_TAVERNA[e.nome];
       if (tav) return `<div class="emblemaTile embTav" data-cid="${e.id}" style="background-image:url('${joSf(tav.arte)}')"><span>Taverna</span><b>${esc(tav.nome)}</b>
         <div class="embDica"><b>${esc(tav.nome)}</b>${tav.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
@@ -6548,8 +6644,9 @@ function cartaHtml(c, o={}){
   const w = o.w ? `style="--w:${o.w}"` : '';
   let dentro = '';
   if (!(c.viradaPraBaixo && !c.nome)){
-    const src = `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${o.mini?'&v=art':''}${langImg(c)}`;
-    dentro = (o.mini?`<div class="nomeMini">${esc(c.nome)}</div>`:'') + `<img class="arte" loading="lazy" src="${src}" onerror="this.remove()" alt="">` +
+    const vNoel = foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome, o.mini ? 'art' : '');
+    const src = vNoel ? vNoel : (ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c, o.mini ? 'art' : '') : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${o.mini?'&v=art':''}${langImg(c)}`;
+    dentro = (o.mini?`<div class="nomeMini">${esc(ehCartaNoel(c) ? 'Papai Noel' : c.nome)}</div>`:'') + `<img class="arte" loading="lazy" src="${src}" onerror="this.remove()" alt="">` +
       `<div class="txt"><div class="n"><span>${esc(c.nome)}</span><span>${simbolos(c.custo||'')}</span></div><div class="t">${esc(c.tipo||'')}</div><div class="r">${regrasTxt(c)}</div></div>`;
   }
   let extra = '';
@@ -7044,7 +7141,7 @@ function desenharPilha(){
 function mostrarPreview(id){
   const c = cacheCartas.get(id); if(!c) return;
   hoverId = id;
-  const src = `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${langImg(c)}`;
+  const src = (foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome)) || ((ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c) : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.verso?'&b=1':''}${langImg(c)}`);
   const pt = c.poder!==undefined && c.criatura ? `<b>${esc(c.poder)}/${esc(c.resist)}</b>${c.dano?` (${c.dano} de dano)`:''}` : '';
   const ch = (c.chaves||[]).filter(k=>CHAVES[k]);
   const chHtml = (ch.length || c.portadorAnel) ? `<div class="chavesPrev">${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
@@ -7384,11 +7481,28 @@ function animarTaverna(){
     if (m) return rolarDadoPlanar(m[1], m[2]);
     m = t.match(/montou uma aberração: .+ = (.+?)\.$/);
     if (m) return fxNaCarta(m[1], 'evo', usados, 'ABERRAÇÃO');
+    if (/^Krampus desperta/.test(t)) return mostrarKrampus();
     m = t.match(/^Esquema: (.+?) \[(.+?)\] - (.+)$/);
     if (m) return mostrarEsquema(m[1], m[2], m[3]);
     m = t.match(/^(.+?) voltou do cemitério\.$/);
     if (m) return fxNaCarta(m[1], 'volta', usados, 'VOLTOU');
   });
+}
+const KRAMPUS_REGRAS = [['Despertou', 'O Papai Noel era um disfarce: o Krampus voltou com 45 de vida.'],
+  ['Veneno', 'Cada doce (Comida) que você ganhou dele e comeu estava envenenado: 1 de dano por doce.'],
+  ['Armadilhas', 'Os presentes que sobraram explodiram (1 de dano cada) e os Carvões viraram Diabretes 2/1 dele.'],
+  ['Malcriado', 'Agora todo mundo está na lista dos malcriados: Carvão em toda manutenção dele, e a oficina faz Diabretes.'],
+  ['Fúria', 'As criaturas dele recebem +1/+0.']];
+let krampusJogo = false;   // volta a false quando uma partida nova começa (escolherDeckChefe)
+function krampusDesperto(){ return krampusJogo || ((E && E.log) || []).some(l=>/Krampus desperta/.test(l.msg||'')); }
+function mostrarKrampus(){
+  krampusJogo = true;
+  let fx = $('#krampusFx'); if (fx) fx.remove();
+  fx = document.createElement('div'); fx.id = 'krampusFx';
+  fx.innerHTML = `<div class="quadro"><div class="noel"></div><div class="kr"></div><div class="tx"><b>O KRAMPUS DESPERTA</b><span>O Papai Noel era só um disfarce. E aqueles doces... estavam envenenados.</span></div></div>`;
+  document.body.appendChild(fx); void fx.offsetWidth; fx.classList.add('tremer');
+  try { Sons.tocar('chefe'); } catch(e){}
+  setTimeout(()=>fx.remove(), 7200);
 }
 function mostrarEsquema(nome, carta, texto){
   const vil = E && E.jogo && E.jogo.jogadores.find(p=>p.vilao);

@@ -172,12 +172,35 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         {"O próprio solo tremerá", "The Very Soil Shall Shake", "Contínuo: até o fim da partida, as suas criaturas recebem +1/+1 e têm atropelar."},
         {"Encharquem o solo de sangue", "Drench the Soil in Their Blood", "Até o fim do turno, as suas criaturas recebem +2/+0 e têm atropelar."}
     };
+    /** Os mesmos 14 esquemas com cara de Natal (luta do Papai Noel): o efeito de cada posição é o mesmo. */
+    public static final String[][] ESQUEMAS_NATAL = {
+        {"O brinquedo volta consertado", "Some Disassembly Required", "Devolva a criatura de maior valor de mana do seu cemitério para o campo."},
+        {"Bonecos de neve malvados", "Bog Humbugs", "Crie três fichas de Zumbi 2/2 pretas."},
+        {"Hora da ceia", "Last-Minute Chopping", "Cada oponente sacrifica uma criatura."},
+        {"Conferindo a lista duas vezes", "Topdeck the Halls", "Compre três cartas."},
+        {"O trenó de fogo", "Goblin Sleigh Ride", "Crie uma ficha de Dragão 4/4 vermelha com voar."},
+        {"Lareira acesa demais", "Season's Beatings", "Cause 3 de dano a cada oponente e a cada criatura que eles controlam."},
+        {"Embrulhem tudo", "Chaos Wrap", "Cada oponente descarta duas cartas."},
+        {"Biscoitos e leite", "Eggnogger's 'Stache", "Cada oponente perde 3 de vida. Você ganha a vida perdida."},
+        {"Nevasca", "Snow Mercy", "Vire todas as criaturas dos oponentes."},
+        {"Chaminé entupida", "Yule Ooze", "Cada oponente sacrifica um terreno."},
+        {"Presentes dourados", "Gifts Given", "Crie três fichas de Tesouro."},
+        {"Desmontem os brinquedos", "Mishra's Toy Workshop", "Destrua o artefato ou encantamento mais caro de cada oponente."},
+        {"Espírito natalino", "Cheer", "Contínuo: até o fim da partida, as suas criaturas recebem +1/+1 e têm atropelar."},
+        {"Renas em disparada", "Stocking Tiger", "Até o fim do turno, as suas criaturas recebem +2/+0 e têm atropelar."}
+    };
     static final int[] BARALHO = {0,0,1,1,2,2,3,3,4,5,5,6,7,7,8,9,10,11,12,13};
 
     public static class EmblemaArqui extends EmblemaMesa {
         public EmblemaArqui() { super("Taverna: Esquemas do Arquinimigo"); this.getAbilities().add(new EsquemaAbility()); }
         private EmblemaArqui(final EmblemaArqui e) { super(e); }
         @Override public EmblemaArqui copy() { return new EmblemaArqui(this); }
+    }
+    /** Luta de Natal: o mesmo deck de esquemas, com nomes natalinos. */
+    public static class EmblemaNatalEsquemas extends EmblemaMesa {
+        public EmblemaNatalEsquemas() { super("Natal: Esquemas do Polo Norte"); this.getAbilities().add(new EsquemaAbility()); }
+        private EmblemaNatalEsquemas(final EmblemaNatalEsquemas e) { super(e); }
+        @Override public EmblemaNatalEsquemas copy() { return new EmblemaNatalEsquemas(this); }
     }
 
     /** No começo da fase principal do vilão: vira o próximo esquema. */
@@ -215,7 +238,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
             if (idx == 12 && game.getState().getValue("taverna:arqui:continuo") != null) idx = 13;   // o contínuo vale uma vez só
             StringBuilder sb = new StringBuilder(); for (int x : pilha) { if (sb.length() > 0) sb.append(','); sb.append(x); }
             game.getState().setValue("taverna:arqui:pilha", sb.toString());
-            String[] e = ESQUEMAS[idx];
+            String[] e = (MesaChefeNatal.ehNoel(v) ? ESQUEMAS_NATAL : ESQUEMAS)[idx];
             game.informPlayers("Esquema: " + e[0] + " [" + e[1] + "] - " + e[2]);
             Set<UUID> opos = game.getOpponents(v.getId());
             List<Permanent> campo = new ArrayList<>(game.getBattlefield().getAllActivePermanents());
