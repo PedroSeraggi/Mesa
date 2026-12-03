@@ -4700,6 +4700,23 @@ $('#pfArqPlaymat').onchange = async ev=>{
   } catch(e){ avisoLocal('Não consegui ler essa imagem.'); }
   desenharPlaymatPerfil();
 };
+// coloca o playmat do jogador na área dele (visão normal e mesa 3D). Não refaz se já está com o mesmo playmat:
+// na mesa 3D a mesma área continua na tela entre as atualizações
+function aplicarPlaymat(t, nome){
+  const pm = playmatsJogo[nome], bg = fundoPlaymat(pm), ct = t.querySelector('.corpoTab');
+  const marca = bg ? (pm.playmat + '|' + bg) : '';
+  if (!ct || t.dataset.pmAplicado === marca) return;
+  t.dataset.pmAplicado = marca;
+  t.classList.toggle('comPlaymat', !!bg);
+  if (bg) t.style.setProperty('--pm', bg); else t.style.removeProperty('--pm');
+  ct.classList.toggle('pmPadrao', !!bg && pm.playmat !== 'foto');
+  ct.querySelectorAll(':scope > .pmFx').forEach(x=>x.remove());
+  ct.classList.remove('pmAnim');
+  const anim = bg && (PLAYMATS[pm.playmat] || {}).anim;
+  if (anim && window.playmatAnimado && playmatAnimado[anim]){
+    ct.classList.add('pmAnim'); ct.insertAdjacentHTML('afterbegin', playmatAnimado[anim].html());
+  }
+}
 // playmats dos jogadores da partida (busca no Zera a cada minuto)
 let playmatsJogo = {}, playmatsChave = '', playmatsQuando = 0;
 function playmatsDaPartida(){
@@ -6251,6 +6268,9 @@ function desenharMesa(){
     $('#mesa').style.gridTemplateColumns = ''; $('#mesa').style.gridTemplateRows = '';
     const efeitos3 = capturarEfeitos();
     atualizarMesa3d();
+    // playmat de cada jogador também na mesa 3D (as áreas só são recriadas quando mudam, então aplica em todas)
+    playmatsDaPartida();
+    $('#mesa').querySelectorAll('.zona3d .tab[data-jog]').forEach(t=>aplicarPlaymat(t, t.dataset.jog));
     dispararEfeitos(efeitos3);
     ligarCartas($('#mesa'));
     ligarMesa3d();
@@ -6349,14 +6369,7 @@ function desenharMesa(){
   });
   desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
-  mesa.querySelectorAll('.tab').forEach((t,i)=>{
-    const pm = playmatsJogo[(ordem[i]||{}).nome], bg = fundoPlaymat(pm);
-    if (!bg) return;
-    t.classList.add('comPlaymat'); t.style.setProperty('--pm', bg);
-    if (pm.playmat !== 'foto') t.querySelector('.corpoTab').classList.add('pmPadrao');
-    const anim = (PLAYMATS[pm.playmat] || {}).anim;
-    if (anim && window.playmatAnimado && playmatAnimado[anim]){ const ct = t.querySelector('.corpoTab'); ct.classList.add('pmAnim'); ct.insertAdjacentHTML('afterbegin', playmatAnimado[anim].html()); }
-  });
+  mesa.querySelectorAll('.tab').forEach((t,i)=>aplicarPlaymat(t, (ordem[i]||{}).nome));
   if (dupla2v2){ const mt = meuTime(); mesa.querySelectorAll('.tab').forEach((t,i)=>t.classList.add(timeDe((ordem[i]||{}).nome)!==mt ? 'ladoBot' : 'ladoTime')); }
   dispararEfeitos(efeitosPendentes);
   if (visao==='livre' && !cam.ajustada){ cam.ajustada = true; centralizarCamera(); }
@@ -6615,7 +6628,7 @@ function tabuleiro(p, estilo){
       const regrasE = (e.regras||[]).map(r=>semHtml(r)).filter(Boolean);
       return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
   const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} Clique aqui para escolher <b>${esc(p.nome)}</b> como alvo</div>` : '';
-  return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}</div></div>`;
+  return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}</div></div>`;
 }
 
 // mapa: id da criatura/permanente -> cartas presas nela (equipamentos, auras...), em todas as mesas
