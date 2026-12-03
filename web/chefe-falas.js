@@ -15,6 +15,8 @@
         {id: 'comeu',     quando: s => s.comeuDoce, texto: 'Hehehe... isso, come mais um. Está gostoso, não está?'},
         {id: 'armadilha', quando: s => s.log.includes('era uma armadilha!'), texto: 'Surpresa! Hehehe! Nem todo presente é bonzinho.'},
         {id: 'renas',     quando: s => s.log.includes('As renas estão prontas!'), texto: 'Corram, renas! Ho, ho, ho! Ninguém escapa do trenó!'},
+        {id: 'nevasca',   quando: s => s.log.includes('Nevasca! '), texto: 'Quanta gente! Está frio aí fora... que tal uma nevasca?'},
+        {id: 'meianoite', quando: s => s.log.includes('MEIA-NOITE!'), texto: 'Ouviu o sino? É meia-noite. Hora de ir para a cama... para SEMPRE.'},
         {id: 'apanhando', quando: s => !s.fase2 && s.chefeVida > 15 && s.chefeVida <= 25, texto: 'Ai, ai, ai... criança, você está ficando na lista errada.'},
         {id: 'krampus',   quando: s => s.fase2, texto: 'CHEGA DE DISFARCE! O Papai Noel nunca existiu. Agora você conhece o KRAMPUS!'},
         {id: 'veneno',    quando: s => s.log.includes('estavam envenenados'), texto: 'Gostou dos doces? Eu avisei que eram feitos com carinho. HEHEHEHE!'},

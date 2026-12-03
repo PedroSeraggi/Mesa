@@ -171,6 +171,11 @@
 #listaNoel.minimizada .mini{display:flex;align-items:center;gap:8px;font:600 14px/1 'EB Garamond',serif;white-space:nowrap}
 #listaNoel .mini i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor;background:currentColor}
 #listaNoel .mini small{font-family:Cinzel,serif;font-size:10px;letter-spacing:.14em;color:#e8c870}
+#listaNoel .relogio{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff14;font-size:12.5px;color:#c9d8f0}
+#listaNoel .relogio .bar{flex:1;height:5px;border-radius:999px;background:#00000088;overflow:hidden}
+#listaNoel .relogio .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ab8ff,#c8a0ff,#ff5a5a);transition:width .8s}
+#listaNoel .relogio.meia{color:#ff9a8a;font-weight:600}
+#listaNoel.minimizada .relogio{display:none}
 #listaNoel .saco{display:none}
 #listaNoel.kr{background:linear-gradient(180deg,#2a0608ee,#0c0203ee);box-shadow:0 0 0 1px #ff3a2a88,0 0 24px #ff2a0a44,0 8px 24px #000c}
 #listaNoel.kr>.tit,#listaNoel.kr>.trilho,#listaNoel.kr>.pontas,#listaNoel.kr>.ult{display:none}
@@ -195,6 +200,7 @@
     <div class="pontas"><span>Bonzinho</span><span>Malcriado</span></div><div class="ult"></div>
     <div class="saco"><div class="tit">SACO DO KRAMPUS</div><div class="vagas">${'<div class="vaga"></div>'.repeat(5)}</div>
       <div class="resg"><span>Cause 5 de dano no Krampus para resgatar uma carta</span><div class="bar"><i></i></div></div></div>
+    <div class="relogio"><span>Meia-noite em 12 turnos dele</span><div class="bar"><i></i></div></div>
     <div class="mini"><small>LISTA</small><i></i><span>Na corda bamba</span></div><button class="min" title="Minimizar a Lista">–</button>`;
   const minimizar = (on) => { ln.classList.toggle('minimizada', on); ln.querySelector('.min').textContent = on ? '+' : '–'; ln.querySelector('.min').title = on ? 'Abrir a Lista' : 'Minimizar a Lista';
     try { localStorage.setItem('listaNoelMin', on ? '1' : ''); } catch(e){} };
@@ -227,11 +233,21 @@
     const mi = ln.querySelector('.mini'); mi.querySelector('small').textContent = 'SACO'; mi.querySelector('span').textContent = cartas.length + '/5'; mi.querySelector('i').style.color = cartas.length >= 4 ? '#ff5a5a' : cartas.length ? '#ff9a5a' : '#8fe08a';
     if (antes){ ln.classList.remove('treme'); void ln.offsetWidth; ln.classList.add('treme'); }
   }
+  function atualizarRelogio(E_){
+    const ls = (E_.log || []).map(l => String(l.msg || '').replace(/<[^>]*>/g, '')).filter(m => m.startsWith('Relógio do Papai Noel: '));
+    const m = ls.length && ls[ls.length - 1].match(/^Relógio do Papai Noel: (\d+)\/(\d+)/);
+    const rl = ln.querySelector('.relogio'); if (!m){ rl.querySelector('span').textContent = 'Meia-noite em 12 turnos dele'; return; }
+    const n = +m[1], max = +m[2], meia = n >= max;
+    rl.classList.toggle('meia', meia);
+    rl.querySelector('span').textContent = meia ? 'Passou da meia-noite: 5 de vida por turno dele' : `Meia-noite em ${max - n} ${max - n === 1 ? 'turno' : 'turnos'} dele`;
+    rl.querySelector('i').style.width = Math.min(100, n / max * 100) + '%';
+  }
   function atualizarLista(E_, ativo, kr){
     ln.classList.toggle('on', ativo);
     ln.classList.toggle('kr', !!kr);
     if (!ativo){ listaVal = null; listaVistas = 0; sacoVisto = ''; return; }
     const eu = (E_.jogo.jogadores || []).find(j => j.eu) || {};
+    atualizarRelogio(E_);
     if (kr) return atualizarSaco(E_, eu);
     const linhas = (E_.log || []).map(l => String(l.msg || '').replace(/<[^>]*>/g, '')).filter(m => m.startsWith('Lista do Papai Noel: ' + (eu.nome || '') + ' '));
     if (!linhas.length){ if (listaVal === null){ listaVal = 0; } return; }

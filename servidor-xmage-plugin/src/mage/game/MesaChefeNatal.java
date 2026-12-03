@@ -49,7 +49,7 @@ public final class MesaChefeNatal {
 
     public static final String NOME = "Papai Noel";
     static final String K_SACO = "natal:saco:", K_RESG = "natal:resgate:";   // + id do jogador: ids das cartas no saco; dano acumulado para o próximo resgate
-    static final int SACO_MAX = 5, DANO_RESGATE = 5;
+    static final int SACO_MAX = 5, DANO_RESGATE = 5, MEIA_NOITE = 12;
     static final String K_LISTA = "natal:lista:", K_SUJOU = "natal:sujou:", K_PEND = "natal:pend:";   // + id do jogador
     static final String K_FASE = "natal:fase2", K_VIDA = "natal:vida", K_MANUT = "natal:manut", K_DOCES = "natal:doces:";   // + id do jogador: ids das Comidas que ele ganhou
 
@@ -261,6 +261,12 @@ public final class MesaChefeNatal {
             this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new ConditionalContinuousEffect(
                     new BoostControlledEffect(1, 0, Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT_CREATURES, false),
                     new EmFase2(), "Krampus: enquanto ele estiver desperto, as criaturas que você controla recebem +1/+0")));
+            mage.filter.common.FilterCreaturePermanent fichas = new mage.filter.common.FilterCreaturePermanent("fichas de criatura que você controla");
+            fichas.add(mage.filter.predicate.permanent.TokenPredicate.TRUE);
+            fichas.add(TargetController.YOU.getControllerPredicate());
+            this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new mage.abilities.effects.common.continuous.GainAbilityAllEffect(
+                    new mage.abilities.common.AttacksEachCombatStaticAbility(), Duration.WhileOnBattlefield, fichas,
+                    "Ajudantes sem medo: as fichas de criatura que você controla atacam em todo combate, se puderem")));
             mage.filter.common.FilterCreaturePermanent cmd = new mage.filter.common.FilterCreaturePermanent("seu comandante");
             cmd.add(mage.filter.predicate.mageobject.CommanderPredicate.instance);
             cmd.add(TargetController.YOU.getControllerPredicate());
@@ -322,6 +328,29 @@ public final class MesaChefeNatal {
                 game.informPlayers("Papai Noel: Ho, ho, ho! O saco de presentes nunca está vazio. (compra " + falta + (falta == 1 ? " carta)" : " cartas)"));
             }
             boolean krampus = fase2(game);
+            // Relógio da meia-noite: ficar parado montando exército tem preço
+            if (n < MEIA_NOITE) game.informPlayers("Relógio do Papai Noel: " + n + "/" + MEIA_NOITE + ". Faltam " + (MEIA_NOITE - n) + " turnos dele para a meia-noite.");
+            for (UUID o : game.getOpponents(eu.getId())) {
+                Player op = game.getPlayer(o);
+                if (op == null || !op.isInGame()) continue;
+                if (n == MEIA_NOITE) {
+                    int metade = (op.getLife() + 1) / 2;
+                    op.loseLife(metade, game, source, false);
+                    game.informPlayers("Relógio do Papai Noel: " + MEIA_NOITE + "/" + MEIA_NOITE + ". MEIA-NOITE! " + op.getLogName() + " perde metade da vida (" + metade + ").");
+                } else if (n > MEIA_NOITE) {
+                    op.loseLife(5, game, source, false);
+                    game.informPlayers("Relógio do Papai Noel: " + MEIA_NOITE + "/" + MEIA_NOITE + ". Passou da meia-noite: " + op.getLogName() + " perde 5 de vida.");
+                }
+                // Nevasca: 10 criaturas ou mais do jogador recebem -2/-2 até o fim do turno
+                int bichos = 0;
+                for (Permanent x : game.getBattlefield().getAllActivePermanents(o)) if (x.isCreature(game)) bichos++;
+                if (bichos >= 10) {
+                    mage.filter.common.FilterCreaturePermanent f = new mage.filter.common.FilterCreaturePermanent();
+                    f.add(new mage.filter.predicate.permanent.ControllerIdPredicate(o));
+                    game.addEffect(new mage.abilities.effects.common.continuous.BoostAllEffect(-2, -2, Duration.EndOfTurn, f, false), source);
+                    game.informPlayers("Nevasca! " + op.getLogName() + " tem " + bichos + " criaturas: todas recebem -2/-2 até o fim do turno.");
+                }
+            }
             for (UUID o : game.getOpponents(eu.getId())) {
                 Player op = game.getPlayer(o);
                 if (op == null || !op.isInGame()) continue;
@@ -448,6 +477,15 @@ public final class MesaChefeNatal {
             game.informPlayers("Krampus desperta: o Papai Noel era só um disfarce! Vida de volta para 45.");
             new DiabreteToken().putOntoBattlefield(3, game, fonte, p.getId());
             game.informPlayers("Krampus: meus Diabretes chegaram para a festa.");
+            // o comandante (agora Krampus, o Verdadeiro) entra no campo na hora, de onde estiver
+            for (UUID cid : p.getCommandersIds()) {
+                mage.cards.Card c = game.getCard(cid);
+                Zone z = game.getState().getZone(cid);
+                if (c == null || z == Zone.BATTLEFIELD) continue;
+                if (z == Zone.COMMAND || z == Zone.GRAVEYARD || z == Zone.EXILED || z == Zone.HAND || z == Zone.LIBRARY) {
+                    if (p.moveCards(c, Zone.BATTLEFIELD, fonte, game)) game.informPlayers("Krampus, o Verdadeiro, entra em campo!");
+                }
+            }
             MageObject origem = null;
             for (UUID id : p.getCommandersIds()) { origem = game.getCard(id); if (origem != null) break; }
             if (origem != null) for (UUID o : game.getOpponents(p.getId())) game.addEmblem(new ElfosEmblema(), origem, o);
