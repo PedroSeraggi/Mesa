@@ -6579,7 +6579,7 @@ function tabuleiro(p, estilo){
       ${avatarJogador(p)}
       <div class="nomeBloco"><div class="nomeJ">${esc(p.nome)}${p.eu?' <span style="color:var(--txt3);font-weight:500">(você)</span>':''}</div>
         <div class="tags">${p.ativo?'<span class="tag vez">Vez</span>':''}${p.prioridade?'<span class="tag prio">Prioridade</span>':''}${p.monarca?'<span class="tag">Monarca</span>':''}${p.iniciativa?'<span class="tag">Iniciativa</span>':''}${nivelAnel(p)?`<span class="tag anelTagJ" title="O Anel tentou este jogador ${nivelAnel(p)} vez(es)">${ICO.anel} Anel nível ${nivelAnel(p)}</span>`:''}${marc}</div></div>
-      <div class="vidaBox"><div class="vida ${p.vida<=10?'baixa':''}">${p.vida}</div>${danoCmdHtml(p)}${venenoHtml(p)}</div>
+      <div class="vidaBox">${pool.length?`<div class="pool" title="Mana sobrando no pool: clique para usar">${pool.map(([k,v])=>`<span class="mn" ${p.eu?`data-mana="${k}"`:''} title="Usar mana do pool"><img src="https://svgs.scryfall.io/card-symbols/${simb[k]}.svg">${v}</span>`).join('')}</div>`:''}<div class="vida ${p.vida<=10?'baixa':''}">${p.vida}</div>${danoCmdHtml(p)}${venenoHtml(p)}</div>
       <div class="linha2">
       <div class="cmd">${(p.comando||[]).filter(c=>!ehComandante(c) && !c.emblema).map(c=>cartaHtml(c,{w:'46px'})).join('')}${p.topo?`<div class="topoGrim" title="Topo do grimório (revelado)">${cartaHtml(p.topo,{w:'46px'})}<span>topo</span></div>`:''}${p.eu?jogaveisOcultos():''}</div>
       <div class="stats">
@@ -6588,7 +6588,6 @@ function tabuleiro(p, estilo){
         <div class="st clic" data-zona="cemiterio" data-dono="${p.id}"><b>${p.cemiterio.length}</b>cemitério</div>
         <div class="st clic" data-zona="exilio" data-dono="${p.id}"><b>${p.exilio.length}</b>exílio</div>
       </div>
-      ${pool.length?`<div class="pool">${pool.map(([k,v])=>`<span class="mn" ${p.eu?`data-mana="${k}"`:''} title="Usar mana do pool"><img src="https://svgs.scryfall.io/card-symbols/${simb[k]}.svg">${v}</span>`).join('')}</div>`:''}
       </div>
     </div>`;
   const campo = (p.campo||[]).map(c=>arteToken(p, c));
