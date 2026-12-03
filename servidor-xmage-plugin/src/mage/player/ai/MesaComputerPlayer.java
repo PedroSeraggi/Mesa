@@ -4,33 +4,51 @@ import mage.abilities.ActivatedAbility;
 import mage.abilities.mana.ManaAbility;
 import mage.constants.RangeOfInfluence;
 import mage.game.Game;
+import mage.game.permanent.Permanent;
+import mage.players.Player;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
- * Bot da Mesa: a mesma IA "mad" do XMage (ComputerPlayerControllableProxy / ComputerPlayer7), com duas mudanças
- * para não travar a partida do meio para o fim:
+ * Bot da Mesa: a mesma IA "mad" do XMage (ComputerPlayerControllableProxy / ComputerPlayer7), com três mudanças:
  *
  * 1. Passa na hora quando há algo na pilha e ele não tem nenhuma resposta possível (só habilidades de mana).
  *    A IA original simula todas as jogadas a cada prioridade, mesmo quando só pode passar. Com a mesa cheia,
  *    isso gastava o tempo máximo inteiro antes de cada efeito resolver.
  *
- * 2. Tempo máximo por decisão: no máximo LIMITE_SEGUNDOS (o XMage usa nível x 3: 30 s no nível 10).
- *    A profundidade da simulação continua sendo o nível, então o bot difícil continua difícil.
+ * 2. Tempo máximo por decisão: no máximo LIMITE_SEGUNDOS (o XMage usa nível x 3: 30 s no nível 10);
+ *    os chefes podem pensar um pouco mais (LIMITE_CHEFE).
+ *
+ * 3. Chefes agressivos (Papai Noel, Chefe do dia, Krenko): a IA original só ataca com uma criatura se nenhum
+ *    bloqueador puder matá-la ("ataque 100% seguro"), então um oponente com um bloqueador grande segurava o chefe
+ *    para sempre. Depois da decisão normal, o chefe também ataca com as criaturas que, no pior bloqueio, ao menos
+ *    levam o bloqueador junto numa troca justa (o atacante não vale muito mais que o bloqueador: um 8/2 não troca
+ *    com um 2/1). Quando está ganhando (mais vida e mais criaturas), a margem da troca fica um pouco maior.
  *
  * Entra no lugar do "Computer - mad" no config.xml do servidor (a ponte da Mesa ajusta isso sozinha).
  */
 public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
 
-    static final int LIMITE_SEGUNDOS = 10;
+    static final int LIMITE_SEGUNDOS = 10, LIMITE_CHEFE = 12;
+    static final int MARGEM_TROCA = 1, MARGEM_GANHANDO = 3;   // quanto o atacante pode valer a mais que o bloqueador
+
+    private final boolean chefe;
 
     public MesaComputerPlayer(String name, RangeOfInfluence range, int skill) {
         super(name, range, skill);
-        setMaxThinkTimeSecs(Math.max(3, Math.min(skill * 3, LIMITE_SEGUNDOS)));
+        chefe = ehChefe(name);
+        setMaxThinkTimeSecs(Math.max(3, Math.min(skill * 3, chefe ? LIMITE_CHEFE : LIMITE_SEGUNDOS)));
     }
 
     public MesaComputerPlayer(final MesaComputerPlayer player) {
         super(player);
+        this.chefe = player.chefe;
+    }
+
+    static boolean ehChefe(String nome) {
+        return nome != null && (nome.startsWith("Chefe · ") || nome.contains("Krenko") || nome.contains("Papai Noel"));
     }
 
     @Override
@@ -60,6 +78,53 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
             return true;
         } catch (Exception e) {
             return false;   // na dúvida, deixa a IA original decidir
+        }
+    }
+
+    @Override
+    public void selectAttackers(Game game, UUID attackingPlayerId) {
+        super.selectAttackers(game, attackingPlayerId);   // a decisão normal (inclui "ataco com tudo se der para matar")
+        if (!chefe || game.isSimulation() || !isGameUnderControl()) return;
+        try {
+            atacarComTrocasJustas(game);
+        } catch (Exception e) {
+            // na dúvida, fica com a decisão da IA original
+        }
+    }
+
+    /** Valor de uma criatura para comparar trocas: custo de mana + poder + resistência. */
+    private static int valor(Permanent p, Game game) {
+        return p.getManaValue() + Math.max(0, p.getPower().getValue()) + Math.max(0, p.getToughness().getValue());
+    }
+
+    private void atacarComTrocasJustas(Game game) {
+        UUID defensor = null;
+        for (UUID o : game.getOpponents(playerId, true)) {
+            Player op = game.getPlayer(o);
+            if (op != null && op.isInGame()) { defensor = o; break; }
+        }
+        if (defensor == null) return;
+        Player op = game.getPlayer(defensor);
+        List<Permanent> bloqueadores = op.getAvailableBlockers(game);
+        List<Permanent> meus = getAvailableAttackers(defensor, game);
+        if (meus.isEmpty()) return;
+        int minhasCriaturas = 0, deles = 0;
+        for (Permanent p : game.getBattlefield().getAllActivePermanents(playerId)) if (p.isCreature(game)) minhasCriaturas++;
+        for (Permanent p : game.getBattlefield().getAllActivePermanents(defensor)) if (p.isCreature(game)) deles++;
+        boolean ganhando = getLife() > op.getLife() && minhasCriaturas > deles;
+        int margem = ganhando ? MARGEM_GANHANDO : MARGEM_TROCA;
+        List<UUID> jaAtacando = new ArrayList<>(game.getCombat().getAttackers());
+        for (Permanent a : meus) {
+            if (jaAtacando.contains(a.getId()) || a.getPower().getValue() <= 0) continue;
+            boolean vale = true;
+            for (Permanent b : bloqueadores) {
+                if (!b.canBlock(a.getId(), game)) continue;
+                boolean bMataA = b.getPower().getValue() >= a.getToughness().getValue();
+                if (!bMataA) continue;                                          // esse bloqueio não mata o atacante
+                boolean aMataB = a.getPower().getValue() >= b.getToughness().getValue();
+                if (!aMataB || valor(a, game) > valor(b, game) + margem) { vale = false; break; }   // morre de graça ou troca ruim
+            }
+            if (vale) declareAttacker(a.getId(), defensor, game, false);
         }
     }
 }
