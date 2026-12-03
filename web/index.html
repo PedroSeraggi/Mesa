@@ -7533,7 +7533,14 @@ const KRAMPUS_REGRAS = [['Despertou', 'O Papai Noel era um disfarce: o Krampus v
   ['Saco', 'Em cada manutenção dele, sua criatura mais forte vai para o saco (até 5). A cada 5 de vida que você tirar dele, uma carta foge (no máximo 1 por turno).'],
   ['Fúria', 'Todo turno um Carvão para você, a oficina faz Diabretes e as criaturas dele recebem +1/+0.']];
 let krampusJogo = false;   // volta a false quando uma partida nova começa (escolherDeckChefe)
-function krampusDesperto(){ return krampusJogo || ((E && E.log) || []).some(l=>/Krampus desperta/.test(l.msg||'')); }
+// o Krampus despertou: o emblema dos Elfos da Resistência só existe depois disso e fica até o fim (o registro perde as linhas antigas)
+function krampusDesperto(){
+  if (krampusJogo) return true;
+  const js = (E && E.jogo && E.jogo.jogadores) || [];
+  if (js.some(p=>(p.comando||[]).some(c=>c.nome === 'Natal: Elfos da Resistência'))) return true;
+  return ((E && E.log) || []).some(l=>/Krampus desperta/.test(l.msg||''));
+}
+window.krampusDesperto = krampusDesperto;
 function mostrarKrampus(){
   krampusJogo = true;
   let fx = $('#krampusFx'); if (fx) fx.remove();

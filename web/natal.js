@@ -275,7 +275,8 @@
     const js = (E_ && E_.jogo && E_.jogo.jogadores) || [];
     const temNoel = js.some(j => /Papai Noel/.test(j.nome || '')) && E_.fase !== 'lobby';
     const fim = !!(E_ && (E_.fase === 'fim' || E_.resultado));
-    const fase = !temNoel || fim ? 0 : ((E_.log || []).some(l => /Krampus desperta/.test(l.msg || '')) ? 2 : 1);
+    const kr = typeof window.krampusDesperto === 'function' ? window.krampusDesperto() : (E_.log || []).some(l => /Krampus desperta/.test(l.msg || ''));
+    const fase = !temNoel || fim ? 0 : (kr ? 2 : 1);
     clima(fase);
     atualizarLista(E_, fase > 0, fase === 2);
     tocarFase(typeof cfgApp !== 'undefined' && cfgApp.musica === false ? 0 : fase);

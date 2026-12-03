@@ -1,80 +1,83 @@
 NAME:Papai Noel
-1 [10E:274] Llanowar Elves
-1 [C14:191] Elvish Mystic
-1 [CMR:228] Fyndhorn Elves
-1 [DDJ:47] Elves of Deep Shadow
-1 [C14:190] Elvish Archdruid
-1 [C14:210] Priest of Titania
-1 [ALA:130] Elvish Visionary
-1 [J22:654] Elvish Warmaster
-1 [DDU:3] Dwynen's Elite
-1 [M19:179] Elvish Clancaller
-1 [C14:202] Imperious Perfect
-1 [10E:261*] Elvish Champion
-1 [DOM:172] Marwyn, the Nurturer
-1 [DMU:167] Leaf-Crowned Visionary
-1 [DD1:4] Elvish Harbinger
-1 [DD1:17] Wirewood Symbiote
-1 [2X2:132] Allosaurus Shepherd
-1 [DDU:13] Jagged-Scar Archers
-1 [C14:220] Timberwatch Elf
-1 [KHM:385] Elderfang Ritualist
-1 [J25:432] Elderfang Disciple
-1 [KHM:109] Skemfar Avenger
-1 [J25:489] Skemfar Shadowsage
-1 [BLC:256] Poison-Tip Archer
-1 [EMA:171] Heritage Druid
-1 [A25:182] Nettle Sentinel
-1 [CMR:124] Eyeblight Cullers
-1 [J25:734] Tyvar Kell
-1 [EMA:205] Shaman of the Pack
-1 [C14:195] Ezuri, Renegade Leader
-1 [C20:167] Beast Whisperer
-1 [WOE:252] Syr Ginger, the Meal Ender
-1 [ELD:219] Gingerbrute
-1 [C21:290] Gingerbread Cabin
-1 [ELD:108] Tempting Witch
-1 [BLC:83] Gilded Goose
-1 [ELD:200] Savvy Hunter
-1 [ELD:179] Trail of Crumbs
-1 [ELD:237] Witch's Oven
-1 [ELD:76] Bake into a Pie
-1 [J25:731] Tough Cookie
-1 [KHM:162] Blizzard Brawl
-1 [KHM:176] Icehide Troll
-1 [ALA:132] Gift of the Gargantuan
-1 [2X2:175] Assassin's Trophy
-1 [AFC:152] Beast Within
-1 [DBL:107] Infernal Grasp
-1 [A25:212] Pernicious Deed
-1 [C15:36] Ezuri's Predation
-1 [2ED:270] Sol Ring
 1 [40K:227*] Arcane Signet
-1 [BLC:272] Golgari Signet
-1 [40K:211*] Cultivate
-1 [5ED:316] Nature's Lore
+1 [FDN:127] Banner of Kinship
+1 [2XM:267] Lightning Greaves
 1 [40K:248*] Skullclamp
-1 [PIP:199] Guardian Project
-1 [2XM:179] Shamanic Revelation
-1 [AFC:168] Return of the Wildspeaker
-1 [8ED:152] Phyrexian Arena
-1 [AVR:172] Craterhoof Behemoth
-1 [C14:208] Overwhelming Stampede
-1 [DD1:20] Elvish Promenade
-1 [10E:316*] Coat of Arms
-1 [C17:208] Door of Destinies
+1 [2ED:270] Sol Ring
+1 [5DN:156] Staff of Domination
+1 [A25:234] Swiftfoot Boots
 1 [40K:270*] Command Tower
-1 [40K:287*] Path of Ancestry
-1 [10E:355] Llanowar Wastes
-1 [BLC:354] Woodland Cemetery
-1 [CLU:278] Overgrown Tomb
+1 [DBL:528] Deathcap Glade
+13 [10E:380] Forest
+1 [LRW:268] Gilt-Leaf Palace
 1 [2X2:324] Golgari Rot Farm
 1 [BLC:313] Jungle Hollow
+1 [10E:355] Llanowar Wastes
+1 [CLU:278] Overgrown Tomb
+1 [40K:287*] Path of Ancestry
+1 [C15:302] Rogue's Passage
+7 [10E:372] Swamp
 1 [2XM:328] Twilight Mire
-1 [LRW:268] Gilt-Leaf Palace
-1 [BLC:341] Temple of Malady
-1 [ARC:129] Llanowar Reborn
-1 [40K:285*] Myriad Landscape
-14 [CSP:155] Snow-Covered Forest
-9 [CSP:153] Snow-Covered Swamp
+1 [CMM:435] Undergrowth Stadium
+1 [DD1:26] Wirewood Lodge
+1 [BLC:354] Woodland Cemetery
+1 [LTC:377] Yavimaya, Cradle of Growth
+1 [CMR:265] Abomination of Llanowar
+1 [C20:167] Beast Whisperer
+1 [KHM:378] Canopy Tactician
+1 [ECL:171] Champions of the Perfect
+1 [AFR:176] Circle of Dreams Druid
+1 [AVR:172] Craterhoof Behemoth
+1 [J25:52] Dionus, Elvish Archdruid
+1 [DDU:2] Dwynen, Gilt-Leaf Daen
+1 [DDJ:47] Elves of Deep Shadow
+1 [C14:190] Elvish Archdruid
+1 [10E:261*] Elvish Champion
+1 [DD1:4] Elvish Harbinger
+1 [C14:191] Elvish Mystic
+1 [J22:654] Elvish Warmaster
+1 [C14:195] Ezuri, Renegade Leader
+1 [CMR:228] Fyndhorn Elves
+1 [ECL:229] High Perfect Morcant
+1 [C14:201] Immaculate Magistrate
+1 [C14:202] Imperious Perfect
+1 [DMU:167] Leaf-Crowned Visionary
+1 [10E:274] Llanowar Elves
+1 [C14:205] Lys Alana Huntmaster
+1 [DOM:172] Marwyn, the Nurturer
+1 [ECL:236] Morcant's Loyalist
+1 [BLC:256] Poison-Tip Archer
+1 [C14:210] Priest of Titania
+1 [CMM:909] Realmwalker
+1 [2XM:178] Reclamation Sage
+1 [KHC:10] Ruthless Winnower
+1 [EMA:205] Shaman of the Pack
+1 [J25:489] Skemfar Shadowsage
+1 [C14:220] Timberwatch Elf
+1 [KHC:79] Wirewood Channeler
+1 [J22:743] Wolverine Riders
+1 [KHC:13] Crown of Skemfar
+1 [2XM:164] Doubling Season
+1 [KHC:15] Elderfang Venom
+1 [HOC:26] Elven Chorus
+1 [LCI:188] Growing Rites of Itlimoc
+1 [BLC:255] Moldervine Reclamation
+1 [KHC:53] Prowess of the Fair
+1 [2X2:175] Assassin's Trophy
+1 [AFC:152] Beast Within
+1 [GN3:92] Elven Ambush
+1 [LTC:121] Galadhrim Ambush
+1 [C15:221] Golgari Charm
+1 [AER:109] Heroic Intervention
+1 [BLC:257] Putrefy
+1 [6ED:265] Vitalize
+1 [J25:734] Tyvar Kell
+1 [BLC:125] Casualties of War
+1 [40K:211*] Cultivate
+1 [DD1:20] Elvish Promenade
+1 [CMM:289] Finale of Devastation
+1 [AKH:170] Harvest Season
+1 [C17:18] Kindred Dominance
+1 [KHC:9] Pact of the Serpent
+1 [2XM:179] Shamanic Revelation
 SB: 1 [FDN:242] Lathril, Blade of the Elves

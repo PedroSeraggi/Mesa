@@ -261,6 +261,9 @@ public final class MesaChefeNatal {
             this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new ConditionalContinuousEffect(
                     new BoostControlledEffect(1, 0, Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT_CREATURES, false),
                     new EmFase2(), "Krampus: enquanto ele estiver desperto, as criaturas que você controla recebem +1/+0")));
+            // sem limite de cartas na mão (não descarta no fim do turno)
+            this.getAbilities().add(new SimpleStaticAbility(Zone.COMMAND, new mage.abilities.effects.common.continuous.MaximumHandSizeControllerEffect(
+                    Integer.MAX_VALUE, Duration.WhileOnBattlefield, mage.abilities.effects.common.continuous.MaximumHandSizeControllerEffect.HandSizeModification.SET)));
             mage.filter.common.FilterCreaturePermanent fichas = new mage.filter.common.FilterCreaturePermanent("fichas de criatura que você controla");
             fichas.add(mage.filter.predicate.permanent.TokenPredicate.TRUE);
             fichas.add(TargetController.YOU.getControllerPredicate());
@@ -328,6 +331,7 @@ public final class MesaChefeNatal {
                 game.informPlayers("Papai Noel: Ho, ho, ho! O saco de presentes nunca está vazio. (compra " + falta + (falta == 1 ? " carta)" : " cartas)"));
             }
             boolean krampus = fase2(game);
+            if (n > 1) eu.drawCards(1, source, game);   // compra 2 por turno (a normal + esta)
             // Relógio da meia-noite: ficar parado montando exército tem preço
             if (n < MEIA_NOITE) game.informPlayers("Relógio do Papai Noel: " + n + "/" + MEIA_NOITE + ". Faltam " + (MEIA_NOITE - n) + " turnos dele para a meia-noite.");
             for (UUID o : game.getOpponents(eu.getId())) {

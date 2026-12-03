@@ -6,7 +6,7 @@
     // evento de Natal (vozes em cutscenes/natal); depois que o Krampus desperta, o retrato e o nome trocam (fase2)
     'Papai Noel': {
       pasta: 'natal', nome: 'Papai Noel', retrato: 'campanha/artes/papai-noel.jpg', cor: '#ff4a4a', playmat: 'neve',
-      fase2: {quando: s => s.log.includes('Krampus desperta'), nome: 'Krampus', retrato: 'campanha/artes/krampus.jpg', cor: '#ff2a0a', playmat: 'krampus'},
+      fase2: {quando: s => (typeof window.krampusDesperto === 'function' && window.krampusDesperto()) || s.log.includes('Krampus desperta'), nome: 'Krampus', retrato: 'campanha/artes/krampus.jpg', cor: '#ff2a0a', playmat: 'krampus'},
       falas: [
         {id: 'inicio',    quando: s => s.turno >= 1, texto: 'Ho, ho, ho! Mais uma criança para a minha lista. Vamos ver se você foi boazinha este ano...'},
         {id: 'doce',      quando: s => s.log.includes('Ganhou um presente!'), texto: 'Toma, um docinho! Pode comer, foi feito com muito... carinho.'},
