@@ -64,6 +64,7 @@ public class Amigos {
         Map<String, List<String>> venceramDeckDia = new HashMap<>();   // ciclo -> códigos de quem venceu com ele
         List<Map<String, Object>> natal = new ArrayList<>();   // evento de Natal: [{codigo, quando, turnos, vida}] (a melhor vitória de cada um)
         boolean natalPremiado = false;                          // o 1º lugar do evento já recebeu o prêmio
+        Set<String> natalJaPremiados = new LinkedHashSet<>();   // quem já ganhou o prêmio da primeira vitória (vale mesmo se o ranking for zerado)
     }
     static Banco b = new Banco();
     static volatile boolean sujo = false;
@@ -253,7 +254,8 @@ public class Amigos {
                 && b.derrotaramChefe.getOrDefault(cicloChefe, Collections.emptyList()).stream().noneMatch(d -> u.codigo.equals(d.get("codigo")));
         if (primeiraContraChefe) mult = 1.0;   // a primeira vitória contra o chefe vale 100%
         boolean natalPartida = p.has("natal") && p.get("natal").getAsBoolean() && natalAtivo();
-        boolean primeiraNatal = natalPartida && venceuPartida(p) && b.natal.stream().noneMatch(d -> u.codigo.equals(d.get("codigo")));
+        if (b.natalJaPremiados == null) b.natalJaPremiados = new LinkedHashSet<>();
+        boolean primeiraNatal = natalPartida && venceuPartida(p) && b.natal.stream().noneMatch(d -> u.codigo.equals(d.get("codigo"))) && !b.natalJaPremiados.contains(u.codigo);
         if (primeiraNatal) mult = 1.0;
         boolean[] natalPremio = {false};
         boolean primeiraVitoriaDoDia = venceu && !hoje().equals(u.diaVitoria);   // antes do XP marcar o dia
@@ -309,9 +311,13 @@ public class Amigos {
             if (venceu && natalPartida) {   // evento de Natal: ranking (menos turnos, depois mais vida) e prêmios da primeira vitória
                 int vida = p.has("vida") ? p.get("vida").getAsInt() : 0;
                 Map<String, Object> minha = b.natal.stream().filter(d -> u.codigo.equals(d.get("codigo"))).findFirst().orElse(null);
-                if (minha == null) {
+                if (minha == null && b.natalJaPremiados.contains(u.codigo)) {   // ranking zerado: volta para o ranking, sem ganhar o prêmio de novo
                     Map<String, Object> d = new LinkedHashMap<>(); d.put("codigo", u.codigo); d.put("quando", System.currentTimeMillis());
                     d.put("turnos", turnos); d.put("vida", vida); b.natal.add(d);
+                } else if (minha == null) {
+                    Map<String, Object> d = new LinkedHashMap<>(); d.put("codigo", u.codigo); d.put("quando", System.currentTimeMillis());
+                    d.put("turnos", turnos); d.put("vida", vida); b.natal.add(d);
+                    b.natalJaPremiados.add(u.codigo);
                     ganho.add("Derrotou o Papai Noel (e o Krampus)", null, 300, false, false);
                     u.desbloqueios.add("pm:neve"); u.desbloqueios.add("titulo:natal");
                     // a carta do Papai Noel: um Lathril na coleção já na versão "noel" (vale em qualquer deck, online e na campanha)
@@ -585,6 +591,7 @@ public class Amigos {
         }
         r.put("ranking", rk);
         r.put("euVenci", b.natal.stream().anyMatch(d -> u.codigo.equals(d.get("codigo"))));
+        r.put("jaPremiado", b.natalJaPremiados != null && b.natalJaPremiados.contains(u.codigo));
         r.put("premiado", b.natalPremiado);
         return r;
     }

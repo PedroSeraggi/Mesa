@@ -4940,6 +4940,7 @@ function desenharNatal(){
     <div class="chNome">Papai Noel</div>
     <div class="chSub">Ele sabe quem foi bonzinho este ano. Você foi?</div>
     ${N.euVenci ? '<div class="chVenci">Você salvou o Natal! O playmat Noite de Neve e o título já são seus. Vença mais rápido para subir no ranking.</div>'
+      : N.jaPremiado ? '<div class="chVenci">O ranking foi zerado: os seus prêmios continuam seus. Vença de novo para entrar no ranking.</div>'
       : '<div class="ntPremio">Primeira vitória: <b>2500 de Ouro</b>, <b>5 boosters</b>, <b>+300 XP</b>, a carta do <b>Papai Noel</b>, o playmat <b>Noite de Neve</b>, o título <b>Salvador do Natal</b> e o deck dele</div>'}
     <div class="chLinha"><button class="pri" id="natalEnfrentar">${N.euVenci ? 'Enfrentar de novo' : 'Enfrentar o Papai Noel'}</button></div>
     ${rk.length ? `<div class="chRank"><div class="chRankTit">Ranking do Natal</div>${rk.slice(0,3).map(a=>`<div class="chRankLin ${a.eu?'eu':''}"><b>${a.pos}º</b><span class="chDerAv">${avAmigo(a)}</span><span class="nm">${esc(a.nome)}</span><span class="rd">turno ${a.turnos} · ${a.vida} de vida</span></div>`).join('')}
