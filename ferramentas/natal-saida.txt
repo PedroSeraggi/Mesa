@@ -3,22 +3,19 @@
 1 [2XM:267] Lightning Greaves
 1 [40K:248*] Skullclamp
 1 [2ED:270] Sol Ring
-1 [5DN:156] Staff of Domination
 1 [A25:234] Swiftfoot Boots
 1 [40K:270*] Command Tower
 1 [DBL:528] Deathcap Glade
-13 [10E:380] Forest
+14 [10E:380] Forest
 1 [LRW:268] Gilt-Leaf Palace
 1 [2X2:324] Golgari Rot Farm
 1 [BLC:313] Jungle Hollow
 1 [10E:355] Llanowar Wastes
 1 [CLU:278] Overgrown Tomb
 1 [40K:287*] Path of Ancestry
-1 [C15:302] Rogue's Passage
 7 [10E:372] Swamp
 1 [2XM:328] Twilight Mire
 1 [CMM:435] Undergrowth Stadium
-1 [DD1:26] Wirewood Lodge
 1 [BLC:354] Woodland Cemetery
 1 [LTC:377] Yavimaya, Cradle of Growth
 1 [CMR:265] Abomination of Llanowar
@@ -47,7 +44,6 @@
 1 [ECL:236] Morcant's Loyalist
 1 [BLC:256] Poison-Tip Archer
 1 [C14:210] Priest of Titania
-1 [CMM:909] Realmwalker
 1 [2XM:178] Reclamation Sage
 1 [KHC:10] Ruthless Winnower
 1 [EMA:205] Shaman of the Pack
@@ -58,7 +54,6 @@
 1 [KHC:13] Crown of Skemfar
 1 [2XM:164] Doubling Season
 1 [KHC:15] Elderfang Venom
-1 [HOC:26] Elven Chorus
 1 [LCI:188] Growing Rites of Itlimoc
 1 [BLC:255] Moldervine Reclamation
 1 [KHC:53] Prowess of the Fair
@@ -79,4 +74,8 @@
 1 [C17:18] Kindred Dominance
 1 [KHC:9] Pact of the Serpent
 1 [2XM:179] Shamanic Revelation
+1 [M19:179] Elvish Clancaller
+1 [C14:208] Overwhelming Stampede
+1 [DDU:13] Jagged-Scar Archers
+1 [ALA:130] Elvish Visionary
 SB: 1 [FDN:242] Lathril, Blade of the Elves

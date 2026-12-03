@@ -6,23 +6,20 @@ CMD Lathril, Blade of the Elves
 1 Lightning Greaves
 1 Skullclamp
 1 Sol Ring
-1 Staff of Domination
 1 Swiftfoot Boots
 # Land
 1 Command Tower
 1 Deathcap Glade
-13 Forest
+14 Forest
 1 Gilt-Leaf Palace
 1 Golgari Rot Farm
 1 Jungle Hollow
 1 Llanowar Wastes
 1 Overgrown Tomb
 1 Path of Ancestry
-1 Rogue's Passage
 7 Swamp
 1 Twilight Mire
 1 Undergrowth Stadium
-1 Wirewood Lodge
 1 Woodland Cemetery
 1 Yavimaya, Cradle of Growth
 # Creature
@@ -52,7 +49,6 @@ CMD Lathril, Blade of the Elves
 1 Morcant's Loyalist
 1 Poison-Tip Archer
 1 Priest of Titania
-1 Realmwalker
 1 Reclamation Sage
 1 Ruthless Winnower
 1 Shaman of the Pack
@@ -64,7 +60,6 @@ CMD Lathril, Blade of the Elves
 1 Crown of Skemfar
 1 Doubling Season
 1 Elderfang Venom
-1 Elven Chorus
 1 Growing Rites of Itlimoc
 1 Moldervine Reclamation
 1 Prowess of the Fair
@@ -88,3 +83,8 @@ CMD Lathril, Blade of the Elves
 1 Kindred Dominance
 1 Pact of the Serpent
 1 Shamanic Revelation
+# trocas para a IA (cartas que ela joga bem)
+1 Elvish Clancaller
+1 Overwhelming Stampede
+1 Jagged-Scar Archers
+1 Elvish Visionary
