@@ -6398,8 +6398,13 @@ function infoCombate(){
 // ---- dano de comandante: somado a partir do histórico ("X did N combat damage to Y") ----
 const nomesComandantes = new Map();   // nome do comandante -> dono (vai sendo descoberto ao longo da partida)
 let danoCmdAberto = new Set();
+let cmdsDaPartida = null;   // seu id de jogador, que o XMage troca a cada partida
 function danoComandante(){
   if (!E || !E.jogo) return {};
+  // partida nova: esquece os comandantes da anterior (senão a lista de dano de comandante mostrava
+  // comandantes de partidas antigas que nem estão nesta)
+  const chave = (E.eu || '') + '|' + E.jogo.jogadores.map(p=>p.nome).sort().join('|');
+  if (chave !== cmdsDaPartida){ cmdsDaPartida = chave; nomesComandantes.clear(); }
   for (const p of E.jogo.jogadores) for (const c of (p.comando||[])) if (c.nome && !c.habilidade) nomesComandantes.set(c.nome, p.nome);
   for (const c of (E.cartoes||[])) for (const x of (c.cmds||[])) if (x.nome && !nomesComandantes.has(x.nome)) nomesComandantes.set(x.nome, c.nome || c.jogador);
   const tot = {};
