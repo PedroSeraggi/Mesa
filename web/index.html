@@ -244,6 +244,15 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .coresPincel .cp.perfil{width:auto;border-radius:12px;padding:0 8px;font-size:11px;background:var(--bg2);color:var(--txt2)}
 .avisoVersao{margin-top:12px;background:#1f3a1cf2;border:1px solid #7FA063;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-width:420px}
 .avisoVersao b{font-family:var(--ff-titulo);color:#c8f0b0}
+/* baixando a atualização: a barra entra no lugar dos botões */
+.avisoVersao .linhaBts button{white-space:nowrap;flex:none}
+.attProg{display:flex;flex-direction:column;gap:6px}.avisoVersao .dicaMenu{color:var(--txt2)}
+.attLinha{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--txt);font-variant-numeric:tabular-nums}
+.attLinha span:last-child{color:var(--txt2);white-space:nowrap}
+.attBarra{height:10px;border-radius:5px;background:#0d1a0b;border:1px solid #7FA06388;overflow:hidden}
+.attBarra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acento),var(--ouro));transition:width .4s linear}
+.attBarra.semTotal i{width:30%;animation:attVai 1.4s ease-in-out infinite alternate}
+@keyframes attVai{from{margin-left:0}to{margin-left:70%}}
 .notasVersao{font-size:13px;color:var(--txt2);max-height:120px;overflow:auto}
 .numVersao{margin-top:8px;font-size:11px;color:var(--txt3);letter-spacing:.06em}
 .jogavelOculto .carta{box-shadow:0 0 0 2px var(--ok,#7dff8a),0 0 10px #4cd96388}
@@ -4686,13 +4695,32 @@ async function checarAtualizacao(){
     const box = $('#avisoVersao');
     box.innerHTML = `<b>Nova versão disponível: ${esc(rel.tag_name.replace(/^v/i,''))}</b>
       ${rel.body ? `<div class="notasVersao">${mdSimples(rel.body.slice(0,600))}</div>` : ''}
-      <div class="linhaBts"><button class="pri" id="btAtualizar">Atualizar agora</button><button id="btDepoisAtt">Agora não</button><span class="dicaMenu">${Math.round(exe.size/1048576)} MB · perfil, decks e chave continuam</span></div>`;
+      <div class="linhaBts" id="attBotoes"><button class="pri" id="btAtualizar">Atualizar agora</button><button id="btDepoisAtt">Agora não</button><span class="dicaMenu">${Math.round(exe.size/1048576)} MB · perfil, decks e chave continuam</span></div>
+      <div class="attProg oculto" id="attProg"><div class="attLinha"><span id="attTxt"></span><span id="attMb"></span></div>
+        <div class="attBarra semTotal" id="attBarra" role="progressbar" aria-label="Download da atualização" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <div class="dicaMenu">Quando terminar, a Mesa fecha e o instalador abre sozinho.</div></div>`;
     box.classList.remove('oculto');
     $('#btDepoisAtt').onclick = ()=>box.classList.add('oculto');
     $('#btAtualizar').onclick = async ()=>{
-      const b = $('#btAtualizar'); b.disabled = true; b.textContent = 'Baixando... (a Mesa fecha e o instalador abre)';
-      const res = await post('/api/atualizar', {url: exe.browser_download_url});
-      if (res.erro){ b.disabled = false; b.textContent = 'Atualizar agora'; avisoLocal(res.erro); }
+      const bts = $('#attBotoes'), prog = $('#attProg'), barra = $('#attBarra'), mb = n => Math.round(n/1048576);
+      const mostrar = (feito, total)=>{
+        const pct = total > 0 ? Math.min(100, Math.floor(feito/total*100)) : null;
+        barra.classList.toggle('semTotal', pct === null);
+        barra.firstElementChild.style.width = pct === null ? '' : pct + '%';
+        if (pct === null) barra.removeAttribute('aria-valuenow'); else barra.setAttribute('aria-valuenow', pct);
+        $('#attTxt').textContent = pct === null ? 'Baixando...' : `Baixando... ${pct}%`;
+        $('#attMb').textContent = pct === null ? `${mb(exe.size)} MB` : `${mb(feito)} de ${mb(total)} MB`;
+      };
+      bts.classList.add('oculto'); prog.classList.remove('oculto'); mostrar(0, 0);
+      let acabou = false;
+      const relogio = setInterval(async ()=>{
+        try { const a = await (await fetch('/api/atualizar')).json(); if (!acabou && a.baixando) mostrar(a.baixado, a.total || exe.size); } catch(e){}
+      }, 500);
+      let res;
+      try { res = await post('/api/atualizar', {url: exe.browser_download_url}); } catch(e){ res = {erro: 'A Mesa não respondeu. Tente atualizar de novo.'}; }
+      acabou = true; clearInterval(relogio);
+      if (res.erro){ prog.classList.add('oculto'); bts.classList.remove('oculto'); avisoLocal(res.erro); return; }
+      mostrar(exe.size, exe.size); $('#attTxt').textContent = 'Abrindo o instalador...';
     };
   } catch(e){}
 }

@@ -1985,7 +1985,18 @@ public class Ponte implements MageClient {
     }
 
     // Baixa o instalador da versão nova (só do GitHub da Mesa), abre ele e fecha a Mesa
+    // andamento do download da atualização (a tela pergunta por GET /api/atualizar e mostra a barra)
+    final java.util.concurrent.atomic.AtomicBoolean baixandoAtt = new java.util.concurrent.atomic.AtomicBoolean();
+    volatile long attBaixado = 0, attTotal = 0;
     void rotaAtualizar(HttpExchange ex) throws IOException {
+        if (!"POST".equals(ex.getRequestMethod())) {
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("baixando", baixandoAtt.get()); r.put("baixado", attBaixado); r.put("total", attTotal);
+            json(ex, 200, r);
+            return;
+        }
+        if (!baixandoAtt.compareAndSet(false, true)) { json(ex, 200, Collections.singletonMap("erro", "A atualização já está sendo baixada.")); return; }
+        attBaixado = 0; attTotal = 0;
         try {
             JsonObject b = corpo(ex);
             String url = b.get("url").getAsString();
@@ -1998,11 +2009,17 @@ public class Ponte implements MageClient {
             int cod = c.getResponseCode();
             if (cod >= 300 && cod < 400) { c = (HttpURLConnection) new URL(c.getHeaderField("Location")).openConnection(); cod = c.getResponseCode(); }
             if (cod != 200) throw new IllegalStateException("Não consegui baixar a atualização (HTTP " + cod + ").");
-            try (InputStream in = c.getInputStream()) { Files.copy(in, destino, StandardCopyOption.REPLACE_EXISTING); }
+            attTotal = Math.max(0, c.getContentLengthLong());
+            try (InputStream in = c.getInputStream(); OutputStream out = Files.newOutputStream(destino)) {
+                byte[] buf = new byte[65536];
+                for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); attBaixado += n; }
+            }
+            if (attTotal > 0 && attBaixado != attTotal) throw new IllegalStateException("O download da atualização parou no meio. Tente de novo.");
             new ProcessBuilder(destino.toString()).start();
             json(ex, 200, Collections.singletonMap("ok", true));
             new Thread(() -> { try { Thread.sleep(1500); } catch (InterruptedException ignored) { } desligar(); }).start();
         } catch (Throwable t) {
+            baixandoAtt.set(false);
             json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
         }
     }
