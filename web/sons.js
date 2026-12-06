@@ -49,6 +49,7 @@ const Sons = (()=>{
     },
     aviso(){ tom({f:660, dur:.12, vol:.08}); tom({f:880, dur:.18, vol:.08, atraso:.1}); },
     carta(){ ruido({dur:.12, vol:.18, filtro:'lowpass', f:900}); tom({f:140, f2:90, dur:.12, vol:.12}); },
+    virar(){ ruido({dur:.09, vol:.1, filtro:'bandpass', f:1600, f2:900, q:1.2}); tom({f:260, f2:200, dur:.08, vol:.05, tipo:'sine'}); },
     compra(){ ruido({dur:.22, vol:.12, filtro:'bandpass', f:2500, f2:5000, q:.7}); },
     moeda(){ [0, .07, .16].forEach((a,i)=>tom({f:2100 - i*120, dur:.25, vol:.07, tipo:'triangle', atraso:a})); },
     ataque(){ ruido({dur:.25, vol:.22, filtro:'bandpass', f:600, f2:2400, q:1.2}); tom({f:180, f2:70, dur:.25, vol:.14, tipo:'sawtooth', atraso:.05}); },

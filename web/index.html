@@ -315,6 +315,57 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .cqNovas{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .cqNovas .cq{border-color:var(--ouro);box-shadow:0 0 14px #E4C87444;animation:cqSurge .6s ease-out both}
 @keyframes cqSurge{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.sleeve{position:absolute;inset:0;border-radius:6%;background:var(--sl);box-shadow:inset 0 0 0 3px #0006,inset 0 0 0 5px var(--sb),inset 0 0 18px #000a;overflow:hidden}
+.sleeve::after{content:'';position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:2px solid var(--sb);box-shadow:0 0 10px var(--sb),inset 0 0 8px var(--sb);opacity:.85}
+.sleeve::before{content:'';position:absolute;inset:0;background:linear-gradient(125deg,transparent 35%,#ffffff22 48%,transparent 60%)}
+.sleeve.semLosango{box-shadow:none}.sleeve.semLosango::after{display:none}
+.slGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.slOp{cursor:pointer;text-align:center;font-size:12px;color:var(--txt2)}
+.slOp > .sleeve{position:relative;display:block;width:100%;aspect-ratio:63/88;margin-bottom:5px;transition:transform .12s;outline:2px solid transparent;outline-offset:2px}
+.slOp:hover > .sleeve{transform:translateY(-4px)}
+.slOp.sel > .sleeve{outline-color:var(--ouro)}.slOp.sel{color:var(--ouro)}
+.ladoPilhas{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:8px 10px;border-left:1px solid var(--borda);background:#00000014}
+.ladoPilhas > div{position:relative;height:min(calc(var(--carta-w,92px)*1.05), 42%);aspect-ratio:63/88;border-radius:6%;flex:none}
+.pilhaGrim{box-shadow:calc(var(--camadas)*1px) calc(var(--camadas)*1px) 0 #1a1008,calc(var(--camadas)*1px + 1px) calc(var(--camadas)*1px + 2px) 6px #000b}
+.pilhaGrim.vazia,.pilhaCem.vazia{border:1px dashed var(--borda2);box-shadow:none;display:grid;place-items:center;color:var(--txt3);font-size:10px}
+.pilhaCem{cursor:pointer;background:#120d09}
+.pilhaCem .topoCem{position:absolute;inset:0;border-radius:6%;background:center/cover;filter:saturate(.75) brightness(.85)}
+.pilhaCem:hover .topoCem{filter:none}
+.ladoPilhas b{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);min-width:20px;text-align:center;padding:0 6px;border-radius:9px;font-family:var(--ff-titulo);font-size:11px;color:#fff4e0;background:#120d09ee;border:1px solid var(--borda2);z-index:2}
+#mesa.gigante .ladoPilhas,.m3d .ladoPilhas{display:none}
+.faceVoando{position:absolute;inset:0;border-radius:6%;background:center/cover;transform:rotateY(180deg);backface-visibility:hidden}
+.cartaVoando > .sleeve{backface-visibility:hidden}
+.cartaVoando{transform-style:preserve-3d;}
+/* 1. carta da mesa cresce no lugar e inclina seguindo o mouse, com um reflexo de luz */
+html.animZoom #mesa .carta.zoomMesa{scale:1.18;z-index:25;box-shadow:0 14px 30px #000c;transition:transform .08s linear, scale .18s ease, box-shadow .18s}
+html.animZoom #mesa .slot:not(.vir) > .carta.zoomMesa, html.animZoom #mesa .slot:not(.vir) .anexoFrente > .carta.zoomMesa{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+html.animZoom #mesa .slot.vir .carta.zoomMesa{filter:none}
+.brilho3d{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;mix-blend-mode:screen;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,30%),#ffffff55,#ffffff11 30%,transparent 55%)}
+/* 2. mão em leque */
+html.animLeque #mao .maoCartas .carta{rotate:var(--rot,0deg);translate:0 var(--dy,0px);transition:transform .15s, box-shadow .15s, margin .15s, rotate .2s, translate .2s}
+html.animLeque #mao:hover .maoCartas .carta:hover{rotate:0deg;translate:0 0}
+/* 3. números */
+.vida.contaPerde{color:#ff6a4a!important;text-shadow:0 0 12px #ff3a1a}
+.vida.contaGanha{color:#9be07a!important;text-shadow:0 0 12px #5fd04a}
+.pt.ptMudou{animation:ptPop .5s ease-out}
+@keyframes ptPop{0%{scale:1}35%{scale:1.45;color:#fff;background:#3a2a14}100%{scale:1}}
+/* 4. faixa de turno e luz em quem joga */
+#faixaTurno{position:fixed;left:0;right:0;top:34%;z-index:8970;pointer-events:none;display:flex;justify-content:center}
+#faixaTurno .ft{display:flex;align-items:center;gap:14px;padding:12px 60px;background:linear-gradient(90deg,transparent,#120b06ee 18%,#120b06ee 82%,transparent);
+  border-top:1px solid #e8c87066;border-bottom:1px solid #e8c87066;box-shadow:0 0 40px #000a;animation:ftPassa 1.9s cubic-bezier(.3,.8,.3,1) forwards}
+#faixaTurno .ft.voce{border-color:#ffe08a;box-shadow:0 0 50px #e8b84a44}
+#faixaTurno .ftCor{width:12px;height:12px;border-radius:50%;box-shadow:0 0 12px currentColor}
+#faixaTurno b{font-family:var(--ff-titulo);font-size:30px;letter-spacing:.06em;color:#f6e3b0;text-shadow:0 2px 6px #000}
+#faixaTurno small{font-size:13px;color:var(--txt2);letter-spacing:.12em;text-transform:uppercase}
+@keyframes ftPassa{0%{opacity:0;transform:translateX(-90px) scaleX(.9)}18%{opacity:1;transform:none}78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(90px)}}
+#mesa .tab.ativo{box-shadow:inset 0 0 0 1px #e8c87055,0 0 26px #e8c87026;transition:box-shadow .5s}
+/* 5. símbolo de mana subindo */
+.manaSobe{position:fixed;width:26px;height:26px;z-index:8994;pointer-events:none;filter:drop-shadow(0 0 8px var(--cm,#fff)) drop-shadow(0 2px 3px #000)}
+/* 7. escolhendo alvo: o que não pode ser escolhido fica no escuro */
+#app.modoAlvo #mesa .carta:not(.alvo):not(.escolhido), #app.modoAlvo #mao .carta:not(.alvo):not(.escolhido){filter:brightness(.38) saturate(.5);transition:filter .25s}
+#app.modoAlvo #mesa .carta.alvo, #app.modoAlvo #mao .carta.alvo{z-index:6}
+.cartaVoando{position:fixed;z-index:8992;pointer-events:none;border-radius:6%;box-shadow:0 8px 18px #000c}
 .pmGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pmOp{position:relative;aspect-ratio:16/9;border-radius:9px;border:2px solid var(--borda);cursor:pointer;background-size:cover;background-position:center;overflow:hidden;transition:transform .12s,border-color .12s}
 .pmOp:hover{transform:translateY(-2px);border-color:var(--borda2)}
@@ -1422,13 +1473,31 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .carta .txt .r{color:var(--txt);opacity:.85;font-size:.85em;overflow:hidden}
 .carta.costas{background:repeating-linear-gradient(45deg,#3a2c20,#3a2c20 6px,#2a2018 6px,#2a2018 12px);border:2px solid #6E5537}
 .slot{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center}
-/* virada: só inclina e escurece, para continuar legível */
-.slot.vir{padding:0 calc(var(--carta-w)*.1)}
-.slot.vir .carta{transform:rotate(12deg);filter:brightness(.6) saturate(.8)}
+/* virada: deita de lado (90°) e escurece um pouco */
+.slot.vir{padding:0 calc(var(--carta-w)*.21)}
+.slot.vir .carta{transform:rotate(90deg);filter:brightness(.6) saturate(.8)}
 .slot.vir .carta:hover{filter:none}
-.slot.vir .carta::after{content:'↻';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-12deg);z-index:3;font-size:calc(var(--carta-w)*.34);font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+.slot.vir .carta::after{content:'↻';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-90deg);z-index:3;font-size:calc(var(--carta-w)*.34);font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
 .carta:hover{box-shadow:0 0 0 2px var(--txt2),0 6px 14px #000a}
 .carta.jog{box-shadow:0 0 0 2px var(--ok),0 0 14px #7FA06388}
+/* respira só a opacidade de uma camada por cima (barato para a placa de vídeo), não a sombra da carta */
+html.animJog .carta.jog{isolation:isolate}   /* o brilho fica na camada da própria carta: a vizinha que está por cima continua por cima */
+html.animJog .carta.jog::before{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:4;
+  box-shadow:0 0 0 2px #b6e39a,0 0 18px #8fd06acc;opacity:0;animation:respiraJog 2.2s ease-in-out infinite;will-change:opacity}
+@keyframes respiraJog{50%{opacity:1}}
+.subtCfg{margin:12px 0 4px;font-family:var(--ff-titulo);color:var(--ouro);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.cfgAnims .apagada{opacity:.45}
+.cfgAnimsBts{display:flex;gap:8px;margin-top:6px}
+/* pilha viva: aura que respira na cor de quem controla o topo (mais forte com mais itens) */
+html.animPilha #pilhaF.auraEu .topoPilha .carta{animation:auraEu 2.6s ease-in-out infinite}
+html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-out infinite}
+@keyframes auraEu{0%,100%{box-shadow:0 0 0 2px #e4c874aa,0 0 calc(8px + 14px*var(--forca,.4)) #e4c87455}50%{box-shadow:0 0 0 2px #ffe08a,0 0 calc(14px + 30px*var(--forca,.4)) #ffcf4abb}}
+@keyframes auraOp{0%,100%{box-shadow:0 0 0 2px #c0503caa,0 0 calc(8px + 14px*var(--forca,.4)) #c0503c55}50%{box-shadow:0 0 0 2px #ff6a4a,0 0 calc(14px + 30px*var(--forca,.4)) #ff3a1abb}}
+.ondaPilha{position:absolute;inset:-4px;border-radius:9px;border:3px solid var(--corOnda,#ffe08a);box-shadow:0 0 18px var(--corOnda,#ffe08a);pointer-events:none;z-index:5;animation:ondaPilha .7s ease-out forwards}
+@keyframes ondaPilha{from{opacity:.95;transform:scale(.92)}to{opacity:0;transform:scale(1.45)}}
+.ondaLimpa{position:fixed;top:0;bottom:0;width:22vw;left:-24vw;pointer-events:none;z-index:8995;
+  background:linear-gradient(90deg,transparent,#ffe9b022 30%,#fff4d8aa 50%,#ffe9b022 70%,transparent);filter:blur(4px);mix-blend-mode:screen}
+.veuLimpa{position:fixed;inset:0;background:#000;pointer-events:none;z-index:8980}
 .carta.alvo{box-shadow:0 0 0 3px var(--ouro),0 0 16px #E4C87499;animation:pulso 1.2s infinite}
 .carta.escolhido{box-shadow:0 0 0 3px var(--azul),0 0 16px #6f9fc499}
 .carta.atk{box-shadow:0 0 0 3px var(--perigo),0 0 16px #B8574299}
@@ -2106,13 +2175,13 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
     <div class="blocoJogar">
       <div class="tituloBloco">Animações</div>
       <label class="radioLinha"><input type="checkbox" id="cfgFundo"> Fundo do menu animado (troca de arte e zoom lento)</label>
-      <label class="radioLinha"><input type="checkbox" id="cfgAtaque"> Animação de ataque (a carta vai até o alvo e bate)</label>
       <label class="radioLinha"><input type="checkbox" id="cfgSemEfeitosMenu"> Remover efeitos especiais do menu</label>
       <label class="radioLinha"><input type="checkbox" id="cfgReduzir"> Reduzir todas as animações (para PCs mais lentos)</label>
+      <div class="subtCfg">Animações na partida</div>
+      <div id="cfgAnims" class="cfgAnims"></div>
       <label class="radioLinha"><input type="checkbox" id="cfgGradeAuto"> Grade automática no campo (desligada: você arruma as suas cartas onde quiser e precisa arrastar da mão até a mesa para jogar)</label>
       <label class="radioLinha"><input type="checkbox" id="cfgFoil"> Mostrar o brilho das cartas foil na mesa</label>
       <label class="radioLinha"><input type="checkbox" id="cfgConfirmarPassar"> Perguntar "tem certeza?" ao passar a minha fase principal</label>
-      <label class="radioLinha"><input type="checkbox" id="cfgEntradaCmd"> Animações épicas (comandante entrando, eliminação, golpe grande, varredura e vitória)</label>
     </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Som</div>
@@ -2158,6 +2227,8 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 
     <button class="secAbre" id="secPlaymat"><span class="seta">▸</span>Playmat<small id="pmAtualTxt"></small></button>
     <div id="pfPlaymat" class="secCorpo oculto"></div>
+    <button class="secAbre" id="secSleeve"><span class="seta">▸</span>Sleeve<small id="slAtualTxt"></small></button>
+    <div id="pfSleeve" class="secCorpo oculto"></div>
     <button class="secAbre" id="secConquistas"><span class="seta">▸</span>Conquistas<small id="cqContagem"></small></button>
     <div id="pfConquistas" class="secCorpo oculto"></div>
     <input type="file" id="pfArqPlaymat" accept="image/*" class="oculto">
@@ -3481,20 +3552,70 @@ function aplicarCfgApp(){
     r.setProperty('--cur-clique', `url(cursores/${t}-apontando.png) ${b[0]} ${b[1]}, pointer`);
   }
   document.documentElement.classList.toggle('semAnim', !!cfgApp.reduzir);
+  document.documentElement.classList.toggle('animJog', animLigada('jogavel'));
+  document.documentElement.classList.toggle('animPilha', animLigada('pilha'));
+  document.documentElement.classList.toggle('animLeque', animLigada('leque'));
+  document.documentElement.classList.toggle('animZoom', animLigada('zoom'));
   document.documentElement.classList.toggle('semEfeitosMenu', !!(cfgApp.semEfeitosMenu || cfgApp.reduzir));
   document.documentElement.classList.toggle('fundoParado', !cfgApp.fundoAnimado);
   if (typeof Sons !== 'undefined') Sons.configurar({ui: cfgApp.somUi, fx: cfgApp.somFx, vol: cfgApp.volFx/1000});   // a barra vai de 0 a 100, mas o som real vai de 0 a 10% (os arquivos já são altos)
   musica.volume(cfgApp.volume/100);
   if (cfgApp.musica) musica.ligar(); else musica.desligar();
 }
+// ---- um interruptor para cada animação da partida ----
+// "ataque" e "epicas" usam as chaves antigas (cfgApp.ataque e cfgApp.entradaCmd); as outras ficam em cfgApp.anims
+const ANIM_LISTA = [
+  ['movimento', 'Cartas deslizando entre a mão, a pilha e o campo'],
+  ['virar', 'Virar e desvirar girando'],
+  ['pilha', 'Pilha viva: a mágica pousa com faíscas e ganha a aura de quem a controla'],
+  ['jogavel', 'Brilho que respira nas cartas que você pode jogar'],
+  ['ataque', 'Ataque: a carta vai até o alvo e bate'],
+  ['golpe', 'Golpe com peso: recuo, rastro, empurrão e mesa tremendo'],
+  ['grimorio', 'Grimório: embaralhar de verdade, moer e cartas saindo do topo'],
+  ['magias', 'Mágicas voando até o alvo'],
+  ['anulada', 'Mágica anulada racha e se parte em pedaços'],
+  ['limpa', 'Limpa-campo: uma onda leva as permanentes que saíram'],
+  ['transformar', 'Carta que transforma gira e mostra a outra face'],
+  ['zoom', 'Carta da mesa cresce e inclina em 3D ao passar o mouse'],
+  ['leque', 'Mão em leque'],
+  ['contar', 'Vida contando (40 → 37) e força/resistência piscando quando mudam'],
+  ['turno', 'Faixa de início de turno'],
+  ['mana', 'Símbolo de mana subindo do terreno virado'],
+  ['fichas', 'Fichas saindo da carta que as criou'],
+  ['alvos', 'Ao escolher um alvo, escurecer o que não pode ser escolhido'],
+  ['epicas', 'Momentos épicos: entrada do comandante, eliminação, golpe grande, varredura e vitória'],
+];
+function animLigada(k){
+  if (typeof cfgApp === 'undefined') return true;
+  if (cfgApp.reduzir) return false;
+  if (k === 'ataque') return cfgApp.ataque !== false;
+  if (k === 'epicas') return cfgApp.entradaCmd !== false;
+  return (cfgApp.anims || {})[k] !== false;
+}
+function mudarAnim(k, on){
+  if (k === 'ataque') cfgApp.ataque = on; else if (k === 'epicas') cfgApp.entradaCmd = on;
+  else { cfgApp.anims = Object.assign({}, cfgApp.anims); cfgApp.anims[k] = on; }
+  salvarCfgApp();
+}
+function desenharCfgAnims(){
+  const box = $('#cfgAnims'); if (!box) return;
+  const red = !!cfgApp.reduzir;
+  box.innerHTML = ANIM_LISTA.map(([k, t])=>{
+    const on = k === 'ataque' ? cfgApp.ataque !== false : k === 'epicas' ? cfgApp.entradaCmd !== false : (cfgApp.anims||{})[k] !== false;
+    return `<label class="radioLinha ${red?'apagada':''}"><input type="checkbox" data-anim="${k}" ${on?'checked':''} ${red?'disabled':''}> ${t}</label>`;
+  }).join('') + (red ? '<div class="dicaMenu">Desligadas porque "Reduzir todas as animações" está marcado.</div>' : '')
+    + `<div class="cfgAnimsBts"><button class="peq" data-todas="1">Ligar todas</button><button class="peq" data-todas="0">Desligar todas</button></div>`;
+  box.querySelectorAll('[data-anim]').forEach(i=>i.onchange = ()=>mudarAnim(i.dataset.anim, i.checked));
+  box.querySelectorAll('[data-todas]').forEach(b=>b.onclick = ()=>{ const on = b.dataset.todas === '1'; ANIM_LISTA.forEach(([k])=>mudarAnim(k, on)); desenharCfgAnims(); });
+}
 function desenharConfig(){
   $('#cfgCursores').innerHTML = TEMAS_CURSOR.map(([k,n])=>`<div class="opCursor ${cfgApp.cursor===k?'on':''}" data-cur="${k}">
       <div class="imgsCursor">${k==='sistema' ? '<span class="setaSistema">➤</span>' : `<img src="cursores/${k}-aberta.png"><img src="cursores/${k}-apontando.png">`}</div><b>${n}</b></div>`).join('');
   $('#cfgCursores').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{ cfgApp.cursor = el.dataset.cur; salvarCfgApp(); desenharConfig(); });
-  $('#cfgFundo').checked = cfgApp.fundoAnimado; $('#cfgAtaque').checked = cfgApp.ataque; $('#cfgReduzir').checked = cfgApp.reduzir;
+  $('#cfgFundo').checked = cfgApp.fundoAnimado; $('#cfgReduzir').checked = cfgApp.reduzir;
+  desenharCfgAnims();
   $('#cfgMusica').checked = cfgApp.musica; $('#cfgVolume').value = cfgApp.volume; $('#cfgVolumeTxt').textContent = cfgApp.volume + '%';
   $('#cfgFundo').onchange = e=>{ cfgApp.fundoAnimado = e.target.checked; salvarCfgApp(); };
-  $('#cfgAtaque').onchange = e=>{ cfgApp.ataque = e.target.checked; salvarCfgApp(); };
   $('#cfgSemEfeitosMenu').checked = !!cfgApp.semEfeitosMenu; $('#cfgSemEfeitosMenu').onchange = e=>{ cfgApp.semEfeitosMenu = e.target.checked; salvarCfgApp(); };
   $('#cfgPincelBox').innerHTML = corPincelHtml('cfgPincel'); ligarCorPincel('cfgPincel');
   $('#cfgSomUi').checked = cfgApp.somUi; $('#cfgSomFx').checked = cfgApp.somFx; $('#cfgVolFx').value = cfgApp.volFx; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%';
@@ -3504,15 +3625,13 @@ function desenharConfig(){
   $('#cfgVolVoz').oninput = e=>{ cfgApp.volVoz = +e.target.value; $('#cfgVolVozTxt').textContent = cfgApp.volVoz + '%'; localSet('cfgApp', JSON.stringify(cfgApp)); if (window.vozVolume) vozVolume(); };
   $('#cfgVolFx').oninput = e=>{ cfgApp.volFx = +e.target.value; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%'; salvarCfgApp(); };
   $('#cfgSomTeste').onclick = ()=>{ Sons.tocar('lancar','R'); setTimeout(()=>Sons.tocar('impacto','R'), 550); };
-  $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); };
+  $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); desenharCfgAnims(); };
   $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
   $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
   $('#cfgFoil').checked = !cfgApp.semFoil;
   $('#cfgFoil').onchange = e=>{ cfgApp.semFoil = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); };
   $('#cfgConfirmarPassar').checked = !!cfgApp.confirmarPassar;
   $('#cfgConfirmarPassar').onchange = e=>{ cfgApp.confirmarPassar = e.target.checked; salvarCfgApp(); };
-  $('#cfgEntradaCmd').checked = cfgApp.entradaCmd !== false;
-  $('#cfgEntradaCmd').onchange = e=>{ cfgApp.entradaCmd = e.target.checked; salvarCfgApp(); };
   $('#cfgMusica').onchange = e=>{ cfgApp.musica = e.target.checked; salvarCfgApp(); desenharConfig(); };
   $('#cfgVolume').oninput = e=>{ cfgApp.volume = +e.target.value; $('#cfgVolumeTxt').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); };
   musica.carregar().then(n=>{
@@ -4704,6 +4823,48 @@ $('#pfArqPlaymat').onchange = async ev=>{
   } catch(e){ avisoLocal('Não consegui ler essa imagem.'); }
   desenharPlaymatPerfil();
 };
+// ---------------- Sleeves: o verso das cartas de cada jogador (grimório, compras, cartas voando) ----------------
+// Desenhadas em CSS (sem imagens): fundo + losango central na cor da borda. Os outros jogadores veem a sua.
+const SLEEVES = {
+  '':        {nome:'Clássica', bg:"url('https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg') center/cover", borda:'', semLosango:true},
+  couro:     {nome:'Couro da taverna', bg:'radial-gradient(ellipse at 50% 40%,#7a4a22,#3a200c 75%)', borda:'#d8a84a'},
+  noite:     {nome:'Céu estrelado', bg:'radial-gradient(#fff 1px,transparent 1.6px) 0 0/15px 15px,radial-gradient(#9fc3ff 1px,transparent 1.6px) 7px 8px/15px 15px,linear-gradient(160deg,#0f2250,#050a1a)', borda:'#9fc3ff'},
+  brasas:    {nome:'Brasas', bg:'radial-gradient(circle at 50% 115%,#ffb23a,#e0480e 30%,#7a1606 60%,#220402 85%)', borda:'#ffc070'},
+  floresta:  {nome:'Floresta', bg:'repeating-linear-gradient(62deg,#235a2a 0 7px,#1a4420 7px 14px),#1a4420', borda:'#a8e07a'},
+  gelo:      {nome:'Gelo eterno', bg:'linear-gradient(135deg,#f2fbff,#9fd4f0 45%,#4a8ab8 75%,#2a5a88)', borda:'#ffffff'},
+  arcano:    {nome:'Arcano', bg:'conic-gradient(from 30deg,#2a0f55,#6a2ab8,#24083f,#5a1fa0,#2a0f55)', borda:'#d8b4ff'},
+  ouro:      {nome:'Ouro', bg:'linear-gradient(135deg,#fff0b8,#d4a032 40%,#8a5e14 55%,#e8c464 80%,#a87a20)', borda:'#5a3c08'},
+  obsidiana: {nome:'Obsidiana', bg:'linear-gradient(160deg,#34343c,#0c0c10 60%,#1c1c24)', borda:'#8a8aa0'},
+  sangue:    {nome:'Sangue', bg:'radial-gradient(circle at 35% 30%,#a02020,#4a0808 60%,#1a0202)', borda:'#ff8a7a'},
+  mar:       {nome:'Mar profundo', bg:'repeating-radial-gradient(circle at 50% 120%,#1a6a8a 0 10px,#0e4a68 10px 20px),#0e4a68', borda:'#8ae0ff'},
+  osso:      {nome:'Osso', bg:'linear-gradient(170deg,#efe6cf,#c9b993 60%,#9a8a66)', borda:'#4a3c24'},
+};
+const SLEEVES_BOT = ['couro','noite','brasas','floresta','arcano','obsidiana','sangue','mar','osso','gelo'];
+function sleeveDe(nome){
+  const pm = playmatsJogo && playmatsJogo[nome];
+  if (pm && pm.sleeve && SLEEVES[pm.sleeve]) return pm.sleeve;
+  if (ehBotNome(nome)){ let h = 0; for (const ch of String(nome)) h = (h*31 + ch.charCodeAt(0)) >>> 0; return SLEEVES_BOT[h % SLEEVES_BOT.length]; }
+  const eu = ((E && E.jogo && E.jogo.jogadores) || []).find(j=>j.eu);
+  if (eu && eu.nome === nome && meuPlaymat && meuPlaymat.sleeve && SLEEVES[meuPlaymat.sleeve]) return meuPlaymat.sleeve;
+  return '';
+}
+function sleeveEstilo(id){ const sl = SLEEVES[id] || SLEEVES['']; return `--sl:${sl.bg};--sb:${sl.borda || 'transparent'}`; }
+function sleeveClasse(id){ const sl = SLEEVES[id] || SLEEVES['']; return 'sleeve' + (sl.semLosango ? ' semLosango' : ''); }
+async function desenharSleevePerfil(){
+  const box = $('#pfSleeve'); if (!box) return;
+  if (!meuPlaymat || meuPlaymat.erro){ try { meuPlaymat = await (await fetch('/api/playmat')).json(); } catch(e){ meuPlaymat = {erro:'Sem conexão com o servidor do grupo.'}; } }
+  if (meuPlaymat.erro){ box.innerHTML = `<div class="pmDica">${esc(meuPlaymat.erro)}</div>`; return; }
+  const atual = SLEEVES[meuPlaymat.sleeve] ? meuPlaymat.sleeve || '' : '';
+  $('#slAtualTxt').textContent = 'atual: ' + SLEEVES[atual].nome;
+  box.innerHTML = `<div class="slGrade">${Object.entries(SLEEVES).map(([id, sl])=>`<div class="slOp ${atual===id?'sel':''}" data-sl="${id}">
+      <div class="${sleeveClasse(id)}" style="${sleeveEstilo(id)}"></div><span>${esc(sl.nome)}</span></div>`).join('')}</div>
+    <div class="pmDica">Todos veem a sua sleeve: no seu grimório, nas cartas que você compra e nas que voam pela mesa.</div>`;
+  box.querySelectorAll('[data-sl]').forEach(el=>el.onclick = async ()=>{
+    const r = await post('/api/playmat', {sleeve: el.dataset.sl});
+    if (r.erro) avisoLocal(r.erro); else { meuPlaymat = r; avisoLocal('Sleeve trocada!'); playmatsJogo = {}; playmatsChave = ''; }
+    desenharSleevePerfil();
+  });
+}
 // coloca o playmat do jogador na área dele (visão normal e mesa 3D). Não refaz se já está com o mesmo playmat:
 // na mesa 3D a mesma área continua na tela entre as atualizações
 function aplicarPlaymat(t, nome){
@@ -4768,8 +4929,10 @@ function ligarSecao(bt, corpo, chave){
 }
 ligarSecao($('#secPlaymat'), $('#pfPlaymat'), 'secPlaymatAberta');
 ligarSecao($('#secConquistas'), $('#pfConquistas'), 'secConquistasAberta');
+ligarSecao($('#secSleeve'), $('#pfSleeve'), 'secSleeveAberta');
 async function desenharPerfil(){
   desenharPlaymatPerfil();
+  desenharSleevePerfil();
   const p = await carregarPerfil();
   fetch('/api/amigos').then(r=>r.json()).then(async a=>{ const n = a && a.foto && a.foto.nivel, f = (a && a.foto) || {};
     $('#pfNivel').innerHTML = n ? `<div class="pfNivelLinha clicavel" id="pfAbrirTrilha" title="Ver as recompensas de nível">${barraNivel(n)}<span class="verTrilha">Ver recompensas de nível</span></div>${f.titulo ? `<div class="pfTitulo tituloLenda">${esc(f.titulo.toUpperCase())}</div>` : ''}` : '';
@@ -5590,6 +5753,420 @@ function desenharResumo(R){
 const PASSOS = [['Untap','Desvirar'],['Upkeep','Manutenção'],['Draw','Compra'],['Precombat Main','Principal 1'],['Begin Combat','Início combate'],['Declare Attackers','Atacantes'],['Declare Blockers','Bloqueadores'],['First Strike Damage','Dano inicial'],['Combat Damage','Dano'],['End Combat','Fim combate'],['Postcombat Main','Principal 2'],['End Turn','Final'],['Cleanup','Limpeza']];
 const CORES = ['#C0982F','#B85742','#A487C4','#7FA063','#6f9fc4','#C4B393'];
 
+// ---- animações de movimento (FLIP): cada carta desliza do lugar antigo para o novo ----
+// A mesa é redesenhada a cada atualização do servidor; antes de redesenhar guarda onde cada carta estava
+// (pelo data-id, que o XMage mantém da mão para a pilha e para o campo) e depois anima a diferença:
+// conjurar (mão → pilha), resolver (pilha → campo), virar/desvirar, reorganizar a mão, cartas novas surgindo,
+// carta que transforma (gira mostrando a outra face) e o limpa-campo (3+ permanentes saindo de uma vez: uma onda as leva).
+const GIRO_VIRADA = 90;   // igual ao rotate de .slot.vir .carta
+const FLIP_ZONAS = '#mesa .carta[data-id], #mao .carta[data-id], #pilhaF .topoPilha .carta[data-id]';
+let flipAnt = null, flipPrimeiro = true;
+// posição da carta sem a animação em andamento (senão uma atualização no meio do deslize gera outro deslize)
+// e relativa à própria zona quando ela se move junto (a mão sobe e desce ao passar o mouse)
+function flipPos(el){
+  const zona = el.closest('#mao') ? 'mao' : el.closest('#pilhaF') ? 'pilha' : 'mesa';
+  let r = el.getBoundingClientRect();
+  if (el.__flipFim && el.getAnimations().some(a=>a.playState === 'running')) r = el.__flipFim;
+  const caixa = zona === 'mao' ? el.closest('.maoCartas') : zona === 'mesa' ? el.closest('.tab') : null, rc = caixa ? caixa.getBoundingClientRect() : {left:0, top:0};
+  const nm = el.querySelector('.txt .n span'), im = el.querySelector('img.arte');
+  return {x:r.left + r.width/2, y:r.top + r.height/2, rx:r.left + r.width/2 - rc.left, ry:r.top + r.height/2 - rc.top, w:r.width, zona,
+    ow:el.offsetWidth, oh:el.offsetHeight, vir:!!el.closest('.slot.vir'), el,
+    face:(nm ? nm.textContent : '') + '|' + (im ? im.getAttribute('src') : '')};
+}
+// cor da carta para as animações: uma cor, dourado (M) para multicolorida, incolor (C) para o resto
+function corCarta(c){
+  if (!c) return 'C';
+  const cs = new Set(String(c.custo || '').match(/[WUBRG]/g) || []);
+  return cs.size > 1 ? 'M' : cs.size ? [...cs][0] : 'C';
+}
+const corPorId = id => corCarta((typeof cacheCartas !== 'undefined' && cacheCartas.get(id)) || flipDados.get(id));
+let flipDados = new Map(), contagemAnt = new Map(), cemAnt = new Set(), exiAnt = new Set();   // dados da atualização anterior (cartas que já saíram) e mão/grimório de cada jogador
+function flipCapturar(){
+  if (typeof cfgApp !== 'undefined' && cfgApp.reduzir){ flipAnt = null; return; }
+  const m = new Map();
+  document.querySelectorAll(FLIP_ZONAS).forEach(el=>{ if (el.getBoundingClientRect().width) m.set(el.dataset.id, flipPos(el)); });
+  flipAnt = m;
+}
+// cópia solta de uma carta que já saiu da tela, no lugar onde ela estava
+function fantasmaFlip(a){
+  const g = a.el.cloneNode(true);
+  g.classList.remove('jog','alvo','atk','blk','escolhido');
+  Object.assign(g.style, {position:'fixed', left:(a.x - a.ow/2)+'px', top:(a.y - a.oh/2)+'px', width:a.ow+'px', height:a.oh+'px', margin:0,
+    zIndex:8990, pointerEvents:'none', '--w':a.ow+'px', transform:a.vir ? `rotate(${GIRO_VIRADA}deg)` : 'none', animation:'none'});
+  if (a.vir) g.style.filter = 'brightness(.6) saturate(.8)';
+  document.body.appendChild(g); return g;
+}
+function flipAnimar(){
+  const ant = flipAnt; flipAnt = null;
+  if (!ant || !E || !E.jogo) return;
+  if (flipPrimeiro){ flipPrimeiro = false; flipGuardar(); return; }   // primeira tela da partida: nada a animar
+  const usaMov = animLigada('movimento'), usaVir = animLigada('virar'), usaTransf = animLigada('transformar');
+  const vistos = new Set(); let virou = false, compras = 0, nMana = 0;
+  calcularPoolNovo();
+  // de onde saem as fichas novas: a mágica ou habilidade que acabou de sair da pilha
+  const daPilha = [...ant.entries()].find(([id, a])=>a.zona === 'pilha' && !document.querySelector(`#pilhaF .carta[data-id="${id}"]`));
+  const origemFichas = daPilha ? daPilha[1] : null; let nFichas = 0;
+  const todas = document.querySelectorAll(FLIP_ZONAS);
+  // a mesa inteira se rearrumou (trocou de visão, entrou um jogador...): não desliza tudo de uma vez
+  let mudaram = 0; todas.forEach(el=>{ const a = ant.get(el.dataset.id); if (a && a.zona === 'mesa'){ const q = flipPos(el); if (Math.hypot(a.rx - q.rx, a.ry - q.ry) > 12) mudaram++; } });
+  const muitas = mudaram > 12;
+  todas.forEach(el=>{
+    const id = el.dataset.id; if (vistos.has(id)) return; vistos.add(id);
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    el.__flipFim = r;
+    const p = flipPos(el), vir = p.vir, rot = vir ? GIRO_VIRADA : 0, zona = p.zona;
+    const a = ant.get(id);
+    const base = getComputedStyle(el).transform; const fim = base && base !== 'none' ? base : `rotate(${rot}deg)`;
+    if (!a){
+      if (zona === 'mao'){ if (usaMov) animarCompra(el, compras++); return; }   // compra: sai do grimório, vira no ar e entra na mão
+      if (!usaMov) return;
+      const cn = cacheCartas.get(id);
+      if (cn && cn.ficha && origemFichas && animLigada('fichas')){ fichaSaindo(el, r, fim, origemFichas, nFichas++); return; }
+      // carta nova no campo (ficha, carta que veio do grimório...): surge crescendo
+      el.animate([{transform:`${fim} scale(.6)`, opacity:0, filter:'brightness(2)'}, {transform:fim, opacity:1, filter:''}],
+        {duration:360, easing:'cubic-bezier(.2,.9,.3,1.2)'});
+      return;
+    }
+    // transformou (outra face, virou cópia, Papai Noel → Krampus): a carta sobe, gira mostrando a face antiga e depois a nova
+    if (usaTransf && zona === 'mesa' && a.zona === 'mesa' && a.face !== p.face && !vir && !a.vir && a.face.split('|')[0] && p.face.split('|')[0] && a.face.split('|')[0] !== p.face.split('|')[0]){
+      animarTransformacao(el, a, r); return;
+    }
+    const mesmaZona = a.zona === zona && zona !== 'pilha';
+    let dx = mesmaZona ? a.rx - p.rx : a.x - p.x, dy = mesmaZona ? a.ry - p.ry : a.y - p.y, s = mesmaZona ? 1 : a.w / r.width;
+    if (!usaMov || (muitas && mesmaZona)){ dx = 0; dy = 0; s = 1; }
+    // pequenos ajustes de encaixe (poucos pixels) não animam: só mudança de lugar de verdade
+    const mudouVir = a.vir !== vir && usaVir, moveu = Math.abs(dx) > 12 || Math.abs(dy) > 12 || Math.abs(s - 1) > .05;
+    if (!moveu && !mudouVir) return;
+    const rotAnt = mudouVir ? (a.vir ? GIRO_VIRADA : 0) : rot;
+    const longe = Math.hypot(dx, dy) > 200 || a.zona !== zona;
+    const dur = longe ? 520 : mudouVir && !moveu ? 300 : 320;
+    const kf = [{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(${rotAnt}deg)`}];
+    if (longe) kf.push({transform:`translate(${dx*.45}px,${dy*.45 - 40}px) scale(${(s+1)/2*1.08}) rotate(${(rotAnt+rot)/2}deg)`, offset:.45});
+    kf.push({transform:`translate(0,0) scale(1) rotate(${rot}deg)`});
+    el.style.zIndex = '50';
+    const an = el.animate(kf, {duration:dur, easing:'cubic-bezier(.25,.8,.3,1)'});
+    an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
+    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana')) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
+    if (mudouVir) el.animate([{filter: a.vir ? 'brightness(.6) saturate(.8)' : 'none'}, {filter: vir ? 'brightness(.6) saturate(.8)' : 'none'}], {duration:dur});
+  });
+  if (virou && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}   // um som só, mesmo virando vários terrenos
+  // cartas que saíram da tela: vão voando até o cemitério do dono; 3+ permanentes de uma vez viram o limpa-campo
+  const emCampo = new Set(), onde = new Map(), novasNoCem = new Map(), novasNoExi = [];   // nome -> [dono] das cartas que acabaram de chegar a um cemitério
+  (E.jogo.jogadores||[]).forEach(j=>{ (j.campo||[]).forEach(c=>emCampo.add(c.id));
+    (j.cemiterio||[]).forEach(c=>{ onde.set(c.id, ['cem', j.id]); if (!cemAnt.has(c.id)){ const l = novasNoCem.get(c.nome) || []; l.push({dono:j.id, c}); novasNoCem.set(c.nome, l); } });
+    (j.exilio||[]).forEach(c=>{ onde.set(c.id, ['exi', j.id]); if (!exiAnt.has(c.id)) novasNoExi.push({dono:j.id, c}); }); });
+  const sairam = [...ant.entries()].filter(([id, a])=>!vistos.has(id) && !emCampo.has(id) && !efeitosIds.has(id)).map(([id, a])=>Object.assign(a, {id}));
+  efeitosIds = new Set();
+  const doCampo = sairam.filter(a=>a.zona === 'mesa');
+  const limpa = doCampo.length >= 3 && animLigada('limpa');
+  if (limpa) animarLimpaCampo(doCampo);
+  // para onde cada carta foi (e tira das "novas no cemitério/exílio" as que vieram da mão, da pilha ou do campo)
+  const destino = new Map();
+  sairam.forEach(a=>{
+    let d = onde.get(a.id);
+    if (!d){ const nm = (a.face || '').split('|')[0], l = novasNoCem.get(nm); if (l && l.length) d = ['cem', l.shift().dono]; }   // a mágica muda de id ao sair da pilha: acha pelo nome
+    else if (d[0] === 'cem'){ for (const l of novasNoCem.values()){ const k = l.findIndex(x=>x.c.id === a.id); if (k >= 0){ l.splice(k, 1); break; } } }
+    else { const k = novasNoExi.findIndex(x=>x.c.id === a.id); if (k >= 0) novasNoExi.splice(k, 1); }
+    destino.set(a.id, d);
+  });
+  if (usaMov) sairam.forEach((a, i)=>{
+    if (limpa && a.zona === 'mesa') return;
+    const d = destino.get(a.id);
+    const cem = d && d[0] === 'cem' ? document.querySelector(`#mesa .pilhaCem[data-cem="${d[1]}"]`) : null;
+    if (cem && cem.getBoundingClientRect().width) voarAtePilha(a, cem, i * 90);
+    else if (a.zona === 'mesa'){ const g = fantasmaFlip(a);
+      g.animate([{opacity:1, transform:g.style.transform}, {opacity:0, transform:`${g.style.transform} translateY(18px) scale(.9)`, filter: d && d[0] === 'exi' ? 'brightness(3) saturate(0) blur(4px)' : 'grayscale(1) brightness(.4)'}],
+        {duration:420, easing:'ease-in', fill:'forwards'}).finished.then(()=>g.remove()); }
+  });
+  // moer / exilar do topo: o que chegou ao cemitério ou ao exílio sem ter saído da mão, da pilha ou do campo,
+  // de quem perdeu cartas do grimório, sai do topo do grimório virando no ar
+  if (animLigada('grimorio')){
+    const porDono = new Map();
+    for (const l of novasNoCem.values()) for (const x of l) (porDono.get(x.dono) || porDono.set(x.dono, []).get(x.dono)).push([x.c, 'cem']);
+    for (const x of novasNoExi) (porDono.get(x.dono) || porDono.set(x.dono, []).get(x.dono)).push([x.c, 'exi']);
+    for (const [dono, l] of porDono){
+      const j = E.jogo.jogadores.find(q=>q.id === dono), c = contagemAnt.get(dono);
+      if (!j || !c || j.grimorio >= c.grim) continue;
+      l.slice(0, Math.min(8, c.grim - j.grimorio)).forEach(([carta, z], k)=>moerDoTopo(j, carta, z, k));
+    }
+  }
+  // compras dos oponentes: o verso (com a sleeve deles) sai do grimório e vai até o retrato
+  (E.jogo.jogadores||[]).forEach(j=>{
+    const c = contagemAnt.get(j.id);
+    if (!j.eu && c && usaMov && j.mao > c.mao && j.grimorio < c.grim) for (let k = 0; k < Math.min(4, j.mao - c.mao); k++) animarCompraOponente(j, k);
+  });
+  flipGuardar();
+}
+// 5. mana: o símbolo da cor do terreno sobe da carta virada, brilha e some
+const SIMB_POOL = {WHITE:'W',BLUE:'U',BLACK:'B',RED:'R',GREEN:'G',COLORLESS:'C'};
+let poolAnt = new Map(), poolNovo = [];
+// cores que entraram no pool de algum jogador desde a última atualização (uma entrada por mana)
+function calcularPoolNovo(){
+  poolNovo = [];
+  for (const j of (E.jogo.jogadores||[])){
+    const ant = poolAnt.get(j.id) || {};
+    for (const [k, v] of Object.entries(j.mana||{})) for (let n = (ant[k]||0); n < v; n++) poolNovo.push({jog:j.id, cor:SIMB_POOL[k] || 'C'});
+  }
+}
+function corTerreno(c, dono){
+  const k = poolNovo.findIndex(x=>x.jog === dono); if (k >= 0) return poolNovo.splice(k, 1)[0].cor;
+  const regras = (c && (c.regras||[]).join(' ')) || '';
+  const doTexto = [...new Set((regras.match(/\{([WUBRG])\}/g) || []).map(x=>x[1]))];
+  if (doTexto.length === 1) return doTexto[0];
+  const t = String((c && c.tipo) || '') + ' ' + String((c && c.nome) || '');
+  const m = [['Plains','W'],['Island','U'],['Swamp','B'],['Mountain','R'],['Forest','G']].filter(([k])=>t.includes(k)).map(x=>x[1]);
+  return m.length ? m[0] : (c && c.terreno) ? 'C' : (String(c && c.custo || '').match(/[WUBRG]/) || ['C'])[0];
+}
+function manaSobe(el, r, i){
+  const dono = (el.closest('.tab') && (E.jogo.jogadores.find(j=>j.nome === el.closest('.tab').dataset.jog)||{}).id);
+  const c = cacheCartas.get(el.dataset.id), cor = corTerreno(c, dono), P = (typeof Efeitos !== 'undefined' && Efeitos.PALETA && Efeitos.PALETA[cor]) || {brilho:'#fff'};
+  const im = document.createElement('img'); im.className = 'manaSobe'; im.src = `https://svgs.scryfall.io/card-symbols/${cor}.svg`;
+  im.style.setProperty('--cm', P.brilho); im.style.left = (r.left + r.width/2 - 13) + 'px'; im.style.top = (r.top + r.height/2 - 13) + 'px';
+  document.body.appendChild(im);
+  im.animate([{transform:'translateY(0) scale(.4)', opacity:0}, {transform:'translateY(-14px) scale(1.25)', opacity:1, offset:.3}, {transform:'translateY(-58px) scale(.9)', opacity:0}],
+    {duration:850, delay:i*70, easing:'cubic-bezier(.2,.7,.4,1)', fill:'both'}).finished.then(()=>im.remove());
+}
+// 6. ficha nova sai da carta que a criou (a mágica ou habilidade que acabou de resolver) e desliza até o lugar dela
+function fichaSaindo(el, r, fim, o, i){
+  const dx = o.x - (r.left + r.width/2), dy = o.y - (r.top + r.height/2);
+  el.style.zIndex = '50';
+  const an = el.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`, opacity:0, filter:'brightness(2.5)'},
+    {transform:`translate(${dx*.5}px,${dy*.5 - 50}px) scale(.9)`, opacity:1, filter:'brightness(1.6)', offset:.45},
+    {transform:fim, opacity:1, filter:'none'}], {duration:620, delay:i*90, easing:'cubic-bezier(.3,.7,.3,1)', fill:'backwards'});
+  an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
+  setTimeout(()=>{ if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:el.getBoundingClientRect(), cor:corPorId(el.dataset.id), n:10, vel:[1,3]}); }, 620 + i*90);
+}
+// 3. números: a vida conta até o valor novo (vermelha ao perder, verde ao ganhar); força/resistência pisca ao mudar
+const vidaConta = new Map(); let vidaRaf = 0, ptAnt = new Map();
+function vidaNaTela(id){ const a = vidaConta.get(id); if (!a) return null; const u = Math.min(1, (performance.now() - a.t0) / a.dur); return Math.round(a.de + (a.para - a.de) * (1 - Math.pow(1 - u, 3))); }
+function contarNumeros(){
+  if (!E || !E.jogo) return;
+  const liga = animLigada('contar');
+  for (const p of E.jogo.jogadores || []){
+    const a = vidaConta.get(p.id);
+    if (!a){ vidaConta.set(p.id, {de:p.vida, para:p.vida, t0:0, dur:1}); continue; }
+    if (a.para !== p.vida){
+      const agora = vidaNaTela(p.id);
+      if (liga) vidaConta.set(p.id, {de:agora, para:p.vida, t0:performance.now(), dur:Math.min(1100, 350 + Math.abs(p.vida - agora) * 60), perde:p.vida < agora});
+      else vidaConta.set(p.id, {de:p.vida, para:p.vida, t0:0, dur:1});
+    }
+  }
+  if (!vidaRaf) vidaRaf = requestAnimationFrame(passoVidas);
+  // força/resistência
+  const novo = new Map();
+  document.querySelectorAll('#mesa .carta[data-id] > .pt').forEach(pt=>{
+    const id = pt.parentElement.dataset.id, v = pt.textContent; novo.set(id, v);
+    if (liga && ptAnt.has(id) && ptAnt.get(id) !== v) pt.classList.add('ptMudou');
+  });
+  ptAnt = novo;
+}
+function passoVidas(){
+  vidaRaf = 0; let anda = false;
+  for (const [id, a] of vidaConta){
+    const el = document.querySelector(`#mesa .cab[data-jog="${id}"] .vida`); if (!el) continue;
+    const u = (performance.now() - a.t0) / a.dur;
+    if (u < 1){ anda = true; el.textContent = vidaNaTela(id); el.classList.toggle('contaPerde', !!a.perde); el.classList.toggle('contaGanha', !a.perde); }
+    else if (el.classList.contains('contaPerde') || el.classList.contains('contaGanha') || el.textContent != a.para){ el.textContent = a.para; el.classList.remove('contaPerde', 'contaGanha'); }
+  }
+  if (anda) vidaRaf = requestAnimationFrame(passoVidas);
+}
+// 4. faixa de início de turno
+let turnoVisto = null;
+function faixaDeTurno(){
+  if (!E || !E.jogo) return;
+  const at = (E.jogo.jogadores||[]).find(p=>p.ativo); if (!at) return;
+  const k = E.jogo.turno + '|' + at.id;
+  if (turnoVisto === k) return;
+  const primeira = turnoVisto === null; turnoVisto = k;
+  if (primeira || !animLigada('turno')) return;
+  const cart = ((E.cartoes||[]).find(x=>x.jogador === at.nome)) || {}, cor = cart.cor || '#E4C874';
+  let f = $('#faixaTurno'); if (!f){ f = document.createElement('div'); f.id = 'faixaTurno'; document.body.appendChild(f); }
+  f.innerHTML = `<div class="ft ${at.eu?'voce':''}"><span class="ftCor" style="color:${cor};background:${cor}"></span><div><small>Turno ${esc(String(E.jogo.turno))}</small><br><b>${at.eu ? 'Seu turno' : 'Vez de ' + esc(cart.nome || at.nome)}</b></div></div>`;
+  clearTimeout(faixaDeTurno.t); faixaDeTurno.t = setTimeout(()=>{ f.innerHTML = ''; }, 2000);
+}
+// 1. carta da mesa cresce e inclina seguindo o mouse
+document.addEventListener('pointermove', ev=>{
+  if (!animLigada('zoom')) return;
+  const el = ev.target.closest && ev.target.closest('#mesa .carta[data-id]');
+  const ant = document.querySelector('#mesa .carta.zoomMesa');
+  if (ant && ant !== el){ ant.classList.remove('zoomMesa'); ant.style.removeProperty('--rx'); ant.style.removeProperty('--ry'); const b = ant.querySelector(':scope > .brilho3d'); if (b) b.remove(); }
+  if (!el) return;
+  if (!el.classList.contains('zoomMesa')){ el.classList.add('zoomMesa'); const b = document.createElement('div'); b.className = 'brilho3d'; el.appendChild(b); }
+  const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+  el.style.setProperty('--ry', ((x - .5) * 16).toFixed(1) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 16).toFixed(1) + 'deg');
+  el.style.setProperty('--mx', (x * 100).toFixed(0) + '%'); el.style.setProperty('--my', (y * 100).toFixed(0) + '%');
+}, {passive:true});
+// guarda o que é preciso da atualização anterior
+function flipGuardar(){
+  if (!E || !E.jogo) return;
+  const m = new Map(), add = l=>(l||[]).forEach(c=>m.set(c.id, {custo:c.custo}));
+  cemAnt = new Set(); exiAnt = new Set();
+  add(E.jogo.mao); add(E.jogo.pilha); (E.jogo.jogadores||[]).forEach(j=>{ add(j.campo); add(j.comando); contagemAnt.set(j.id, {mao:j.mao, grim:j.grimorio}); (j.cemiterio||[]).forEach(c=>cemAnt.add(c.id)); (j.exilio||[]).forEach(c=>exiAnt.add(c.id)); poolAnt.set(j.id, Object.assign({}, j.mana||{})); });
+  flipDados = m;
+}
+// carta (com a face à mostra) voando até a pilha do cemitério; a carta de cima do cemitério só aparece quando ela chega
+function voarAtePilha(a, pilha, atraso){
+  const g = fantasmaFlip(a), t = pilha.getBoundingClientRect(), topo = pilha.querySelector('.topoCem');
+  if (topo) topo.style.opacity = '0';
+  const dx = t.left + t.width/2 - a.x, dy = t.top + t.height/2 - a.y, s = t.width / (a.ow || t.width), r0 = a.vir ? GIRO_VIRADA : 0;
+  g.style.zIndex = '8993';
+  g.animate([{transform:`translate(0,0) rotate(${r0}deg) scale(1)`, filter:g.style.filter || 'none'},
+    {transform:`translate(${dx*.4}px,${dy*.4 - 50}px) rotate(${r0/2 - 8}deg) scale(${(1+s)/2*1.1})`, filter:'brightness(1.15)', offset:.4},
+    {transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(${s})`, filter:'saturate(.75) brightness(.85)'}],
+    {duration:600, delay:atraso, easing:'cubic-bezier(.4,0,.3,1)', fill:'both'}).finished.then(()=>{
+    g.remove(); if (topo) topo.style.opacity = '';
+    pilha.animate([{transform:'scale(1)'}, {transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:260});
+    if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:pilha.getBoundingClientRect(), cor:corPorId(a.id), n:14, vel:[1,3.5], g:.04});
+  });
+  setTimeout(()=>{ if (g.isConnected){ g.remove(); if (topo) topo.style.opacity = ''; } }, atraso + 1500);
+}
+// uma carta sai do topo do grimório (verso), vira no ar mostrando a face e cai no cemitério; no exílio, some num clarão
+function moerDoTopo(j, carta, zona, i){
+  const grim = document.querySelector(`#mesa .pilhaGrim[data-grim="${j.id}"]`), gr = grim && grim.getBoundingClientRect();
+  if (!gr || !gr.width) return;
+  const cem = zona === 'cem' ? document.querySelector(`#mesa .pilhaCem[data-cem="${j.id}"]`) : null, cr = cem && cem.getBoundingClientRect();
+  const topo = cem && cem.querySelector('.topoCem'); if (topo) topo.style.opacity = '0';
+  const v = versoVoando(j.nome, gr), atraso = i * 160, P = 'perspective(900px) ';
+  const face = document.createElement('div'); face.className = 'faceVoando'; face.style.backgroundImage = `url('${imgCarta(carta)}')`; v.appendChild(face);
+  const dx = cr ? cr.left + cr.width/2 - (gr.left + gr.width/2) : 0, dy = cr ? cr.top + cr.height/2 - (gr.top + gr.height/2) : -gr.height * 1.2;
+  const kf = zona === 'cem'
+    ? [{transform:P+'translate(0,0) rotateY(0)'}, {transform:P+`translate(${dx*.3}px,${dy*.3 - 46}px) scale(1.25) rotateY(180deg)`, offset:.5}, {transform:P+`translate(${dx}px,${dy}px) scale(1) rotateY(180deg)`}]
+    : [{transform:P+'translate(0,0) rotateY(0)', opacity:1, filter:'none'}, {transform:P+`translate(0,${dy*.6}px) scale(1.25) rotateY(180deg)`, opacity:1, filter:'brightness(1.4)', offset:.55},
+       {transform:P+`translate(0,${dy}px) scale(1.4) rotateY(180deg)`, opacity:0, filter:'brightness(4) saturate(0) blur(6px)'}];
+  v.animate(kf, {duration:zona === 'cem' ? 620 : 800, delay:atraso, easing:'cubic-bezier(.4,0,.3,1)', fill:'both'}).finished.then(()=>{
+    v.remove(); if (topo) topo.style.opacity = '';
+    if (cem) cem.animate([{transform:'scale(1)'}, {transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:220});
+  });
+  setTimeout(()=>{ v.remove(); if (topo) topo.style.opacity = ''; }, atraso + 1600);
+}
+// embaralhar: o grimório se abre em duas metades que se intercalam, carta por carta, e a pilha se assenta
+function embaralharPilha(nome){
+  if (!animLigada('grimorio') || !E || !E.jogo) return;
+  const j = (E.jogo.jogadores||[]).find(q=>q.nome === nome || (q.nome||'').startsWith(nome)); if (!j) return;
+  const grim = document.querySelector(`#mesa .pilhaGrim[data-grim="${j.id}"]`), gr = grim && grim.getBoundingClientRect();
+  if (!gr || !gr.width || !j.grimorio) return;
+  grim.style.visibility = 'hidden';
+  const N = 8, abre = gr.width * .62, cartas = [];
+  for (let k = 0; k < N; k++){
+    const lado = k % 2 ? 1 : -1, v = versoVoando(j.nome, gr); v.style.zIndex = 8992 + k; cartas.push(v);
+    const alt = -Math.floor(k/2) * 3;
+    v.animate([{transform:'translate(0,0) rotate(0)'},
+      {transform:`translate(${lado*abre}px,${alt}px) rotate(${lado*7}deg)`, offset:.3},
+      {transform:`translate(${lado*abre}px,${alt}px) rotate(${lado*7}deg)`, offset:.38 + k*.05},
+      {transform:`translate(0,${-k*1.2}px) rotate(0)`, offset:.5 + k*.05},
+      {transform:'translate(0,0) rotate(0)'}], {duration:1100, easing:'ease-in-out', fill:'both'});
+  }
+  for (let k = 0; k < N; k++) setTimeout(()=>{ if (typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){} }, 1100 * (.42 + k*.05));
+  setTimeout(()=>{ cartas.forEach(v=>v.remove()); grim.style.visibility = '';
+    grim.animate([{transform:'translateY(-4px)'}, {transform:'translateY(1px)'}, {transform:'translateY(0)'}], {duration:200}); }, 1120);
+}
+// verso de carta solto, com a sleeve do jogador, no lugar de um elemento
+function versoVoando(nome, r){
+  const d = document.createElement('div'), sl = sleeveDe(nome);
+  d.className = 'cartaVoando';
+  d.innerHTML = `<div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div>`;
+  Object.assign(d.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+  document.body.appendChild(d); return d;
+}
+// a sua compra: o verso sai do seu grimório, voa até o lugar da carta na mão, vira no ar e mostra a face
+function animarCompra(el, i){
+  const eu = (E.jogo.jogadores||[]).find(j=>j.eu); if (!eu) return;
+  const grim = document.querySelector(`#mesa .pilhaGrim[data-grim="${eu.id}"]`), gr = grim && grim.getBoundingClientRect();
+  if (!gr || !gr.width) return;
+  const r = el.getBoundingClientRect(), atraso = i * 140, P = 'perspective(900px) ';
+  const v = versoVoando(eu.nome, gr);
+  const dx = r.left + r.width/2 - (gr.left + gr.width/2), dy = r.top + r.height/2 - (gr.top + gr.height/2), s = r.width / gr.width;
+  el.animate([{opacity:0}, {opacity:0}], {duration:atraso + 430, fill:'backwards'});
+  v.animate([{transform:P+'translate(0,0) scale(1) rotateY(0)'}, {transform:P+`translate(${dx*.5}px,${dy*.5 - 60}px) scale(${(1+s)/2*1.1}) rotateY(0)`, offset:.55},
+    {transform:P+`translate(${dx}px,${dy}px) scale(${s}) rotateY(90deg)`}], {duration:430, delay:atraso, easing:'cubic-bezier(.4,0,.4,1)', fill:'both'}).finished.then(()=>{
+    v.remove();
+    el.animate([{transform:P+'rotateY(-90deg)'}, {transform:P+'rotateY(0)'}], {duration:160, easing:'ease-out'});
+  });
+  setTimeout(()=>v.remove(), atraso + 1200);
+}
+// compra de um oponente: o verso vai do grimório dele até o retrato
+function animarCompraOponente(j, i){
+  const grim = document.querySelector(`#mesa .pilhaGrim[data-grim="${j.id}"]`), av = document.querySelector(`#mesa .cab[data-jog="${j.id}"]`);
+  const gr = grim && grim.getBoundingClientRect(), ar = av && (av.querySelector('.avatar, .av, img') || av).getBoundingClientRect();
+  if (!gr || !gr.width || !ar || !ar.width) return;
+  const v = versoVoando(j.nome, gr);
+  const dx = ar.left + ar.width/2 - (gr.left + gr.width/2), dy = ar.top + ar.height/2 - (gr.top + gr.height/2);
+  v.animate([{transform:'translate(0,0) scale(1) rotate(0)', opacity:1}, {transform:`translate(${dx*.5}px,${dy*.5 - 30}px) scale(.8) rotate(-10deg)`, opacity:1, offset:.6},
+    {transform:`translate(${dx}px,${dy}px) scale(.35) rotate(-20deg)`, opacity:0}], {duration:520, delay:i*120, easing:'ease-in-out', fill:'both'}).finished.then(()=>v.remove());
+  setTimeout(()=>v.remove(), i*120 + 1200);
+}
+function animarTransformacao(el, a, r){
+  const g = fantasmaFlip(Object.assign({}, a, {x:r.left + r.width/2, y:r.top + r.height/2}));
+  el.style.visibility = 'hidden';
+  const P = 'perspective(900px) ';
+  g.animate([{transform:P+'translateY(0) scale(1) rotateY(0)'}, {transform:P+'translateY(-34px) scale(1.18) rotateY(90deg)', filter:'brightness(1.8)'}],
+    {duration:330, easing:'ease-in', fill:'forwards'}).finished.then(()=>{
+    g.remove(); el.style.visibility = ''; el.style.zIndex = '50';
+    if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:r, cor:corPorId(el.dataset.id), n:30, vel:[1.5,5]});
+    const an = el.animate([{transform:P+'translateY(-34px) scale(1.18) rotateY(-90deg)', filter:'brightness(1.8)'},
+      {transform:P+'translateY(-34px) scale(1.18) rotateY(0)', filter:'brightness(1.3)', offset:.55},
+      {transform:P+'translateY(3px) scale(.98)', offset:.85}, {transform:P+'none', filter:'none'}], {duration:520, easing:'ease-out'});
+    an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
+  });
+  setTimeout(()=>{ if (g.isConnected){ g.remove(); el.style.visibility = ''; } }, 1500);   // garantia
+}
+// limpa-campo: a mesa escurece e treme, e uma onda de luz atravessa a tela levando as permanentes que saíram, uma a uma
+function animarLimpaCampo(lista){
+  const veu = document.createElement('div'); veu.className = 'veuLimpa'; document.body.appendChild(veu);
+  veu.animate([{opacity:0}, {opacity:.35, offset:.2}, {opacity:.35, offset:.7}, {opacity:0}], {duration:1500, fill:'forwards'}).finished.then(()=>veu.remove());
+  const onda = document.createElement('div'); onda.className = 'ondaLimpa'; document.body.appendChild(onda);
+  const T = 1100;
+  onda.animate([{transform:'translateX(0)'}, {transform:`translateX(${innerWidth*1.5}px)`}], {duration:T, delay:200, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'}).finished.then(()=>onda.remove());
+  const mw = $('#mesaWrap'); if (mw) mw.animate([{transform:'translate(0,0)'}, {transform:'translate(-5px,2px)'}, {transform:'translate(5px,-2px)'}, {transform:'translate(-3px,1px)'}, {transform:'translate(0,0)'}], {duration:500, delay:250});
+  lista.forEach(a=>{
+    const g = fantasmaFlip(a), b = g.style.transform === 'none' ? '' : g.style.transform + ' ';
+    const atraso = 200 + Math.max(0, Math.min(1, (a.x + innerWidth*.2) / (innerWidth*1.5))) * T;
+    g.animate([{transform:b + 'translate(0,0)', filter:g.style.filter || 'none', opacity:1},
+      {transform:b + 'translate(0,0)', filter:g.style.filter || 'none', opacity:1, offset:.01},
+      {transform:b + 'translate(6px,-8px) scale(1.05)', filter:'brightness(2.6) sepia(.6)', opacity:1, offset:.25},
+      {transform:b + 'translate(46px,-14px) scale(.9) rotate(8deg)', filter:'brightness(.4) blur(3px)', opacity:0}],
+      {duration:700, delay:atraso, easing:'ease-in', fill:'both'}).finished.then(()=>g.remove());
+    setTimeout(()=>{ if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({x:a.x, y:a.y, cor:'W', n:14, ang:0, abertura:1.6, vel:[2,6], g:.02, cores:['#fff4d8','#ffd98a','#c9b48a']}); }, atraso + 150);
+  });
+  if (typeof Sons !== 'undefined') try { Sons.tocar('impacto', 'C'); } catch(e){}
+}
+// ---- pilha viva: cada item que chega pousa com um tranco, uma onda de luz e faíscas; os de baixo se afastam com mola ----
+let pilhaTopoAnt = null, pilhaDonos = new Map(), maoIdsAnt = new Set();
+function pilhaViva(){
+  if (!E || !E.jogo) return;
+  const pilha = E.jogo.pilha || [], box = $('#pilhaF');
+  const eu = (E.jogo.jogadores||[]).find(j=>j.eu);
+  // de quem é cada item: saiu da sua mão, é o seu comandante, ou é habilidade de uma permanente sua
+  const meusNomes = new Set(eu ? [...(eu.campo||[]), ...(eu.comando||[])].map(c=>c.nome) : []);
+  for (const it of pilha) if (!pilhaDonos.has(it.id))
+    pilhaDonos.set(it.id, maoIdsAnt.has(it.id) || (eu && (eu.comando||[]).some(c=>c.id===it.id)) || (it.origem ? meusNomes.has(it.origem) : false));
+  maoIdsAnt = new Set((E.jogo.mao||[]).map(c=>c.id));
+  if (!pilha.length){ pilhaTopoAnt = null; if (pilhaDonos.size > 200) pilhaDonos.clear(); return; }
+  const topo = pilha[0], meu = !!pilhaDonos.get(topo.id);
+  box.classList.toggle('auraEu', meu); box.classList.toggle('auraOp', !meu);
+  box.style.setProperty('--forca', Math.min(1, .25 + pilha.length * .18).toFixed(2));
+  if (topo.id === pilhaTopoAnt) return;
+  pilhaTopoAnt = topo.id;
+  if (!animLigada('pilha')) return;
+  const wrap = box.querySelector('.topoPilha'), carta = wrap && wrap.querySelector('.carta'); if (!carta) return;
+  // se a carta ainda está voando da mão até a pilha, pousa quando chegar
+  const voo = carta.getAnimations().find(x=>x.playState === 'running');
+  const falta = voo ? Math.max(0, voo.effect.getComputedTiming().endTime - voo.currentTime) : 0;
+  setTimeout(()=>{
+    if (!wrap.isConnected) return;
+    const corM = corCarta(topo), PAL = typeof Efeitos !== 'undefined' && Efeitos.PALETA ? Efeitos.PALETA[corM] : null;
+    const cor = PAL ? PAL.halo : meu ? '#ffe08a' : '#ff6a4a';
+    wrap.animate([{transform:'translateY(-16px) scale(1.08)'}, {transform:'translateY(4px) scale(.96)', offset:.45}, {transform:'translateY(0) scale(1)'}],
+      {duration:420, easing:'cubic-bezier(.3,1.3,.5,1)', composite:'add'});
+    const o = document.createElement('div'); o.className = 'ondaPilha'; o.style.setProperty('--corOnda', cor); wrap.appendChild(o); setTimeout(()=>o.remove(), 750);
+    if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:carta.getBoundingClientRect(), n:26, vel:[1.5,4.5], g:.03, cor:corM});
+    box.querySelectorAll('.monte > div:not(.topoPilha)').forEach((d, i)=>d.animate([{transform:'translate(0,0)'}, {transform:`translate(${-10 - i*4}px,${-6 - i*3}px)`, offset:.3}, {transform:'translate(2px,1px)', offset:.7}, {transform:'translate(0,0)'}],
+      {duration:600, easing:'ease-out', composite:'add'}));
+    const rot = box.querySelector('.rotPilha'); if (rot) rot.animate([{transform:'scale(1)'}, {transform:'scale(1.35)', color:'#fff'}, {transform:'scale(1)'}], {duration:320});
+    if (typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}
+  }, falta);
+}
+
 function desenhar(){
   if(!E) return;
   const emLobby = E.fase==='lobby' || E.fase==='conectando' || E.fase==='iniciando' || E.fase==='sala' || !E.jogo;
@@ -5614,7 +6191,11 @@ function desenhar(){
   if (!E.jogo) return;
   if (E.prompt && E.prompt.seq !== ultimoSeq){ ultimoSeq = E.prompt.seq; respondido = !!E.prompt.respondido; abrirModalSePreciso(); }
   else if (E.prompt && E.prompt.respondido) respondido = true;
+  flipCapturar();
   desenharTopo(); desenharMesa(); desenharMao(); desenharPrompt(); desenharLateral();
+  try { flipAnimar(); } catch(e){ console.error(e); }
+  try { pilhaViva(); } catch(e){ console.error(e); }
+  try { contarNumeros(); faixaDeTurno(); $('#app').classList.toggle('modoAlvo', animLigada('alvos') && alvosAtivos().size > 0); } catch(e){ console.error(e); }
   desenharFaixaEspectador();
   desenharVidaTime();
   try { verificarEntradaCmd(); } catch(e){ console.error(e); }
@@ -6635,7 +7216,14 @@ function tabuleiro(p, estilo){
       const regrasE = (e.regras||[]).map(r=>semHtml(r)).filter(Boolean);
       return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
   const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} Clique aqui para escolher <b>${esc(p.nome)}</b> como alvo</div>` : '';
-  return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}</div></div>`;
+  // grimório (pilha com a sleeve do dono, mais alta quanto mais cartas) e cemitério (a última carta, virada para cima)
+  const cemTopo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1], nGrim = p.grimorio || 0, sl = sleeveDe(p.nome);
+  const camadas = Math.min(6, Math.ceil(nGrim / 15));
+  const pilhas = `<div class="ladoPilhas">
+      <div class="pilhaGrim ${nGrim?'':'vazia'}" data-grim="${p.id}" title="Grimório: ${nGrim} carta(s)" style="--camadas:${camadas}">${nGrim ? `<div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div>` : ''}<b>${nGrim}</b></div>
+      <div class="pilhaCem ${cemTopo?'':'vazia'}" data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}" title="Cemitério: ${(p.cemiterio||[]).length} carta(s). Clique para ver.">${cemTopo ? `<div class="topoCem" style="background-image:url('${imgCarta(cemTopo)}')"></div>` : '<span>Cemitério</span>'}<b>${(p.cemiterio||[]).length}</b></div>
+    </div>`;
+  return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}${pilhas}</div></div>`;
 }
 
 // mapa: id da criatura/permanente -> cartas presas nela (equipamentos, auras...), em todas as mesas
@@ -6776,6 +7364,7 @@ function golpe(atkEl, alvoEl, atraso){
     margin:0, zIndex:90, pointerEvents:'none', transform:'none', filter:'none', '--w':a.width+'px'});
   document.body.appendChild(copia);
   atkEl.style.visibility = 'hidden';
+  if (animLigada('golpe')) return golpePesado(atkEl, alvoEl, atraso, copia, dx, dy);
   const anim = copia.animate([
     {transform:'translate(0,0) scale(1) rotate(0deg)', boxShadow:'0 2px 6px #0008'},
     {transform:'translate(0,-14px) scale(1.12) rotate(-3deg)', boxShadow:'0 18px 30px #000c', offset:.28},
@@ -6797,13 +7386,53 @@ function golpe(atkEl, alvoEl, atraso){
   anim.onfinish = fim;
   setTimeout(fim, atraso + 1100);   // garantia, se a animação não terminar
 }
+// golpe com peso: toma impulso (recua), dispara deixando um rastro avermelhado, e no golpe o alvo é empurrado no sentido
+// do ataque e volta, as faíscas saem por trás dele em leque e a mesa treme nesse sentido
+function golpePesado(atkEl, alvoEl, atraso, copia, dx, dy){
+  const d = Math.hypot(dx, dy) || 1, nx = dx/d, ny = dy/d, D = 900, BATE = .5;
+  const corA = corPorId(atkEl.dataset.id), PA = (typeof Efeitos !== 'undefined' && Efeitos.PALETA && Efeitos.PALETA[corA]) || {brilho:'#ff3a1a'};
+  const corRastro = corA === 'C' ? '#ff3a1a' : PA.brilho;
+  const kf = [
+    {transform:'translate(0,0) scale(1) rotate(0deg)', boxShadow:'0 2px 6px #0008'},
+    {transform:`translate(${-nx*22}px,${-ny*22 - 10}px) scale(1.12) rotate(${-nx*5}deg)`, boxShadow:'0 18px 30px #000c', offset:.3},
+    {transform:`translate(${dx*.84}px,${dy*.84}px) scale(1.06) rotate(${nx*3}deg)`, boxShadow:'0 6px 14px #000c', offset:BATE},
+    {transform:`translate(${dx*.72}px,${dy*.72}px) scale(1.04)`, offset:.6},
+    {transform:'translate(0,0) scale(1) rotate(0deg)', boxShadow:'0 2px 6px #0008'}];
+  const op = {duration:D, delay:atraso, easing:'cubic-bezier(.45,.05,.35,1)', fill:'both'};
+  // rastro: cópias apagadas que seguem atrás só durante o disparo
+  const rastros = [1,2,3].map(i=>{
+    const c = copia.cloneNode(true); c.style.zIndex = 89 - i; c.style.filter = `drop-shadow(0 0 10px ${corRastro}) brightness(${1.2 - i*.15})`; document.body.appendChild(c);
+    c.animate(kf, Object.assign({}, op, {delay:atraso + i*28}));
+    c.animate([{opacity:0}, {opacity:0, offset:.3}, {opacity:.42 - i*.11, offset:.38}, {opacity:0, offset:BATE + .02}, {opacity:0}], Object.assign({}, op, {delay:atraso + i*28, easing:'linear'}));
+    return c;
+  });
+  const anim = copia.animate(kf, op);
+  setTimeout(()=>{
+    const alvoAtual = document.querySelector(`[data-id="${alvoEl.dataset.id}"]`) || alvoEl;
+    const b = alvoAtual.getBoundingClientRect();
+    alvoAtual.animate([
+      {transform:'translate(0,0)', filter:'none'},
+      {transform:`translate(${nx*18}px,${ny*18}px) rotate(${nx*4}deg)`, filter:'drop-shadow(0 0 14px #B85742) brightness(1.5)', offset:.25},
+      {transform:`translate(${-nx*4}px,${-ny*4}px)`, offset:.6},
+      {transform:'translate(0,0)', filter:'none'}], {duration:420, easing:'ease-out', composite:'add'});
+    if (typeof Efeitos !== 'undefined' && Efeitos.faiscas)
+      Efeitos.faiscas({x:b.left + b.width/2 - nx*b.width*.3, y:b.top + b.height/2 - ny*b.height*.3, cor:corA === 'C' ? 'R' : corA, n:30, ang:Math.atan2(ny, nx), abertura:1.5, vel:[3,10], g:.12});
+    const mw = $('#mesaWrap');
+    if (mw) mw.animate([{transform:'translate(0,0)'}, {transform:`translate(${nx*7}px,${ny*7}px)`}, {transform:`translate(${-nx*3}px,${-ny*3}px)`}, {transform:'translate(0,0)'}], {duration:260, easing:'ease-out'});
+    if (typeof Sons !== 'undefined') try { Sons.tocar('impacto', 'R'); } catch(e){}
+  }, atraso + D*BATE);
+  const fim = ()=>{ copia.remove(); rastros.forEach(c=>c.remove()); const v = document.querySelector(`#mesa .carta[data-id="${atkEl.dataset.id}"]`); if (v) v.style.visibility=''; atkEl.style.visibility=''; };
+  anim.onfinish = fim;
+  setTimeout(fim, atraso + D + 300);
+}
 // ---- efeitos de magia: quando algo com alvo sai da pilha, a magia "voa" até o alvo ----
-let pilhaAnt = [];
+let pilhaAnt = [], efeitosIds = new Set();
 function corDaMagia(custo){ const m = (custo||'').match(/[WUBRG]/); return m ? m[0] : 'C'; }
 function capturarEfeitos(){
   const ant = pilhaAnt; pilhaAnt = (E && E.jogo && E.jogo.pilha) || [];
   if (!ant.length || !E || !E.jogo || typeof Efeitos === 'undefined') return [];
   if (typeof cfgApp !== 'undefined' && cfgApp.reduzir) return [];
+  if (!animLigada('magias') && !animLigada('anulada')) return [];
   const agora = new Set(pilhaAnt.map(i=>i.id)), naPilhaAnt = new Set(ant.map(i=>i.id));
   const topo = document.querySelector('#pilhaF .topoPilha .carta'); if (!topo) return [];
   const rt = topo.getBoundingClientRect(), centro = {x:rt.left+rt.width/2, y:rt.top+rt.height/2};
@@ -6811,8 +7440,11 @@ function capturarEfeitos(){
   for (const it of ant){
     if (agora.has(it.id) || !(it.alvos||[]).length) continue;
     for (const id of it.alvos){
-      if (naPilhaAnt.has(id)){ // anulou algo na pilha: estoura em cima do monte
-        lista.push({id, magia:it.id, nomeMagia:it.nome, el:topo, ret:rt, de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
+      if (naPilhaAnt.has(id)){ // anulou algo na pilha: a mágica anulada (se estiver à vista no monte) racha no lugar
+        if (!animLigada('anulada') && !animLigada('magias')) continue;
+        const elA = document.querySelector(`#pilhaF .monte .carta[data-id="${id}"]`) || topo;
+        lista.push({id, magia:it.id, nomeMagia:it.nome, el:elA, ret:elA.getBoundingClientRect(), de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
+      if (!animLigada('magias')) continue;
       const el = document.querySelector(`#mesa .carta[data-id="${id}"]`); if (!el) continue;
       lista.push({id, magia:it.id, nomeMagia:it.nome, el, ret:el.getBoundingClientRect(), de:centro, cor:corDaMagia(it.custo)});
     }
@@ -6824,6 +7456,7 @@ function dispararEfeitos(lista){
   // (o XMage pode mudar o id ao voltar para a mão, então confere também pelo nome)
   const naMao = new Set((E.jogo.mao||[]).flatMap(c=>[c.id, 'n:'+c.nome]));
   lista = lista.filter(e=>!naMao.has(e.magia) && !naMao.has('n:'+e.nomeMagia));
+  efeitosIds = new Set(lista.map(e=>e.id));   // essas já têm animação própria: o limpa-campo não repete
   lista.forEach((e,k)=>{
     let acao = e.acao, alvo = e.el;
     if (!acao){
@@ -6868,7 +7501,7 @@ function desenharRevelado(){
 }
 
 function animarAtaques(){
-  if (!E || !E.jogo || (typeof cfgApp !== 'undefined' && (!cfgApp.ataque || cfgApp.reduzir))) return;
+  if (!E || !E.jogo || !animLigada('ataque')) return;
   const j = E.jogo;
   if ((j.combate||[]).some(g=>g.atacantes.length)) combateVisto.set(j.turno, j.combate);
   const ehDano = /Damage/i.test(j.passo||'');
@@ -7059,6 +7692,9 @@ function desenharMao(){
   }
   ligarCartas($('#mao'));
   $('#mao').querySelectorAll('.carta[data-id]').forEach(el=>{ el.onpointerdown = ev=>comecarArraste(ev, el); });
+  // leque: cada carta gira um pouco a partir do meio e as das pontas descem
+  const cm = [...$('#mao').querySelectorAll('.maoCartas .carta')], meio = (cm.length - 1) / 2, passo = cm.length > 10 ? 1.6 : 2.6;
+  cm.forEach((el, k)=>{ const d = k - meio; el.style.setProperty('--rot', (d * passo).toFixed(2) + 'deg'); el.style.setProperty('--dy', (Math.abs(d) * Math.abs(d) * .55).toFixed(1) + 'px'); });
 }
 
 function desenharLateral(){
@@ -7521,6 +8157,8 @@ function animarTaverna(){
     m = t.match(/montou uma aberração: .+ = (.+?)\.$/);
     if (m) return fxNaCarta(m[1], 'evo', usados, 'ABERRAÇÃO');
     if (/^Krampus desperta/.test(t)) return mostrarKrampus();
+    m = t.match(/^(.+?)'s library is shuffled/);
+    if (m) return embaralharPilha(m[1]);
     m = t.match(/^Esquema: (.+?) \[(.+?)\] - (.+)$/);
     if (m) return mostrarEsquema(m[1], m[2], m[3]);
     m = t.match(/^(.+?) voltou do cemitério\.$/);

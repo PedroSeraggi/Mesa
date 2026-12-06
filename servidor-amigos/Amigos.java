@@ -34,7 +34,7 @@ public class Amigos {
     // ---- dados (tudo em memória; gravado no arquivo quando muda) ----
     static class Usuario {
         String id, codigo, nome = "?", avatar = "", status = "", xmage = ""; JsonObject sala, perfil; long visto;
-        String playmat = ""; long playmatVer = 0;
+        String playmat = ""; long playmatVer = 0; String sleeve = "";   // sleeve: o verso das cartas que os outros veem (grimório, compras)
         Map<String, Long> conquistas = new LinkedHashMap<>();   // id -> quando desbloqueou
         long ouro = 0; int boosters = 0; boolean boasVindas = false;   // economia: Ouro, boosters fechados, saldo inicial já dado
         Map<String, Integer> colecao = new LinkedHashMap<>();        // "nome|set|num" -> quantidade   // playmat: "" (padrão), nome de um modelo pronto ou "foto" (imagem em playmats/<código>.jpg)
@@ -1306,9 +1306,14 @@ public class Amigos {
             else if (pr.startsWith("neve") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:neve"))) throw new IllegalArgumentException("Esse playmat é o prêmio do evento de Natal.");
             u.playmat = pr; u.playmatVer = System.currentTimeMillis(); sujo = true;
         }
+        if (c.has("sleeve")) {
+            String sl = texto(c, "sleeve", 30, "");
+            if (!sl.matches("[a-z0-9-]*")) throw new IllegalArgumentException("sleeve inválida");
+            u.sleeve = sl; sujo = true;
+        }
         if (c.has("jogador")) u.xmage = texto(c, "jogador", 64, u.xmage);
         Map<String, Object> r = new LinkedHashMap<>();
-        r.put("playmat", u.playmat); r.put("versao", u.playmatVer); r.put("codigo", u.codigo);
+        r.put("playmat", u.playmat); r.put("versao", u.playmatVer); r.put("codigo", u.codigo); r.put("sleeve", u.sleeve == null ? "" : u.sleeve);
         return r;
     }
     /** Playmat de cada jogador da partida, pelo nome do XMage. */
@@ -1318,8 +1323,9 @@ public class Amigos {
         if (!c.has("jogadores")) return r;
         for (JsonElement e : c.getAsJsonArray("jogadores")) {
             String n = e.getAsString();
-            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && !o.playmat.isEmpty()) {
+            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && (!o.playmat.isEmpty() || (o.sleeve != null && !o.sleeve.isEmpty()))) {
                 Map<String, Object> x = new LinkedHashMap<>(); x.put("playmat", o.playmat); x.put("versao", o.playmatVer); x.put("codigo", o.codigo);
+                if (o.sleeve != null && !o.sleeve.isEmpty()) x.put("sleeve", o.sleeve);
                 r.put(n, x); break;
             }
         }

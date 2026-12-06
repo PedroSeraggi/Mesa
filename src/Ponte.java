@@ -1441,7 +1441,7 @@ public class Ponte implements MageClient {
             for (Path p : ds) jar = "./lib/" + p.getFileName();
         }
         ProcessBuilder pb = new ProcessBuilder(Files.exists(java) ? java.toString() : "java",
-                "-Xmx1536m", "-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8", "-jar", jar);
+                "-Xmx" + memoriaServidorMb() + "m", "-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8", "-jar", jar);
         pb.directory(dir.toFile());
         pb.redirectErrorStream(true);
         pb.redirectOutput(MESA.resolve("servidor-xmage.log").toFile());
@@ -4321,5 +4321,15 @@ public class Ponte implements MageClient {
             if (i > 0) m.put(URLDecoder.decode(par.substring(0, i), "UTF-8"), URLDecoder.decode(par.substring(i + 1), "UTF-8"));
         }
         return m;
+    }
+
+    /** Memória do servidor de regras: a IA simula partidas inteiras e, com a mesa cheia, 1,5 GB acabava (a partida travava).
+     *  Usa 1/4 da memória do PC, entre 1,5 e 3 GB. */
+    static int memoriaServidorMb() {
+        try {
+            java.lang.management.OperatingSystemMXBean os = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+            long total = ((com.sun.management.OperatingSystemMXBean) os).getTotalPhysicalMemorySize() / (1024 * 1024);
+            return (int) Math.max(1536, Math.min(3072, total / 4));
+        } catch (Throwable t) { return 1536; }
     }
 }

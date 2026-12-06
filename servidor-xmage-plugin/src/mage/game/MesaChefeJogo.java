@@ -55,14 +55,13 @@ public class MesaChefeJogo extends CommanderFreeForAll {
         if (temChefe && humano != null && startingPlayerId == null) startingPlayerId = humano;
         super.init(choosingPlayerId);
         for (Player p : getPlayers().values()) {
-            if (MesaChefeNatal.ehNoel(p)) {   // evento de Natal: emblema do Papai Noel + deck de esquemas do Arquinimigo
+            if (MesaChefeNatal.ehNoel(p)) {   // evento de Natal: emblema do Papai Noel (o deck de esquemas saiu: a luta ficava difícil demais)
                 MageObject fonte = null;
                 for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
                 if (fonte == null) fonte = p.getLibrary().getFromTop(this);
                 if (fonte == null) continue;
                 addEmblem(new MesaChefeNatal.NatalEmblema(), fonte, p.getId());
-                addEmblem(new MesaTavernaJogo.EmblemaNatalEsquemas(), fonte, p.getId());
-                informPlayers("Papai Noel chegou com a Lista de bons e malcriados e o deck de esquemas.");
+                informPlayers("Papai Noel chegou com a Lista de bons e malcriados.");
                 continue;
             }
             if (p.getName() == null || !p.getName().contains("Krenko")) continue;

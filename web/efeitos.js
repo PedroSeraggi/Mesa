@@ -9,6 +9,7 @@ const Efeitos = (()=>{
     R:{nucleo:'#fff1c2', halo:'#ff4a12', part:['#ff8a1f','#ffcf3a','#d61f0a'], brilho:'#ff3a00'},
     G:{nucleo:'#f2ffd8', halo:'#3fd14a', part:['#7dff6a','#2e9e33','#c9ff8a'], brilho:'#2fe04a'},
     C:{nucleo:'#ffffff', halo:'#b8c4d0', part:['#e6ecf2','#9aa6b2','#ffffff'], brilho:'#c9d6e2'},
+    M:{nucleo:'#fff6d8', halo:'#e8b84a', part:['#ffe08a','#d4a032','#fff4c8'], brilho:'#ffc94a'},   // multicolorida: dourado
   };
   let cv, ctx, parts = [], ativos = [], rodando = false;
   function tela(){
@@ -108,6 +109,54 @@ const Efeitos = (()=>{
     girar();
   }
 
+  // faíscas soltas: num ponto (ang/abertura em radianos dão a direção) ou saindo das bordas de um retângulo
+  function faiscas({x, y, ret=null, cor='C', n=24, ang=null, abertura=Math.PI*2, vel=[2,7], g=.08, tam=[1.5,3.5], cores=null}){
+    tela(); const P = PALETA[cor]||PALETA.C, lista = cores || P.part;
+    for (let k=0;k<n;k++){
+      let px = x, py = y, a;
+      if (ret){ const lado = k%4, t = Math.random();   // nasce numa borda e sai para fora
+        px = lado===0 ? ret.left + ret.width*t : lado===1 ? ret.right : lado===2 ? ret.left + ret.width*t : ret.left;
+        py = lado===0 ? ret.top : lado===1 ? ret.top + ret.height*t : lado===2 ? ret.bottom : ret.top + ret.height*t;
+        a = [-Math.PI/2, 0, Math.PI/2, Math.PI][lado] + rnd(-.6,.6);
+      } else a = (ang===null ? rnd(0,7) : ang + rnd(-abertura/2, abertura/2));
+      const v = rnd(vel[0], vel[1]);
+      particula({x:px, y:py, vx:Math.cos(a)*v, vy:Math.sin(a)*v, g, atr:.94, tam:rnd(tam[0],tam[1]), cor:pick(lista), max:rnd(.35,.8), encolhe:true, forma:k%3===0?'risco':'bola'});
+    }
+    girar();
+  }
+  // mágica anulada: treme enquanto as rachaduras se espalham, parte nos pedaços entre elas, que caem girando; só a poeira some
+  function quebrar(f){
+    const r = f.getBoundingClientRect(), w = r.width, h = r.height, cx = w*rnd(.4,.6), cy = h*rnd(.38,.55);
+    // pontos na borda, em volta (sentido horário a partir do canto de cima à esquerda): cada pedaço é um triângulo centro-borda-borda
+    const borda = [[0,0],[w*rnd(.3,.7),0],[w,0],[w,h*rnd(.3,.6)],[w,h],[w*rnd(.3,.7),h],[0,h],[0,h*rnd(.3,.6)]];
+    const svg = `<svg width="${w}" height="${h}" style="position:absolute;inset:0;z-index:20;overflow:visible">${borda.map(([x,y])=>{
+      const mx = (cx+x)/2 + rnd(-10,10), my = (cy+y)/2 + rnd(-10,10), L = Math.hypot(x-cx,y-cy)+30;
+      return `<path d="M${cx},${cy} L${mx},${my} L${x},${y}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 3px #ff5a4a);stroke-dasharray:${L};stroke-dashoffset:${L};animation:efRacha .45s ${rnd(0,.15).toFixed(2)}s ease-out forwards"/>`; }).join('')}</svg>`;
+    if (!document.getElementById('efRachaCss')){ const st = document.createElement('style'); st.id = 'efRachaCss'; st.textContent = '@keyframes efRacha{to{stroke-dashoffset:0}}'; document.head.appendChild(st); }
+    f.insertAdjacentHTML('beforeend', svg);
+    if (typeof Sons !== 'undefined') Sons.tocar('impacto', 'C');
+    const treme = f.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,1px) rotate(-.6deg)'},{transform:'translate(3px,-1px) rotate(.6deg)'},{transform:'translate(-2px,0)'},{transform:'translate(2px,1px)'},{transform:'translate(0,0)'}],
+      {duration:600, easing:'linear'});
+    return treme.finished.then(()=>{
+      const pecas = borda.map((p, i)=>{
+        const q = borda[(i+1)%borda.length], pc = f.cloneNode(true);
+        pc.style.clipPath = `polygon(${cx}px ${cy}px, ${p[0]}px ${p[1]}px, ${q[0]}px ${q[1]}px)`;
+        document.body.appendChild(pc);
+        const mx = (cx+p[0]+q[0])/3 - cx, my = (cy+p[1]+q[1])/3 - cy, d = Math.hypot(mx,my)||1;
+        const vx = mx/d * rnd(30,70), giro = rnd(-70,70);
+        return pc.animate([{transform:'translate(0,0) rotate(0)', opacity:1},
+          {transform:`translate(${vx*.4}px,${my/d*20 - 10}px) rotate(${giro*.2}deg)`, opacity:1, offset:.25},
+          {transform:`translate(${vx}px,${h*.9}px) rotate(${giro}deg)`, opacity:0, filter:'brightness(.5)'}],
+          {duration:rnd(1100,1500), easing:'cubic-bezier(.4,0,.8,.6)', fill:'forwards'}).finished.then(()=>pc.remove());
+      });
+      f.style.visibility = 'hidden';
+      // poeira
+      for (let k=0;k<40;k++) particula({x:r.left+rnd(0,w), y:r.top+rnd(0,h), vx:rnd(-.6,.6), vy:rnd(-.3,.8), g:.03, atr:.98, tam:rnd(1.5,3.5), cor:pick(['#d9cfb8','#a89c84','#fff4dc']), max:rnd(.8,1.5), encolhe:true});
+      girar();
+      return Promise.all(pecas).then(()=>f.remove());
+    });
+  }
+
   // ---------- o que acontece com a carta ----------
   function fantasma(el, ret){
     if (!el) return null;
@@ -133,6 +182,7 @@ const Efeitos = (()=>{
     // exilar solta "pó de luz" subindo da carta
     if (acao==='exilar'){ const r=f.getBoundingClientRect();
       for (let k=0;k<60;k++) particula({x:rnd(r.left,r.right),y:rnd(r.top,r.bottom),vx:rnd(-.5,.5),vy:rnd(-2.5,-.5),atr:.99,tam:rnd(1.5,3.5),cor:pick(P.part),max:rnd(.7,1.4),encolhe:true}); girar(); }
+    if (acao==='anular' && (typeof animLigada !== 'function' || animLigada('anulada'))) return quebrar(f);
     if (acao==='anular'){ const r=f.getBoundingClientRect(), cx=(r.left+r.right)/2, cy=(r.top+r.bottom)/2;
       for (let k=0;k<26;k++){ const a=rnd(0,7),v=rnd(2,7); particula({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.2,atr:.97,tam:rnd(3,6),cor:'#d9cfb8',forma:'cristal',vr:rnd(-.3,.3),max:.9}); } girar(); }
     return f.animate(anim,{duration:acao==='exilar'?900:700,easing:'ease-in',fill:'forwards'}).finished.then(()=>f.remove());
@@ -149,5 +199,5 @@ const Efeitos = (()=>{
     impacto(cor, para, acao);
     await destinoCarta(f, cor, acao);
   }
-  return { lancar, cores: Object.keys(PALETA) };
+  return { lancar, faiscas, quebrar, cores: Object.keys(PALETA), PALETA };
 })();

@@ -27,6 +27,10 @@ import java.util.UUID;
  *    levam o bloqueador junto numa troca justa (o atacante não vale muito mais que o bloqueador: um 8/2 não troca
  *    com um 2/1). Quando está ganhando (mais vida e mais criaturas), a margem da troca fica um pouco maior.
  *
+ * 4. Mesa cheia, IA mais leve: a IA simula as jogadas possíveis, e com muitas permanentes a árvore de simulação explodia
+ *    (memória acabando e a partida travando). A partir de MESA_CHEIA permanentes, ela olha menos jogadas à frente,
+ *    simula menos nós e pensa por menos tempo; com a mesa voltando ao normal, volta ao normal.
+ *
  * Entra no lugar do "Computer - mad" no config.xml do servidor (a ponte da Mesa ajusta isso sozinha).
  */
 public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
@@ -34,17 +38,34 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
     static final int LIMITE_SEGUNDOS = 10, LIMITE_CHEFE = 12;
     static final int MARGEM_TROCA = 1, MARGEM_GANHANDO = 3;   // quanto o atacante pode valer a mais que o bloqueador
 
+    static final int MESA_CHEIA = 20, MESA_LOTADA = 35;
     private final boolean chefe;
+    private int depthBase = -1, nodesBase = -1, tempoBase = -1;
 
     public MesaComputerPlayer(String name, RangeOfInfluence range, int skill) {
         super(name, range, skill);
         chefe = ehChefe(name);
         setMaxThinkTimeSecs(Math.max(3, Math.min(skill * 3, chefe ? LIMITE_CHEFE : LIMITE_SEGUNDOS)));
+        depthBase = maxDepth; nodesBase = maxNodes; tempoBase = maxThinkTimeSecs;
     }
 
     public MesaComputerPlayer(final MesaComputerPlayer player) {
         super(player);
         this.chefe = player.chefe;
+        this.depthBase = player.depthBase; this.nodesBase = player.nodesBase; this.tempoBase = player.tempoBase;
+    }
+
+    /** Ajusta o tamanho da simulação ao tamanho da mesa (só na partida de verdade). */
+    private void ajustarAoTamanhoDaMesa(Game game) {
+        if (depthBase < 0) return;
+        int n = game.getBattlefield().getAllActivePermanents().size();
+        if (n >= MESA_LOTADA) {
+            maxDepth = Math.max(2, depthBase / 3); maxNodes = Math.max(500, nodesBase / 5); maxThinkTimeSecs = Math.max(3, tempoBase / 2);
+        } else if (n >= MESA_CHEIA) {
+            maxDepth = Math.max(3, depthBase / 2); maxNodes = Math.max(1000, nodesBase / 2); maxThinkTimeSecs = Math.max(4, tempoBase * 3 / 4);
+        } else {
+            maxDepth = depthBase; maxNodes = nodesBase; maxThinkTimeSecs = tempoBase;
+        }
     }
 
     static boolean ehChefe(String nome) {
@@ -58,6 +79,7 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
 
     @Override
     public boolean priority(Game game) {
+        if (!game.isSimulation() && isGameUnderControl()) ajustarAoTamanhoDaMesa(game);
         // só na partida de verdade, com o bot jogando por ele mesmo (não em simulação nem controlado por outro jogador)
         if (!game.isSimulation() && isGameUnderControl() && !game.getStack().isEmpty() && semResposta(game)) {
             game.getState().setPriorityPlayerId(playerId);
