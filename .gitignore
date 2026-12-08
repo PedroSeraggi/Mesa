@@ -33,3 +33,8 @@ decks/
 servidor-amigos/classes-fabrica/
 servidor-xmage-plugin/classes/
 servidor-amigos/classes-pool/
+
+# atualização automática (arquivos locais)
+atualizacao-baixando/
+atualizacao.log
+atualizacao-comando.txt

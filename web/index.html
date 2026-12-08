@@ -1586,6 +1586,15 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 .tab.soltarAqui .campo{background:linear-gradient(180deg,#C0982F14,transparent)}
 .itemOrdem{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--borda2);border-radius:12px;padding:8px 12px;cursor:var(--cur-normal)}
 .itemOrdem.arrast{opacity:.5}
+/* atualização automática: cartão no canto com a barra */
+#attCard{position:fixed;right:18px;bottom:70px;z-index:9500;width:280px;padding:12px 14px;border-radius:12px;background:#1c140ce8;border:1px solid var(--ouro,#E4C874);box-shadow:0 8px 28px #000c;color:var(--txt)}
+#attCard b{display:block;font-family:var(--ff-titulo);color:var(--ouro,#E4C874);font-size:14px;margin-bottom:6px}
+#attCard small{display:block;color:var(--txt2);font-size:12px;margin-top:5px}
+.attBarra{height:8px;border-radius:99px;background:#0006;overflow:hidden;border:1px solid #c9a24a55}
+.attBarra i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffe08a);transition:width .3s}
+.attBarra i.cheia{width:100%}
+.attBarra i.anda{width:35%;animation:attAnda 1.2s infinite ease-in-out}
+@keyframes attAnda{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 /* bot pensando: três pontinhos e os segundos */
 .pensaPontos{display:inline-flex;gap:3px;margin-right:8px;vertical-align:middle}
 .pensaPontos i{width:6px;height:6px;border-radius:50%;background:var(--ouro,#E4C874);animation:pensaPulo 1.1s infinite ease-in-out}
@@ -1761,9 +1770,14 @@ html.fundoParado #cena .slide.ativo{animation:none}
 /* ---------- tela Decks: commander boxes 3D ---------- */
 .dbxGrade{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;gap:20px!important;padding-top:56px}
 .secChefesLista.dbxGrade{padding-top:56px}
-.dbxItem{position:relative}
+.dbxItem{position:relative;z-index:1}
+.dbxItem:hover{z-index:30}
+.barraDecks{display:flex;gap:10px;align-items:center;margin:4px 0 10px;flex-wrap:wrap}
+.barraDecks{flex-wrap:nowrap}
+.barraDecks input{flex:1 1 auto!important;width:auto!important;max-width:380px;margin:0!important}
+.barraDecks select{flex:none!important;width:210px!important;margin:0!important}
 /* ---------- commander box 3D: caixa fechada, tampa, janela com o comandante ---------- */
-.dbx-cena{--L:150px;--A:180px;--P:96px;height:370px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;perspective:1100px;cursor:pointer}
+.dbx-cena{--L:150px;--A:180px;--P:96px;height:236px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;perspective:1100px;cursor:pointer}
 .dbx-caixa{position:relative;width:var(--L);height:var(--A);transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
 .dbx-cena:hover .dbx-caixa{transform:rotateX(-20deg) rotateY(-14deg) translateY(-6px)}
 .dbx-face{position:absolute;left:0;top:0;backface-visibility:hidden}
@@ -1820,6 +1834,7 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .dbx-rotulo small.dbx-aviso{color:#ff9a7a}
 
 .listaDecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.listaDecks.dbxGrade{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:26px 16px;padding-top:70px;justify-content:center}
 .deckCard{border:1px solid var(--borda2);border-radius:8px;overflow:hidden;background:var(--bg2);display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s}
 .deckCard:hover{border-color:var(--ouro);transform:translateY(-2px)}
 .deckCard .arteDeck{height:120px;background:#2a2018 center 25%/cover}
@@ -1886,6 +1901,12 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .jaTemTag{position:absolute;top:6px;left:6px;background:var(--ouro);color:#1a1008;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px}
 .edCartaRes .edResBot{display:flex;gap:4px}.edCartaRes .edResBot button:first-child{flex:1}
 .edLinha .edCmd{color:var(--txt3)}.edLinha .edCmd.on{color:var(--ouro);border-color:var(--ouro)}
+.edFiltros{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0 2px;font-size:12px}
+.edChk{display:flex;align-items:center;gap:5px;color:var(--txt2);cursor:var(--cur-clique)}
+.edChips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.edChip{padding:3px 9px;border-radius:999px;font-size:11px;background:var(--bg2);border:1px solid var(--borda2);color:var(--txt2)}
+.edChip.on{background:var(--acento);color:#1a1208;border-color:var(--acento);font-weight:700}
+.edMais{margin:10px auto 4px;display:block;padding:8px 22px}
 .edResultados{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:6px}
 .edRes{display:flex;gap:10px;background:var(--bg2);border:1px solid var(--borda);border-radius:6px;padding:6px}
 .edRes img{width:64px;border-radius:4px;flex:none}
@@ -2187,6 +2208,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
   <div id="vDecks" class="vista oculto"><div class="caixa larga">
     <div class="cabDecks"><h2>Meus decks</h2>
       <div class="acoesDecks"><button id="btnImportar" title="Lê os decks do Grimório e atualiza aqui">⟳ Importar do Grimório</button><button id="btnColar">＋ Colar lista</button><button id="btnOraculoDeck" title="Descreva uma ideia e o Oráculo monta um deck para você testar">⚖ Oráculo monta</button><button class="pri" id="btnNovoDeck">＋ Novo deck</button></div></div>
+    <div class="barraDecks"><input id="buscaDecks" placeholder="Buscar deck ou comandante..."><select id="ordemDecks" title="Ordem dos decks"><option value="recentes">Mais recentes</option><option value="nome">Nome</option><option value="cor">Cor</option><option value="cartas">Faltando cartas primeiro</option></select></div>
     <div id="listaDecks" class="listaDecks"></div>
   </div></div>
 
@@ -3147,10 +3169,20 @@ async function desenharDecks(){
       <small>${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : '<span class="aviso100">sem comandante</span>'}</small>
       <small class="${d.cartas!==100?'aviso100':''}">${d.cartas||0} cartas${d.cartas!==100?' (Commander pede 100)':''}</small></div></div>`;
   };
-  const meus = decks.filter(d=>!d.chefe), chefes = decks.filter(d=>d.chefe);
+  // busca e ordem (guardada)
+  const fb = $('#buscaDecks'), fo = $('#ordemDecks');
+  if (fo && !fo.dataset.lig){ fo.dataset.lig = '1'; fo.value = localGet('ordemDecks') || 'recentes';
+    fo.onchange = ()=>{ localSet('ordemDecks', fo.value); desenharDecks(); };
+    let t; fb.oninput = ()=>{ clearTimeout(t); t = setTimeout(desenharDecks, 200); }; }
+  const termo = (fb && fb.value || '').trim().toLowerCase(), ordem = fo ? fo.value : 'recentes';
+  const casa = d => !termo || (nomeDeckCurto(d) + ' ' + (d.comandantes||[]).map(c=>c.nome).join(' ')).toLowerCase().includes(termo);
+  const corIdx = d => { const cs = dbxCores(d); return cs.length ? cs.length * 10 + DBX_ORDEM.indexOf(cs[0]) : 99; };
+  const ord = {recentes:(a,b)=>(b.quando||0)-(a.quando||0), nome:(a,b)=>nomeDeckCurto(a).localeCompare(nomeDeckCurto(b)),
+    cor:(a,b)=>corIdx(a)-corIdx(b) || nomeDeckCurto(a).localeCompare(nomeDeckCurto(b)), cartas:(a,b)=>((a.cartas===100)-(b.cartas===100)) || nomeDeckCurto(a).localeCompare(nomeDeckCurto(b))}[ordem] || (()=>0);
+  const meus = decks.filter(d=>!d.chefe && casa(d)).sort(ord), chefes = decks.filter(d=>d.chefe && casa(d)).sort(ord);
   const aberto = localGet('decksChefeAbertos') === '1';
   box.classList.add('dbxGrade');
-  box.innerHTML = (meus.length ? meus.map(deckboxHtml).join('') : '<div class="dicaMenu">Nenhum deck seu ainda.</div>')
+  box.innerHTML = (meus.length ? meus.map(deckboxHtml).join('') : `<div class="dicaMenu">${termo ? 'Nenhum deck com esse nome.' : 'Nenhum deck seu ainda.'}</div>`)
     + (chefes.length ? `<div class="secChefes" style="grid-column:1/-1"><button class="secChefesTit" id="secChefesTit"><span class="seta ${aberto?'aberta':''}">▸</span> Decks de chefe <small>${chefes.length} ganho(s) derrotando o Chefe do dia</small></button>
         <div class="secChefesLista listaDecks dbxGrade ${aberto?'':'oculto'}">${chefes.map(deckboxHtml).join('')}</div></div>` : '');
   // cores dos comandantes e tipos das cartas (para sortear criaturas): busca uma vez no Scryfall e redesenha
@@ -3308,7 +3340,8 @@ function abrirEditor(arquivo, nome, cartas, opc={}){
       <div id="edLista" class="edLista"></div>
     </div>
     <div class="edBusca">
-      <input id="edTermo" placeholder="Buscar carta (nome em inglês ou português)...">
+      <input id="edTermo" placeholder="Buscar carta: nome (inglês ou português) ou tipo, ex. frog, goblin...">
+      <div id="edFiltros" class="edFiltros"></div>
       <div id="edResultados" class="edResultados"><div class="dicaMenu">Digite pelo menos 3 letras.</div></div>
       <div id="edHist" class="edHist"></div>
     </div>
@@ -3324,6 +3357,7 @@ function abrirEditor(arquivo, nome, cartas, opc={}){
   buscarTipos(ed.cartas.map(c=>c.nome)).then(desenharEditor);
   desenharEditor();
   $('#edTermo').focus();
+  desenharFiltrosEd();
 }
 function desenharEditor(){
   if (!ed) return;
@@ -3450,22 +3484,82 @@ function adicionarCarta(c, comoCmd, noSide){
   desenharEditor();
 }
 let ultimaBusca = null;
+// filtros da busca do editor (guardados entre uma sessão e outra)
+const ED_FILTRO_PADRAO = {cores:true, tipo:'', mv:'', texto:false};
+let edFiltro = (()=>{ try { return Object.assign({}, ED_FILTRO_PADRAO, JSON.parse(localGet('edFiltro')||'{}')); } catch(e){ return Object.assign({}, ED_FILTRO_PADRAO); } })();
+let edLista = [], edProx = null, edMostra = 30, edTermoAtual = '';
+const ED_TIPOS = [['','Tudo'],['creature','Criatura'],['instant','Instantâneo'],['sorcery','Feitiço'],['artifact','Artefato'],['enchantment','Encantamento'],['planeswalker','Planeswalker'],['land','Terreno']];
+const ED_MVS = [['','Qualquer custo'],['mv<=1','0–1'],['mv=2','2'],['mv=3','3'],['mv=4','4'],['mv=5','5'],['mv>=6','6+']];
+function ciDoEditor(){
+  const cmds = ed.cartas.filter(c=>c.comandante && !c.side); if (!cmds.length) return null;
+  return [...new Set(cmds.flatMap(c=>(tiposCartas[c.nome]||{}).ci||[]))].join('') || 'c';
+}
+function desenharFiltrosEd(){
+  const box = $('#edFiltros'); if (!box) return;
+  const ci = ciDoEditor();
+  box.innerHTML = `<label class="edChk" title="${ci ? 'Mostra só cartas que cabem na identidade de cor do seu comandante' : 'Escolha um comandante para usar este filtro'}"><input type="checkbox" data-f="cores" ${edFiltro.cores?'checked':''} ${ci?'':'disabled'}> Só as cores do comandante</label>
+    <label class="edChk" title="Procura também no texto das regras (em inglês): ex. draw, sacrifice, token"><input type="checkbox" data-f="texto" ${edFiltro.texto?'checked':''}> Buscar no texto da carta</label>
+    <div class="edChips">${ED_TIPOS.map(([k,t])=>`<button class="edChip ${edFiltro.tipo===k?'on':''}" data-tipo="${k}">${t}</button>`).join('')}</div>
+    <div class="edChips">${ED_MVS.map(([k,t])=>`<button class="edChip ${edFiltro.mv===k?'on':''}" data-mv="${k}">${t}</button>`).join('')}</div>`;
+  const mudou = ()=>{ localSet('edFiltro', JSON.stringify(edFiltro)); desenharFiltrosEd(); buscarCartasEditor(); };
+  box.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{ edFiltro[i.dataset.f] = i.checked; mudou(); });
+  box.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{ edFiltro.tipo = b.dataset.tipo; mudou(); });
+  box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{ edFiltro.mv = b.dataset.mv; mudou(); });
+}
 async function buscarCartasEditor(){
-  const termo = $('#edTermo').value.trim(), box = $('#edResultados');
+  const termo = $('#edTermo').value.trim().replace(/"/g, ''), box = $('#edResultados');
+  desenharFiltrosEd();
   if (termo.length < 3){ box.innerHTML = '<div class="dicaMenu">Digite pelo menos 3 letras.</div>'; return; }
   box.innerHTML = '<div class="dicaMenu">Buscando...</div>';
-  const pedido = ultimaBusca = termo;
-  let lista = [];
+  const pedido = ultimaBusca = termo + '|' + JSON.stringify(edFiltro);
+  // nome (inglês e português), tipo (frog acha todos os Sapos) e, se ligado, o texto das regras
+  const ci = ciDoEditor();
+  const onde = `(name:"${termo}" or pn:"${termo}" or t:"${termo}"${edFiltro.texto ? ` or o:"${termo}"` : ''})`;
+  const q = [onde, 'legal:commander', edFiltro.cores && ci ? `id<=${ci}` : '', edFiltro.tipo ? `t:${edFiltro.tipo}` : '', edFiltro.mv].filter(Boolean).join(' ');
+  let lista = [], prox = null, exata = null;
   try {
-    // procura no nome em inglês e no nome impresso (português)
-    const q = `(name:"${termo}" or pn:"${termo}") legal:commander`;
-    const r = await fetch('https://api.scryfall.com/cards/search?order=edhrec&unique=cards&include_multilingual=true&q=' + encodeURIComponent(q));
-    if (r.ok) lista = (await r.json()).data || [];
+    const url = 'https://api.scryfall.com/cards/search?order=edhrec&unique=cards&include_multilingual=true&q=' + encodeURIComponent(q);
+    // em paralelo, a carta com o nome EXATO (Forest, Island...: senão ela se perde no meio de centenas de cartas parecidas)
+    const [r, rx] = await Promise.all([fetch(url), fetch('https://api.scryfall.com/cards/named?exact=' + encodeURIComponent(termo)).catch(()=>null)]);
+    if (r.ok){ const j = await r.json(); lista = j.data || []; prox = j.has_more ? j.next_page : null; }
+    if (rx && rx.ok) exata = await rx.json();
   } catch(e){}
   if (pedido !== ultimaBusca) return;
-  if (!lista.length){ box.innerHTML = '<div class="dicaMenu">Nenhuma carta encontrada.</div>'; return; }
+  if (exata && exata.name && !lista.some(c=>c.name === exata.name) && passaFiltroEd(exata, ci)) lista.unshift(exata);
+  edLista = ordenarBuscaEd(lista, termo); edProx = prox; edMostra = 30; edTermoAtual = termo;
+  desenharResultadosEd();
+}
+// a carta exata também precisa respeitar os filtros (cor, tipo, custo)
+function passaFiltroEd(c, ci){
+  if (edFiltro.cores && ci && ci !== 'c' && (c.color_identity||[]).some(k=>!ci.includes(k))) return false;
+  if (edFiltro.cores && ci === 'c' && (c.color_identity||[]).length) return false;
+  if (edFiltro.tipo && !(c.type_line||'').toLowerCase().includes(edFiltro.tipo)) return false;
+  const mv = c.cmc || 0, f = edFiltro.mv;
+  if (f === 'mv<=1' && mv > 1) return false; if (f === 'mv>=6' && mv < 6) return false;
+  if (/^mv=\d$/.test(f) && mv !== +f.slice(3)) return false;
+  return true;
+}
+// primeiro o nome exato, depois quem É do tipo (os Sapos), depois quem tem no nome, depois o resto (texto)
+function ordenarBuscaEd(lista, termo){
+  const t = termo.toLowerCase(), pal = new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 's?\\b', 'i');
+  const nota = c => { const n = c.name.toLowerCase(), pn = (c.printed_name||'').toLowerCase(), tl = (c.type_line||'').split('—')[1] || '';
+    return n === t || pn === t ? 0 : pal.test(tl) ? 1 : n.includes(t) || pn.includes(t) ? 2 : 3; };
+  return lista.map((c, i)=>[nota(c), i, c]).sort((a, b)=>a[0] - b[0] || a[1] - b[1]).map(x=>x[2]);
+}
+async function carregarMaisEd(){
+  if (edMostra + 30 > edLista.length && edProx){
+    const pedido = ultimaBusca;
+    try { const r = await fetch(edProx); if (r.ok){ const j = await r.json(); if (pedido !== ultimaBusca) return;
+      const ja = new Set(edLista.map(c=>c.id)); edLista = edLista.concat(ordenarBuscaEd((j.data||[]).filter(c=>!ja.has(c.id)), edTermoAtual)); edProx = j.has_more ? j.next_page : null; } } catch(e){}
+  }
+  edMostra += 30; desenharResultadosEd();
+}
+function desenharResultadosEd(){
+  const box = $('#edResultados'), lista = edLista;
+  if (!lista.length){ box.innerHTML = '<div class="dicaMenu">Nenhuma carta encontrada.' + (edFiltro.cores || edFiltro.tipo || edFiltro.mv ? ' Experimente tirar algum filtro.' : '') + '</div>'; return; }
   const ja = new Set(ed.cartas.filter(c=>!c.side).map(c=>c.nome)), jaSide = new Set(ed.cartas.filter(c=>c.side).map(c=>c.nome));
-  box.innerHTML = `<div class="edGrade">${lista.slice(0, 30).map((c,i)=>{
+  const mais = edMostra < lista.length || !!edProx;
+  box.innerHTML = `<div class="edGrade">${lista.slice(0, edMostra).map((c,i)=>{
     const imgs = c.image_uris || (c.card_faces||[])[0]?.image_uris || {};
     const lendaria = /Legendary/.test(c.type_line||'') && /Creature|Planeswalker/.test(c.type_line||'');
     const nm = c.name.split(' // ')[0], tem = ja.has(nm), temSide = jaSide.has(nm);
@@ -3473,13 +3567,14 @@ async function buscarCartasEditor(){
       <img src="${imgs.normal || imgs.small || ''}" loading="lazy" alt="${esc(c.name)}" data-grande="${esc(imgs.normal||'')}">
       ${tem?'<span class="jaTemTag">no deck</span>':temSide?'<span class="jaTemTag">no sideboard</span>':''}
       <div class="edResBot">${tem && !BASICOS.test(c.name) ? '<button class="peq" disabled>Já está no deck</button>' : `<button class="peq pri" data-add="${i}">${tem?'+1':'Adicionar'}</button>`}${!tem && (!temSide || BASICOS.test(c.name))?`<button class="peq" data-side="${i}" title="Adicionar ao sideboard (fica guardado com o deck, não entra na partida)">SB</button>`:''}${lendaria?`<button class="peq" data-cmd="${i}" title="Usar como comandante">★</button>`:''}</div></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>${mais ? '<button class="edMais" id="edMais">Carregar mais</button>' : ''}`;
   box.querySelectorAll('[data-grande]').forEach(im=>{ if (!im.dataset.grande) return;
     im.onmouseenter = ev=>{ const h = $('#hover'); h.innerHTML = `<img src="${im.dataset.grande}" style="width:300px;border-radius:12px">`; h.classList.remove('oculto'); posicionarHover(ev); };
     im.onmouseleave = esconderHover; });
   box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>adicionarCarta(lista[+b.dataset.add], false));
   box.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>adicionarCarta(lista[+b.dataset.cmd], true));
   box.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>adicionarCarta(lista[+b.dataset.side], false, true));
+  const bm = $('#edMais'); if (bm) bm.onclick = ()=>{ bm.disabled = true; bm.textContent = 'Carregando...'; carregarMaisEd(); };
 }
 // escolher a arte (impressão) de uma carta: lista todas as edições no painel da direita
 async function escolherArte(i){
@@ -4706,6 +4801,7 @@ async function checarAtualizacao(){
     const r = await fetch(`https://api.github.com/repos/${REPO_MESA}/releases/latest`); if (!r.ok) return;
     const rel = await r.json();
     if (!versaoMaior(rel.tag_name, local)) return;
+    if ((rel.assets||[]).some(a=>a.name === 'atualizacao.json') && attInfo.fase !== 'instalador') return;   // essa a Mesa atualiza sozinha
     const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name)); if (!exe) return;
     const box = $('#avisoVersao');
     box.innerHTML = `<b>Nova versão disponível: ${esc(rel.tag_name.replace(/^v/i,''))}</b>
@@ -4720,6 +4816,46 @@ async function checarAtualizacao(){
     };
   } catch(e){}
 }
+// ---- atualização automática: a ponte procura, baixa só o que mudou e a tela mostra a barra ----
+let attInfo = {fase:'nada'}, attAplicando = false;
+async function vigiarAtualizacao(){
+  try { attInfo = await (await fetch('/api/atualizacao')).json(); } catch(e){ return setTimeout(vigiarAtualizacao, 5000); }
+  desenharAtualizacao();
+  if (attInfo.fase === 'instalador' && !vigiarAtualizacao.inst){ vigiarAtualizacao.inst = true; checarAtualizacao(); }   // versão que só vem pelo instalador
+  if (attInfo.fase === 'pronta' && !attAplicando && !(E && E.fase === 'jogo')){
+    attAplicando = true; desenharAtualizacao();
+    const r = await post('/api/atualizacao', {acao:'aplicar'}).catch(()=>({erro:'sem resposta'}));
+    if (r.resultado === 'recarregar'){ setTimeout(()=>location.reload(), 600); return; }
+    if (r.resultado === 'reiniciando'){ esperarVoltar(); return; }
+    attAplicando = false; if (r.erro) avisoLocal('Atualização: ' + r.erro);
+  }
+  const ativa = ['procurando','baixando','pronta'].includes(attInfo.fase);
+  setTimeout(vigiarAtualizacao, ativa ? 700 : 30000);
+}
+// a Mesa fechou para trocar a ponte/plugins: espera ela cair e voltar, e recarrega
+async function esperarVoltar(){
+  attInfo = {fase:'reiniciando', versao: attInfo.versao}; desenharAtualizacao();
+  let caiu = false;
+  for (let i = 0; i < 180; i++){
+    await new Promise(r=>setTimeout(r, 1000));
+    try { const r = await fetch('/api/versao', {cache:'no-store'}); if (r.ok && caiu){ location.reload(); return; } } catch(e){ caiu = true; }
+  }
+  attInfo = {fase:'erro', erro:'A Mesa não voltou sozinha. Feche e abra de novo.'}; desenharAtualizacao();
+}
+function desenharAtualizacao(){
+  let box = $('#attCard');
+  if (!box){ box = document.createElement('div'); box.id = 'attCard'; document.body.appendChild(box); }
+  const f = attInfo.fase, v = attInfo.versao ? esc(attInfo.versao) : '';
+  const mb = n => (n/1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+  let h = '';
+  if (f === 'baixando'){ const pct = attInfo.total ? Math.min(100, Math.round(attInfo.feito / attInfo.total * 100)) : 0;
+    h = `<b>Atualizando para a ${v}</b><div class="attBarra"><i style="width:${pct}%"></i></div><small>${pct}% · ${mb(attInfo.feito||0)} de ${mb(attInfo.total||0)}</small>`; }
+  else if (f === 'pronta') h = attAplicando ? `<b>Instalando a ${v}…</b><div class="attBarra"><i class="cheia"></i></div>` : `<b>Versão ${v} pronta</b><small>Instala sozinha quando a partida acabar.</small>`;
+  else if (f === 'reiniciando') h = `<b>Reiniciando a Mesa…</b><div class="attBarra"><i class="anda"></i></div><small>Versão ${v}: volta em alguns segundos.</small>`;
+  else if (f === 'erro' && attInfo.erro && attAplicando) h = `<b>A atualização falhou</b><small>${esc(attInfo.erro)}</small>`;
+  box.innerHTML = h; box.classList.toggle('oculto', !h);
+}
+setTimeout(vigiarAtualizacao, 1200);
 setTimeout(checarAtualizacao, 1500);
 
 // ---- Perfil ----

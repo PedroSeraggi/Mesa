@@ -1,5 +1,7 @@
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
@@ -123,6 +125,23 @@ public class Ponte implements MageClient {
             json(ex, 200, Collections.singletonMap("versao", v));
         });
         srv.createContext("/api/atualizar", this::rotaAtualizar);
+        srv.createContext("/api/atualizacao", ex -> {   // GET = como está a atualização automática; POST {acao:"aplicar"|"procurar"}
+            try {
+                if ("POST".equals(ex.getRequestMethod())) {
+                    String acao = corpo(ex).get("acao").getAsString();
+                    if ("aplicar".equals(acao)) { json(ex, 200, Collections.singletonMap("resultado", aplicarAtualizacao())); return; }
+                    if ("procurar".equals(acao)) new Thread(this::procurarAtualizacao, "atualizador").start();
+                }
+                json(ex, 200, att);
+            } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage()))); }
+        });
+        new Thread(() -> {   // procura ao abrir e depois a cada 3 horas (Mesa aberta o dia todo)
+            try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
+            while (true) {
+                if (!"pronta".equals(att.get("fase")) && !"reiniciando".equals(att.get("fase"))) procurarAtualizacao();
+                try { Thread.sleep("erro".equals(att.get("fase")) ? 10 * 60_000L : 3 * 3600_000L); } catch (InterruptedException e) { return; }
+            }
+        }, "atualizador").start();
         srv.createContext("/api/amigos", this::rotaAmigos);
         srv.createContext("/api/natal", ex -> {   // evento de Natal: GET = ranking; POST {deck} = enfrentar o Papai Noel
             try {
@@ -577,6 +596,7 @@ public class Ponte implements MageClient {
             d.put("arquivo", a);
             d.put("nome", nomeDoArquivo(a));
             if (a.startsWith("chefes/")) d.put("chefe", true);
+            try { d.put("quando", Files.getLastModifiedTime(DECKS.resolve(a)).toMillis()); } catch (Exception ignored) { }   // ordem "mais recentes"
             try {
                 List<Object[]> cs = lerCartas(DECKS.resolve(a));
                 int total = 0;
@@ -1985,6 +2005,185 @@ public class Ponte implements MageClient {
     }
 
     // Baixa o instalador da versão nova (só do GitHub da Mesa), abre ele e fecha a Mesa
+    // =====================================================================
+    // Atualização automática: ao abrir, a Mesa procura a versão nova no GitHub e baixa SÓ os arquivos que mudaram
+    // (a lista "atualizacao.json" do release traz o caminho, o SHA-256 e o endereço de cada arquivo). Tudo é baixado
+    // numa pasta à parte e conferido; só depois os arquivos são trocados — e nunca durante uma partida.
+    // Mudou só a tela (web, versao.txt): troca na hora e a página recarrega. Mudou a ponte ou um plugin: a Mesa
+    // fecha, um script troca os arquivos e liga a ponte de novo (a janela continua aberta e recarrega sozinha).
+    static final String URL_RELEASES = "https://github.com/PedroSeraggi/Mesa/releases/download/";
+    volatile Map<String, Object> att = Collections.singletonMap("fase", "nada");
+    final Object travaAtt = new Object();
+    Path raizInstalacao() { return MESA.toAbsolutePath().getParent(); }
+    Path pastaAtt() { return MESA.resolve("atualizacao-baixando"); }
+    String versaoLocal() {
+        try { Path f = MESA.resolve("versao.txt"); if (Files.exists(f)) return new String(Files.readAllBytes(f), StandardCharsets.UTF_8).trim(); } catch (Exception ignored) { }
+        return "dev";
+    }
+    static boolean versaoMaior(String a, String b) {
+        String[] x = a.replaceFirst("^[vV]", "").split("\\."), y = b.replaceFirst("^[vV]", "").split("\\.");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = i < x.length ? numOu0(x[i]) : 0, q = i < y.length ? numOu0(y[i]) : 0;
+            if (p != q) return p > q;
+        }
+        return false;
+    }
+    static int numOu0(String s) { try { return Integer.parseInt(s.replaceAll("\\D.*$", "")); } catch (Exception e) { return 0; } }
+    static String sha256(Path f) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = Files.newInputStream(f)) { byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) md.update(b, 0, n); }
+        StringBuilder sb = new StringBuilder(); for (byte x : md.digest()) sb.append(String.format("%02x", x)); return sb.toString();
+    }
+    static HttpURLConnection abrirGet(String url, int leitura) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(leitura);
+        c.setRequestProperty("User-Agent", "Mesa");
+        for (int i = 0; i < 5; i++) {   // o GitHub manda para outro servidor (objects.githubusercontent.com)
+            int cod = c.getResponseCode();
+            if (cod < 300 || cod >= 400) break;
+            String loc = c.getHeaderField("Location"); c.disconnect();
+            c = (HttpURLConnection) new URL(loc).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(leitura); c.setRequestProperty("User-Agent", "Mesa");
+        }
+        return c;
+    }
+    // teste local: -Dmesa.attTeste=<pasta> faz de conta que essa pasta é a release (release.json, atualizacao.json, f-<sha>)
+    static final String ATT_TESTE = System.getProperty("mesa.attTeste");
+    static boolean urlAttValida(String u) { return u.startsWith(URL_RELEASES) || (ATT_TESTE != null && u.startsWith("teste:") && !u.contains("..") && !u.contains("/")); }
+    static InputStream abrirAtt(String url, int leitura) throws IOException {
+        if (ATT_TESTE != null && url.startsWith("teste:")) return Files.newInputStream(Paths.get(ATT_TESTE, url.substring(6)));
+        HttpURLConnection c = abrirGet(url, leitura);
+        if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+        return c.getInputStream();
+    }
+    void estadoAtt(String fase, Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>(); m.put("fase", fase);
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put(String.valueOf(kv[i]), kv[i + 1]);
+        att = m; mudou();
+    }
+    /** só arquivos da Mesa: a pasta mesa-xmage (sem dados do jogador) e os plugins da Mesa no XMage */
+    static boolean caminhoPermitido(String c) {
+        if (c.contains("..") || c.contains("\\") || c.startsWith("/") || c.contains(":")) return false;
+        if (c.matches("mesa-xmage/(config|prefs|perfil|partida-atual)[^/]*\\.json") || c.startsWith("mesa-xmage/decks/") || c.startsWith("mesa-xmage/cache/")) return false;
+        return c.startsWith("mesa-xmage/") || c.matches("XMage/xmage/mage-server/plugins/mage-[a-z-]*mesa[a-z-]*-[0-9.]+\\.jar");
+    }
+    void procurarAtualizacao() {
+        synchronized (travaAtt) {
+            String local = versaoLocal();
+            if ("dev".equals(local)) { estadoAtt("nada"); return; }   // cópia de desenvolvimento: não se atualiza
+            try {
+                estadoAtt("procurando");
+                JsonObject rel;
+                try (InputStream in = abrirAtt(ATT_TESTE != null ? "teste:release.json" : "https://api.github.com/repos/PedroSeraggi/Mesa/releases/latest", 20000)) { rel = JsonParser.parseString(new String(lerTudo(in), StandardCharsets.UTF_8)).getAsJsonObject(); }
+                String tag = rel.get("tag_name").getAsString(), versao = tag.replaceFirst("^[vV]", "");
+                if (!versaoMaior(versao, local)) { estadoAtt("nada"); return; }
+                String urlLista = null;
+                for (JsonElement a : rel.getAsJsonArray("assets")) if ("atualizacao.json".equals(a.getAsJsonObject().get("name").getAsString())) urlLista = a.getAsJsonObject().get("browser_download_url").getAsString();
+                if (urlLista == null || !urlAttValida(urlLista)) { estadoAtt("instalador", "versao", versao); return; }   // versão sem lista: só pelo instalador
+                JsonObject lista;
+                try (InputStream in = abrirAtt(urlLista, 30000)) { lista = JsonParser.parseString(new String(lerTudo(in), StandardCharsets.UTF_8)).getAsJsonObject(); }
+                if (lista.has("minimo") && versaoMaior(lista.get("minimo").getAsString(), local)) { estadoAtt("instalador", "versao", versao); return; }   // velha demais (Java/XMage mudaram)
+                Path raiz = raizInstalacao(), tmp = pastaAtt();
+                Files.createDirectories(tmp);
+                // o que precisa baixar: o que está diferente aqui
+                List<JsonObject> faltam = new ArrayList<>(); long total = 0;
+                for (JsonElement e : lista.getAsJsonArray("arquivos")) {
+                    JsonObject f = e.getAsJsonObject();
+                    String cam = f.get("caminho").getAsString(), sha = f.get("sha").getAsString().toLowerCase(), url = f.get("url").getAsString();
+                    if (!caminhoPermitido(cam) || !urlAttValida(url) || !sha.matches("[0-9a-f]{64}")) throw new IllegalStateException("Lista de atualização inválida: " + cam);
+                    Path destino = raiz.resolve(cam);
+                    if (Files.exists(destino) && sha.equals(sha256(destino))) continue;
+                    faltam.add(f); total += f.get("tam").getAsLong();
+                }
+                boolean reiniciar = false;
+                for (JsonObject f : faltam) { String cam = f.get("caminho").getAsString(); if (!cam.startsWith("mesa-xmage/web/") && !cam.equals("mesa-xmage/versao.txt")) reiniciar = true; }
+                long feito = 0;
+                estadoAtt("baixando", "versao", versao, "total", total, "feito", 0L, "arquivos", faltam.size());
+                for (JsonObject f : faltam) {
+                    String sha = f.get("sha").getAsString().toLowerCase();
+                    Path p = tmp.resolve(sha);
+                    if (!(Files.exists(p) && sha.equals(sha256(p)))) {   // já baixado numa tentativa anterior? aproveita
+                        Path parcial = tmp.resolve(sha + ".parte");
+                        try (InputStream in = abrirAtt(f.get("url").getAsString(), 60000); OutputStream out = Files.newOutputStream(parcial)) {
+                            byte[] b = new byte[65536]; int n; long ult = 0;
+                            while ((n = in.read(b)) > 0) {
+                                out.write(b, 0, n); feito += n;
+                                if (System.currentTimeMillis() - ult > 300) { ult = System.currentTimeMillis(); estadoAtt("baixando", "versao", versao, "total", total, "feito", feito, "arquivos", faltam.size()); }
+                            }
+                        }
+                        if (!sha.equals(sha256(parcial))) { Files.deleteIfExists(parcial); throw new IllegalStateException("Arquivo corrompido no download: " + f.get("caminho").getAsString()); }
+                        Files.move(parcial, p, StandardCopyOption.REPLACE_EXISTING);
+                    } else feito += f.get("tam").getAsLong();
+                }
+                JsonObject pronta = new JsonObject(); pronta.addProperty("versao", versao); pronta.addProperty("reiniciar", reiniciar);
+                JsonArray arr = new JsonArray();
+                for (JsonObject f : faltam) { JsonObject x = new JsonObject(); x.addProperty("caminho", f.get("caminho").getAsString()); x.addProperty("sha", f.get("sha").getAsString().toLowerCase()); arr.add(x); }
+                pronta.add("arquivos", arr);
+                Files.write(tmp.resolve("pronta.json"), GSON.toJson(pronta).getBytes(StandardCharsets.UTF_8));
+                estadoAtt("pronta", "versao", versao, "reiniciar", reiniciar, "arquivos", faltam.size(), "total", total);
+            } catch (Throwable t) {
+                estadoAtt("erro", "erro", String.valueOf(t.getMessage()));
+            }
+        }
+    }
+    /** troca os arquivos (a página chama quando não há partida). Retorna "recarregar" ou "reiniciando". */
+    String aplicarAtualizacao() throws Exception {
+        synchronized (travaAtt) {
+            if ("jogo".equals(fase)) throw new IllegalStateException("A atualização espera a partida acabar.");
+            Path tmp = pastaAtt(), raiz = raizInstalacao();
+            JsonObject p = JsonParser.parseString(new String(Files.readAllBytes(tmp.resolve("pronta.json")), StandardCharsets.UTF_8)).getAsJsonObject();
+            List<String[]> troca = new ArrayList<>();
+            for (JsonElement e : p.getAsJsonArray("arquivos")) {
+                String cam = e.getAsJsonObject().get("caminho").getAsString(), sha = e.getAsJsonObject().get("sha").getAsString();
+                if (!caminhoPermitido(cam)) throw new IllegalStateException("Caminho inválido: " + cam);
+                Path origem = tmp.resolve(sha);
+                if (!sha.equals(sha256(origem))) throw new IllegalStateException("Arquivo baixado mudou: " + cam);
+                troca.add(new String[]{origem.toString(), raiz.resolve(cam).toString()});
+            }
+            String versao = p.get("versao").getAsString();
+            if (!p.get("reiniciar").getAsBoolean()) {
+                for (String[] t : troca) { Path d = Paths.get(t[1]); Files.createDirectories(d.getParent()); Files.copy(Paths.get(t[0]), d, StandardCopyOption.REPLACE_EXISTING); }
+                apagarPasta(tmp);
+                estadoAtt("aplicada", "versao", versao);
+                return "recarregar";
+            }
+            // ponte/plugins: um script espera a Mesa fechar, troca os arquivos e liga a ponte de novo
+            // espera ESTA ponte terminar de fechar (senão a nova não consegue a porta), depois troca e liga
+            String pid = java.lang.management.ManagementFactory.getRuntimeMXBean().getName().split("@")[0];
+            Path log = MESA.resolve("atualizacao.log");
+            StringBuilder s = new StringBuilder("@echo off\r\nchcp 65001 >nul\r\n")
+                .append("set LOG=\"").append(log).append("\"\r\n")
+                .append("echo %date% %time% atualizando para ").append(versao).append(" > %LOG%\r\n")
+                .append("set E=0\r\n:espera\r\nset /a E+=1\r\nif %E% gtr 60 goto troca\r\n")
+                .append("tasklist /FI \"PID eq ").append(pid).append("\" 2>nul | find \"").append(pid).append("\" >nul && (timeout /t 1 /nobreak >nul & goto espera)\r\n")
+                .append(":troca\r\nset N=0\r\n:tenta\r\nset /a N+=1\r\nif %N% gtr 40 (echo nao consegui trocar os arquivos >> %LOG% & goto liga)\r\nif %N% gtr 1 timeout /t 2 /nobreak >nul\r\n");
+            for (String[] t : troca) {
+                s.append("if not exist \"").append(Paths.get(t[1]).getParent()).append("\" mkdir \"").append(Paths.get(t[1]).getParent()).append("\"\r\n");
+                s.append("copy /y \"").append(t[0]).append("\" \"").append(t[1]).append("\" >nul 2>&1 || goto tenta\r\n");
+            }
+            s.append("echo arquivos trocados >> %LOG%\r\nrmdir /s /q \"").append(tmp).append("\" >nul 2>&1\r\n:liga\r\necho ligando a ponte >> %LOG%\r\n");
+            String javaw = Paths.get(System.getProperty("java.home"), "bin", "javaw.exe").toString();
+            StringBuilder cmd = new StringBuilder("start \"\" /D \"").append(System.getProperty("user.dir")).append("\" \"").append(javaw).append("\"");
+            for (String a : java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments()) cmd.append(" \"").append(a).append("\"");
+            // o Java devolve o "lib\*" já expandido (centenas de jars): junta de volta, senão a linha passa do limite do Windows
+            LinkedHashSet<String> cp = new LinkedHashSet<>();
+            for (String e : System.getProperty("java.class.path").split(File.pathSeparator)) {
+                if (e.toLowerCase().endsWith(".jar") && Paths.get(e).getParent() != null) cp.add(Paths.get(e).getParent().toString() + File.separator + "*"); else cp.add(e);
+            }
+            cmd.append(" -cp \"").append(String.join(";", cp)).append("\" Ponte\r\n");
+            s.append(cmd).append("echo ok >> %LOG%\r\n(goto) 2>nul & del \"%~f0\"\r\n");
+            Files.write(MESA.resolve("atualizacao-comando.txt"), cmd.toString().getBytes(StandardCharsets.UTF_8));   // para conferir se algo der errado
+            Path script = Paths.get(System.getProperty("java.io.tmpdir"), "mesa-atualizar.cmd");
+            Files.write(script, s.toString().getBytes(StandardCharsets.UTF_8));
+            new ProcessBuilder("cmd", "/c", "start", "\"Mesa atualizando\"", "/min", "cmd", "/c", script.toString()).start();
+            estadoAtt("reiniciando", "versao", versao);
+            new Thread(() -> { try { Thread.sleep(800); } catch (InterruptedException ignored) { } desligar(); }).start();
+            return "reiniciando";
+        }
+    }
+    static void apagarPasta(Path d) {
+        try { if (Files.exists(d)) Files.walk(d).sorted(Comparator.reverseOrder()).forEach(x -> { try { Files.delete(x); } catch (IOException ignored) { } }); } catch (IOException ignored) { }
+    }
+
     void rotaAtualizar(HttpExchange ex) throws IOException {
         try {
             JsonObject b = corpo(ex);
