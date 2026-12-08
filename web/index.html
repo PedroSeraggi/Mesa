@@ -5783,7 +5783,8 @@ const CORES = ['#C0982F','#B85742','#A487C4','#7FA063','#6f9fc4','#C4B393'];
 // conjurar (mão → pilha), resolver (pilha → campo), virar/desvirar, reorganizar a mão, cartas novas surgindo,
 // carta que transforma (gira mostrando a outra face) e o limpa-campo (3+ permanentes saindo de uma vez: uma onda as leva).
 const GIRO_VIRADA = 90;   // igual ao rotate de .slot.vir .carta
-const FLIP_ZONAS = '#mesa .carta[data-id], #mao .carta[data-id], #pilhaF .topoPilha .carta[data-id]';
+// fora: as miniaturas do cabeçalho (jogáveis de zonas escondidas, topo revelado), que somem e voltam a cada prioridade
+const FLIP_ZONAS = '#mesa .carta[data-id]:not(.cmd .carta), #mao .carta[data-id], #pilhaF .topoPilha .carta[data-id]';
 let flipAnt = null, flipPrimeiro = true;
 // posição da carta sem a animação em andamento (senão uma atualização no meio do deslize gera outro deslize)
 // e relativa à própria zona quando ela se move junto (a mão sobe e desce ao passar o mouse)
@@ -5808,7 +5809,13 @@ let flipDados = new Map(), contagemAnt = new Map(), cemAnt = new Set(), exiAnt =
 function flipCapturar(){
   if (typeof cfgApp !== 'undefined' && cfgApp.reduzir){ flipAnt = null; return; }
   const m = new Map();
-  document.querySelectorAll(FLIP_ZONAS).forEach(el=>{ if (el.getBoundingClientRect().width) m.set(el.dataset.id, flipPos(el)); });
+  // a mesma carta pode estar desenhada duas vezes (equipamento atrás da criatura E na fileira de artefatos):
+  // guarda só a 1ª, a mesma que o flipAnimar usa — senão ela "voa" de uma cópia para a outra a cada atualização
+  document.querySelectorAll(FLIP_ZONAS).forEach(el=>{ if (m.has(el.dataset.id) || !el.getBoundingClientRect().width) return;
+    const q = flipPos(el); m.set(el.dataset.id, q);
+    // pilha agrupada (Floresta ×6, Goblin ×14): a carta que aparece por cima pode trocar; todas do grupo valem a mesma posição
+    if (el.dataset.grupo) for (const g of el.dataset.grupo.split(',')) if (!m.has(g)) m.set(g, q);
+  });
   flipAnt = m;
 }
 // cópia solta de uma carta que já saiu da tela, no lugar onde ela estava
@@ -7225,11 +7232,11 @@ function tabuleiro(p, estilo){
         if (!g.has(k)){ g.set(k, []); soltas.push(g.get(k)); }
         g.get(k).push(c);
       });
-      itens = soltas.map(gr=>gr.length > 1 ? Object.assign({}, gr[0], {_qtd:gr.length}) : gr[0]);
+      itens = soltas.map(gr=>gr.length > 1 ? Object.assign({}, gr[0], {_qtd:gr.length, _grupo:gr.map(c=>c.id).join(',')}) : gr[0]);
     } else if (agrupar){
       const g = new Map();
       lista.forEach(c=>{ const k=c.nome+'|'+(c.virada?1:0)+'|'+(c.marcadores||[]).length+'|'+(c.anexos||[]).length; if(!g.has(k)) g.set(k,[]); g.get(k).push(c); });
-      itens = [...g.values()].map(gr=>Object.assign({}, gr.find(c=>c.id && (alvos.has(c.id)||E.jogo.jogaveis.includes(c.id)))||gr[0], {_qtd:gr.length}));
+      itens = [...g.values()].map(gr=>Object.assign({}, gr.find(c=>c.id && (alvos.has(c.id)||E.jogo.jogaveis.includes(c.id)))||gr[0], {_qtd:gr.length, _grupo:gr.length > 1 ? gr.map(c=>c.id).join(',') : ''}));
     }
     return `<div class="linha ${cls}">${itens.map(c=>slotHtml(c)).join('')}</div>`;
   };
@@ -7316,7 +7323,7 @@ function cartaHtml(c, o={}){
     extra += `<div class="chaves">${c.chaves.map(k=>CHAVES[k]?`<span title="${esc(nomeChave(k, c))}">${CHAVES[k][0]}</span>`:'').join('')}</div>`;
   const ft = dentro && foilPorId[c.id];
   if (ft){ cls.push('ehFoil'); extra += foilCapaHtml(ft); }
-  return `<div class="${cls.join(' ')}" ${w} data-id="${c.id}">${dentro}${extra}</div>`;
+  return `<div class="${cls.join(' ')}" ${w} data-id="${c.id}"${c._grupo ? ` data-grupo="${c._grupo}"` : ''}>${dentro}${extra}</div>`;
 }
 
 const cacheCartas = new Map();
