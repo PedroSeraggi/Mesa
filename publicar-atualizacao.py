@@ -100,9 +100,11 @@ def main():
         print('release de teste em', destino)
         return
     envio = [os.path.join(destino, 'f-' + s) for s in novos]
-    for i in range(0, len(envio), 40):   # em lotes (linha de comando do Windows tem limite)
-        gh('release', 'upload', tag, *envio[i:i + 40], '--repo', REPO, '--clobber', saida=False)
-        print(f'  enviados {min(i + 40, len(envio))}/{len(envio)}')
+    import time
+    for i in range(0, len(envio), 15):   # em lotes pequenos e com pausa: o GitHub barra envios rápidos demais
+        if i: time.sleep(25)
+        gh('release', 'upload', tag, *envio[i:i + 15], '--repo', REPO, '--clobber', saida=False)
+        print(f'  enviados {min(i + 15, len(envio))}/{len(envio)}', flush=True)
     gh('release', 'upload', tag, os.path.join(destino, 'atualizacao.json'), '--repo', REPO, '--clobber', saida=False)
     shutil.rmtree(destino, ignore_errors=True)
     print('pronto: atualizacao.json publicada em', tag)

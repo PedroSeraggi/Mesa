@@ -97,6 +97,11 @@ html,body{margin:0;height:100%;overflow:hidden;color:#2a1a0e;font-family:'EB Gar
 .busca{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;padding:7px 16px;border-radius:10px;
   background:linear-gradient(180deg,#2a1208,#1a0804);border:1px solid var(--ouro3);box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff14}
 .busca svg{width:17px;height:17px;flex:none}
+.soNovas{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #c9a24a88;background:#2a1a0cd0;color:#e8c070;font:700 14px var(--fn,'EB Garamond');cursor:pointer;white-space:nowrap}
+.soNovas b{min-width:20px;padding:1px 6px;border-radius:99px;background:#c9a24a;color:#2a1405;font-size:12px;text-align:center}
+.soNovas.on{background:linear-gradient(180deg,#e8c070,#b8862e);color:#2a1405;border-color:#ffe08a}
+.soNovas.on b{background:#2a1405;color:#e8c070}
+.soNovas.oculto{display:none}
 .busca input{flex:1;background:none;border:0;outline:0;color:#f0e0c0;font:16px 'EB Garamond'}
 .busca input::placeholder{color:#a8906a}
 .rodaLivro .npag{margin-left:auto;font-family:var(--fn);font-weight:700;color:#d8b070;font-size:14px;text-shadow:0 2px 3px #000}
@@ -222,7 +227,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:#2a1a0e;font-family:'EB Gar
         <div class="op" data-t="Comandante"><svg viewBox="0 0 24 24" fill="none" stroke="#c9b89a" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 13l1.5-4 2.5 2.5L14.5 9 16 13z" fill="#c9b89a"/></svg>Comandantes</div>
         <div class="op" data-t="Land"><i class="ms ms-land"></i>Terreno</div>
         <div class="limpar">Limpar</div></div></div>
-      <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="#d8b070" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="busca" placeholder="Pesquisar carta..."></label><div class="npag" id="npag"></div></div>
+      <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="#d8b070" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="busca" placeholder="Pesquisar carta..."></label><button id="soNovas" class="soNovas oculto" title="Mostrar só as cartas que chegaram agora">Só novas <b id="nNovas"></b></button><div class="npag" id="npag"></div></div>
   </div>
   <div id="lista">
     <div class="cab" id="cab" title="Trocar de comandante"><span class="trocar">Trocar comandante</span><div><b id="cmdNome"></b><small>Deck da campanha</small></div></div>
@@ -241,6 +246,7 @@ document.documentElement.style.setProperty('--ruido', 'url("data:image/svg+xml,'
 
 const img = (c, v='normal') => `https://api.scryfall.com/cards/${c.set.toLowerCase()}/${encodeURIComponent(c.num)}?format=image&version=${v}`;
 const BASICO = {W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'}, NOME_BAS = {W:'Planícies',U:'Ilhas',B:'Pântanos',R:'Montanhas',G:'Florestas'};
+let filtroNovas = null;   // Set das cartas novas no momento em que o filtro ligou (passar o mouse tira o "Novo", mas elas continuam na lista)
 let COL = [], DECK = [], CMD = null, COR = 'W', filtroCor = new Set(), filtroCusto = new Set(), filtroRar = new Set(), filtroTipo = new Set(), pag = 0, sujo = false;
 let DESEJOS = new Set();
 const ESTRELA_D = on => `<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="${on ? '#3a1a02' : 'none'}" stroke="${on ? '#3a1a02' : '#e8c070'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
@@ -254,6 +260,7 @@ function filtradas(){
   const q = document.getElementById('busca').value.trim().toLowerCase();
   return COL.filter(c => {
     if (CMD && c.nome === CMD.nome) return false;   // o comandante não vai no deck
+    if (filtroNovas && !filtroNovas.has(chave(c))) return false;
     if (q && !c.nome.toLowerCase().includes(q) && !(c.tipo||'').toLowerCase().includes(q)) return false;
     if (filtroRar.size && !filtroRar.has(c.faixa)) return false;
     if (filtroTipo.size && ![...filtroTipo].some(t => t === 'Comandante' ? (c.lendaria && (c.tipo||'').includes('Creature')) : (c.tipo||'').includes(t))) return false;
@@ -271,6 +278,13 @@ function foilBotao(c){
   const t = FOIL_ATIVO[c.nome] || '';
   return (t ? foilCapaHtml(t) : '') + `<button class="foilBt${t ? ' on' : ''}" data-nome="${encodeURIComponent(c.nome)}" title="Usar a versão foil (vale em todos os seus decks e todos na mesa veem)">${t ? FOIL_NOMES[t] : 'FOIL'}</button>`;
 }
+// "Só novas": filtra as cartas que chegaram agora (as que têm a etiqueta Novo)
+function atualizarSoNovas(){
+  const n = COL.filter(c => NOVAS.has(chave(c)) && !(CMD && c.nome === CMD.nome)).length, b = document.getElementById('soNovas');
+  document.getElementById('nNovas').textContent = n;
+  b.classList.toggle('oculto', !n && !filtroNovas); b.classList.toggle('on', !!filtroNovas);
+}
+document.getElementById('soNovas').onclick = () => { filtroNovas = filtroNovas ? null : new Set(NOVAS); pag = 0; atualizarSoNovas(); desenharLivro(); };
 function desenharLivro(){
   const l = filtradas(), tot = Math.max(1, Math.ceil(l.length / POR_PAG)); pag = Math.min(pag, tot - 1);
   const fatia = l.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG);
@@ -313,6 +327,7 @@ document.getElementById('paginas').addEventListener('mouseover', e => {   // pas
   const el = e.target.closest('.carta.novo:not(.visto)'); if (!el) return;
   el.classList.add('visto'); NOVAS.delete(decodeURIComponent(el.dataset.k));
   try { localStorage.setItem('mesaCartasNovas', JSON.stringify([...NOVAS])); } catch(e){}
+  atualizarSoNovas();
 });
 document.getElementById('paginas').addEventListener('click', e => {
   const fb = e.target.closest('.foilBt');
@@ -409,7 +424,7 @@ addEventListener('message', e => { const d = e.data; if (!d) return;
     DECK = cp.deck.map(c => porChave[chave(c)]).filter(Boolean);
     document.getElementById('cmdNome').textContent = CMD.nome.split(',')[0];
     document.getElementById('cab').style.backgroundImage = `url('${img(CMD,'art_crop')}')`;
-    montarFiltros(); desenharLivro(); desenharLista();
+    atualizarSoNovas(); montarFiltros(); desenharLivro(); desenharLista();
   }
   if (d.foilAtivo){ FOIL_ATIVO = d.foilAtivo; desenharLivro(); }
   if (d.desejos){ DESEJOS = new Set(d.desejos); desenharLivro(); }
