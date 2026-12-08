@@ -1965,7 +1965,7 @@ public class Ponte implements MageClient {
                     status("Voltando para a partida...");
                     conectar();
                     // o servidor reenvia START_GAME se o lugar ainda existe
-                    for (int i = 0; i < 24 && gameId == null; i++) Thread.sleep(500);
+                    for (int i = 0; i < 70 && gameId == null; i++) Thread.sleep(500);   // servidor ocupado com o bot: o START_GAME pode demorar
                     if (gameId != null) {
                         for (int i = 0; i < 20 && fotos == fotosAntes; i++) Thread.sleep(500);
                         reconexao = null; status("De volta à partida!"); aviso("Você voltou para a partida."); mudou(); return;
@@ -3040,7 +3040,8 @@ public class Ponte implements MageClient {
         conectar();
         deckAtual = meuDeck;
         oponentesAtuais = new ArrayList<>(oponentes);
-        if (!(oponentes.size() == 1 && oponentes.get(0).startsWith("@chefe/"))) { chefeCiclo = null; chefeNome = null; }
+        // só continua "chefe da semana" se o oponente é o deck dele; a campanha (@chefe/krenko.dck...) não herda o nome
+        if (!(oponentes.size() == 1 && chefeCiclo != null && oponentes.get(0).equals("@chefe/chefe-" + chefeCiclo + ".dck"))) { chefeCiclo = null; chefeNome = null; }
         if (!(oponentes.size() == 1 && oponentes.get(0).equals("@chefe/" + DECK_NATAL))) natalAtivo = false;
         deckDiaCiclo = null;   // jogarDeckDia marca de novo depois de criar
         campanhaBatalha = 0;   // jogarCampanha marca de novo depois de criar
@@ -4084,6 +4085,14 @@ public class Ponte implements MageClient {
             m.put("ficha", f.isToken());
             AbilityType at = ((StackAbilityView) c).getAbilityType();
             m.put("tipoPilha", at == null ? "HABILIDADE" : at.name());   // TRIGGERED / ACTIVATED / ...
+        } else if (c instanceof AbilityView && ((AbilityView) c).getSourceCard() != null) {
+            // gatilho esperando a ordem (antes de ir para a pilha): também mostra a carta de onde veio
+            CardView f = ((AbilityView) c).getSourceCard();
+            m.put("origem", f.getDisplayName() != null ? f.getDisplayName() : f.getName());
+            m.put("nome", m.get("origem"));
+            m.put("set", f.getExpansionSetCode());
+            m.put("num", f.getCardNumber());
+            m.put("ficha", f.isToken());
         }
         m.put("chaves", palavrasChave(c));
         // portador do Anel (O Senhor dos Anéis) e de quê é a proteção ("from red", cor escolhida...)

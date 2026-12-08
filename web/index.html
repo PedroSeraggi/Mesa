@@ -861,6 +861,11 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #mesa.gigante:not(.livre) .gtEles .ladoCmd{top:calc(100% + 4px)}#mesa.gigante:not(.livre) .gtNos .ladoCmd{bottom:calc(100% + 4px)}
 #mesa.gigante:not(.livre) .gtEsq .ladoCmd{right:48px}#mesa.gigante:not(.livre) .gtDir .ladoCmd{left:88px}
 #mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
+/* 2v2 Gigante: emblemas (O Anel...) ficam AO LADO do comandante, não empilhados por cima dele no meio da mesa */
+#mesa.gigante .ladoCmd{flex-direction:row!important;gap:6px}
+#mesa.gigante .gtEles .ladoCmd{align-items:flex-start!important}#mesa.gigante .gtNos .ladoCmd{align-items:flex-end!important}
+#mesa.gigante .gtEsq .ladoCmd{flex-direction:row-reverse!important}
+#mesa.gigante .ladoCmd .emblemaTile{z-index:2;min-width:84px}
 #mesa.gigante .stats{gap:6px}
 #mesa.gigante .stats .st[data-zona="cemiterio"]{display:none}
 #mesa.gigante .stats .st:not([data-zona]):nth-child(2){display:none}   /* grimório: vira a pilha do lado de dentro */
@@ -1581,6 +1586,25 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 .tab.soltarAqui .campo{background:linear-gradient(180deg,#C0982F14,transparent)}
 .itemOrdem{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--borda2);border-radius:12px;padding:8px 12px;cursor:var(--cur-normal)}
 .itemOrdem.arrast{opacity:.5}
+/* bot pensando: três pontinhos e os segundos */
+.pensaPontos{display:inline-flex;gap:3px;margin-right:8px;vertical-align:middle}
+.pensaPontos i{width:6px;height:6px;border-radius:50%;background:var(--ouro,#E4C874);animation:pensaPulo 1.1s infinite ease-in-out}
+.pensaPontos i:nth-child(2){animation-delay:.15s}.pensaPontos i:nth-child(3){animation-delay:.3s}
+@keyframes pensaPulo{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.pensaSeg{color:var(--txt2);font-variant-numeric:tabular-nums;margin-left:4px}
+.pensaDica{display:block;color:var(--txt2);font-size:11px;margin-top:2px}
+/* carta que o jogo recusou (Void Winnower, custo proibido...) */
+.carta.recusada{filter:grayscale(.9) brightness(.6)!important}
+.carta.recusada::before{display:none!important}
+/* ordem dos gatilhos: as cartas lado a lado, uma na frente da outra, com o número em cima */
+.ordemCartas{display:flex;justify-content:center;padding:34px 10px 16px;margin:6px 0 4px;overflow:visible;flex:none}
+.ocItem{position:relative;flex:none;margin-left:calc(-150px * var(--sobre, .28));cursor:grab;transition:transform .15s}
+.ordemCartas[style*="--n:2"] .ocItem,.ordemCartas[style*="--n:3"] .ocItem{--sobre:.12}
+.ocItem:first-child{margin-left:0}
+.ocItem:hover{transform:translateY(-10px);z-index:50!important}
+.ocItem.arrast{opacity:.4}
+.ocNum{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:var(--acento);color:#1a1208;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 8px #000a;z-index:2}
+.ocItem .carta{box-shadow:0 6px 18px #000c}
 .numOrdem{width:30px;height:30px;border-radius:50%;background:var(--acento);color:#1a1208;font-weight:800;display:grid;place-items:center;flex:none}
 .txtOrdem{flex:1;font-size:13px;line-height:1.4}
 .setas{display:flex;flex-direction:column;gap:4px}
@@ -6195,6 +6219,7 @@ function desenhar(){
   desenharTopo(); desenharMesa(); desenharMao(); desenharPrompt(); desenharLateral();
   try { flipAnimar(); } catch(e){ console.error(e); }
   try { pilhaViva(); } catch(e){ console.error(e); }
+  try { verificarRecusas(); } catch(e){ console.error(e); }
   try { contarNumeros(); faixaDeTurno(); $('#app').classList.toggle('modoAlvo', animLigada('alvos') && alvosAtivos().size > 0); } catch(e){ console.error(e); }
   desenharFaixaEspectador();
   desenharVidaTime();
@@ -7004,7 +7029,7 @@ function danoComandante(){
   // comandantes de partidas antigas que nem estão nesta)
   const chave = (E.eu || '') + '|' + E.jogo.jogadores.map(p=>p.nome).sort().join('|');
   if (chave !== cmdsDaPartida){ cmdsDaPartida = chave; nomesComandantes.clear(); }
-  for (const p of E.jogo.jogadores) for (const c of (p.comando||[])) if (c.nome && !c.habilidade) nomesComandantes.set(c.nome, p.nome);
+  for (const p of E.jogo.jogadores) for (const c of (p.comando||[])) if (c.nome && !c.habilidade && ehComandante(c) && !c.plano) nomesComandantes.set(c.nome, p.nome);
   for (const c of (E.cartoes||[])) for (const x of (c.cmds||[])) if (x.nome && !nomesComandantes.has(x.nome)) nomesComandantes.set(x.nome, c.nome || c.jogador);
   const tot = {};
   for (const l of (E.log||[])){
@@ -7022,8 +7047,9 @@ function danoComandante(){
 function venenoHtml(p){
   const m = (p.marcadores||[]).find(([n])=>/poison|veneno/i.test(n||'')); const q = m ? m[1] : 0;
   if (!q) return '';
-  const cls = q>=9 ? 'perigo' : q>=7 ? 'alerta' : '';
-  return `<span class="venBox ${cls}" title="Marcadores de veneno: com 10 o jogador perde"><svg viewBox="0 0 16 16"><path d="M8 1C5 5 3 7.5 3 10a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/></svg>${q}/10</span>`;
+  const lim = E && E.gigante ? 15 : 10;   // 2v2 Gigante: o time divide o veneno e perde com 15
+  const cls = q>=lim-1 ? 'perigo' : q>=lim-3 ? 'alerta' : '';
+  return `<span class="venBox ${cls}" title="${lim === 15 ? 'Veneno do time: com 15 o time perde' : 'Marcadores de veneno: com 10 o jogador perde'}"><svg viewBox="0 0 16 16"><path d="M8 1C5 5 3 7.5 3 10a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/></svg>${q}/${lim}</span>`;
 }
 function danoCmdHtml(p){
   const tot = (danoComandante()[p.nome]) || {};
@@ -7182,7 +7208,7 @@ function tabuleiro(p, estilo){
   const campo = (p.campo||[]).map(c=>arteToken(p, c));
   // equipamentos/auras presos a algo que está em alguma mesa ficam desenhados junto do "dono"
   const anexados = new Set(campo.filter(c=>c.presoEm && hostsNaMesa().has(c.presoEm)).map(c=>c.id));
-  const cri = campo.filter(c=>!anexados.has(c.id) && (c.criatura||c.pw) && !c.terreno);
+  const cri = campo.filter(c=>!anexados.has(c.id) && (c.criatura||c.pw));   // terreno que virou criatura (Dryad Arbor, earthbend, manland ativada) fica aqui
   const out = campo.filter(c=>!anexados.has(c.id) && !c.criatura && !c.pw && !c.terreno);
   const ter = campo.filter(c=>!anexados.has(c.id) && c.terreno && !c.criatura);
   const anex = campo.filter(c=>anexados.has(c.id));
@@ -7190,14 +7216,24 @@ function tabuleiro(p, estilo){
     if (!lista.length) return '';
     if (titulo) return `<div class="grupoCampo ${cls}"><div class="rotulo">${titulo}</div>${linha(lista, cls, agrupar)}</div>`;
     let itens = lista;
-    if (agrupar){
+    if (agrupar === 'fichas'){
+      // fichas de criatura iguais viram uma pilha "×14"; as que estão em combate, escolhidas ou diferentes (P/R, dano, marcadores) ficam soltas
+      const cb = infoCombate(), esc_ = escolhidos(), g = new Map(), soltas = [];
+      lista.forEach(c=>{
+        if (!c.ficha || cb.atk.has(c.id) || cb.blk.has(c.id) || esc_.has(c.id)){ soltas.push([c]); return; }
+        const k = [c.nome, c.virada?1:0, c.poder, c.resist, c.dano||0, JSON.stringify(c.marcadores||[]), (c.anexos||[]).length, (c.chaves||[]).join(','), E.jogo.jogaveis.includes(c.id)?1:0, alvos.has(c.id)?1:0, c.enjoo?1:0].join('|');
+        if (!g.has(k)){ g.set(k, []); soltas.push(g.get(k)); }
+        g.get(k).push(c);
+      });
+      itens = soltas.map(gr=>gr.length > 1 ? Object.assign({}, gr[0], {_qtd:gr.length}) : gr[0]);
+    } else if (agrupar){
       const g = new Map();
       lista.forEach(c=>{ const k=c.nome+'|'+(c.virada?1:0)+'|'+(c.marcadores||[]).length+'|'+(c.anexos||[]).length; if(!g.has(k)) g.set(k,[]); g.get(k).push(c); });
       itens = [...g.values()].map(gr=>Object.assign({}, gr.find(c=>c.id && (alvos.has(c.id)||E.jogo.jogaveis.includes(c.id)))||gr[0], {_qtd:gr.length}));
     }
     return `<div class="linha ${cls}">${itens.map(c=>slotHtml(c)).join('')}</div>`;
   };
-  let corpo = linha(cri,'cri',false,'Criaturas e planeswalkers') + linha([...out,...anex],'out',true,'Artefatos e encantamentos') + linha(ter,'terras',true,'Terrenos');
+  let corpo = linha(cri,'cri','fichas','Criaturas e planeswalkers') + linha([...out,...anex],'out',true,'Artefatos e encantamentos') + linha(ter,'terras',true,'Terrenos');
   if (!campo.length) corpo = `<div class="vazio">Sem permanentes</div>`;
   const posJ = posicoesDe(p);
   if (posJ) corpo = campoLivreHtml(p, [...cri, ...out, ...ter], posJ);
@@ -7321,16 +7357,46 @@ function desenharSetas(){
       : `<path d="${path}" stroke="#B85742" stroke-width="8" fill="none" opacity=".4" filter="url(#brilho)"/>
          <path d="${path}" stroke="#E4C874" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#pontaV)"/>`;
   };
+  // ataque: cada atacante tem a sua cor; várias setas no mesmo alvo chegam em pontos separados (em leque)
+  const CORES_ATK = ['#E4C874','#f08a5d','#7fd1ae','#b39ddb','#f48fb1','#9cc8f0','#ffd54f','#a5d6a7'];
+  const visivel = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+  const alvoJogador = id => {
+    const v = wrap.querySelector(`#mesa .carta[data-id="${id}"]`) || wrap.querySelector(`#mesa [data-jog="${id}"] .vida`);
+    if (visivel(v)) return v;
+    // 2v2 Gigante: a vida de cada um fica no escudo do time, no meio da mesa
+    const j = (E.jogo.jogadores||[]).find(p=>p.id === id);
+    if (j && E.gigante) return document.querySelector(`#vidasGig .vgEscudo[data-k="${timeDe(j.nome) === meuTime() ? 'nos' : 'eles'}"]`);
+    return null;
+  };
+  const ligacoes = [];   // [atacante, alvo, cor]
+  let nAtk = 0;
   for (const g of (E.jogo.combate || [])){
     for (const atkId of g.atacantes){
       const atkEl = wrap.querySelector(`#mesa .carta[data-id="${atkId}"]`);
       if (!atkEl || !visivelNaMesa(atkEl)) continue;
-      const a = centroDe(atkEl, wrap);
-      const alvos = g.bloqueadores.length
-        ? g.bloqueadores.map(id=>wrap.querySelector(`#mesa .carta[data-id="${id}"]`))
-        : [wrap.querySelector(`#mesa .carta[data-id="${g.defensorId}"]`) || wrap.querySelector(`#mesa [data-jog="${g.defensorId}"] .vida`)];
-      alvos.filter(Boolean).forEach(el=>{ h += seta(a, centroDe(el, wrap)); });
+      const cor = CORES_ATK[nAtk++ % CORES_ATK.length];
+      const alvos = g.bloqueadores.length ? g.bloqueadores.map(id=>wrap.querySelector(`#mesa .carta[data-id="${id}"]`)) : [alvoJogador(g.defensorId)];
+      alvos.filter(visivel).forEach(el=>ligacoes.push([atkEl, el, cor]));
     }
+  }
+  const porAlvo = new Map(); ligacoes.forEach(l=>{ if (!porAlvo.has(l[1])) porAlvo.set(l[1], []); porAlvo.get(l[1]).push(l); });
+  for (const [alvoEl, ls] of porAlvo){
+    const c = centroDe(alvoEl, wrap), r = alvoEl.getBoundingClientRect(), raio = Math.max(16 + ls.length * 4, Math.min(r.width, r.height) * .32);
+    ls.sort((x, y)=>centroDe(x[0], wrap).x - centroDe(y[0], wrap).x);   // da esquerda para a direita: as setas não se cruzam
+    ls.forEach(([atkEl, , cor], i)=>{
+      const a = centroDe(atkEl, wrap), n = ls.length;
+      const desl = n > 1 ? (i / (n - 1) - .5) * 2 : 0;   // -1..1
+      const b = {x: c.x + desl * raio * 1.6, y: c.y + (a.y < c.y ? -1 : 1) * raio * .5};
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const fim = {x: b.x - dx/d*14, y: b.y - dy/d*14};
+      const curva = .12 + .1 * desl;   // cada seta curva um pouco diferente: dá para seguir cada uma
+      const cx = (a.x + fim.x)/2 - dy*curva, cy = (a.y + fim.y)/2 + dx*curva;
+      const path = `M${a.x},${a.y} Q${cx},${cy} ${fim.x},${fim.y}`;
+      h += `<path d="${path}" stroke="#000" stroke-width="7" fill="none" opacity=".45"/>
+        <path d="${path}" stroke="${cor}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".95"/>
+        <circle cx="${a.x}" cy="${a.y}" r="6" fill="${cor}" stroke="#000" stroke-width="1.5"/>
+        <path d="M${fim.x + dx/d*12},${fim.y + dy/d*12} L${fim.x - dy/d*7},${fim.y + dx/d*7} L${fim.x + dy/d*7},${fim.y - dx/d*7} z" fill="${cor}" stroke="#000" stroke-width="1"/>`;
+    });
   }
   // seta azul da carta no topo da pilha até cada alvo
   const topoEl = wrap.querySelector('#pilhaF .topoPilha .carta');
@@ -7628,6 +7694,48 @@ function soltarArraste(ev){
     if (mesa) avisoLocal(!p || respondido ? 'Espere a sua vez de agir.' : 'Essa carta não pode ser jogada agora.');
   }
 }
+// carta recusada pelo jogo (Void Winnower, "não pode conjurar"...): aviso em português e a carta fica cinza até o fim do turno
+const RE_RECUSA = /^(?:<[^>]+>)*([^<\[]+?)\s*(?:\[[0-9a-f]+\])?(?:<\/[^>]+>)*\s*:\s*(you can't .+|you cannot .+|can't be cast.+)$/i;
+let recusasVistas = -1, recusadas = new Set(), recusaTurno = null, ultimoClique = null;
+function traduzRecusa(t){
+  t = t.replace(/\s*\([^)]*\[[0-9a-f]+\][^)]*\)\s*\.?$/i, '').replace(/\.$/, '');
+  const m = [[/you can't cast spells with even mana values/i, 'você não pode conjurar mágicas de valor de mana par'],
+    [/you can't cast spells with odd mana values/i, 'você não pode conjurar mágicas de valor de mana ímpar'],
+    [/you can't cast (more than one|any more) spells? (each|this) turn/i, 'você não pode conjurar mais mágicas neste turno'],
+    [/you can't cast noncreature spells/i, 'você não pode conjurar mágicas que não sejam criaturas'],
+    [/you can't cast creature spells/i, 'você não pode conjurar mágicas de criatura'],
+    [/you can't cast spells during (your opponents'|an opponent's) turns?/i, 'você não pode conjurar mágicas no turno dos oponentes'],
+    [/you can't cast spells/i, 'você não pode conjurar mágicas agora'],
+    [/you can't activate/i, 'você não pode ativar essa habilidade agora']].find(([r])=>r.test(t));
+  return m ? m[1] : t;
+}
+function verificarRecusas(){
+  const j = E && E.jogo; if (!j) return;
+  if (recusaTurno !== j.turno){ recusaTurno = j.turno; recusadas.clear(); }
+  const lista = (E.log||[]).filter(l=>RE_RECUSA.test(semHtml(l.msg||'').trim()));
+  if (recusasVistas < 0){ recusasVistas = lista.length; return; }   // ao abrir a tela não repete avisos antigos
+  if (lista.length > recusasVistas){
+    const m = semHtml(lista[lista.length-1].msg||'').trim().match(RE_RECUSA);
+    avisoLocal(`${m[1].trim()}: ${traduzRecusa(m[2])}.`);
+    if (ultimoClique && Date.now() - ultimoClique.t < 8000){ recusadas.add(ultimoClique.id); ultimoClique = null; }
+  }
+  recusasVistas = lista.length;
+  document.querySelectorAll('#mao .carta[data-id]').forEach(el=>{ const r = recusadas.has(el.dataset.id); el.classList.toggle('recusada', r); if (r) el.classList.remove('jog'); });
+}
+// "Papai Noel pensando… 6 s": quem está com a vez de agir e há quanto tempo (lento normal × travado)
+let pensando = null;
+function nomeCurto(n){ return String(n||'').replace(/^Chefe · /, '').replace(/^(IA|Bot) (\d+) · .*/, 'Bot $2'); }
+function desenharPensando(msgEl){
+  clearTimeout(desenharPensando.t);
+  if (!pensando){ msgEl.innerHTML = 'Aguardando...'; return; }
+  const s = Math.floor((Date.now() - pensando.t) / 1000), bot = /^(Chefe · |IA \d+ · |Bot \d+ · )/.test(pensando.nome);
+  const tempo = s >= 3 ? ` <span class="pensaSeg">${s} s</span>` : '';
+  const nPerm = ((E.jogo && E.jogo.jogadores) || []).reduce((t, p)=>t + (p.campo||[]).length, 0);
+  const dica = bot && s >= 20 && nPerm >= 20 ?'<small class="pensaDica">mesa cheia: o bot está calculando muitas jogadas</small>' : '';
+  msgEl.innerHTML = bot ? `<span class="pensaPontos"><i></i><i></i><i></i></span><b>${esc(nomeCurto(pensando.nome))}</b> pensando…${tempo}${dica}`
+    : `Aguardando <b>${esc(pensando.nome)}</b> jogar…${tempo}`;
+  desenharPensando.t = setTimeout(()=>{ if (msgEl.isConnected && pensando && (!E.prompt || respondido)) desenharPensando(msgEl); }, 1000);
+}
 function avisoLocal(txt){
   const d = document.createElement('div'); d.className = 'aviso'; d.textContent = txt;
   $('#avisos').appendChild(d); setTimeout(()=>d.remove(), 3500);
@@ -7639,6 +7747,7 @@ function clicarCarta(id){
   if (ignorarClique) return;
   const p = E.prompt;
   if (!p || respondido) return;
+  ultimoClique = {id, t: Date.now()};
   if (mesaLivre() && p.tipo === 'select' && (E.jogo.mao||[]).some(c=>c.id===id)){ avisoLocal('Mesa livre: arraste a carta até o lugar da mesa onde quer jogá-la.'); return; }
   if (['select','mana','xmana','target'].includes(p.tipo)) responder('uuid', id);
 }
@@ -7885,7 +7994,11 @@ function desenharPrompt(){
   if (!p || respondido){
     box.classList.remove('minha');
     const j = E.jogo;
-    msgEl.innerHTML = j && j.prioridade && j.prioridade!==eu()?.nome ? `Aguardando <b>${esc(j.prioridade)}</b> jogar...` : 'Aguardando...';
+    const quem = j && j.prioridade && j.prioridade!==eu()?.nome ? j.prioridade : null;
+    // o relógio recomeça a cada coisa que ele faz (entrada nova no histórico): mede a decisão atual, não o turno inteiro
+    const ul = (E.log||[])[(E.log||[]).length - 1], nLog = (E.log||[]).length + '|' + (ul ? ul.msg : '');
+    if (!quem || !pensando || pensando.nome !== quem || pensando.nLog !== nLog) pensando = quem ? {nome: quem, t: Date.now(), nLog} : null;
+    desenharPensando(msgEl);
     bt.innerHTML = '';
     return;
   }
@@ -8325,14 +8438,16 @@ function abrirOrdemGatilhos(p){
   let ordem = p.cartas.slice();   // ordem de RESOLUÇÃO: 1 resolve primeiro
   const desenha = ()=>{
     const cx = abrirModal(`<h2>Em que ordem os gatilhos resolvem?</h2>
-      <div style="color:var(--txt2)">Arraste (ou use as setas). O <b>nº 1 resolve primeiro</b>, o último resolve por último.</div>
+      <div style="color:var(--txt2)">Arraste as cartas (ou use as setas da lista). O <b>nº 1 resolve primeiro</b>, o último resolve por último.</div>
+      <div class="ordemCartas" style="--n:${ordem.length}">${ordem.map((c,i)=>`<div class="ocItem" draggable="true" data-i="${i}" style="z-index:${ordem.length - i}">
+        <span class="ocNum">${i+1}</span>${cartaHtml(c,{w:'150px'})}</div>`).join('')}</div>
       <div class="lista" id="ordemLista">${ordem.map((c,i)=>`<div class="itemOrdem" draggable="true" data-i="${i}">
         <span class="numOrdem">${i+1}</span>${cartaHtml(c,{w:'54px'})}
         <div class="txtOrdem">${simbolos(textoHab(c))}</div>
         <div class="setas"><button class="peq" data-up="${i}" ${i===0?'disabled':''}>▲</button><button class="peq" data-dn="${i}" ${i===ordem.length-1?'disabled':''}>▼</button></div></div>`).join('')}</div>
       <div class="rodape"><button id="mFechar">Ver a mesa</button><button class="pri" id="mConf">Confirmar ordem</button></div>`);
     let arrastando = null;
-    cx.querySelectorAll('.itemOrdem').forEach(it=>{
+    cx.querySelectorAll('.itemOrdem, .ocItem').forEach(it=>{
       it.ondragstart=()=>{ arrastando=+it.dataset.i; it.classList.add('arrast'); };
       it.ondragover=ev=>ev.preventDefault();
       it.ondrop=ev=>{ ev.preventDefault(); const para=+it.dataset.i; if(arrastando===null||arrastando===para) return; const [x]=ordem.splice(arrastando,1); ordem.splice(para,0,x); desenha(); };

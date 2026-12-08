@@ -60,9 +60,9 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
         if (depthBase < 0) return;
         int n = game.getBattlefield().getAllActivePermanents().size();
         if (n >= MESA_LOTADA) {
-            maxDepth = Math.max(2, depthBase / 3); maxNodes = Math.max(500, nodesBase / 5); maxThinkTimeSecs = Math.max(3, tempoBase / 2);
+            maxDepth = Math.max(2, depthBase / 3); maxNodes = Math.max(300, nodesBase / 8); maxThinkTimeSecs = Math.min(4, Math.max(2, tempoBase / 2));
         } else if (n >= MESA_CHEIA) {
-            maxDepth = Math.max(3, depthBase / 2); maxNodes = Math.max(1000, nodesBase / 2); maxThinkTimeSecs = Math.max(4, tempoBase * 3 / 4);
+            maxDepth = Math.max(3, depthBase / 2); maxNodes = Math.max(800, nodesBase / 3); maxThinkTimeSecs = Math.min(8, Math.max(3, tempoBase / 2));
         } else {
             maxDepth = depthBase; maxNodes = nodesBase; maxThinkTimeSecs = tempoBase;
         }
