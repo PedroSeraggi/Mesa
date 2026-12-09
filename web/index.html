@@ -6013,7 +6013,7 @@ function flipAnimar(){
     el.style.zIndex = '50';
     const an = el.animate(kf, {duration:dur, easing:'cubic-bezier(.25,.8,.3,1)'});
     an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
-    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana')) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
+    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana') && viraParaMana(id)) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
     if (mudouVir) el.animate([{filter: a.vir ? 'brightness(.6) saturate(.8)' : 'none'}, {filter: vir ? 'brightness(.6) saturate(.8)' : 'none'}], {duration:dur});
   });
   if (virou && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}   // um som só, mesmo virando vários terrenos
@@ -6083,6 +6083,15 @@ function corTerreno(c, dono){
   const t = String((c && c.tipo) || '') + ' ' + String((c && c.nome) || '');
   const m = [['Plains','W'],['Island','U'],['Swamp','B'],['Mountain','R'],['Forest','G']].filter(([k])=>t.includes(k)).map(x=>x[1]);
   return m.length ? m[0] : (c && c.terreno) ? 'C' : (String(c && c.custo || '').match(/[WUBRG]/) || ['C'])[0];
+}
+// só anima mana quando virar a carta faz sentido como gerar mana: terrenos e cartas com habilidade de mana
+// ("{T}: Add {G}", "add one mana of any color"...). Criatura virando para atacar, Equipar, "{T}: compre um card" etc. não
+function viraParaMana(id){
+  const c = cacheCartas.get(id); if (!c) return false;
+  if (E && E.jogo && infoCombate().atk.has(id)) return false;          // virou para atacar
+  if (c.terreno) return true;
+  const regras = (c.regras||[]).map(r=>semHtml(r)).join(' ');
+  return /\badd\b[^.]*?(\{[WUBRGCS0-9X]\}|\bmana\b)/i.test(regras);
 }
 function manaSobe(el, r, i){
   const dono = (el.closest('.tab') && (E.jogo.jogadores.find(j=>j.nome === el.closest('.tab').dataset.jog)||{}).id);
