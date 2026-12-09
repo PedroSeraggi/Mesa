@@ -1564,6 +1564,12 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 #modal .grade .carta{--w:150px}
 #modal .lista{display:flex;flex-direction:column;gap:6px;overflow:auto}
 #modal .lista button{text-align:left;padding:10px 14px}
+/* formulário de Colar lista: rótulo em cima, caixa embaixo (como no lobby) */
+.formColar{display:flex;flex-direction:column;gap:14px}
+.formColar .formLinha{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formColar label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt2);font-weight:600}
+.formColar input,.formColar textarea{width:100%;font-weight:400}
+@media (max-width:640px){.formColar .formLinha{grid-template-columns:1fr}}
 #modal .rodape{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 /* equipamentos/auras atrás da criatura, em escada */
 .slot.comAnexos{position:relative;padding-right:calc(var(--carta-w)*.16*var(--n));padding-bottom:calc(var(--carta-w)*1.397*.2*var(--n));align-items:flex-start}
@@ -3301,9 +3307,11 @@ $('#btnNovoDeck').onclick = ()=>abrirEditor(null, '', []);
 $('#btnOraculoDeck').onclick = ()=>abrirOraculoDeck();
 $('#btnColar').onclick = ()=>{
   const cx = abrirModal(`<h2>Colar lista</h2>
-    <label>Nome do deck<input id="clNome" placeholder="Ex.: Vampiros do Edgar"></label>
-    <label>Comandante<input id="clCmd" placeholder="Nome em inglês, ex.: Edgar Markov"></label>
-    <label>Lista (uma carta por linha, ex.: "1 Sol Ring")<textarea id="clLista" rows="14" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Swamp"></textarea></label>
+    <div class="formColar">
+      <div class="formLinha"><label>Nome do deck<input id="clNome" placeholder="Ex.: Vampiros do Edgar"></label>
+      <label>Comandante<input id="clCmd" placeholder="Nome em inglês, ex.: Edgar Markov"></label></div>
+      <label>Lista (uma carta por linha, ex.: "1 Sol Ring")<textarea id="clLista" rows="14" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Swamp"></textarea></label>
+    </div>
     <div class="dicaMenu">Os nomes precisam estar em inglês, como na lista do Moxfield, Archidekt ou EDHREC.</div>
     <div class="rodape"><button id="mFechar">Cancelar</button><button class="pri" id="clSalvar">Salvar deck</button></div>`);
   $('#mFechar').onclick = fecharModal;
