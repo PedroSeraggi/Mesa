@@ -4236,16 +4236,26 @@ public class Ponte implements MageClient {
                 }
             }
         } catch (Exception ignored) { }
+        // linhas de texto que são só palavras-chave ("Flying, vigilance", "Protection from red"). Uma frase que só cita
+        // palavras-chave não conta: "The same is true for flying, deathtouch, double strike..." (Odric, Concerted Effort)
+        // virava um ícone para cada uma, sem a carta ter nenhuma
         if (c.getRules() != null) {
             for (String regra : c.getRules()) {
-                String t = regra.replaceAll("<[^>]+>", "").trim();
+                String t = regra.replaceAll("<[^>]+>", "").replaceAll("\\([^)]*\\)", "").trim();
+                List<String> achadas = new ArrayList<>();
+                boolean soChaves = !t.isEmpty();
                 for (String parte : t.split("[,;]")) {
-                    String p = parte.trim().toLowerCase();
+                    String p = parte.trim().toLowerCase().replaceFirst("^and ", "").replaceFirst("\\.$", "").trim();
+                    if (p.isEmpty()) continue;
+                    String achou = null;
                     for (String k : CHAVES) {
                         String kl = k.toLowerCase();
-                        if (p.equals(kl) || p.startsWith(kl + " ") || p.startsWith(kl + "—") || p.startsWith(kl + " from")) r.add(k);
+                        if (p.equals(kl) || p.startsWith(kl + " ") || p.startsWith(kl + "—") || p.startsWith(kl + " from")) { achou = k; break; }
                     }
+                    if (achou == null) { soChaves = false; break; }
+                    achadas.add(achou);
                 }
+                if (soChaves) r.addAll(achadas);
             }
         }
         return new ArrayList<>(r);
