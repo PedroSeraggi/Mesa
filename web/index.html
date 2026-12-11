@@ -2044,6 +2044,11 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 #menuPassar{position:absolute;bottom:calc(100% + 6px);right:0;background:var(--painel2);border:1px solid var(--borda2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px;z-index:20;box-shadow:0 10px 30px #000a}
 #menuPassar button{text-align:left;border:none;background:transparent}
 #menuPassar button:hover{background:var(--painel)}
+#afkAviso{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:rgba(8,5,3,.72);backdrop-filter:blur(3px)}
+#afkAviso.on{display:grid}
+#afkAviso .afkCaixa{max-width:420px;margin:16px;padding:24px 26px;border-radius:14px;text-align:center;background:linear-gradient(180deg,#241b11,#140e09);border:1px solid #c9a24a77;box-shadow:0 20px 60px #000c}
+#afkAviso h3{margin:0 0 8px;font-family:var(--ff-titulo);color:var(--ouro)}
+#afkAviso p{margin:0 0 16px;color:var(--txt2)}
 html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
 </style>
 </head>
@@ -3331,6 +3336,37 @@ $('#arqDecks').onchange = async ev=>{
   avisoLocal(`${n} deck(s) importado(s).` + (rec.length ? ` Não parecem decks: ${rec.map(esc).join(', ')}.` : ''));
   desenharDecks();
 };
+// site: quem fica 10 min sem mexer (mouse, teclado, toque) é desconectado para liberar a vaga.
+// Aos 9 min aparece "Você ainda está aí?"; mexer em qualquer coisa já conta.
+if (SITE) (function(){
+  const LIMITE = 10 * 60_000, AVISO = 9 * 60_000;
+  let ultimo = Date.now(), avisado = false, saiu = false, mexeu = true;
+  const caixa = document.createElement('div');
+  caixa.id = 'afkAviso';
+  caixa.innerHTML = '<div class="afkCaixa"><h3>Você ainda está aí?</h3><p id="afkTxt"></p><button class="pri" id="afkBt">Estou aqui</button></div>';
+  document.body.appendChild(caixa);
+  const marcar = ()=>{ if (saiu) return; ultimo = Date.now(); mexeu = true; if (avisado){ avisado = false; caixa.classList.remove('on'); } };
+  ['mousemove','mousedown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev, marcar, {passive:true}));
+  caixa.querySelector('#afkBt').onclick = ()=>{ if (saiu) location.reload(); else { marcar(); enviar(); } };
+  const enviar = ()=>{ mexeu = false; fetch('/auth/ativo', {method:'POST'}).then(r=>r.json()).then(j=>{ if (j && j.ligada === false && !saiu) desconectado(); }).catch(()=>{}); };
+  const desconectado = ()=>{
+    saiu = true; caixa.classList.add('on');
+    caixa.querySelector('h3').textContent = 'Você foi desconectado';
+    caixa.querySelector('#afkTxt').textContent = 'Você ficou 10 minutos parado e a sua mesa foi fechada para liberar a vaga. Se estava numa partida, ela foi encerrada.';
+    caixa.querySelector('#afkBt').textContent = 'Voltar para a Mesa';
+  };
+  setInterval(()=>{
+    if (saiu) return;
+    const parado = Date.now() - ultimo;
+    if (mexeu) enviar();
+    if (parado >= LIMITE + 15_000) desconectado();
+    else if (parado >= AVISO){
+      avisado = true; caixa.classList.add('on');
+      const s = Math.max(0, Math.ceil((LIMITE - parado) / 1000));
+      caixa.querySelector('#afkTxt').textContent = `Por ficar parado, você vai ser desconectado em ${s} segundos para liberar a vaga para outra pessoa.`;
+    }
+  }, 1000 * 5);
+})();
 // botão do Discord: sempre logo à esquerda do ouro, e só quando o ouro aparece
 (function(){
   const d = $('#btnDiscord'), o = $('#btnOuro'); if (!d || !o) return;

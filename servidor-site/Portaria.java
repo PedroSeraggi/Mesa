@@ -30,7 +30,7 @@ public class Portaria {
     static final String MEMORIA_PONTE = System.getProperty("site.memPonte", "450m");
     static final String XMAGE = System.getProperty("site.xmage", "144.22.186.6");
     static final String AMIGOS = System.getProperty("site.amigos", "127.0.0.1:17190");
-    static final long OCIOSO_MS = 15 * 60_000L;           // sem uso por 15 min: desliga a Ponte
+    static final long OCIOSO_MS = 10 * 60_000L;           // página fechada há 10 min, ou 10 min sem mexer (AFK): desliga a Ponte
     static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     static final SecureRandom RND = new SecureRandom();
 
@@ -48,6 +48,7 @@ public class Portaria {
 
     static class Ponte {
         String nome; int porta; Process proc; volatile long ultimo = System.currentTimeMillis(); final long inicio = System.currentTimeMillis();
+        volatile long ativo = System.currentTimeMillis();   // última vez que a pessoa mexeu na página (mouse, teclado, toque)
         final java.util.concurrent.atomic.AtomicInteger eventos = new java.util.concurrent.atomic.AtomicInteger();
         boolean pronta() {
             try (Socket s = new Socket()) { s.connect(new InetSocketAddress("127.0.0.1", porta), 300); return true; } catch (IOException e) { return false; }
@@ -147,7 +148,7 @@ public class Portaria {
     }
     static Map<String, Object> situacao(Ponte p) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("nome", p.nome); m.put("ligadaHa", (System.currentTimeMillis() - p.inicio) / 1000); m.put("paradoHa", (System.currentTimeMillis() - p.ultimo) / 1000);
+        m.put("nome", p.nome); m.put("ligadaHa", (System.currentTimeMillis() - p.inicio) / 1000); m.put("paradoHa", (System.currentTimeMillis() - p.ativo) / 1000);
         m.put("abas", p.eventos.get());
         try {
             HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + p.porta + "/api/estado").openConnection();
@@ -184,7 +185,10 @@ public class Portaria {
                 try { Thread.sleep(60_000); } catch (InterruptedException e) { return; }
                 long agora = System.currentTimeMillis();
                 for (Ponte p : new ArrayList<>(pontes.values())) {
-                    if (!p.proc.isAlive() || (p.eventos.get() <= 0 && agora - p.ultimo > OCIOSO_MS)) desligarPonte(p.nome);
+                    if (!p.proc.isAlive() || (p.eventos.get() <= 0 && agora - p.ultimo > OCIOSO_MS) || agora - p.ativo > OCIOSO_MS) {
+                        if (p.proc.isAlive() && agora - p.ativo > OCIOSO_MS) System.out.println(new Date() + " " + p.nome + " ficou parado 10 min: desligando");
+                        desligarPonte(p.nome);
+                    }
                 }
             }
         }, "reaper");
@@ -231,6 +235,10 @@ public class Portaria {
             }
             for (String b : BLOQUEADAS) if (caminho.equals(b) || caminho.startsWith(b + "/")) { json(ex, 403, Collections.singletonMap("erro", "Não disponível no site.")); return; }
             if (caminho.equals("/api/config") && "POST".equals(ex.getRequestMethod())) { json(ex, 403, Collections.singletonMap("erro", "Não disponível no site.")); return; }
+            if (caminho.equals("/auth/ativo") && "POST".equals(ex.getRequestMethod())) {   // a página avisa que a pessoa está mexendo
+                Ponte pa = pontes.get(nome); if (pa != null) pa.ativo = System.currentTimeMillis();
+                json(ex, 200, Collections.singletonMap("ligada", pa != null && pa.proc.isAlive())); return;
+            }
             if (caminho.equals("/auth/eu")) { json(ex, 200, Collections.singletonMap("nome", nome)); return; }
             // painel do administrador: só para os nomes em admins.json; para os outros, a página nem existe
             if (caminho.equals("/admin") || caminho.startsWith("/admin/")) {

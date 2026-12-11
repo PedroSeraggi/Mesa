@@ -155,7 +155,7 @@ async function atualizar(){
   $('#jogadores').innerHTML = tabela([{t:'Jogador'},{t:'Fazendo'},{t:'Mesa'},{t:'Conectado há'},{t:'Parado há'},{t:''}],
     d.jogadores.sort((x,y)=>x.nome.localeCompare(y.nome)).map(j => [`<b>${esc(j.nome)}</b>`,
       `<span class="fase ${j.fase==='jogo'?'jogo':''}">${esc({jogo:'em partida', lobby:'no menu', sala:'em sala'}[j.fase] || j.fase)}</span>${j.turno!=null?` turno ${esc(j.turno)}`:''}`,
-      esc((j.mesa||[]).join(' · ')), dur(j.ligadaHa), j.abas ? 'com a página aberta' : dur(j.paradoHa),
+      esc((j.mesa||[]).join(' · ')), dur(j.ligadaHa), dur(j.paradoHa) + (j.abas ? ' <span style="color:var(--txt3)">· página aberta</span>' : ''),
       `<button class="bt peq" data-desligar="${esc(j.nome)}">Desligar</button>`]), 'Ninguém conectado agora.');
   document.querySelectorAll('[data-desligar]').forEach(b => b.onclick = async () => {
     if (!confirm(`Desligar a Mesa de ${b.dataset.desligar}? Se estiver numa partida, ele sai dela.`)) return;
