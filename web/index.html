@@ -2737,7 +2737,7 @@ async function atualizarMesas(){
   const r = await (await fetch('/api/mesas')).json();
   const box = $('#jgMesas');
   if (r.erro){ mesasDoServidor = new Set(); box.innerHTML = `<div class="lobbyErro">${esc(r.erro)}</div>`; $('#jgConectado').textContent = 'Sem conexão com o servidor'; return; }
-  $('#jgConectado').textContent = `Conectado em ${r.servidor} como ${r.eu}`;
+  $('#jgConectado').textContent = SITE ? `Conectado como ${r.eu}` : `Conectado em ${r.servidor} como ${r.eu}`;
   const mesas = (r.mesas||[]).filter(m=>m.tipo && /Commander/i.test(m.tipo));
   mesasDoServidor = new Set(mesas.map(m=>m.id));
   box.innerHTML = mesas.length ? mesas.map(m=>{
