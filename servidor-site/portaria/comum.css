@@ -1,0 +1,32 @@
+/* estilo compartilhado das páginas públicas do site da Mesa (início, privacidade, conta, fila) */
+:root{--ouro:#e8c98a;--ouro2:#c0982f;--txt:#efe3c8;--txt2:#b9a57c;--txt3:#7d6c4d;--fundo:#0d0906;--perigo:#e88b7c;
+  --ff-t:'Cinzel',Georgia,serif;--ff:'EB Garamond',Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--fundo)}
+body{margin:0;color:var(--txt);font-family:var(--ff);font-size:18px;line-height:1.5}
+a{color:var(--ouro)}
+.fundoFixo{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
+.fundoFixo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,9,6,.55),rgba(13,9,6,.92) 60%,var(--fundo))}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,48px)}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca img{width:40px;height:40px}
+.marca b{font-family:var(--ff-t);font-weight:600;letter-spacing:.35em;font-size:22px;color:var(--ouro)}
+.topo nav{display:flex;gap:10px;flex-wrap:wrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:10px;text-decoration:none;cursor:pointer;
+  font-family:var(--ff-t);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(232,201,138,.35);color:var(--ouro);background:rgba(20,14,9,.6);transition:all .2s}
+.bt:hover{border-color:var(--ouro);background:rgba(40,28,15,.8)}
+.bt.pri{border-color:#f0d08a;color:#1f1407;background:linear-gradient(180deg,#e9c675,#c39436 55%,#a37722);
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,245,210,.7)}
+.bt.pri:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 22px rgba(232,180,90,.35)}
+.bt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.conteudo{max-width:980px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 40px}
+.cartao{background:linear-gradient(180deg,rgba(36,27,17,.94),rgba(20,14,9,.96));border:1px solid rgba(232,201,138,.25);border-radius:16px;padding:28px clamp(18px,4vw,36px);
+  box-shadow:0 20px 60px rgba(0,0,0,.55)}
+h1,h2,h3{font-family:var(--ff-t);font-weight:600;color:var(--ouro);letter-spacing:.04em}
+h2{font-size:22px;margin:26px 0 8px}
+.rodape{max-width:980px;margin:30px auto 0;padding:22px clamp(16px,4vw,32px) 40px;border-top:1px solid rgba(232,201,138,.15);color:var(--txt3);font-size:14px;line-height:1.55}
+.rodape a{color:var(--txt2)}
+label{display:block;font-family:var(--ff-t);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(232,201,138,.22);background:rgba(8,6,4,.7);color:var(--txt);font-family:var(--ff);font-size:17px}
+input:focus{outline:none;border-color:rgba(232,201,138,.7);box-shadow:0 0 0 3px rgba(201,150,60,.18)}
+.erro{color:var(--perigo);min-height:22px;margin-top:10px}

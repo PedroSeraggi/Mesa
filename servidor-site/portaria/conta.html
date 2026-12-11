@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa · Sua conta</title>
+<link rel="icon" href="/portaria/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portaria/comum.css">
+<style>.bt.perigo{border-color:#a8574b;color:#f2b2a6;background:rgba(60,18,12,.7)}.bt.perigo:hover{background:rgba(90,25,16,.85);border-color:#e88b7c}</style>
+</head>
+<body>
+<div class="fundoFixo" style="background-image:url(/portaria/fundo4.webp)"></div>
+<header class="topo">
+  <a class="marca" href="/"><img src="/portaria/icone.png" alt=""><b>MESA</b></a>
+  <nav><a class="bt" href="/">Voltar para a Mesa</a></nav>
+</header>
+<main class="conteudo" style="max-width:560px">
+<div class="cartao">
+  <h1 style="margin-top:0">Sua conta</h1>
+  <p id="quem" style="color:var(--txt2)">Carregando...</p>
+  <div id="blocoApagar" style="display:none">
+    <h2>Apagar a conta</h2>
+    <p>Isto apaga para sempre o seu login, e-mail, decks e perfil. Coleção, ouro e nível somem em até 24 horas. <b>Não dá para desfazer.</b></p>
+    <label for="confirma">Digite o nome da conta para confirmar</label>
+    <input id="confirma" autocomplete="off">
+    <label for="senha">Sua senha</label>
+    <input id="senha" type="password" autocomplete="current-password">
+    <div style="margin-top:18px"><button class="bt perigo" id="apagar" type="button">Apagar minha conta</button></div>
+    <div class="erro" id="erro"></div>
+  </div>
+  <p style="margin-bottom:0"><a href="/privacidade">Como tratamos os seus dados</a></p>
+</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+fetch('/auth/eu').then(r=>r.ok ? r.json() : null).then(j=>{
+  if (!j || !j.nome){ $('#quem').innerHTML = 'Você não está conectado. <a href="/entrar">Entre na sua conta</a> para gerenciá-la.'; return; }
+  $('#quem').textContent = 'Conectado como ' + j.nome + '.';
+  $('#blocoApagar').style.display = '';
+}).catch(()=>{ $('#quem').innerHTML = 'Você não está conectado. <a href="/entrar">Entre na sua conta</a>.'; });
+$('#apagar').onclick = async ()=>{
+  $('#erro').textContent = '';
+  if (!$('#confirma').value.trim() || !$('#senha').value){ $('#erro').textContent = 'Preencha o nome e a senha.'; return; }
+  if (!confirm('Apagar a sua conta para sempre? Não dá para desfazer.')) return;
+  $('#apagar').disabled = true;
+  try {
+    const r = await fetch('/auth/apagar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({confirma: $('#confirma').value.trim(), senha: $('#senha').value})});
+    const j = await r.json().catch(()=>({}));
+    if (r.ok && j.ok){ document.querySelector('.cartao').innerHTML = '<h1 style="margin-top:0">Conta apagada</h1><p>A sua conta foi apagada. Obrigado por ter jogado na Mesa.</p><p><a class="bt" href="/">Voltar ao início</a></p>'; return; }
+    $('#erro').textContent = j.erro || 'Não deu certo. Tente de novo.';
+  } catch(e){ $('#erro').textContent = 'Sem conexão com o servidor.'; }
+  $('#apagar').disabled = false;
+};
+</script>
+</body>
+</html>

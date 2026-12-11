@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa · Fila</title>
+<link rel="icon" href="/portaria/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portaria/comum.css">
+<style>
+body{display:grid;place-items:center;min-height:100vh}
+.cartao{text-align:center;max-width:440px;margin:20px}
+.pos{font-family:var(--ff-t);font-size:64px;color:var(--ouro);line-height:1;margin:10px 0 4px}
+.anel{width:44px;height:44px;margin:16px auto 0;border-radius:50%;border:3px solid rgba(232,201,138,.2);border-top-color:var(--ouro);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="fundoFixo" style="background-image:url(/portaria/fundo1.webp)"></div>
+<div class="cartao">
+  <img src="/portaria/icone.png" alt="" style="width:64px;height:64px">
+  <h1 style="margin:6px 0 4px">A Mesa está cheia</h1>
+  <p style="color:var(--txt2);margin:0">Você entrou na fila. Assim que abrir uma vaga, a sua mesa abre sozinha.</p>
+  <div class="pos" id="pos">...</div>
+  <div style="color:var(--txt2)" id="txt">sua posição na fila</div>
+  <div class="anel"></div>
+  <p style="color:var(--txt3);font-size:15px;margin-bottom:0">Deixe esta página aberta para não perder o lugar.</p>
+</div>
+<script>
+async function ver(){
+  try {
+    const j = await (await fetch('/auth/fila', {cache:'no-store'})).json();
+    if (j.entrar){ location.href = '/entrar'; return; }
+    if (j.pode){ location.href = '/'; return; }
+    document.getElementById('pos').textContent = j.posicao + 'º';
+    document.getElementById('txt').textContent = `sua posição na fila · ${j.jogando} de ${j.maximo} jogando agora`;
+  } catch(e){}
+  setTimeout(ver, 5000);
+}
+ver();
+</script>
+</body>
+</html>

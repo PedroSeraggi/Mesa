@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa · Commander no navegador, em português</title>
+<meta name="description" content="Jogue Magic: Commander de graça no navegador, em português, com regras automáticas, campanha, Chefe do dia e partidas com os amigos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mesa">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Mesa · Commander no navegador, em português">
+<meta property="og:description" content="De graça, sem instalar nada: campanha, Chefe do dia, coleção e partidas com os amigos, com as regras automáticas do XMage.">
+<meta property="og:url" content="https://mesa.seraggi.com.br/">
+<meta property="og:image" content="https://mesa.seraggi.com.br/portaria/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0906">
+<link rel="icon" href="/portaria/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portaria/comum.css">
+<style>
+.heroi{text-align:center;padding:clamp(30px,8vh,90px) 16px clamp(30px,6vh,60px)}
+.heroi .selo{width:110px;height:110px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#3b2c18,#140e08 70%);border:1px solid rgba(232,201,138,.45);box-shadow:0 0 50px rgba(232,180,90,.3)}
+.heroi .selo img{width:78px;height:78px}
+.heroi h1{margin:0;font-size:clamp(40px,8vw,72px);letter-spacing:.4em;padding-left:.4em;
+  background:linear-gradient(180deg,#f7e3b2,#d5aa55 55%,#9c7428);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroi p{font-size:clamp(19px,2.4vw,23px);color:var(--txt);max-width:640px;margin:10px auto 26px;font-style:italic}
+.acoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:10px}
+.item{background:linear-gradient(180deg,rgba(36,27,17,.9),rgba(20,14,9,.94));border:1px solid rgba(232,201,138,.2);border-radius:14px;padding:20px 20px 18px;transition:transform .2s,border-color .2s}
+.item:hover{transform:translateY(-3px);border-color:rgba(232,201,138,.5)}
+.item svg{width:34px;height:34px;fill:none;stroke:var(--ouro);stroke-width:1.5;margin-bottom:6px}
+.item h3{margin:2px 0 6px;font-size:18px}
+.item p{margin:0;color:var(--txt2);font-size:16.5px}
+.faixa{margin:36px 0 0;text-align:center}
+.faixa p{color:var(--txt2);margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="fundoFixo" style="background-image:url(/portaria/fundo2.webp)"></div>
+<header class="topo">
+  <a class="marca" href="/"><img src="/portaria/icone.png" alt=""><b>MESA</b></a>
+  <nav><a class="bt" href="/entrar">Entrar</a><a class="bt pri" href="/cadastro">Criar conta</a></nav>
+</header>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="i-coroa" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-amigos" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5"/><path d="M15 14.6c2.6-.3 4.7 1.4 5.5 4.4"/></symbol>
+  <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="4" y="5" width="11" height="15" rx="1.5"/><path d="M9 4.2l9.7 2.6a1.5 1.5 0 0 1 1 1.8L17 19"/></symbol>
+  <symbol id="i-balanca" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+  <symbol id="i-tela" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+<main class="conteudo">
+  <section class="heroi">
+    <div class="selo"><img src="/portaria/icone.png" alt=""></div>
+    <h1>MESA</h1>
+    <p>Magic: Commander de graça, no navegador e em português. As regras são automáticas: é só jogar.</p>
+    <div class="acoes">
+      <a class="bt pri" href="/cadastro">Jogar agora</a>
+      <a class="bt" href="/baixar"><svg><use href="#i-baixar"/></svg>Aplicativo para Windows</a>
+      <a class="bt" href="https://discord.gg/u66QsvJbws" rel="noopener"><svg><use href="#i-chat"/></svg>Discord</a>
+    </div>
+  </section>
+
+  <section class="grade">
+    <div class="item"><svg><use href="#i-mapa"/></svg><h3>Campanha</h3><p>Um mapa de batalhas contra chefes, com histórias, cartas novas a cada vitória e um deck que cresce com você.</p></div>
+    <div class="item"><svg><use href="#i-coroa"/></svg><h3>Chefe do dia</h3><p>Todo dia um deck novo e difícil para derrotar. Quem vence em menos turnos fica em 1º lugar e ganha o deck.</p></div>
+    <div class="item"><svg><use href="#i-amigos"/></svg><h3>Jogue com amigos</h3><p>Salas de 1v1, multiplayer, 2 contra 2 e Gigante de Duas Cabeças, além de draft com a turma.</p></div>
+    <div class="item"><svg><use href="#i-cartas"/></svg><h3>Coleção e loja</h3><p>Ganhe ouro jogando, abra boosters, monte a sua coleção, troque cartas e encontre foils.</p></div>
+    <div class="item"><svg><use href="#i-balanca"/></svg><h3>Regras automáticas</h3><p>O motor do XMage cuida da pilha, do combate e de cada habilidade. Você só decide as jogadas.</p></div>
+    <div class="item"><svg><use href="#i-tela"/></svg><h3>Sem instalar nada</h3><p>Abra o site, crie a conta e jogue. Prefere no PC? O aplicativo para Windows se atualiza sozinho.</p></div>
+  </section>
+
+  <section class="faixa">
+    <p>Grátis e feito por fãs, para quem gosta de Commander.</p>
+    <a class="bt pri" href="/cadastro">Criar a minha conta</a>
+  </section>
+</main>
+<footer class="rodape">
+  <p><a href="/privacidade">Privacidade</a> · <a href="/entrar">Entrar</a> · <a href="https://discord.gg/u66QsvJbws" rel="noopener">Discord</a></p>
+  <p>A Mesa é Conteúdo de Fã não oficial, permitido pela Política de Conteúdo de Fãs da Wizards of the Coast. Não é aprovada nem endossada pela Wizards.
+  Partes dos materiais usados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC. Magic: The Gathering é marca da Wizards of the Coast.</p>
+  <p>Regras do jogo pelo XMage (código aberto). Imagens das cartas pelo Scryfall. A Mesa é gratuita e não vende nada.</p>
+</footer>
+</body>
+</html>

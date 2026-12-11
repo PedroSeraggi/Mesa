@@ -41,6 +41,7 @@ public class Portaria {
     static final Object trava = new Object();
     static JsonObject usuarios, sessoes;
     static final Map<String, Ponte> pontes = new ConcurrentHashMap<>();
+    static final Map<String, Long> fila = Collections.synchronizedMap(new LinkedHashMap<>());   // nome -> última vez que olhou a fila
     static final Map<String, int[]> tentativas = new ConcurrentHashMap<>();      // ip|nome -> {erros, ...}
     static final Map<String, Long> bloqueio = new ConcurrentHashMap<>();
     static final Map<String, List<Long>> cadastrosPorIp = new ConcurrentHashMap<>();
@@ -80,6 +81,10 @@ public class Portaria {
     static void tudo(HttpExchange ex) throws IOException {
         try {
             String caminho = ex.getRequestURI().getPath();
+            if (caminho.equals("/privacidade")) { arquivo(ex, BASE.resolve("portaria/privacidade.html"), "text/html; charset=utf-8"); return; }
+            if (caminho.equals("/conta")) { arquivo(ex, BASE.resolve("portaria/conta.html"), "text/html; charset=utf-8"); return; }
+            if (caminho.equals("/auth/apagar") && "POST".equals(ex.getRequestMethod())) { apagarConta(ex); return; }
+            if (caminho.equals("/auth/fila")) { posicaoFila(ex); return; }
             if (caminho.equals("/entrar") || caminho.equals("/cadastro") || caminho.equals("/esqueci") || caminho.equals("/redefinir") || caminho.equals("/email") || caminho.equals("/trocar")) { arquivo(ex, BASE.resolve("portaria/entrar.html"), "text/html; charset=utf-8"); return; }
             if (caminho.startsWith("/portaria/")) {
                 Path f = BASE.resolve("portaria").resolve(caminho.substring(10)).normalize();
@@ -95,6 +100,7 @@ public class Portaria {
             String nome = sessao(ex);
             if (nome == null) {
                 if (caminho.startsWith("/api/") || caminho.startsWith("/img")) texto(ex, 401, "{\"erro\":\"Entre na sua conta de novo.\"}");
+                else if (caminho.equals("/") || caminho.equals("/index.html")) arquivo(ex, BASE.resolve("portaria/inicio.html"), "text/html; charset=utf-8");
                 else redirecionar(ex, "/entrar");
                 return;
             }
@@ -116,7 +122,10 @@ public class Portaria {
             }
 
             Ponte p = garantirPonte(nome);
-            if (p == null) { pagina(ex, 503, "O servidor está cheio", "Já tem " + MAX_PONTES + " pessoas jogando agora. Tente de novo em alguns minutos."); return; }
+            if (p == null) {
+                if (caminho.startsWith("/api/") || caminho.startsWith("/img")) { json(ex, 503, Collections.singletonMap("erro", "O servidor está cheio. Você está na fila.")); return; }
+                arquivo(ex, BASE.resolve("portaria/fila.html"), "text/html; charset=utf-8"); return;
+            }
             if (!p.pronta()) {
                 if (caminho.startsWith("/api/") || caminho.startsWith("/img")) { json(ex, 503, Collections.singletonMap("erro", "Preparando a sua mesa...")); return; }
                 pagina(ex, 200, "Preparando a sua mesa...", "Isso leva uns 20 segundos na primeira vez. A página atualiza sozinha.<meta http-equiv=refresh content=4>");
@@ -370,6 +379,64 @@ public class Portaria {
         catch (Exception e) { throw new RuntimeException(e); }
     }
 
+    // ---------------------------------------------------------------- fila e apagar conta
+
+    static void posicaoFila(HttpExchange ex) throws IOException {
+        String nome = sessao(ex);
+        Map<String, Object> r = new LinkedHashMap<>();
+        if (nome == null) { r.put("entrar", true); json(ex, 200, r); return; }
+        long agora = System.currentTimeMillis();
+        synchronized (pontes) {
+            if (pontes.containsKey(nome)) { r.put("pode", true); json(ex, 200, r); return; }
+            fila.entrySet().removeIf(e -> agora - e.getValue() > 20_000L);
+            boolean vaga = pontes.size() < MAX_PONTES;
+            if (vaga && (fila.isEmpty() || nome.equals(fila.keySet().iterator().next()))) { r.put("pode", true); json(ex, 200, r); return; }
+            if (!fila.containsKey(nome)) fila.put(nome, agora); else fila.put(nome, agora);
+            int pos = 1; for (String n : fila.keySet()) { if (n.equals(nome)) break; pos++; }
+            r.put("posicao", pos); r.put("jogando", pontes.size()); r.put("maximo", MAX_PONTES);
+        }
+        json(ex, 200, r);
+    }
+
+    /** Apaga a conta de quem está logado: confirma a senha, apaga login, sessões e a pasta do jogador.
+     *  O progresso no Amigos do site é apagado pela limpeza da madrugada (lista em apagar-amigos.txt). */
+    static void apagarConta(HttpExchange ex) throws IOException {
+        String nome = sessao(ex);
+        if (nome == null) { json(ex, 401, Collections.singletonMap("erro", "Entre na sua conta primeiro.")); return; }
+        JsonObject b = corpo(ex);
+        String senha = b.has("senha") ? b.get("senha").getAsString() : "";
+        String confirma = b.has("confirma") ? b.get("confirma").getAsString().trim() : "";
+        if (!confirma.equalsIgnoreCase(nome)) { json(ex, 400, Collections.singletonMap("erro", "Digite o seu nome exatamente como na conta para confirmar.")); return; }
+        synchronized (trava) {
+            JsonObject u = usuarios.getAsJsonObject(nome);
+            byte[] sal = Base64.getDecoder().decode(u.get("sal").getAsString());
+            if (!MessageDigestIgual(hash(senha, sal, u.get("iter").getAsInt()), u.get("hash").getAsString())) { json(ex, 401, Collections.singletonMap("erro", "Senha errada.")); return; }
+        }
+        desligarPonte(nome);
+        Path dir = BASE.resolve("jogadores").resolve(nome);
+        String idMesa = null;
+        try {
+            Path cfg = dir.resolve("config.json");
+            if (Files.exists(cfg)) { JsonObject c = JsonParser.parseString(new String(Files.readAllBytes(cfg), StandardCharsets.UTF_8)).getAsJsonObject(); if (c.has("idMesa")) idMesa = c.get("idMesa").getAsString(); }
+        } catch (Exception ignored) { }
+        if (idMesa != null) Files.write(BASE.resolve("apagar-amigos.txt"), (idMesa + "\n").getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        apagarPasta(dir);
+        synchronized (trava) {
+            usuarios.remove(nome);
+            sessoes.entrySet().removeIf(e -> nome.equals(e.getValue().getAsJsonObject().get("nome").getAsString()));
+            salvar("usuarios.json", usuarios); salvar("sessoes.json", sessoes);
+        }
+        System.out.println(new Date() + " conta apagada a pedido do dono");
+        ex.getResponseHeaders().add("Set-Cookie", "mesa_sessao=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+        json(ex, 200, Collections.singletonMap("ok", true));
+    }
+    static void apagarPasta(Path p) {
+        try {
+            if (!p.normalize().startsWith(BASE.resolve("jogadores")) || !Files.exists(p)) return;
+            Files.walk(p).sorted(Comparator.reverseOrder()).forEach(f -> { try { Files.delete(f); } catch (IOException ignored) { } });
+        } catch (IOException ignored) { }
+    }
+
     // ---------------------------------------------------------------- Pontes
 
     static Ponte garantirPonte(String nome) throws IOException {
@@ -377,7 +444,15 @@ public class Portaria {
             Ponte p = pontes.get(nome);
             if (p != null && p.proc.isAlive()) { p.ultimo = System.currentTimeMillis(); return p; }
             if (p != null) pontes.remove(nome);
-            if (pontes.size() >= MAX_PONTES) return null;
+            // servidor cheio: fila de espera. Quem está na fila e ainda olhando a página (pediu a posição há < 20 s)
+            // entra na ordem de chegada; os outros não passam na frente.
+            long agora = System.currentTimeMillis();
+            fila.entrySet().removeIf(e -> agora - e.getValue() > 20_000L);
+            if (pontes.size() >= MAX_PONTES || (!fila.isEmpty() && !nome.equals(fila.keySet().iterator().next()))) {
+                fila.putIfAbsent(nome, agora); fila.put(nome, agora);
+                return null;
+            }
+            fila.remove(nome);
             Set<Integer> usadas = new HashSet<>();
             for (Ponte x : pontes.values()) usadas.add(x.porta);
             int porta = 9001; while (usadas.contains(porta)) porta++;
