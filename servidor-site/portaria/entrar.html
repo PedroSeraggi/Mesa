@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa · Entrar</title>
+<link rel="icon" href="/portaria/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#e8c98a;--ouro2:#c0982f;--ouro3:#8a6a1f;--txt:#efe3c8;--txt2:#b9a57c;--txt3:#7d6c4d;--fundo:#0d0906;--perigo:#e88b7c;
+  --ff-t:'Cinzel',Georgia,serif;--ff:'EB Garamond',Georgia,serif}
+*{box-sizing:border-box}
+html{height:100%}html,body{margin:0;background:var(--fundo);color:var(--txt);font-family:var(--ff);font-size:16px}
+body{display:grid;place-items:center;overflow-x:hidden;overflow-y:auto;padding:28px 0 48px;min-height:100%}
+/* fundo: artes alternando devagar, com zoom lento */
+.fundos{position:fixed;inset:0;z-index:0;overflow:hidden}
+.fundos i{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 2.5s ease;animation:zoom 26s ease-in-out infinite alternate}
+.fundos i.on{opacity:1}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,1%)}}
+.fundos::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(13,9,6,.35),rgba(13,9,6,.92) 75%),linear-gradient(180deg,rgba(13,9,6,.2),rgba(13,9,6,.7))}
+.brilhos{position:fixed;inset:0;z-index:1;pointer-events:none}
+.brilhos b{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#f3d79a;box-shadow:0 0 8px 2px rgba(243,215,154,.6);opacity:0;animation:sobe linear infinite}
+@keyframes sobe{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(30px);opacity:0}}
+
+.caixa{position:relative;z-index:2;width:min(400px,92vw);padding:34px 32px 26px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(36,27,17,.94),rgba(20,14,9,.96));
+  border:1px solid rgba(232,201,138,.28);
+  box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,235,190,.08),0 0 0 6px rgba(20,14,9,.55),0 0 0 7px rgba(232,201,138,.16);
+  animation:entra .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.98)}}
+/* cantos dourados */
+.caixa .canto{position:absolute;width:26px;height:26px;border:2px solid var(--ouro2);opacity:.75}
+.canto.a{top:8px;left:8px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.canto.b{top:8px;right:8px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.canto.c{bottom:8px;left:8px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.canto.d{bottom:8px;right:8px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+
+.topo{text-align:center}
+.selo{width:74px;height:74px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#3b2c18,#140e08 70%);border:1px solid rgba(232,201,138,.45);
+  box-shadow:0 0 30px rgba(232,180,90,.25),inset 0 0 12px rgba(0,0,0,.6)}
+.selo img{width:52px;height:52px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+h1{margin:4px 0 0;font-family:var(--ff-t);font-weight:600;letter-spacing:.45em;padding-left:.45em;font-size:34px;
+  background:linear-gradient(180deg,#f7e3b2,#d5aa55 55%,#9c7428);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0 6px;color:var(--ouro2)}
+.orn::before,.orn::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--ouro2))}
+.orn::after{transform:scaleX(-1)}
+.orn span{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--ouro2)}
+.sub{text-align:center;color:var(--txt2);font-size:15px;margin:2px 0 22px;font-style:italic}
+
+/* abas: botão dourado que desliza */
+.abas{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin-bottom:20px;border-radius:999px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(232,201,138,.18)}
+.abas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;
+  background:linear-gradient(180deg,#e2bd6c,#b58a2f);box-shadow:0 2px 10px rgba(201,150,60,.35),inset 0 1px 0 rgba(255,240,200,.5);
+  transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+.abas.criar::before{transform:translateX(100%)}
+.abas button{position:relative;z-index:1;background:none;border:0;padding:9px 0;font-family:var(--ff-t);font-weight:600;font-size:13px;letter-spacing:.08em;
+  color:var(--txt2);cursor:pointer;transition:color .3s}
+.abas button.on{color:#22170a}
+
+label{display:block;font-family:var(--ff-t);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin:14px 0 6px;opacity:.85}
+.campo{position:relative}
+.campo svg.ic{position:absolute;left:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);stroke:var(--txt3);fill:none;stroke-width:1.7;transition:stroke .2s;pointer-events:none}
+input{width:100%;padding:12px 14px 12px 40px;border-radius:10px;border:1px solid rgba(232,201,138,.22);background:rgba(8,6,4,.7);color:var(--txt);
+  font-family:var(--ff);font-size:17px;transition:border-color .2s,box-shadow .2s,background .2s}
+input::placeholder{color:var(--txt3)}
+input:focus{outline:none;border-color:rgba(232,201,138,.7);background:rgba(14,10,6,.9);box-shadow:0 0 0 3px rgba(201,150,60,.18)}
+.campo:focus-within svg.ic{stroke:var(--ouro)}
+.olho{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;cursor:pointer;line-height:0;border-radius:6px}
+.olho svg{width:18px;height:18px;stroke:var(--txt3);fill:none;stroke-width:1.7}
+.olho:hover svg{stroke:var(--ouro)}
+.dica{font-size:13.5px;color:var(--txt3);margin-top:5px;line-height:1.35}
+
+.ir{position:relative;overflow:hidden;width:100%;margin-top:22px;padding:13px;border:1px solid #f0d08a;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,#e9c675,#c39436 55%,#a37722);color:#1f1407;
+  font-family:var(--ff-t);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,245,210,.7),inset 0 -2px 0 rgba(0,0,0,.18);
+  transition:transform .15s,box-shadow .2s,filter .2s}
+.ir::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,250,230,.55),transparent);transition:left .6s}
+.ir:hover{filter:brightness(1.07);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 22px rgba(232,180,90,.35),inset 0 1px 0 rgba(255,245,210,.7)}
+.ir:hover::after{left:120%}
+.ir:active{transform:translateY(1px)}
+.ir:disabled{filter:grayscale(.4) brightness(.8);cursor:default}
+.ir:disabled::after{display:none}
+.erro{color:var(--perigo);font-size:15px;margin-top:12px;min-height:20px;text-align:center}
+.links{text-align:center;margin-top:8px}
+.links a{color:var(--txt2);font-size:15px;text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.links a:hover{color:var(--ouro);border-color:rgba(232,201,138,.5)}
+.rodape{position:fixed;bottom:10px;left:0;right:0;pointer-events:none;text-align:center;z-index:2;color:var(--txt3);font-size:13px;letter-spacing:.06em}
+.oculto{display:none!important}
+@media (max-height:700px){.rodape{display:none}.selo{width:56px;height:56px}.selo img{width:40px;height:40px}.caixa{padding:24px 26px 18px}.sub{margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){.fundos i,.brilhos,.caixa{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fundos" id="fundos"></div>
+<div class="brilhos" id="brilhos"></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<div class="caixa">
+  <i class="canto a"></i><i class="canto b"></i><i class="canto c"></i><i class="canto d"></i>
+  <div class="topo">
+    <div class="selo"><img src="/portaria/icone.png" alt=""></div>
+    <h1>MESA</h1>
+    <div class="orn"><span></span></div>
+  </div>
+  <div class="sub">Commander no navegador, com as regras do XMage</div>
+  <div class="abas"><button id="aEntrar" class="on" type="button">Entrar</button><button id="aCriar" type="button">Criar conta</button></div>
+  <form id="f" autocomplete="on">
+    <label for="nome">Nome</label>
+    <div class="campo"><svg class="ic"><use href="#i-user"/></svg><input id="nome" name="username" autocomplete="username" maxlength="14" placeholder="Seu nome na Mesa" required></div>
+    <div class="dica oculto" id="dNome">De 3 a 14 letras, números ou _ (sem espaço nem acento). É o nome que os outros jogadores veem.</div>
+    <div class="oculto" id="bEmail"><label for="email">E-mail</label>
+      <div class="campo"><svg class="ic"><use href="#i-mail"/></svg><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="dica">Usado só para recuperar a senha. Ninguém mais vê.</div></div>
+    <label for="senha">Senha</label>
+    <div class="campo"><svg class="ic"><use href="#i-lock"/></svg><input id="senha" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="Sua senha" required><button class="olho" type="button" data-alvo="senha" title="Mostrar a senha"><svg><use href="#i-eye"/></svg></button></div>
+    <div class="dica oculto" id="dSenha">Pelo menos 8 caracteres.</div>
+    <div class="oculto" id="bConf"><label for="senha2">Repita a senha</label>
+      <div class="campo"><svg class="ic"><use href="#i-lock"/></svg><input id="senha2" type="password" autocomplete="new-password" maxlength="100" placeholder="A mesma senha de novo"></div></div>
+    <button class="ir" id="ir" type="submit">Entrar</button>
+    <div class="erro" id="erro"></div>
+    <div class="links"><a href="/esqueci" id="lEsqueci">Esqueci minha senha</a></div>
+  </form>
+  <form id="f2" class="oculto">
+    <div class="sub" id="t2" style="margin-top:0"></div>
+    <div id="b2quem"><label for="quem">Nome ou e-mail da conta</label>
+      <div class="campo"><svg class="ic"><use href="#i-user"/></svg><input id="quem" autocomplete="username" maxlength="120" placeholder="Nome ou e-mail"></div></div>
+    <div id="b2email" class="oculto"><label for="email2">E-mail</label>
+      <div class="campo"><svg class="ic"><use href="#i-mail"/></svg><input id="email2" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="dica">Usado só para recuperar a senha. Ninguém mais vê.</div></div>
+    <div id="b2senha" class="oculto"><label for="nova">Senha nova</label>
+      <div class="campo"><svg class="ic"><use href="#i-lock"/></svg><input id="nova" type="password" autocomplete="new-password" maxlength="100" placeholder="Pelo menos 8 caracteres"><button class="olho" type="button" data-alvo="nova" title="Mostrar a senha"><svg><use href="#i-eye"/></svg></button></div>
+      <label for="nova2">Repita a senha nova</label>
+      <div class="campo"><svg class="ic"><use href="#i-lock"/></svg><input id="nova2" type="password" autocomplete="new-password" maxlength="100" placeholder="A mesma senha de novo"></div></div>
+    <button class="ir" id="ir2" type="submit">Enviar</button>
+    <div class="erro" id="erro2"></div>
+    <div class="links" id="bVoltar"><a href="/entrar">Voltar para entrar</a></div>
+  </form>
+</div>
+<div class="rodape">mesa.seraggi.com.br</div>
+<script>
+const $ = s => document.querySelector(s);
+let criar = location.pathname === '/cadastro';
+const TELA_EXTRA = ['/esqueci','/redefinir','/email','/trocar'].includes(location.pathname);
+function modo(c){
+  criar = c;
+  $('#aEntrar').classList.toggle('on', !c); $('#aCriar').classList.toggle('on', c); $('.abas').classList.toggle('criar', c);
+  ['#dNome','#dSenha','#bConf','#bEmail'].forEach(s=>$(s).classList.toggle('oculto', !c));
+  $('#senha').autocomplete = c ? 'new-password' : 'current-password';
+  $('#ir').textContent = c ? 'Criar conta e jogar' : 'Entrar';
+  $('#erro').textContent = '';
+  if (!TELA_EXTRA) history.replaceState(null, '', c ? '/cadastro' : '/entrar');
+}
+$('#aEntrar').onclick = ()=>modo(false);
+$('#aCriar').onclick = ()=>modo(true);
+modo(criar);
+$('#f').onsubmit = async ev=>{
+  ev.preventDefault();
+  const nome = $('#nome').value.trim(), senha = $('#senha').value;
+  if (criar){
+    if (!/^[A-Za-z0-9_]{3,14}$/.test(nome)){ $('#erro').textContent = 'O nome precisa ter de 3 a 14 letras, números ou _.'; return; }
+    if (senha.length < 8){ $('#erro').textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test($('#email').value.trim())){ $('#erro').textContent = 'Digite um e-mail válido.'; return; }
+    if (senha !== $('#senha2').value){ $('#erro').textContent = 'As duas senhas não são iguais.'; return; }
+  }
+  $('#ir').disabled = true; $('#erro').textContent = '';
+  try {
+    const r = await fetch(criar ? '/auth/cadastro' : '/auth/entrar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(criar ? {nome, senha, email: $('#email').value.trim()} : {nome, senha})});
+    const j = await r.json().catch(()=>({}));
+    if (r.ok && j.ok){ location.href = '/'; return; }
+    $('#erro').textContent = j.erro || 'Não deu certo. Tente de novo.';
+  } catch(e){ $('#erro').textContent = 'Sem conexão com o servidor.'; }
+  $('#ir').disabled = false;
+};
+// telas extras: esqueci a senha, redefinir pelo link do e-mail, cadastrar o e-mail (contas antigas)
+const tela2 = {'/esqueci':'esqueci', '/redefinir':'redefinir', '/email':'email', '/trocar':'trocar'}[location.pathname];
+if (tela2){
+  $('#f').classList.add('oculto'); $('.abas').classList.add('oculto'); $('#f2').classList.remove('oculto');
+  const cod = new URLSearchParams(location.search).get('c') || '';
+  if (tela2 === 'esqueci'){ $('#t2').textContent = 'Vamos mandar um link para o e-mail da conta.'; $('#ir2').textContent = 'Mandar o link'; }
+  if (tela2 === 'redefinir'){ $('#b2quem').classList.add('oculto'); $('#b2senha').classList.remove('oculto'); $('#t2').textContent = 'Escolha a sua senha nova.'; $('#ir2').textContent = 'Salvar senha nova'; }
+  if (tela2 === 'email'){ $('#b2quem').classList.add('oculto'); $('#b2email').classList.remove('oculto'); $('#bVoltar').innerHTML = '<a href="/auth/sair">Sair da conta</a>'; $('#t2').textContent = 'Agora a Mesa pede um e-mail em todas as contas, para você conseguir recuperar a senha se esquecer.'; $('#ir2').textContent = 'Salvar e jogar'; }
+  if (tela2 === 'trocar'){
+    $('#b2quem').classList.add('oculto'); $('#b2senha').classList.remove('oculto');
+    $('#bVoltar').innerHTML = '<a href="/auth/sair">Sair da conta</a>';
+    $('#t2').textContent = 'Bem-vindo ao site da Mesa! O seu progresso já está aqui. Antes de jogar, troque a senha provisória por uma sua.';
+    $('#ir2').textContent = 'Salvar e jogar';
+    fetch('/auth/situacao').then(r=>r.json()).then(j=>{ if (!j.temEmail) $('#b2email').classList.remove('oculto'); }).catch(()=>{});
+  }
+  $('#f2').onsubmit = async ev=>{
+    ev.preventDefault();
+    let url, corpo;
+    if (tela2 === 'esqueci'){ url = '/auth/esqueci'; corpo = {quem: $('#quem').value.trim()}; if (!corpo.quem){ $('#erro2').textContent = 'Digite o nome ou o e-mail.'; return; } }
+    if (tela2 === 'redefinir'){
+      const n = $('#nova').value;
+      if (n.length < 8){ $('#erro2').textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+      if (n !== $('#nova2').value){ $('#erro2').textContent = 'As duas senhas não são iguais.'; return; }
+      url = '/auth/redefinir'; corpo = {c: cod, senha: n};
+    }
+    if (tela2 === 'trocar'){
+      const n = $('#nova').value, precisaEmail = !$('#b2email').classList.contains('oculto');
+      if (n.length < 8){ $('#erro2').textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+      if (n !== $('#nova2').value){ $('#erro2').textContent = 'As duas senhas não são iguais.'; return; }
+      if (precisaEmail && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test($('#email2').value.trim())){ $('#erro2').textContent = 'Digite um e-mail válido.'; return; }
+      url = '/auth/trocar'; corpo = {senha: n, email: $('#email2').value.trim()};
+    }
+    if (tela2 === 'email'){ url = '/auth/email'; corpo = {email: $('#email2').value.trim()}; if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(corpo.email)){ $('#erro2').textContent = 'Digite um e-mail válido.'; return; } }
+    $('#ir2').disabled = true; $('#erro2').textContent = '';
+    try {
+      const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo)});
+      const j = await r.json().catch(()=>({}));
+      if (r.ok && tela2 === 'esqueci'){ $('#erro2').style.color = 'var(--ouro)'; $('#erro2').textContent = j.ok; return; }
+      if (r.ok && j.ok){ location.href = '/'; return; }
+      $('#erro2').textContent = j.erro || 'Não deu certo. Tente de novo.';
+    } catch(e){ $('#erro2').textContent = 'Sem conexão com o servidor.'; }
+    $('#ir2').disabled = false;
+  };
+}
+// mostrar/esconder a senha
+document.querySelectorAll('.olho').forEach(b=>b.onclick=()=>{ const i = document.getElementById(b.dataset.alvo); const ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.title = ver ? 'Esconder a senha' : 'Mostrar a senha'; });
+// fundo: artes alternando
+(function(){
+  const artes = ['fundo1.webp','fundo2.webp','fundo3.webp','fundo4.webp'];
+  const box = $('#fundos'); const els = artes.map(a=>{ const i = document.createElement('i'); i.style.backgroundImage = `url(/portaria/${a})`; box.appendChild(i); return i; });
+  let k = Math.floor(Math.random()*els.length); els[k].classList.add('on');
+  setInterval(()=>{ els[k].classList.remove('on'); k = (k+1) % els.length; els[k].classList.add('on'); }, 9000);
+  const br = $('#brilhos');
+  for (let n=0;n<18;n++){ const b = document.createElement('b'); b.style.left = Math.random()*100+'%'; b.style.animationDuration = (9+Math.random()*10)+'s'; b.style.animationDelay = (-Math.random()*15)+'s'; b.style.transform = `scale(${.5+Math.random()})`; br.appendChild(b); }
+})();
+</script>
+</body>
+</html>

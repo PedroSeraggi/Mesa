@@ -1858,6 +1858,9 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .edLinha .q{min-width:16px;text-align:center;color:var(--txt2)}
 .edLinha .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .edLinha.fora .nm{color:var(--perigo)}
+.edLinha.semX .nm{color:var(--perigo);text-decoration:line-through}
+.edCartaRes.semX img{filter:grayscale(1) brightness(.55)}
+.jaTemTag.semXTag{background:var(--perigo);color:#fff}
 .edLinha button{padding:0 6px;line-height:1.4;min-width:22px}
 .edLinha{min-height:26px}
 .edLinha .qtdBox{display:inline-flex;align-items:center;gap:3px}
@@ -2032,6 +2035,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 #menuPassar{position:absolute;bottom:calc(100% + 6px);right:0;background:var(--painel2);border:1px solid var(--borda2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px;z-index:20;box-shadow:0 10px 30px #000a}
 #menuPassar button{text-align:left;border:none;background:transparent}
 #menuPassar button:hover{background:var(--painel)}
+html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
 </style>
 </head>
 <body>
@@ -2214,6 +2218,12 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 
   <div id="vConfig" class="vista oculto"><div class="caixa larga">
     <h2>Configurações</h2>
+    <div class="blocoJogar soApp">
+      <div class="tituloBloco">Servidor das partidas online</div>
+      <div class="dicaMenu">Onde rodam as salas com amigos (1v1, 2v2, Gigante, draft). Contra bot e campanha continuam no seu PC. Perfil, XP, ouro e coleção ficam sempre no Zera. Quem joga na mesma sala precisa estar no mesmo servidor: ao entrar na sala de um amigo, a Mesa troca sozinha.</div>
+      <label class="radioLinha"><input type="radio" name="cfgSrv" value="zera"> Zera (o de sempre)</label>
+      <label class="radioLinha"><input type="radio" name="cfgSrv" value="oracle"> Oracle (teste: não precisa de Tailscale para as partidas)</label>
+    </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Cursor</div>
       <div class="opsCursor" id="cfgCursores"></div>
@@ -2241,7 +2251,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
       <div class="linhaVolume"><span>Volume das vozes</span><input type="range" id="cfgVolVoz" min="0" max="100"><span id="cfgVolVozTxt"></span></div>
       <div class="tocando" id="cfgTocando"></div>
     </div>
-    <div class="blocoJogar">
+    <div class="blocoJogar soApp">
       <div class="tituloBloco">Oráculo · assistente de regras</div>
       <div class="dicaMenu">Tira dúvidas de regras e de cartas durante a partida (clique com o botão direito numa carta → "Perguntar ao Oráculo"). Já vem com uma chave do Google Gemini; não precisa configurar nada.</div>
       <div class="linhaIp"><input id="cfgIaChave" type="password" autocomplete="off" placeholder="Opcional: usar outra chave do Gemini no lugar da que vem com a Mesa"><button class="pri" id="cfgIaSalvar">Salvar chave</button></div>
@@ -2295,6 +2305,10 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 <div id="hover" class="oculto"></div>
 
 <script>
+// modo site (mesa.seraggi.com.br): a Ponte roda no servidor; some o que só faz sentido no aplicativo do PC
+const SITE = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (SITE) document.documentElement.classList.add('site');
+
 const $ = s => document.querySelector(s);
 // Configurações: ficam num arquivo da Mesa (prefs.json, pela ponte) e numa cópia no navegador.
 // O arquivo vale mais: se o navegador apagar os dados (limpeza, outro navegador), nada se perde.
@@ -2564,6 +2578,7 @@ $('#rodapePerfil').onclick = ()=>irPara('perfil');
 $('#mnJogar').onclick = ()=>{ $('#grupoPrincipal').classList.add('oculto'); $('#grupoJogar').classList.remove('oculto'); };
 $('#mnVoltar').onclick = ()=>{ $('#grupoJogar').classList.add('oculto'); $('#grupoPrincipal').classList.remove('oculto'); };
 $('#mnSair').onclick = async ()=>{
+  if (SITE){ if (confirm('Sair da sua conta? Se houver uma partida, você desiste dela.')) location.href = '/auth/sair'; return; }
   if (!confirm('Fechar a Mesa? Se houver uma partida, você desiste dela.')) return;
   try { await post('/api/desligar', {}); } catch(e){}
   $('#fechada').classList.remove('oculto');
@@ -3359,6 +3374,17 @@ function abrirEditor(arquivo, nome, cartas, opc={}){
   $('#edTermo').focus();
   desenharFiltrosEd();
 }
+// cartas que o XMage ainda não programou (não entram na partida): pergunta à Ponte e guarda a resposta
+const semXmage = new Set(), checadasXmage = new Set(); let checandoXmage = null;
+function checarXmage(nomes, depois){
+  const novos = [...new Set(nomes.map(n=>String(n||'').trim()).filter(n=>n && !checadasXmage.has(n)))];
+  if (!novos.length || checandoXmage) return;
+  checandoXmage = post('/api/deck/faltam', {nomes: novos}).then(r=>{
+    novos.forEach(n=>checadasXmage.add(n));
+    if (Array.isArray(r)) r.forEach(n=>semXmage.add(n));
+  }).catch(()=>{}).finally(()=>{ checandoXmage = null; if (depois) depois(); });
+}
+const naoTemXmage = nome => semXmage.has(nome) || semXmage.has(String(nome||'').split(' // ')[0]);
 function desenharEditor(){
   if (!ed) return;
   // o sideboard fica guardado com o deck, mas não entra na partida nem na conta das 100
@@ -3375,6 +3401,9 @@ function desenharEditor(){
   if (!cmds.length) avisos.push('Marque o comandante com a ★.');
   if (total !== 100) avisos.push(total < 100 ? `Faltam ${100-total} cartas.` : `Sobram ${total-100} cartas.`);
   if (foraCor.length) avisos.push(`${foraCor.length} carta(s) fora das cores do comandante (em vermelho).`);
+  const semX = principal.filter(c=>naoTemXmage(c.nome));
+  if (semX.length) avisos.push(`${semX.length} carta(s) ainda não existem no XMage e não entram na partida (em vermelho, riscadas): ${semX.map(c=>esc(c.nome)).join(', ')}. Troque por outras.`);
+  checarXmage(ed.cartas.map(c=>c.nome), ()=>{ if (ed) desenharEditor(); });
   if (repetidas.length) avisos.push(`Commander só permite 1 cópia: ${repetidas.map(c=>esc(c.nome)).join(', ')}.`);
   $('#edAvisos').innerHTML = avisos.length ? avisos.map(a=>`<div>⚠ ${a}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
   const foraSet = new Set(foraCorTodas.map(c=>c.nome));
@@ -3382,9 +3411,9 @@ function desenharEditor(){
   const mcHtml = c => { const mc = (tiposCartas[c.nome]||{}).mc; return mc ? `<span class="edMc">${simbolos(mc)}</span>` : ''; };
   const linha = (c, i) => {
     const multi = BASICOS.test(c.nome) || c.qtd > 1;
-    return `<div class="edLinha ${foraSet.has(c.nome)?'fora':''} ${ed.arteAtiva===c.nome?'arteAtiva':''} ${ehNova(c)?'nova':''}" data-cid="ed${i}">
+    return `<div class="edLinha ${foraSet.has(c.nome)?'fora':''} ${naoTemXmage(c.nome)?'semX':''} ${ed.arteAtiva===c.nome?'arteAtiva':''} ${ehNova(c)?'nova':''}" data-cid="ed${i}">
       ${multi ? `<span class="qtdBox"><button class="peq edMenos" data-i="${i}">−</button><span class="q">${c.qtd}</span><button class="peq edMais" data-i="${i}">+</button></span>` : ''}
-      <span class="nm">${esc(c.nome)}${ehNova(c)?`<span class="tagNova" title="${esc(ed.motivos[c.nome] || 'Entrou agora (ainda não salvo)')}">nova</span>`:''}</span>
+      <span class="nm"${naoTemXmage(c.nome)?' title="Esta carta ainda não foi programada no XMage: não entra na partida"':''}>${esc(c.nome)}${ehNova(c)?`<span class="tagNova" title="${esc(ed.motivos[c.nome] || 'Entrou agora (ainda não salvo)')}">nova</span>`:''}</span>
       ${mcHtml(c)}
       <span class="edAcoes"><button class="peq edArte ${ed.arteAtiva===c.nome?'on':''}" data-i="${i}" title="Escolher a arte desta carta">Arte</button>${botaoFoilEd(c, i)}<button class="peq edSide ${c.side?'on':''}" data-i="${i}" title="${c.side?'Voltar para o deck':'Mover para o sideboard (fica guardado, não entra na partida)'}">SB</button>${c.side?'':`<button class="peq edCmd ${c.comandante?'on':''}" data-i="${i}" title="Comandante">★</button>`}<button class="peq edTirar" data-i="${i}" title="Remover">✕</button></span></div>`;
   };
@@ -3559,10 +3588,14 @@ function desenharResultadosEd(){
   if (!lista.length){ box.innerHTML = '<div class="dicaMenu">Nenhuma carta encontrada.' + (edFiltro.cores || edFiltro.tipo || edFiltro.mv ? ' Experimente tirar algum filtro.' : '') + '</div>'; return; }
   const ja = new Set(ed.cartas.filter(c=>!c.side).map(c=>c.nome)), jaSide = new Set(ed.cartas.filter(c=>c.side).map(c=>c.nome));
   const mais = edMostra < lista.length || !!edProx;
+  checarXmage(lista.slice(0, edMostra).map(c=>c.name.split(' // ')[0]), ()=>{ if (ed && edLista === lista && !ed.arteAtiva) desenharResultadosEd(); });
   box.innerHTML = `<div class="edGrade">${lista.slice(0, edMostra).map((c,i)=>{
     const imgs = c.image_uris || (c.card_faces||[])[0]?.image_uris || {};
     const lendaria = /Legendary/.test(c.type_line||'') && /Creature|Planeswalker/.test(c.type_line||'');
-    const nm = c.name.split(' // ')[0], tem = ja.has(nm), temSide = jaSide.has(nm);
+    const nm = c.name.split(' // ')[0], tem = ja.has(nm), temSide = jaSide.has(nm), semX = naoTemXmage(nm);
+    if (semX) return `<div class="edCartaRes semX" title="${esc(c.name)} ainda não foi programada no XMage: não dá para jogar com ela">
+      <img src="${imgs.normal || imgs.small || ''}" loading="lazy" alt="${esc(c.name)}" data-grande="${esc(imgs.normal||'')}">
+      <span class="jaTemTag semXTag">fora do XMage</span><div class="edResBot"><button class="peq" disabled>Não jogável</button></div></div>`;
     return `<div class="edCartaRes ${tem||temSide?'jaTem':''}" title="${esc(c.name)}${c.printed_name&&c.printed_name!==c.name?' · '+esc(c.printed_name):''}">
       <img src="${imgs.normal || imgs.small || ''}" loading="lazy" alt="${esc(c.name)}" data-grande="${esc(imgs.normal||'')}">
       ${tem?'<span class="jaTemTag">no deck</span>':temSide?'<span class="jaTemTag">no sideboard</span>':''}
@@ -3747,6 +3780,10 @@ function desenharConfig(){
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); desenharCfgAnims(); };
   $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
   $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
+  fetch('/api/config').then(r=>r.json()).then(c=>{
+    document.querySelectorAll('input[name=cfgSrv]').forEach(r=>{ r.checked = r.value === (c.servidorOnline||'zera');
+      r.onchange = async ()=>{ if (!r.checked) return; await post('/api/config', {servidorOnline: r.value}); avisoLocal(r.value==='oracle' ? 'Partidas online agora na Oracle.' : 'Partidas online de volta no Zera.'); }; });
+  }).catch(()=>{});
   $('#cfgFoil').checked = !cfgApp.semFoil;
   $('#cfgFoil').onchange = e=>{ cfgApp.semFoil = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); };
   $('#cfgConfirmarPassar').checked = !!cfgApp.confirmarPassar;
@@ -4777,7 +4814,7 @@ async function escolherDeckEEntrar(sala){
 async function entrarSalaAmigo(sala, deck){
   if (ehSalaEvolucao(sala.nome)){ const t = await escolherTribo(sala.lugares || []); if (t === null) return; deck = t; }
   avisoLocal('Entrando na sala...');
-  await post('/api/config', {servidor: sala.servidor});
+  await post('/api/config', {servidor: sala.servidor, sala: true});
   const r = await post('/api/mesa/entrar', {mesa: sala.mesa, deck});
   if (r.erro){ erroMesa(r.erro); return; }
   if (!String(deck).startsWith('@evolucao/') && deck) localSet('meuDeck', deck);
@@ -4801,7 +4838,9 @@ async function checarAtualizacao(){
     const r = await fetch(`https://api.github.com/repos/${REPO_MESA}/releases/latest`); if (!r.ok) return;
     const rel = await r.json();
     if (!versaoMaior(rel.tag_name, local)) return;
-    if ((rel.assets||[]).some(a=>a.name === 'atualizacao.json') && attInfo.fase !== 'instalador') return;   // essa a Mesa atualiza sozinha
+    // a ponte decide: só oferece o instalador quando a versão não vem pela atualização automática
+    // (lista ainda subindo = "aguardando": ela procura de novo sozinha)
+    if (attInfo.fase !== 'instalador') return;
     const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name)); if (!exe) return;
     const box = $('#avisoVersao');
     box.innerHTML = `<b>Nova versão disponível: ${esc(rel.tag_name.replace(/^v/i,''))}</b>
@@ -5204,7 +5243,7 @@ function desenharFaixaEspectador(){
 }
 async function assistirMesa(sala){
   avisoLocal('Entrando como espectador...');
-  if (sala.servidor) await post('/api/config', {servidor: sala.servidor});
+  if (sala.servidor) await post('/api/config', {servidor: sala.servidor, sala: true});
   const r = await post('/api/mesa/assistir', {mesa: sala.mesa});
   if (r.erro){ avisoLocal(r.erro); return; }
   painelAmigosAberto = false; $('#painelAmigos').classList.add('oculto');

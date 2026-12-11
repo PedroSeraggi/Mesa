@@ -40,6 +40,9 @@ public class Ponte implements MageClient {
     static final int PORTA_XMAGE = Integer.getInteger("mesa.portaXmage", 17171);   // testes: outra porta
     static final Gson GSON = new GsonBuilder().serializeNulls().create();
 
+    // modo site (mesa.seraggi.com.br): esta Ponte roda no servidor, uma por jogador, atrás da Portaria.
+    // O nome é o da conta do site e não muda; a Portaria bloqueia as rotas que só fazem sentido no PC.
+    static final boolean SITE = Boolean.getBoolean("mesa.site");
     static Path MESA;      // Desktop\mesa-xmage
     static Path XMAGE;     // Desktop\XMage
     static Path DECKS;     // Desktop\XMage\decks-grimorio
@@ -80,8 +83,17 @@ public class Ponte implements MageClient {
         WEB = Paths.get(System.getProperty("mesa.web", MESA.resolve("web").toString())).toAbsolutePath().normalize();
         DECKS = MESA.resolve("decks");          // os decks de quem usa esta Mesa
         GRIMORIO = Paths.get(System.getProperty("grimorio.cards", "C:\\Users\\pedro\\Desktop\\Commander\\cards.json"));
-        CACHE = MESA.resolve("cache");
+        CACHE = Paths.get(System.getProperty("mesa.cache", MESA.resolve("cache").toString()));   // site: uma pasta de imagens para todos
         Files.createDirectories(CACHE);
+        // a Ponte roda escondida (javaw): grava a saída e os erros em ponte.log para dar para ver o que quebrou
+        if (!Boolean.getBoolean("mesa.semLog")) try {
+            Path lg = MESA.resolve("ponte.log"), velho = MESA.resolve("ponte-anterior.log");
+            if (Files.exists(lg)) Files.move(lg, velho, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.io.PrintStream ps = new java.io.PrintStream(new java.io.FileOutputStream(lg.toFile(), true), true, "UTF-8");
+            System.setOut(ps); System.setErr(ps);
+            System.out.println("=== Ponte iniciada " + new java.util.Date() + " · Java " + System.getProperty("java.version") + " · memória máx " + (Runtime.getRuntime().maxMemory() >> 20) + " MB");
+            Thread.setDefaultUncaughtExceptionHandler((t, e) -> { System.err.println("Erro na thread " + t.getName() + ":"); e.printStackTrace(); });
+        } catch (Exception ignored) { }
         Files.createDirectories(DECKS);
         // primeira vez: traz os decks que já tinham sido exportados para o XMage
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(DECKS)) {
@@ -135,11 +147,12 @@ public class Ponte implements MageClient {
                 json(ex, 200, att);
             } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage()))); }
         });
-        new Thread(() -> {   // procura ao abrir e depois a cada 3 horas (Mesa aberta o dia todo)
+        if (!SITE) new Thread(() -> {   // procura ao abrir e depois a cada 3 horas (Mesa aberta o dia todo)
             try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
             while (true) {
                 if (!"pronta".equals(att.get("fase")) && !"reiniciando".equals(att.get("fase"))) procurarAtualizacao();
-                try { Thread.sleep("erro".equals(att.get("fase")) ? 10 * 60_000L : 3 * 3600_000L); } catch (InterruptedException e) { return; }
+                Object f = att.get("fase");
+                try { Thread.sleep("aguardando".equals(f) ? 5 * 60_000L : "erro".equals(f) ? 10 * 60_000L : 3 * 3600_000L); } catch (InterruptedException e) { return; }
             }
         }, "atualizador").start();
         srv.createContext("/api/amigos", this::rotaAmigos);
@@ -646,6 +659,19 @@ public class Ponte implements MageClient {
         return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }
 
+    // o XMage tem esta carta? (nomes do Scryfall: "Frente // Verso" vira "Frente"); guarda a resposta
+    final Map<String, Boolean> cacheExiste = new java.util.concurrent.ConcurrentHashMap<>();
+    boolean cartaExiste(String nome) {
+        if (nome == null || nome.trim().isEmpty()) return true;
+        return cacheExiste.computeIfAbsent(nome.trim(), n -> {
+            try {
+                if (!mage.cards.repository.CardRepository.instance.findCards(n).isEmpty()) return true;
+                int i = n.indexOf(" // ");
+                if (i > 0 && !mage.cards.repository.CardRepository.instance.findCards(n.substring(0, i)).isEmpty()) return true;
+                return false;
+            } catch (Throwable t) { return true; }   // na dúvida não acusa
+        });
+    }
     void rotaDeck(HttpExchange ex) throws IOException {
         String acao = ex.getRequestURI().getPath().replaceFirst("^/api/deck/?", "");
         try {
@@ -663,6 +689,14 @@ public class Ponte implements MageClient {
                     cs.add(x);
                 }
                 json(ex, 200, cs);
+            } else if (acao.equals("faltam")) {   // POST {nomes:[...]} -> nomes que o XMage não tem (cartas ainda não programadas)
+                JsonObject b = corpo(ex);
+                List<String> faltam = new ArrayList<>();
+                if (b.has("nomes")) for (JsonElement e : b.getAsJsonArray("nomes")) {
+                    String n = e.getAsString();
+                    if (!cartaExiste(n)) faltam.add(n);
+                }
+                json(ex, 200, faltam);
             } else if (acao.equals("importar")) {
                 json(ex, 200, importarGrimorio());
             } else if (acao.equals("colar")) {
@@ -1189,6 +1223,7 @@ public class Ponte implements MageClient {
                     perfil = new JsonObject();
                 }
                 if (!perfil.has("nome")) perfil.addProperty("nome", "Voce");
+                if (SITE && System.getProperty("mesa.nomeServidor") != null) perfil.addProperty("nome", System.getProperty("mesa.nomeServidor"));
                 if (!perfil.has("cor")) perfil.addProperty("cor", "#C0982F");
                 if (!perfil.has("partidas")) perfil.add("partidas", new com.google.gson.JsonArray());
             }
@@ -1215,7 +1250,7 @@ public class Ponte implements MageClient {
         if ("POST".equals(ex.getRequestMethod())) {
             JsonObject b = corpo(ex);
             synchronized (travaPerfil) {
-                if (b.has("nome")) {
+                if (b.has("nome") && !SITE) {
                     String n = b.get("nome").getAsString().trim();
                     if (n.length() > 20) n = n.substring(0, 20);
                     if (!n.isEmpty()) perfil().addProperty("nome", n);
@@ -1360,14 +1395,22 @@ public class Ponte implements MageClient {
     // da pessoa se o Zera não responder (usarPcLocal). Salas com amigos são sempre no Zera.
     volatile boolean usarPcLocal = false;
     String servidor() { return usarPcLocal ? "localhost" : enderecoZera(); }
-    String servidorBruto() { return usarPcLocal ? "localhost" : "zera"; }
+    String servidorBruto() { return usarPcLocal ? "localhost" : usarOracle() ? "oracle" : "zera"; }
     // Servidor do grupo (o Zera, ligado 24h): pelo Tailscale (amigos de fora) ou pela rede de casa
     static final String[] ENDERECOS_ZERA = {"100.109.159.116", "192.168.15.13"};
     volatile String zeraEscolhido = null; volatile long zeraQuando = 0;
     String enderecoZera() {
         String dev = System.getProperty("mesa.zera");   // testes: aponta para outro servidor XMage (a lista de amigos continua no Zera)
         if (dev != null && !dev.isEmpty()) return dev;
+        if (usarOracle()) return ENDERECO_ORACLE;
         return enderecoZeraReal();
+    }
+    // teste do servidor novo: as partidas online podem ir para a Oracle (IP público, sem Tailscale).
+    // Os Amigos (perfil, XP, ouro, coleção) continuam sempre no Zera, para os dados não se dividirem.
+    static final String ENDERECO_ORACLE = "144.22.186.6";
+    boolean usarOracle() {
+        JsonObject c = config();
+        return c.has("servidorOnline") && "oracle".equals(c.get("servidorOnline").getAsString());
     }
     /** Servidor de amigos: o Zera (ou -Dmesa.amigos=host:porta, para testes com uma cópia local). */
     String enderecoAmigos() {
@@ -1401,6 +1444,7 @@ public class Ponte implements MageClient {
 
     void garantirServidor() throws Exception {
         if (!souAnfitriao()) {
+            if ("oracle".equals(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor da Oracle. Em Configurações, volte para o Zera.");
             if ("zera".equalsIgnoreCase(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor do grupo (Zera). Confira se o Tailscale está ligado neste PC.");
             if (!portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor em " + servidor() + ":" + PORTA_XMAGE
                     + ". Confira se o anfitrião está com a Mesa aberta, se vocês estão na mesma rede (Radmin/Tailscale) e o IP.");
@@ -1594,16 +1638,23 @@ public class Ponte implements MageClient {
             JsonObject b = corpo(ex);
             synchronized (this) {
                 if (b.has("servidor")) config().addProperty("servidor", b.get("servidor").getAsString().trim());
+                // entrar na sala de um amigo: vai para o mesmo servidor (Zera ou Oracle) em que a sala foi criada
+                if (b.has("servidor") && b.has("sala") && !b.has("servidorOnline")) {
+                    String sv = b.get("servidor").getAsString().trim();
+                    if ("oracle".equals(sv) || "zera".equals(sv)) config().addProperty("servidorOnline", sv);
+                }
+                if (b.has("servidorOnline")) config().addProperty("servidorOnline", "oracle".equals(b.get("servidorOnline").getAsString()) ? "oracle" : "zera");
                 Files.write(MESA.resolve("config.json"), GSON.toJson(config()).getBytes(StandardCharsets.UTF_8));
             }
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("servidor", servidor());
         r.put("anfitriao", souAnfitriao());
-        r.put("grupo", "zera".equalsIgnoreCase(servidorBruto()));
+        r.put("grupo", !usarPcLocal);
         r.put("conectado", session != null && session.isConnected() ? hostConectado : null);
         r.put("meusIps", meusIps());
         r.put("temGrimorio", Files.exists(GRIMORIO));
+        r.put("servidorOnline", usarOracle() ? "oracle" : "zera");
         json(ex, 200, r);
     }
 
@@ -2078,7 +2129,14 @@ public class Ponte implements MageClient {
                 if (!versaoMaior(versao, local)) { estadoAtt("nada"); return; }
                 String urlLista = null;
                 for (JsonElement a : rel.getAsJsonArray("assets")) if ("atualizacao.json".equals(a.getAsJsonObject().get("name").getAsString())) urlLista = a.getAsJsonObject().get("browser_download_url").getAsString();
-                if (urlLista == null || !urlAttValida(urlLista)) { estadoAtt("instalador", "versao", versao); return; }   // versão sem lista: só pelo instalador
+                if (urlLista == null || !urlAttValida(urlLista)) {
+                    // versão recém-publicada: a lista pode ainda estar subindo. Espera (procura de novo em 5 min) e só
+                    // oferece o instalador se ela não aparecer em 1 hora
+                    long idade = Long.MAX_VALUE;
+                    try { idade = System.currentTimeMillis() - java.time.Instant.parse(rel.get("published_at").getAsString()).toEpochMilli(); } catch (Exception ignored) { }
+                    if (idade < 3600_000L) { estadoAtt("aguardando", "versao", versao); return; }
+                    estadoAtt("instalador", "versao", versao); return;   // versão sem lista: só pelo instalador
+                }
                 JsonObject lista;
                 try (InputStream in = abrirAtt(urlLista, 30000)) { lista = JsonParser.parseString(new String(lerTudo(in), StandardCharsets.UTF_8)).getAsJsonObject(); }
                 if (lista.has("minimo") && versaoMaior(lista.get("minimo").getAsString(), local)) { estadoAtt("instalador", "versao", versao); return; }   // velha demais (Java/XMage mudaram)
@@ -4380,6 +4438,8 @@ public class Ponte implements MageClient {
         // fichas usam outro marcador de falha: as cópias (ex.: Necrotic Ooze copiada) antes falhavam e ficavam
         // marcadas para sempre; com o novo marcador elas tentam de novo, agora com a arte da carta copiada
         Path falha = CACHE.resolve(chave + (ficha ? ".falhou2" : ".falhou"));
+        // a marca de falha vale 6 horas: uma queda de internet ou bloqueio do Scryfall não deixa a imagem quebrada para sempre
+        try { if (Files.exists(falha) && System.currentTimeMillis() - Files.getLastModifiedTime(falha).toMillis() > 6L * 3600_000) Files.deleteIfExists(falha); } catch (Exception ignored) { }
         if (!Files.exists(f) && !Files.exists(falha)) {
             byte[] b = null;
             try {
