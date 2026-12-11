@@ -1027,6 +1027,9 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #epFx .epSai{transition:opacity .8s;opacity:0!important}
 /* ---------- economia: Ouro, loja, booster, coleção ---------- */
 .moeda{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex:none}
+.btnDiscord{position:fixed!important;width:auto!important;margin:0!important;bottom:18px;z-index:45;height:36px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;border:1px solid #7983f588;background:var(--painel);color:#c9cdfb;font-family:var(--ff-titulo);font-weight:700;font-size:13px;letter-spacing:.06em;text-decoration:none;box-shadow:0 6px 20px #000a;transition:border-color .2s,color .2s,box-shadow .2s}
+.btnDiscord svg{width:18px;height:18px;fill:currentColor}
+.btnDiscord:hover{border-color:#8f98ff;color:#fff;box-shadow:0 6px 20px #000a,0 0 14px #5865f255}
 .btnOuro{position:fixed;right:176px;bottom:18px;z-index:45;height:36px;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 12px 0 8px!important;border:1px solid #c9a24a88;background:var(--painel);color:#ffe08a;font-family:var(--ff-titulo);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px #000a}
 .btnOuro:hover{border-color:var(--ouro);filter:brightness(1.12)}
 .btnOuro .nB{min-width:18px;height:18px;border-radius:9px;background:#b8452a;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
@@ -2096,6 +2099,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
 <canvas id="brasas"></canvas>
 </div>
   <div class="menuTopo"><button class="peq oculto" id="btnVoltar">← Menu</button><div class="marca">MESA</div><div id="chipPerfil" class="chipPerfil" title="Perfil"></div></div>
+  <a id="btnDiscord" class="btnDiscord oculto" href="https://discord.gg/u66QsvJbws" target="_blank" rel="noopener" title="Servidor da Mesa no Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0L8.8 4a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.8 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5-2.5c.5-4.3-.8-8.1-2.9-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>Discord</a>
   <button id="btnOuro" class="btnOuro oculto" title="Ouro e loja"></button>
   <button id="btnMissoes" class="btnMissoes oculto" title="Missões de hoje"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span id="nMissoes"></span></button>
   <div id="caixaMissoes" class="oculto"></div>
@@ -3327,6 +3331,19 @@ $('#arqDecks').onchange = async ev=>{
   avisoLocal(`${n} deck(s) importado(s).` + (rec.length ? ` Não parecem decks: ${rec.map(esc).join(', ')}.` : ''));
   desenharDecks();
 };
+// botão do Discord: sempre logo à esquerda do ouro, e só quando o ouro aparece
+(function(){
+  const d = $('#btnDiscord'), o = $('#btnOuro'); if (!d || !o) return;
+  const ajustar = ()=>{
+    const escondido = o.classList.contains('oculto') || getComputedStyle(o).display === 'none';
+    d.classList.toggle('oculto', escondido);
+    if (escondido) return;
+    const r = o.getBoundingClientRect();
+    d.style.right = (window.innerWidth - r.left + 8) + 'px';
+  };
+  new MutationObserver(ajustar).observe(o, {attributes:true, childList:true, subtree:true, characterData:true});
+  addEventListener('resize', ajustar); setInterval(ajustar, 2000); ajustar();
+})();
 $('#btnColar').onclick = ()=>{
   const cx = abrirModal(`<h2>Colar lista</h2>
     <div class="formColar">
