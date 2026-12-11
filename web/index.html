@@ -1027,7 +1027,7 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 #epFx .epSai{transition:opacity .8s;opacity:0!important}
 /* ---------- economia: Ouro, loja, booster, coleção ---------- */
 .moeda{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex:none}
-.btnDiscord{position:fixed!important;width:auto!important;margin:0!important;bottom:18px;z-index:45;height:36px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;border:1px solid #7983f588;background:var(--painel);color:#c9cdfb;font-family:var(--ff-titulo);font-weight:700;font-size:13px;letter-spacing:.06em;text-decoration:none;box-shadow:0 6px 20px #000a;transition:border-color .2s,color .2s,box-shadow .2s}
+.btnDiscord{position:fixed;width:auto;margin:0;bottom:18px;z-index:45;height:36px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 14px 0 11px;border:1px solid #7983f588;background:var(--painel);color:#c9cdfb;font-family:var(--ff-titulo);font-weight:700;font-size:13px;letter-spacing:.06em;text-decoration:none;box-shadow:0 6px 20px #000a;transition:border-color .2s,color .2s,box-shadow .2s}
 .btnDiscord svg{width:18px;height:18px;fill:currentColor}
 .btnDiscord:hover{border-color:#8f98ff;color:#fff;box-shadow:0 6px 20px #000a,0 0 14px #5865f255}
 .btnOuro{position:fixed;right:176px;bottom:18px;z-index:45;height:36px;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 12px 0 8px!important;border:1px solid #c9a24a88;background:var(--painel);color:#ffe08a;font-family:var(--ff-titulo);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px #000a}
@@ -1643,7 +1643,7 @@ html.fundoParado #cena .slide.ativo{animation:none}
 @keyframes kenburns{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.12) translateX(-2%)}}
 #cena .veu{position:absolute;inset:0;background:linear-gradient(90deg,#0c0805f2 0%,#0c0805d9 22%,#0c080599 36%,#0c080533 52%,transparent 64%),linear-gradient(0deg,#0c080566 0%,transparent 22%)}
 #lobby:not(.naMenu) #cena .veu{background:#0c0805c8}
-#lobby>*:not(#cena):not(#btnAmigos):not(#painelAmigos):not(#convitesAmigos):not(#btnMissoes):not(#caixaMissoes):not(#btnOuro){position:relative;z-index:1}
+#lobby>*:not(#cena):not(#btnAmigos):not(#painelAmigos):not(#convitesAmigos):not(#btnMissoes):not(#caixaMissoes):not(#btnOuro):not(#btnDiscord){position:relative;z-index:1}
 #cena .sol{animation:pulsoSol 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 #cena .halo{animation:halo 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 #cena .giro{animation:girar 90s linear infinite}
