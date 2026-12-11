@@ -36,7 +36,7 @@ public class Portaria {
 
     // rotas da Ponte que não fazem sentido (ou não são seguras) no site
     static final String[] BLOQUEADAS = {"/api/desligar", "/api/atualizar", "/api/atualizacao", "/api/deck/importar",
-            "/api/ia", "/api/salasRede"};
+            "/api/ia", "/api/salasRede", "/api/novo"};   // /api/novo = partida contra até 5 bots (pesado demais para o servidor)
 
     static final Object trava = new Object();
     static JsonObject usuarios, sessoes;
