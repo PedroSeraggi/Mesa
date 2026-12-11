@@ -649,6 +649,31 @@ public class Ponte implements MageClient {
         return p;
     }
 
+    /** Recebe decks escolhidos no PC (site): {arquivos:[{nome, conteudo}]}. Não sobrescreve: repete o nome com (2), (3)... */
+    Map<String, Object> receberDecks(JsonObject b) throws IOException {
+        List<String> salvos = new ArrayList<>(), recusados = new ArrayList<>();
+        Files.createDirectories(DECKS);
+        if (b.has("arquivos")) for (JsonElement e : b.getAsJsonArray("arquivos")) {
+            if (salvos.size() >= 100) break;
+            JsonObject a = e.getAsJsonObject();
+            String nome = a.has("nome") ? a.get("nome").getAsString() : "", txt = a.has("conteudo") ? a.get("conteudo").getAsString() : "";
+            String ext = nome.toLowerCase().endsWith(".txt") ? ".txt" : ".dck";
+            String base = arquivoSeguro(nome.replaceAll("(?i)\\.(dck|txt)$", "")).replaceAll("^\\.+", "");
+            // precisa ter cara de lista de cartas: linhas "1 Nome" ou "1 [SET:N] Nome"
+            int linhas = 0;
+            for (String l : txt.split("\\r?\\n")) if (l.trim().replaceFirst("^SB:\\s*", "").matches("\\d+\\s+.+")) linhas++;
+            if (txt.length() > 300_000 || linhas == 0 || base.isEmpty()) { recusados.add(nome); continue; }
+            Path f = DECKS.resolve(base + ext);
+            for (int i = 2; Files.exists(f); i++) f = DECKS.resolve(base + " (" + i + ")" + ext);
+            if (!f.normalize().startsWith(DECKS)) { recusados.add(nome); continue; }
+            Files.write(f, txt.getBytes(StandardCharsets.UTF_8));
+            salvos.add(f.getFileName().toString());
+        }
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("salvos", salvos); r.put("recusados", recusados);
+        return r;
+    }
+
     static String arquivoSeguro(String nome) {
         String n = nome.replaceAll("[\\\\/:*?\"<>|]", "").replaceAll("\\s+", " ").trim();
         if (n.isEmpty()) n = "Deck";
@@ -697,6 +722,8 @@ public class Ponte implements MageClient {
                     if (!cartaExiste(n)) faltam.add(n);
                 }
                 json(ex, 200, faltam);
+            } else if (acao.equals("enviar")) {   // site: decks (.dck/.txt) que a pessoa escolheu no PC dela
+                json(ex, 200, receberDecks(corpo(ex)));
             } else if (acao.equals("importar")) {
                 json(ex, 200, importarGrimorio());
             } else if (acao.equals("colar")) {

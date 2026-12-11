@@ -2041,7 +2041,7 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 #menuPassar{position:absolute;bottom:calc(100% + 6px);right:0;background:var(--painel2);border:1px solid var(--borda2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px;z-index:20;box-shadow:0 10px 30px #000a}
 #menuPassar button{text-align:left;border:none;background:transparent}
 #menuPassar button:hover{background:var(--painel)}
-html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
+html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
 </style>
 </head>
 <body>
@@ -2217,7 +2217,7 @@ html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btn
 
   <div id="vDecks" class="vista oculto"><div class="caixa larga">
     <div class="cabDecks"><h2>Meus decks</h2>
-      <div class="acoesDecks"><button id="btnImportar" title="Lê os decks do Grimório e atualiza aqui">⟳ Importar do Grimório</button><button id="btnColar">＋ Colar lista</button><button id="btnOraculoDeck" title="Descreva uma ideia e o Oráculo monta um deck para você testar">⚖ Oráculo monta</button><button class="pri" id="btnNovoDeck">＋ Novo deck</button></div></div>
+      <div class="acoesDecks"><button id="btnImportar" title="Lê os decks do Grimório e atualiza aqui">⟳ Importar do Grimório</button><button id="btnEnviarDecks" class="soSite" title="Escolha os arquivos .dck da pasta mesa-xmage\decks do aplicativo no seu PC">⇪ Importar do PC</button><input type="file" id="arqDecks" accept=".dck,.txt" multiple hidden><button id="btnColar">＋ Colar lista</button><button id="btnOraculoDeck" title="Descreva uma ideia e o Oráculo monta um deck para você testar">⚖ Oráculo monta</button><button class="pri" id="btnNovoDeck">＋ Novo deck</button></div></div>
     <div class="barraDecks"><input id="buscaDecks" placeholder="Buscar deck ou comandante..."><select id="ordemDecks" title="Ordem dos decks"><option value="recentes">Mais recentes</option><option value="nome">Nome</option><option value="cor">Cor</option><option value="cartas">Faltando cartas primeiro</option></select></div>
     <div id="listaDecks" class="listaDecks"></div>
   </div></div>
@@ -3314,6 +3314,19 @@ $('#btnImportar').onclick = async ()=>{
 };
 $('#btnNovoDeck').onclick = ()=>abrirEditor(null, '', []);
 $('#btnOraculoDeck').onclick = ()=>abrirOraculoDeck();
+// site: subir os decks do aplicativo (arquivos .dck da pasta mesa-xmage\decks do PC)
+$('#btnEnviarDecks').onclick = ()=>{ $('#arqDecks').value = ''; $('#arqDecks').click(); };
+$('#arqDecks').onchange = async ev=>{
+  const fs = [...ev.target.files].filter(f=>/\.(dck|txt)$/i.test(f.name) && f.size < 300000).slice(0, 100);
+  if (!fs.length){ avisoLocal('Escolha arquivos .dck (ficam na pasta mesa-xmage\\decks do aplicativo).'); return; }
+  avisoLocal(`Enviando ${fs.length} deck(s)...`);
+  const arquivos = await Promise.all(fs.map(async f=>({nome: f.name, conteudo: await f.text()})));
+  const r = await post('/api/deck/enviar', {arquivos});
+  if (!r || r.erro){ avisoLocal('Não consegui importar: ' + ((r&&r.erro)||'sem resposta')); return; }
+  const n = (r.salvos||[]).length, rec = r.recusados||[];
+  avisoLocal(`${n} deck(s) importado(s).` + (rec.length ? ` Não parecem decks: ${rec.map(esc).join(', ')}.` : ''));
+  desenharDecks();
+};
 $('#btnColar').onclick = ()=>{
   const cx = abrirModal(`<h2>Colar lista</h2>
     <div class="formColar">
