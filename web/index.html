@@ -4664,8 +4664,9 @@ function desenharAmigos(){
         ${a.online ? `<button data-trocar="${a.codigo}" title="Trocar cartas com ${esc(a.nome)}">Trocar</button>` : ''}
         <button class="amX" title="Remover amigo" data-am="remover" data-c="${a.codigo}" data-n="${esc(a.nome)}">✕</button></div></div>`; }).join('')
       : `<div class="dicaMenu bnVazio">${q ? 'Ninguém com esse nome.' : 'Nenhum amigo ainda. Clique no ícone de adicionar, ali em cima.'}</div>`);
-    const outros = (f.online||[]).filter(bate);
-    if (outros.length) h += grupo('online', `Na Mesa agora - ${outros.length}`, outros.map(a=>{ const env = (f.enviados||[]).includes(a.codigo);
+    // quem não é amigo só aparece ao buscar pelo nome (para adicionar); sem busca a lista mostra só os amigos
+    const outros = q ? (f.online||[]).filter(bate) : [];
+    if (outros.length) h += grupo('online', `Outros na Mesa - ${outros.length}`, outros.map(a=>{ const env = (f.enviados||[]).includes(a.codigo);
       return `<div class="bnItem">${avAmigo(a, true)}<div class="amInfo"><b>${esc(a.nome)}</b><span>${env?'Pedido enviado':'Online'}</span></div>
       <div class="bnAcoes"><button class="amOlho" title="Ver perfil" data-ver="${a.codigo}">${OLHO_SVG}</button>${env?'':`<button data-am="pedir" data-c="${a.codigo}">+ Adicionar</button>`}</div></div>`; }).join(''));
   } else if (!A.erro) h += '<div class="dicaMenu bnVazio">Conectando...</div>';
