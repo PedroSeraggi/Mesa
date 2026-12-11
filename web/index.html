@@ -1564,6 +1564,12 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 #modal .grade .carta{--w:150px}
 #modal .lista{display:flex;flex-direction:column;gap:6px;overflow:auto}
 #modal .lista button{text-align:left;padding:10px 14px}
+/* formulário de Colar lista: rótulo em cima, caixa embaixo (como no lobby) */
+.formColar{display:flex;flex-direction:column;gap:14px}
+.formColar .formLinha{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formColar label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt2);font-weight:600}
+.formColar input,.formColar textarea{width:100%;font-weight:400}
+@media (max-width:640px){.formColar .formLinha{grid-template-columns:1fr}}
 #modal .rodape{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 /* equipamentos/auras atrás da criatura, em escada */
 .slot.comAnexos{position:relative;padding-right:calc(var(--carta-w)*.16*var(--n));padding-bottom:calc(var(--carta-w)*1.397*.2*var(--n));align-items:flex-start}
@@ -3310,9 +3316,11 @@ $('#btnNovoDeck').onclick = ()=>abrirEditor(null, '', []);
 $('#btnOraculoDeck').onclick = ()=>abrirOraculoDeck();
 $('#btnColar').onclick = ()=>{
   const cx = abrirModal(`<h2>Colar lista</h2>
-    <label>Nome do deck<input id="clNome" placeholder="Ex.: Vampiros do Edgar"></label>
-    <label>Comandante<input id="clCmd" placeholder="Nome em inglês, ex.: Edgar Markov"></label>
-    <label>Lista (uma carta por linha, ex.: "1 Sol Ring")<textarea id="clLista" rows="14" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Swamp"></textarea></label>
+    <div class="formColar">
+      <div class="formLinha"><label>Nome do deck<input id="clNome" placeholder="Ex.: Vampiros do Edgar"></label>
+      <label>Comandante<input id="clCmd" placeholder="Nome em inglês, ex.: Edgar Markov"></label></div>
+      <label>Lista (uma carta por linha, ex.: "1 Sol Ring")<textarea id="clLista" rows="14" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Swamp"></textarea></label>
+    </div>
     <div class="dicaMenu">Os nomes precisam estar em inglês, como na lista do Moxfield, Archidekt ou EDHREC.</div>
     <div class="rodape"><button id="mFechar">Cancelar</button><button class="pri" id="clSalvar">Salvar deck</button></div>`);
   $('#mFechar').onclick = fecharModal;
@@ -6042,7 +6050,7 @@ function flipAnimar(){
     el.style.zIndex = '50';
     const an = el.animate(kf, {duration:dur, easing:'cubic-bezier(.25,.8,.3,1)'});
     an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
-    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana')) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
+    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana') && viraParaMana(id)) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
     if (mudouVir) el.animate([{filter: a.vir ? 'brightness(.6) saturate(.8)' : 'none'}, {filter: vir ? 'brightness(.6) saturate(.8)' : 'none'}], {duration:dur});
   });
   if (virou && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}   // um som só, mesmo virando vários terrenos
@@ -6112,6 +6120,15 @@ function corTerreno(c, dono){
   const t = String((c && c.tipo) || '') + ' ' + String((c && c.nome) || '');
   const m = [['Plains','W'],['Island','U'],['Swamp','B'],['Mountain','R'],['Forest','G']].filter(([k])=>t.includes(k)).map(x=>x[1]);
   return m.length ? m[0] : (c && c.terreno) ? 'C' : (String(c && c.custo || '').match(/[WUBRG]/) || ['C'])[0];
+}
+// só anima mana quando virar a carta faz sentido como gerar mana: terrenos e cartas com habilidade de mana
+// ("{T}: Add {G}", "add one mana of any color"...). Criatura virando para atacar, Equipar, "{T}: compre um card" etc. não
+function viraParaMana(id){
+  const c = cacheCartas.get(id); if (!c) return false;
+  if (E && E.jogo && infoCombate().atk.has(id)) return false;          // virou para atacar
+  if (c.terreno) return true;
+  const regras = (c.regras||[]).map(r=>semHtml(r)).join(' ');
+  return /\badd\b[^.]*?(\{[WUBRGCS0-9X]\}|\bmana\b)/i.test(regras);
 }
 function manaSobe(el, r, i){
   const dono = (el.closest('.tab') && (E.jogo.jogadores.find(j=>j.nome === el.closest('.tab').dataset.jog)||{}).id);
@@ -7666,6 +7683,14 @@ function golpePesado(atkEl, alvoEl, atraso, copia, dx, dy){
 // ---- efeitos de magia: quando algo com alvo sai da pilha, a magia "voa" até o alvo ----
 let pilhaAnt = [], efeitosIds = new Set();
 function corDaMagia(custo){ const m = (custo||'').match(/[WUBRG]/); return m ? m[0] : 'C'; }
+// o histórico confirma que a mágica foi anulada ("Counterspell counters Lightning Bolt", "Lightning Bolt is countered")
+function foiAnulada(alvo){
+  const nome = String((alvo && (alvo.origem || alvo.nome)) || '').toLowerCase();
+  return ((E && E.log) || []).slice(-15).some(l=>{
+    const t = semHtml(l.msg || '').toLowerCase();
+    return /\bcounter(s|ed)\b/.test(t) && !/\+1\/\+1|-1\/-1|counters? (on|from)\b/.test(t) && (!nome || t.includes(nome));
+  });
+}
 function capturarEfeitos(){
   const ant = pilhaAnt; pilhaAnt = (E && E.jogo && E.jogo.pilha) || [];
   if (!ant.length || !E || !E.jogo || typeof Efeitos === 'undefined') return [];
@@ -7680,6 +7705,8 @@ function capturarEfeitos(){
     for (const id of it.alvos){
       if (naPilhaAnt.has(id)){ // anulou algo na pilha: a mágica anulada (se estiver à vista no monte) racha no lugar
         if (!animLigada('anulada') && !animLigada('magias')) continue;
+        // só se foi anulada mesmo: mirar uma mágica para mudar o alvo dela (Deflecting Swat), copiar etc. não quebra nada
+        if (agora.has(id) || !foiAnulada(ant.find(x=>x.id===id))) continue;
         const elA = document.querySelector(`#pilhaF .monte .carta[data-id="${id}"]`) || topo;
         lista.push({id, magia:it.id, nomeMagia:it.nome, el:elA, ret:elA.getBoundingClientRect(), de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
       if (!animLigada('magias')) continue;
