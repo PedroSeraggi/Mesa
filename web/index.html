@@ -7881,7 +7881,27 @@ function comecarArraste(ev, el){
   arrastoCarta = {id: el.dataset.id, el, x0: ev.clientX, y0: ev.clientY, dx: ev.clientX - r.left, dy: ev.clientY - r.top, r, copia: null, rot: 0};
   document.addEventListener('pointermove', moverArraste);
   document.addEventListener('pointerup', soltarArraste, {once: true});
+  document.addEventListener('pointercancel', cancelarArraste, {once: true});
 }
+// o navegador cancelou o arraste (começou a arrastar a imagem da carta, trocou de janela, soltou fora da tela...):
+// a carta volta para a mão em vez de ficar presa no lugar onde parou
+function cancelarArraste(){
+  document.removeEventListener('pointermove', moverArraste);
+  document.removeEventListener('pointerup', soltarArraste);
+  document.removeEventListener('pointercancel', cancelarArraste);
+  const a = arrastoCarta; arrastoCarta = null; if (!a) return;
+  if (a.copia) a.copia.remove();
+  if (a.el) a.el.style.opacity = '';
+  document.querySelectorAll('.soltarAqui').forEach(t=>t.classList.remove('soltarAqui'));
+  document.querySelectorAll('.alvoSolta').forEach(t=>t.classList.remove('alvoSolta'));
+  $('#mao').classList.remove('aberta');
+  try { desligarGradesHit(); } catch(e){}
+}
+// a imagem dentro da carta nunca vira "arrastar imagem" do navegador (era isso que travava a carta no meio da tela)
+document.addEventListener('dragstart', ev=>{ if (ev.target.closest && ev.target.closest('.carta, #mesa, #mao')) ev.preventDefault(); }, true);
+// trocou de janela/aba ou o mouse saiu da janela segurando: cancela qualquer arraste em andamento
+addEventListener('blur', ()=>{ if (arrastoCarta) cancelarArraste(); });
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden && arrastoCarta) cancelarArraste(); });
 function minhaMesaSob(x, y){
   const t = document.querySelector('#mesa .tab[data-eu]'); if (!t) return null;
   if (visao==='3d'){ const mm = document.querySelector('#mesa .mao3d:not(.costas)'); if (mm && y > mm.getBoundingClientRect().top + 10) return null; }
@@ -7890,6 +7910,7 @@ function minhaMesaSob(x, y){
 }
 function moverArraste(ev){
   const a = arrastoCarta; if (!a) return;
+  if (ev.pointerType === 'mouse' && ev.buttons === 0){ soltarArraste(ev); return; }   // o botão já foi solto e o aviso se perdeu
   if (!a.copia){
     if (Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) < 8) return;   // ainda é um clique
     esconderHover();
@@ -7914,6 +7935,7 @@ function moverArraste(ev){
 }
 function soltarArraste(ev){
   document.removeEventListener('pointermove', moverArraste);
+  document.removeEventListener('pointercancel', cancelarArraste);
   const a = arrastoCarta; arrastoCarta = null;
   if (!a || !a.copia) return;   // foi só um clique
   ignorarClique = true; setTimeout(()=>{ ignorarClique = false; }, 0);
