@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mesa · Painel</title>
+<link rel="icon" href="/portaria/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portaria/comum.css">
+<style>
+body{font-size:16px}
+.conteudo{max-width:1240px}
+.cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.cab h1{margin:0;font-size:26px}
+.atual{color:var(--txt3);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:linear-gradient(180deg,rgba(36,27,17,.94),rgba(20,14,9,.96));border:1px solid rgba(232,201,138,.2);border-radius:12px;padding:12px 16px}
+.tile .rot{font-family:var(--ff-t);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2)}
+.tile .val{font-family:var(--ff-t);font-size:30px;color:var(--txt);line-height:1.15;margin-top:2px}
+.tile .sub{font-size:13.5px;color:var(--txt3)}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px;margin-bottom:12px}
+.box{background:linear-gradient(180deg,rgba(36,27,17,.94),rgba(20,14,9,.96));border:1px solid rgba(232,201,138,.2);border-radius:12px;padding:14px 16px}
+.box h2{margin:0 0 8px;font-size:15px;letter-spacing:.08em}
+.box h2 small{font-family:var(--ff);letter-spacing:0;color:var(--txt3);font-weight:400;font-size:13px;margin-left:6px}
+.grafico{position:relative;height:130px}
+.grafico svg{width:100%;height:100%;display:block;overflow:visible}
+.dica{position:absolute;pointer-events:none;background:#1a120b;border:1px solid rgba(232,201,138,.4);border-radius:6px;padding:3px 8px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%);display:none;color:var(--txt)}
+.nucleos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.nucleo .barra{height:90px;border-radius:6px;background:rgba(232,201,138,.08);position:relative;overflow:hidden}
+.nucleo .enche{position:absolute;left:0;right:0;bottom:0;background:#c0982f;border-radius:4px 4px 0 0;transition:height .6s}
+.nucleo .n{text-align:center;font-size:13px;color:var(--txt2);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:var(--ff-t);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid rgba(232,201,138,.2)}
+td{padding:6px 8px;border-bottom:1px solid rgba(232,201,138,.08);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.fase{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;border:1px solid rgba(232,201,138,.3);color:var(--txt2)}
+.fase.jogo{border-color:#5fd09a88;color:#9ff5c8}
+.bt.peq{padding:5px 10px;font-size:11px}
+.vazio{color:var(--txt3);font-style:italic;padding:8px}
+.barrinha{height:6px;border-radius:3px;background:rgba(232,201,138,.1);margin-top:6px;overflow:hidden}
+.barrinha i{display:block;height:100%;background:#c0982f;border-radius:3px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/"><img src="/portaria/icone.png" alt=""><b>MESA</b></a>
+  <nav><a class="bt" href="/">Voltar para a Mesa</a></nav>
+</header>
+<main class="conteudo">
+  <div class="cab"><h1>Painel do administrador</h1><span class="atual" id="atual">carregando...</span></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grade2">
+    <div class="box"><h2>Núcleos agora <small>uso de cada um dos núcleos</small></h2><div class="nucleos" id="nucleos"></div></div>
+    <div class="box"><h2>Processador <small>média dos núcleos, últimas horas (%)</small></h2><div class="grafico" id="gCpu"></div></div>
+  </div>
+  <div class="grade2">
+    <div class="box"><h2>Memória usada <small>GB, últimas horas</small></h2><div class="grafico" id="gMem"></div></div>
+    <div class="box"><h2>Pessoas conectadas no site <small>últimas horas</small></h2><div class="grafico" id="gOn"></div></div>
+  </div>
+
+  <div class="box" style="margin-bottom:12px"><h2>Quem está conectado <small>a Mesa de cada um no servidor</small></h2><div id="jogadores"></div></div>
+
+  <div class="grade2">
+    <div class="box"><h2>Partidas começadas por dia <small>últimos 14 dias, log do XMage</small></h2><div class="grafico" id="gPartidas" style="height:150px"></div></div>
+    <div class="box"><h2>Últimas partidas</h2><div id="ultimas" style="max-height:260px;overflow:auto"></div></div>
+  </div>
+
+  <div class="grade2">
+    <div class="box"><h2>Contas</h2><div id="contas"></div></div>
+    <div class="box"><h2>Comunidade <small>Amigos do site</small></h2><div id="amigos"></div></div>
+  </div>
+
+  <div class="grade2">
+    <div class="box"><h2>Programas no servidor <small>CPU em % de um núcleo · memória</small></h2><div id="processos"></div></div>
+    <div class="box"><h2>Máquina</h2><div id="maquina"></div></div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT = ms => new Date(ms).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+const dur = s => s < 60 ? s + ' s' : s < 3600 ? Math.round(s/60) + ' min' : (s/3600).toFixed(1).replace('.', ',') + ' h';
+
+// gráfico de linha de uma série só: linha dourada de 2px, grade discreta, dica ao passar o mouse
+function linha(el, pts, {max, fmt = v => v, sufixo = ''} = {}){
+  if (!pts.length){ el.innerHTML = '<div class="vazio">Juntando dados (uma amostra a cada 30 s)...</div>'; return; }
+  const W = el.clientWidth || 400, H = el.clientHeight || 130, pl = 34, pr = 8, pt = 8, pb = 18;
+  const ys = pts.map(p => p[1]); const M = max ?? Math.max(1, ...ys) * 1.15;
+  const t0 = pts[0][0], t1 = pts[pts.length-1][0] || t0 + 1;
+  const X = t => pl + (W - pl - pr) * (t1 === t0 ? 1 : (t - t0) / (t1 - t0)), Y = v => pt + (H - pt - pb) * (1 - v / M);
+  const grade = [0, .5, 1].map(f => `<line x1="${pl}" x2="${W-pr}" y1="${Y(M*f)}" y2="${Y(M*f)}" stroke="rgba(232,201,138,.1)"/><text x="${pl-6}" y="${Y(M*f)+4}" fill="#7d6c4d" font-size="11" text-anchor="end">${fmt(M*f)}</text>`).join('');
+  const d = pts.map((p,i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const area = d + ` L${X(t1)} ${Y(0)} L${X(t0)} ${Y(0)} Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grade}
+    <path d="${area}" fill="rgba(192,152,47,.12)"/><path d="${d}" fill="none" stroke="#d9b05c" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${pl}" y="${H-3}" fill="#7d6c4d" font-size="11">${fmtT(t0)}</text><text x="${W-pr}" y="${H-3}" fill="#7d6c4d" font-size="11" text-anchor="end">${fmtT(t1)}</text>
+    <line class="mira" y1="${pt}" y2="${H-pb}" stroke="rgba(232,201,138,.4)" style="display:none"/><circle class="pto" r="4" fill="#d9b05c" stroke="#1a120b" stroke-width="2" style="display:none"/></svg><div class="dica"></div>`;
+  const svg = el.querySelector('svg'), dica = el.querySelector('.dica'), mira = el.querySelector('.mira'), pto = el.querySelector('.pto');
+  svg.onmousemove = ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+    let k = 0, best = 1e9; pts.forEach((p,i) => { const dx = Math.abs(X(p[0]) - x); if (dx < best){ best = dx; k = i; } });
+    const p = pts[k];
+    mira.setAttribute('x1', X(p[0])); mira.setAttribute('x2', X(p[0])); mira.style.display = '';
+    pto.setAttribute('cx', X(p[0])); pto.setAttribute('cy', Y(p[1])); pto.style.display = '';
+    dica.style.display = 'block'; dica.style.left = (X(p[0]) / W * 100) + '%'; dica.style.top = (Y(p[1]) / H * 100) + '%';
+    dica.textContent = `${fmtT(p[0])} · ${fmt(p[1])}${sufixo}`;
+  };
+  svg.onmouseleave = () => { mira.style.display = pto.style.display = dica.style.display = 'none'; };
+}
+
+// barras por dia (uma série): cantos arredondados no topo, valor só ao passar o mouse
+function barras(el, pares){
+  if (!pares.length){ el.innerHTML = '<div class="vazio">Nenhuma partida registrada.</div>'; return; }
+  const W = el.clientWidth || 400, H = el.clientHeight || 150, pb = 18, pt = 6, M = Math.max(1, ...pares.map(p=>p[1]));
+  const bw = (W - 8) / pares.length;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${pares.map(([dia, v], i) => {
+    const h = (H - pb - pt) * v / M, x = 4 + i * bw + 2, w = Math.max(2, bw - 4), y = H - pb - h;
+    return `<g class="b" data-t="${dia.slice(8,10)}/${dia.slice(5,7)} · ${v} partida${v===1?'':'s'}"><rect x="${x}" y="${pt}" width="${w}" height="${H-pb-pt}" fill="transparent"/>
+      <path d="M${x} ${H-pb} V${y+Math.min(4,h)} Q${x} ${y} ${x+Math.min(4,w/2)} ${y} H${x+w-Math.min(4,w/2)} Q${x+w} ${y} ${x+w} ${y+Math.min(4,h)} V${H-pb} Z" fill="#c0982f"/>
+      <text x="${x+w/2}" y="${H-4}" fill="#7d6c4d" font-size="10" text-anchor="middle">${dia.slice(8,10)}</text></g>`; }).join('')}</svg><div class="dica"></div>`;
+  const dica = el.querySelector('.dica');
+  el.querySelectorAll('.b').forEach(g => { g.onmouseenter = ev => { const r = g.getBBox(); dica.style.display = 'block'; dica.style.left = ((r.x + r.width/2) / W * 100) + '%'; dica.style.top = '30%'; dica.textContent = g.dataset.t; }; g.onmouseleave = () => dica.style.display = 'none'; });
+}
+
+function tabela(cols, linhas, vazio){
+  if (!linhas.length) return `<div class="vazio">${vazio}</div>`;
+  return `<table><thead><tr>${cols.map(c => `<th${c.n?' style="text-align:right"':''}>${c.t}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr>${l.map((v,i) => `<td${cols[i].n?' class="num"':''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+async function atualizar(){
+  let d;
+  try { const r = await fetch('/admin/dados', {cache:'no-store'}); if (!r.ok) throw 0; d = await r.json(); }
+  catch(e){ $('#atual').textContent = 'sem conexão com o servidor, tentando de novo...'; return; }
+  const a = d.agora, s = d.servidor || {}, h = d.historico || [];
+  const media = a.nucleos.length ? a.nucleos.reduce((x,y)=>x+y,0) / a.nucleos.length : 0;
+  const emJogo = d.jogadores.filter(j => j.fase === 'jogo').length;
+  const hoje = new Date().toISOString().slice(0,10), pHoje = (s.partidasPorDia||{})[hoje] || 0;
+  $('#atual').textContent = 'atualizado às ' + fmtT(a.t) + ' · atualiza sozinho a cada 15 s';
+  const tile = (rot, val, sub, frac) => `<div class="tile"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub}</div>${frac!=null?`<div class="barrinha"><i style="width:${Math.min(100,frac*100)}%"></i></div>`:''}</div>`;
+  $('#tiles').innerHTML =
+    tile('Conectados', a.online, `de ${d.maximo} vagas${a.fila ? ` · ${a.fila} na fila` : ''}`, a.online / d.maximo) +
+    tile('Em partida', emJogo, `${a.online - emJogo} no menu ou em sala`) +
+    tile('Processador', Math.round(media) + '%', `carga ${a.carga} · ${a.nucleos.length} núcleos`, media / 100) +
+    tile('Memória', (a.memUsadaMB/1024).toFixed(1).replace('.',',') + ' GB', `de ${(a.memTotalMB/1024).toFixed(0)} GB`, a.memUsadaMB / a.memTotalMB) +
+    tile('Contas', d.contas.total, `+${d.contas.novas24h} hoje · +${d.contas.novas7d} na semana`) +
+    tile('Partidas hoje', pHoje, 'começadas no XMage (UTC)');
+  $('#nucleos').innerHTML = a.nucleos.map((v,i) => `<div class="nucleo"><div class="barra" title="Núcleo ${i+1}: ${v}%"><div class="enche" style="height:${v}%"></div></div><div class="n">Núcleo ${i+1} · ${Math.round(v)}%</div></div>`).join('') || '<div class="vazio">Medindo...</div>';
+  linha($('#gCpu'), h.filter(p => p.nucleos.length).map(p => [p.t, Math.round(p.nucleos.reduce((x,y)=>x+y,0)/p.nucleos.length)]), {max:100, fmt: v => Math.round(v), sufixo:'%'});
+  linha($('#gMem'), h.map(p => [p.t, p.memUsadaMB/1024]), {max: a.memTotalMB/1024, fmt: v => v.toFixed(1).replace('.',','), sufixo:' GB'});
+  linha($('#gOn'), h.map(p => [p.t, p.online]), {max: Math.max(4, ...h.map(p=>p.online)) + 1, fmt: v => Math.round(v), sufixo:' pessoas'});
+  $('#jogadores').innerHTML = tabela([{t:'Jogador'},{t:'Fazendo'},{t:'Mesa'},{t:'Conectado há'},{t:'Parado há'},{t:''}],
+    d.jogadores.sort((x,y)=>x.nome.localeCompare(y.nome)).map(j => [`<b>${esc(j.nome)}</b>`,
+      `<span class="fase ${j.fase==='jogo'?'jogo':''}">${esc({jogo:'em partida', lobby:'no menu', sala:'em sala'}[j.fase] || j.fase)}</span>${j.turno!=null?` turno ${esc(j.turno)}`:''}`,
+      esc((j.mesa||[]).join(' · ')), dur(j.ligadaHa), j.abas ? 'com a página aberta' : dur(j.paradoHa),
+      `<button class="bt peq" data-desligar="${esc(j.nome)}">Desligar</button>`]), 'Ninguém conectado agora.');
+  document.querySelectorAll('[data-desligar]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Desligar a Mesa de ${b.dataset.desligar}? Se estiver numa partida, ele sai dela.`)) return;
+    await fetch('/admin/desligar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nome: b.dataset.desligar})}); atualizar();
+  });
+  barras($('#gPartidas'), Object.entries(s.partidasPorDia || {}));
+  $('#ultimas').innerHTML = tabela([{t:'Quando'},{t:'Mesa'},{t:'Jogadores'}], (s.ultimasPartidas||[]).map(p => [esc(p.quando.slice(5)), esc(p.mesa), esc(p.jogadores)]), 'Nenhuma partida ainda.');
+  const c = d.contas;
+  $('#contas').innerHTML = `<p style="margin:0 0 8px;color:var(--txt2)">${c.total} contas · ${c.sessoes} logins ativos · ${c.senhaProvisoria} ainda com senha provisória · ${c.semEmail} sem e-mail</p>` +
+    tabela([{t:'Mais recentes'},{t:'Criada'}], c.recentes.map(u => [esc(u.nome) + (u.migrado ? ' <span style="color:var(--txt3)">(veio do aplicativo)</span>' : ''), u.criado ? new Date(u.criado).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '-']), 'Nenhuma conta.');
+  const am = s.amigos || {};
+  $('#amigos').innerHTML = am.erro ? `<div class="vazio">${esc(am.erro)}</div>` :
+    `<p style="margin:0 0 8px;color:var(--txt2)">${am.jogadores ?? '-'} jogadores com progresso${am.liderChefe && am.liderChefe.nome ? ` · líder do Chefe do dia: <b style="color:var(--txt)">${esc(am.liderChefe.nome)}</b>` : ''}</p>` +
+    tabela([{t:'Mais ouro'},{t:'Ouro', n:1}], (am.maisOuro||[]).map(j => [esc(j.nome), (j.ouro||0).toLocaleString('pt-BR')]), '-') +
+    tabela([{t:'Mais XP'},{t:'XP', n:1}], (am.maisXp||[]).map(j => [esc(j.nome), (j.xp||0).toLocaleString('pt-BR')]), '-');
+  $('#processos').innerHTML = tabela([{t:'Programa'},{t:'CPU', n:1},{t:'Memória', n:1},{t:'Ligado há', n:1}],
+    (s.processos||[]).map(p => [esc(p.nome), Math.round(p.cpu) + '%', p.memMB.toLocaleString('pt-BR') + ' MB', dur(p.segundos)]), 'Sem dados ainda (o coletor roda a cada minuto).');
+  $('#maquina').innerHTML = tabela([{t:'Item'},{t:'Valor'}], [
+    ['Ligada', esc((s.ligadoHa||'-').replace('up ','há ').replace('hours','horas').replace('hour','hora').replace('minutes','minutos').replace('minute','minuto').replace('days','dias').replace('day','dia'))],
+    ['Disco', s.disco ? `${s.disco.livreGB} GB livres de ${s.disco.totalGB} GB` : '-'],
+    ['Último backup', (s.backups||[]).length ? esc(s.backups[s.backups.length-1].quando) + ` (${s.backups[s.backups.length-1].tamKB} KB)` : 'nenhum ainda'],
+    ['Contêineres', (s.containers||[]).map(x => `${esc(x.nome.replace('mesa-',''))} ${Math.round(x.cpu)}% · ${x.memMB} MB`).join('<br>') || '-'],
+  ], '-');
+}
+atualizar(); setInterval(atualizar, 15000);
+addEventListener('resize', () => atualizar());
+</script>
+</body>
+</html>

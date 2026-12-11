@@ -47,11 +47,127 @@ public class Portaria {
     static final Map<String, List<Long>> cadastrosPorIp = new ConcurrentHashMap<>();
 
     static class Ponte {
-        String nome; int porta; Process proc; volatile long ultimo = System.currentTimeMillis();
+        String nome; int porta; Process proc; volatile long ultimo = System.currentTimeMillis(); final long inicio = System.currentTimeMillis();
         final java.util.concurrent.atomic.AtomicInteger eventos = new java.util.concurrent.atomic.AtomicInteger();
         boolean pronta() {
             try (Socket s = new Socket()) { s.connect(new InetSocketAddress("127.0.0.1", porta), 300); return true; } catch (IOException e) { return false; }
         }
+    }
+
+    // ---------------------------------------------------------------- painel do administrador
+
+    static boolean ehAdmin(String nome) {
+        try {
+            Path f = BASE.resolve("admins.json");
+            if (!Files.exists(f)) return false;
+            for (JsonElement e : JsonParser.parseString(new String(Files.readAllBytes(f), StandardCharsets.UTF_8)).getAsJsonArray())
+                if (e.getAsString().equalsIgnoreCase(nome)) return true;
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    // amostras a cada 30 s (24 h): núcleos, memória, carga, gente online e na fila
+    static final Deque<Map<String, Object>> historico = new ArrayDeque<>();
+    static long[][] cpuAntes = null;
+    static long[][] lerCpus() {
+        try {
+            List<long[]> l = new ArrayList<>();
+            for (String linha : Files.readAllLines(Paths.get("/proc/stat"))) {
+                if (!linha.matches("cpu\\d+ .*")) continue;
+                String[] p = linha.trim().split("\\s+");
+                long tot = 0; for (int i = 1; i < p.length; i++) tot += Long.parseLong(p[i]);
+                long ocioso = Long.parseLong(p[4]) + (p.length > 5 ? Long.parseLong(p[5]) : 0);
+                l.add(new long[]{tot, ocioso});
+            }
+            return l.toArray(new long[0][]);
+        } catch (Exception e) { return new long[0][]; }
+    }
+    static Map<String, Long> lerMem() {
+        Map<String, Long> m = new HashMap<>();
+        try { for (String l : Files.readAllLines(Paths.get("/proc/meminfo"))) { String[] p = l.split("[:\\s]+"); if (p.length >= 2) m.put(p[0], Long.parseLong(p[1]) / 1024); } } catch (Exception ignored) { }
+        return m;
+    }
+    static Map<String, Object> amostra() {
+        Map<String, Object> a = new LinkedHashMap<>();
+        a.put("t", System.currentTimeMillis());
+        long[][] agora = lerCpus(); List<Double> nucleos = new ArrayList<>();
+        if (cpuAntes != null && cpuAntes.length == agora.length)
+            for (int i = 0; i < agora.length; i++) {
+                long dt = agora[i][0] - cpuAntes[i][0], di = agora[i][1] - cpuAntes[i][1];
+                nucleos.add(dt <= 0 ? 0 : Math.round(1000.0 * (dt - di) / dt) / 10.0);
+            }
+        cpuAntes = agora;
+        a.put("nucleos", nucleos);
+        Map<String, Long> m = lerMem();
+        a.put("memTotalMB", m.getOrDefault("MemTotal", 0L)); a.put("memUsadaMB", m.getOrDefault("MemTotal", 0L) - m.getOrDefault("MemAvailable", 0L));
+        try { a.put("carga", new String(Files.readAllBytes(Paths.get("/proc/loadavg"))).split(" ")[0]); } catch (Exception ignored) { }
+        a.put("online", pontes.size()); a.put("fila", fila.size());
+        return a;
+    }
+
+    static Map<String, Object> dadosAdmin() {
+        Map<String, Object> r = new LinkedHashMap<>();
+        Map<String, Object> agora = amostra();
+        r.put("agora", agora);
+        synchronized (historico) { r.put("historico", new ArrayList<>(historico)); }
+        r.put("maximo", MAX_PONTES);
+        // quem está conectado e o que está fazendo (pergunta para a Mesa de cada um)
+        List<Map<String, Object>> js = new ArrayList<>();
+        List<Ponte> lista = new ArrayList<>(pontes.values());
+        ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(8, lista.size())));
+        List<Future<Map<String, Object>>> fs = new ArrayList<>();
+        for (Ponte p : lista) fs.add(ex.submit(() -> situacao(p)));
+        for (Future<Map<String, Object>> f : fs) try { js.add(f.get(4, TimeUnit.SECONDS)); } catch (Exception ignored) { }
+        ex.shutdownNow();
+        r.put("jogadores", js);
+        synchronized (fila) { r.put("fila", new ArrayList<>(fila.keySet())); }
+        // contas
+        Map<String, Object> c = new LinkedHashMap<>();
+        List<Map<String, Object>> novas = new ArrayList<>();
+        long dia = 86400_000L, t = System.currentTimeMillis(); int d1 = 0, d7 = 0, semEmail = 0, provisoria = 0;
+        synchronized (trava) {
+            c.put("total", usuarios.size());
+            for (Map.Entry<String, JsonElement> e : usuarios.entrySet()) {
+                JsonObject u = e.getValue().getAsJsonObject();
+                long cr = u.has("criado") ? u.get("criado").getAsLong() : 0;
+                if (t - cr < dia) d1++; if (t - cr < 7 * dia) d7++;
+                if (!u.has("email")) semEmail++;
+                if (u.has("trocarSenha")) provisoria++;
+                Map<String, Object> n = new LinkedHashMap<>(); n.put("nome", e.getKey()); n.put("criado", cr); n.put("migrado", u.has("migrado"));
+                novas.add(n);
+            }
+            c.put("sessoes", sessoes.size());
+        }
+        novas.sort((x, y) -> Long.compare((Long) y.get("criado"), (Long) x.get("criado")));
+        c.put("novas24h", d1); c.put("novas7d", d7); c.put("semEmail", semEmail); c.put("senhaProvisoria", provisoria);
+        c.put("recentes", novas.subList(0, Math.min(12, novas.size())));
+        r.put("contas", c);
+        try { r.put("servidor", JsonParser.parseString(new String(Files.readAllBytes(BASE.resolve("admin/host.json")), StandardCharsets.UTF_8))); } catch (Exception ignored) { }
+        return r;
+    }
+    static Map<String, Object> situacao(Ponte p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("nome", p.nome); m.put("ligadaHa", (System.currentTimeMillis() - p.inicio) / 1000); m.put("paradoHa", (System.currentTimeMillis() - p.ultimo) / 1000);
+        m.put("abas", p.eventos.get());
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + p.porta + "/api/estado").openConnection();
+            c.setConnectTimeout(1000); c.setReadTimeout(3000);
+            JsonObject e = JsonParser.parseString(new String(Portaria.lerTudo(c.getInputStream()), StandardCharsets.UTF_8)).getAsJsonObject();
+            m.put("fase", e.has("fase") && !e.get("fase").isJsonNull() ? e.get("fase").getAsString() : "?");
+            if (e.has("jogo") && e.get("jogo").isJsonObject()) {
+                JsonObject j = e.getAsJsonObject("jogo");
+                if (j.has("turno")) m.put("turno", j.get("turno"));
+                List<String> nomes = new ArrayList<>();
+                if (j.has("jogadores")) for (JsonElement x : j.getAsJsonArray("jogadores")) if (x.getAsJsonObject().has("nome")) nomes.add(x.getAsJsonObject().get("nome").getAsString());
+                m.put("mesa", nomes);
+            }
+        } catch (Exception e) { m.put("fase", "sem resposta"); }
+        return m;
+    }
+    static byte[] lerTudo(InputStream in) throws IOException {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        try (InputStream i = in) { copiar(i, bo, 20_000_000, false); }
+        return bo.toByteArray();
     }
 
     public static void main(String[] a) throws Exception {
@@ -73,6 +189,15 @@ public class Portaria {
             }
         }, "reaper");
         reaper.setDaemon(true); reaper.start();
+        Thread amostrador = new Thread(() -> {
+            amostra();
+            while (true) {
+                try { Thread.sleep(30_000); } catch (InterruptedException e) { return; }
+                Map<String, Object> am = amostra();
+                synchronized (historico) { historico.addLast(am); while (historico.size() > 2880) historico.removeFirst(); }
+            }
+        }, "amostrador");
+        amostrador.setDaemon(true); amostrador.start();
         System.out.println("Portaria no ar em 127.0.0.1:" + PORTA + " (máx " + MAX_PONTES + " jogadores ao mesmo tempo)");
     }
 
@@ -107,6 +232,17 @@ public class Portaria {
             for (String b : BLOQUEADAS) if (caminho.equals(b) || caminho.startsWith(b + "/")) { json(ex, 403, Collections.singletonMap("erro", "Não disponível no site.")); return; }
             if (caminho.equals("/api/config") && "POST".equals(ex.getRequestMethod())) { json(ex, 403, Collections.singletonMap("erro", "Não disponível no site.")); return; }
             if (caminho.equals("/auth/eu")) { json(ex, 200, Collections.singletonMap("nome", nome)); return; }
+            // painel do administrador: só para os nomes em admins.json; para os outros, a página nem existe
+            if (caminho.equals("/admin") || caminho.startsWith("/admin/")) {
+                if (!ehAdmin(nome)) { texto(ex, 404, "{\"erro\":\"não achei\"}"); return; }
+                if (caminho.equals("/admin")) { arquivo(ex, BASE.resolve("portaria/admin.html"), "text/html; charset=utf-8"); return; }
+                if (caminho.equals("/admin/dados")) { json(ex, 200, dadosAdmin()); return; }
+                if (caminho.equals("/admin/desligar") && "POST".equals(ex.getRequestMethod())) {
+                    JsonObject b = corpo(ex); String n = b.has("nome") ? b.get("nome").getAsString() : "";
+                    desligarPonte(n); json(ex, 200, Collections.singletonMap("ok", true)); return;
+                }
+                texto(ex, 404, "{}"); return;
+            }
             if (caminho.equals("/auth/email") && "POST".equals(ex.getRequestMethod())) { trocarEmail(ex, nome); return; }
             if (caminho.equals("/auth/trocar") && "POST".equals(ex.getRequestMethod())) { primeiraTroca(ex, nome); return; }
             if (caminho.equals("/auth/situacao")) { json(ex, 200, Collections.singletonMap("temEmail", temEmail(nome))); return; }
