@@ -1395,22 +1395,14 @@ public class Ponte implements MageClient {
     // da pessoa se o Zera não responder (usarPcLocal). Salas com amigos são sempre no Zera.
     volatile boolean usarPcLocal = false;
     String servidor() { return usarPcLocal ? "localhost" : enderecoZera(); }
-    String servidorBruto() { return usarPcLocal ? "localhost" : usarOracle() ? "oracle" : "zera"; }
+    String servidorBruto() { return usarPcLocal ? "localhost" : "zera"; }
     // Servidor do grupo (o Zera, ligado 24h): pelo Tailscale (amigos de fora) ou pela rede de casa
     static final String[] ENDERECOS_ZERA = {"100.109.159.116", "192.168.15.13"};
     volatile String zeraEscolhido = null; volatile long zeraQuando = 0;
     String enderecoZera() {
         String dev = System.getProperty("mesa.zera");   // testes: aponta para outro servidor XMage (a lista de amigos continua no Zera)
         if (dev != null && !dev.isEmpty()) return dev;
-        if (usarOracle()) return ENDERECO_ORACLE;
         return enderecoZeraReal();
-    }
-    // teste do servidor novo: as partidas online podem ir para a Oracle (IP público, sem Tailscale).
-    // Os Amigos (perfil, XP, ouro, coleção) continuam sempre no Zera, para os dados não se dividirem.
-    static final String ENDERECO_ORACLE = "144.22.186.6";
-    boolean usarOracle() {
-        JsonObject c = config();
-        return c.has("servidorOnline") && "oracle".equals(c.get("servidorOnline").getAsString());
     }
     /** Servidor de amigos: o Zera (ou -Dmesa.amigos=host:porta, para testes com uma cópia local). */
     String enderecoAmigos() {
@@ -1444,7 +1436,6 @@ public class Ponte implements MageClient {
 
     void garantirServidor() throws Exception {
         if (!souAnfitriao()) {
-            if ("oracle".equals(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor da Oracle. Em Configurações, volte para o Zera.");
             if ("zera".equalsIgnoreCase(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor do grupo (Zera). Confira se o Tailscale está ligado neste PC.");
             if (!portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor em " + servidor() + ":" + PORTA_XMAGE
                     + ". Confira se o anfitrião está com a Mesa aberta, se vocês estão na mesma rede (Radmin/Tailscale) e o IP.");
@@ -1638,12 +1629,6 @@ public class Ponte implements MageClient {
             JsonObject b = corpo(ex);
             synchronized (this) {
                 if (b.has("servidor")) config().addProperty("servidor", b.get("servidor").getAsString().trim());
-                // entrar na sala de um amigo: vai para o mesmo servidor (Zera ou Oracle) em que a sala foi criada
-                if (b.has("servidor") && b.has("sala") && !b.has("servidorOnline")) {
-                    String sv = b.get("servidor").getAsString().trim();
-                    if ("oracle".equals(sv) || "zera".equals(sv)) config().addProperty("servidorOnline", sv);
-                }
-                if (b.has("servidorOnline")) config().addProperty("servidorOnline", "oracle".equals(b.get("servidorOnline").getAsString()) ? "oracle" : "zera");
                 Files.write(MESA.resolve("config.json"), GSON.toJson(config()).getBytes(StandardCharsets.UTF_8));
             }
         }
@@ -1654,7 +1639,6 @@ public class Ponte implements MageClient {
         r.put("conectado", session != null && session.isConnected() ? hostConectado : null);
         r.put("meusIps", meusIps());
         r.put("temGrimorio", Files.exists(GRIMORIO));
-        r.put("servidorOnline", usarOracle() ? "oracle" : "zera");
         json(ex, 200, r);
     }
 

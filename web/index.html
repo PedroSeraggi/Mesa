@@ -2218,12 +2218,6 @@ html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btn
 
   <div id="vConfig" class="vista oculto"><div class="caixa larga">
     <h2>Configurações</h2>
-    <div class="blocoJogar soApp">
-      <div class="tituloBloco">Servidor das partidas online</div>
-      <div class="dicaMenu">Onde rodam as salas com amigos (1v1, 2v2, Gigante, draft). Contra bot e campanha continuam no seu PC. Perfil, XP, ouro e coleção ficam sempre no Zera. Quem joga na mesma sala precisa estar no mesmo servidor: ao entrar na sala de um amigo, a Mesa troca sozinha.</div>
-      <label class="radioLinha"><input type="radio" name="cfgSrv" value="zera"> Zera (o de sempre)</label>
-      <label class="radioLinha"><input type="radio" name="cfgSrv" value="oracle"> Oracle (teste: não precisa de Tailscale para as partidas)</label>
-    </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Cursor</div>
       <div class="opsCursor" id="cfgCursores"></div>
@@ -3780,10 +3774,6 @@ function desenharConfig(){
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); desenharCfgAnims(); };
   $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
   $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
-  fetch('/api/config').then(r=>r.json()).then(c=>{
-    document.querySelectorAll('input[name=cfgSrv]').forEach(r=>{ r.checked = r.value === (c.servidorOnline||'zera');
-      r.onchange = async ()=>{ if (!r.checked) return; await post('/api/config', {servidorOnline: r.value}); avisoLocal(r.value==='oracle' ? 'Partidas online agora na Oracle.' : 'Partidas online de volta no Zera.'); }; });
-  }).catch(()=>{});
   $('#cfgFoil').checked = !cfgApp.semFoil;
   $('#cfgFoil').onchange = e=>{ cfgApp.semFoil = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); };
   $('#cfgConfirmarPassar').checked = !!cfgApp.confirmarPassar;
@@ -4814,7 +4804,7 @@ async function escolherDeckEEntrar(sala){
 async function entrarSalaAmigo(sala, deck){
   if (ehSalaEvolucao(sala.nome)){ const t = await escolherTribo(sala.lugares || []); if (t === null) return; deck = t; }
   avisoLocal('Entrando na sala...');
-  await post('/api/config', {servidor: sala.servidor, sala: true});
+  await post('/api/config', {servidor: sala.servidor});
   const r = await post('/api/mesa/entrar', {mesa: sala.mesa, deck});
   if (r.erro){ erroMesa(r.erro); return; }
   if (!String(deck).startsWith('@evolucao/') && deck) localSet('meuDeck', deck);
@@ -5243,7 +5233,7 @@ function desenharFaixaEspectador(){
 }
 async function assistirMesa(sala){
   avisoLocal('Entrando como espectador...');
-  if (sala.servidor) await post('/api/config', {servidor: sala.servidor, sala: true});
+  if (sala.servidor) await post('/api/config', {servidor: sala.servidor});
   const r = await post('/api/mesa/assistir', {mesa: sala.mesa});
   if (r.erro){ avisoLocal(r.erro); return; }
   painelAmigosAberto = false; $('#painelAmigos').classList.add('oculto');
