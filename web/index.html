@@ -7654,6 +7654,14 @@ function golpePesado(atkEl, alvoEl, atraso, copia, dx, dy){
 // ---- efeitos de magia: quando algo com alvo sai da pilha, a magia "voa" até o alvo ----
 let pilhaAnt = [], efeitosIds = new Set();
 function corDaMagia(custo){ const m = (custo||'').match(/[WUBRG]/); return m ? m[0] : 'C'; }
+// o histórico confirma que a mágica foi anulada ("Counterspell counters Lightning Bolt", "Lightning Bolt is countered")
+function foiAnulada(alvo){
+  const nome = String((alvo && (alvo.origem || alvo.nome)) || '').toLowerCase();
+  return ((E && E.log) || []).slice(-15).some(l=>{
+    const t = semHtml(l.msg || '').toLowerCase();
+    return /\bcounter(s|ed)\b/.test(t) && !/\+1\/\+1|-1\/-1|counters? (on|from)\b/.test(t) && (!nome || t.includes(nome));
+  });
+}
 function capturarEfeitos(){
   const ant = pilhaAnt; pilhaAnt = (E && E.jogo && E.jogo.pilha) || [];
   if (!ant.length || !E || !E.jogo || typeof Efeitos === 'undefined') return [];
@@ -7668,6 +7676,8 @@ function capturarEfeitos(){
     for (const id of it.alvos){
       if (naPilhaAnt.has(id)){ // anulou algo na pilha: a mágica anulada (se estiver à vista no monte) racha no lugar
         if (!animLigada('anulada') && !animLigada('magias')) continue;
+        // só se foi anulada mesmo: mirar uma mágica para mudar o alvo dela (Deflecting Swat), copiar etc. não quebra nada
+        if (agora.has(id) || !foiAnulada(ant.find(x=>x.id===id))) continue;
         const elA = document.querySelector(`#pilhaF .monte .carta[data-id="${id}"]`) || topo;
         lista.push({id, magia:it.id, nomeMagia:it.nome, el:elA, ret:elA.getBoundingClientRect(), de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
       if (!animLigada('magias')) continue;
