@@ -8,25 +8,29 @@
       "img": "q1.jpg",
       "mov": "esq",
       "audio": "n1.mp3",
-      "texto": "Krenko caiu. A coroa de lata rolou pelos paralelepípedos, e o chefe que tinha feito milhares de goblins marcharem não passava agora de um corpo pequeno no fundo de um beco. Sem ele, a horda se espalhou como folhas ao vento."
+      "texto": "Krenko caiu. A coroa de lata rolou pelos paralelepípedos, e o chefe que tinha feito milhares de goblins marcharem não passava agora de um corpo pequeno no fundo de um beco. Sem ele, a horda se espalhou como folhas ao vento.",
+      "texto_en": "Krenko has fallen. The tin crown rolled across the cobblestones, and the boss who had made thousands of goblins march was now nothing more than a small body at the end of an alley. Without him, the horde scattered like leaves in the wind."
     },
     {
       "img": "q2.jpg",
       "mov": "aprox",
       "audio": "n2.mp3",
-      "texto": "Mas, presa na mão dele, havia uma coisa que nenhum goblin deveria ter. Um selo de ouro antigo, ainda quente, gravado com a cabeça de um dragão de chifres em coroa."
+      "texto": "Mas, presa na mão dele, havia uma coisa que nenhum goblin deveria ter. Um selo de ouro antigo, ainda quente, gravado com a cabeça de um dragão de chifres em coroa.",
+      "texto_en": "But, clutched in his hand, there was something no goblin should ever have. An ancient golden seal, still warm, engraved with the head of a dragon with horns like a crown."
     },
     {
       "img": "q3.jpg",
       "mov": "afasta",
       "audio": "n3.mp3",
-      "texto": "Quando você tocou o selo, o amuleto queimou no seu peito. E, por um instante, você lembrou. Uma pedra gravada com runas. Estrelas. Uma garra imensa descendo do céu. Não era tudo... mas era o bastante para saber: Krenko nunca trabalhou sozinho."
+      "texto": "Quando você tocou o selo, o amuleto queimou no seu peito. E, por um instante, você lembrou. Uma pedra gravada com runas. Estrelas. Uma garra imensa descendo do céu. Não era tudo... mas era o bastante para saber: Krenko nunca trabalhou sozinho.",
+      "texto_en": "When you touched the seal, the amulet burned on your chest. And, for an instant, you remembered. A stone carved with runes. Stars. An immense claw descending from the sky. It wasn't everything... but it was enough to know: Krenko never worked alone."
     },
     {
       "img": "q4.jpg",
       "mov": "sobe",
       "audio": "n4.mp3",
-      "texto": "Naquela noite, o céu sobre as Terras de Origem se rasgou. Uma luz roxa, doente, escorreu da ferida, e algo do outro lado sussurrou. O selo apontava para lá. Para um mundo que já estava sendo devorado por dentro."
+      "texto": "Naquela noite, o céu sobre as Terras de Origem se rasgou. Uma luz roxa, doente, escorreu da ferida, e algo do outro lado sussurrou. O selo apontava para lá. Para um mundo que já estava sendo devorado por dentro.",
+      "texto_en": "That night, the sky over the Lands of Origin tore open. A sickly purple light dripped from the wound, and something on the other side whispered. The seal pointed there. To a world that was already being devoured from within."
     }
   ]
 }

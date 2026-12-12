@@ -1,4 +1,5 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cutscene</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script src="i18n/en-telas.js"></script><script src="i18n/i18n.js"></script>
+<title>Cutscene</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-f
 <svg width="0" height="0" style="position:absolute"><filter id="borrao" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="borraoG" stdDeviation="0 0"/></filter></svg>
 <div id="camera"></div><div id="nevoa"></div><canvas id="brasas"></canvas><div id="vinheta"></div>
 <div class="faixa cima"></div><div class="faixa baixo"></div>
-<div id="legenda"></div><button id="pular">Pular</button><div id="escuro"></div>
+<div id="legenda" data-sem-traducao></div><button id="pular">Pular</button><div id="escuro"></div>
 <div id="iniciar">CLIQUE PARA COMEÇAR<small>(o navegador só toca a narração depois de um clique)</small></div>
 <script>
 // Roteiro: cutscenes/<nome>/roteiro.json  { quadros: [ {img, texto, mov, tremor?, audio?} ] }
@@ -121,8 +122,12 @@ for (let i = 0; i < 50; i++) B.push(nova(true));
 fetch(base + 'roteiro.json').then(r => r.json()).then(async roteiro => {
   R = roteiro; Q = R.quadros;
   // narração de cada quadro: carrega e mede a duração
-  await Promise.all(Q.map(q => q.audio ? new Promise(ok => { const a = new Audio(base + q.audio); a.preload = 'auto'; q._audio = a;
-    a.onloadedmetadata = () => { q._fala = a.duration; ok(); }; a.onerror = ok; }) : null));
+  // em inglês: legenda texto_en e narração em <pasta>/en/ (se ainda não existir, toca a portuguesa)
+  const EN = window.LINGUA === 'en';
+  if (EN) Q.forEach(q => { if (q.texto_en) q.texto = q.texto_en; });
+  const carregar = (src, q) => new Promise(ok => { const a = new Audio(src); a.preload = 'auto';
+    a.onloadedmetadata = () => { q._audio = a; q._fala = a.duration; ok(true); }; a.onerror = () => ok(false); });
+  await Promise.all(Q.map(q => q.audio ? (async () => { if (!(EN && await carregar(base + 'en/' + q.audio, q))) await carregar(base + q.audio, q); })() : null));
   if (R.musica){ musica = new Audio(base + R.musica); musica.loop = true; musica.volume = 0; }
   if (R.vento){ vento = new Audio(base + R.vento); vento.preload = 'auto'; }
   await Promise.all(Q.map(q => new Promise(ok => { const i = new Image(); i.onload = ok; i.onerror = () => { if (q.reserva) q.img = q.reserva; ok(); }; i.src = imgDe(q.img); })));

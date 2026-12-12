@@ -8,25 +8,29 @@
       "img": "q1.jpg",
       "mov": "dir",
       "audio": "n1.mp3",
-      "texto": "As Terras de Origem. Florestas mais antigas que qualquer reino, cidades de pedra branca onde os sinos tocam ao entardecer. Por gerações, humanos, elfos e anões dividiram estas colinas em paz. Ninguém ali lembrava mais o que era a guerra."
+      "texto": "As Terras de Origem. Florestas mais antigas que qualquer reino, cidades de pedra branca onde os sinos tocam ao entardecer. Por gerações, humanos, elfos e anões dividiram estas colinas em paz. Ninguém ali lembrava mais o que era a guerra.",
+      "texto_en": "The Lands of Origin. Forests older than any kingdom, cities of white stone where the bells ring at dusk. For generations, humans, elves and dwarves shared these hills in peace. No one there remembered what war was anymore."
     },
     {
       "img": "q2.jpg",
       "mov": "aprox",
       "audio": "n2.mp3",
-      "texto": "Mas, nas últimas luas, as vilas começaram a queimar. Primeiro as mais distantes, depois as das estradas, depois as dos vales. Goblins. Aos milhares. E, pela primeira vez na história, eles marchavam organizados... como um exército que obedece a alguém."
+      "texto": "Mas, nas últimas luas, as vilas começaram a queimar. Primeiro as mais distantes, depois as das estradas, depois as dos vales. Goblins. Aos milhares. E, pela primeira vez na história, eles marchavam organizados... como um exército que obedece a alguém.",
+      "texto_en": "But in the last moons, the villages began to burn. First the farthest ones, then those along the roads, then those in the valleys. Goblins. By the thousands. And, for the first time in history, they marched in order... like an army that obeys someone."
     },
     {
       "img": "q3.jpg",
       "mov": "aprox",
       "audio": "n3.mp3",
-      "texto": "Você não sabe quem é. Não sabe de onde veio, nem por que acordou naquela grama fria. Mas, quando fecha a mão, o amuleto no seu peito responde. E a magia vem até você como se sempre tivesse sido sua."
+      "texto": "Você não sabe quem é. Não sabe de onde veio, nem por que acordou naquela grama fria. Mas, quando fecha a mão, o amuleto no seu peito responde. E a magia vem até você como se sempre tivesse sido sua.",
+      "texto_en": "You don't know who you are. You don't know where you came from, or why you woke up in that cold grass. But when you close your hand, the amulet on your chest answers. And the magic comes to you as if it had always been yours."
     },
     {
       "img": "q4.jpg",
       "mov": "sobe",
       "audio": "n4.mp3",
-      "texto": "Nos portões de Akros, um jovem soldado cruza os braços e te encara de cima a baixo. Kytheon nunca deixou um estranho passar sem provar o próprio valor. Se quiser atravessar estas terras... vai ter que começar por ele."
+      "texto": "Nos portões de Akros, um jovem soldado cruza os braços e te encara de cima a baixo. Kytheon nunca deixou um estranho passar sem provar o próprio valor. Se quiser atravessar estas terras... vai ter que começar por ele.",
+      "texto_en": "At the gates of Akros, a young soldier crosses his arms and looks you up and down. Kytheon has never let a stranger pass without proving their worth. If you want to cross these lands... you will have to start with him."
     }
   ]
 }

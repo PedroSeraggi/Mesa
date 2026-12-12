@@ -8,37 +8,37 @@
       pasta: 'natal', nome: 'Papai Noel', retrato: 'campanha/artes/papai-noel.jpg', cor: '#ff4a4a', playmat: 'neve',
       fase2: {quando: s => (typeof window.krampusDesperto === 'function' && window.krampusDesperto()) || s.log.includes('Krampus desperta'), nome: 'Krampus', retrato: 'campanha/artes/krampus.jpg', cor: '#ff2a0a', playmat: 'krampus'},
       falas: [
-        {id: 'inicio',    quando: s => s.turno >= 1, texto: 'Ho, ho, ho! Mais uma criança para a minha lista. Vamos ver se você foi boazinha este ano...'},
-        {id: 'doce',      quando: s => s.log.includes('Ganhou um presente!'), texto: 'Toma, um docinho! Pode comer, foi feito com muito... carinho.'},
-        {id: 'caixa',     quando: s => s.log.includes('Ganhou uma caixa misteriosa!'), texto: 'Uma caixa especial, só para você. Abre, abre! O que será que tem dentro?'},
-        {id: 'carvao',    quando: s => s.log.includes('Ganhou um Carvão!'), texto: 'Que feio! Bateu no Papai Noel? CARVÃO para você!'},
-        {id: 'comeu',     quando: s => s.comeuDoce, texto: 'Hehehe... isso, come mais um. Está gostoso, não está?'},
-        {id: 'armadilha', quando: s => s.log.includes('era uma armadilha!'), texto: 'Surpresa! Hehehe! Nem todo presente é bonzinho.'},
-        {id: 'renas',     quando: s => s.log.includes('As renas estão prontas!'), texto: 'Corram, renas! Ho, ho, ho! Ninguém escapa do trenó!'},
-        {id: 'nevasca',   quando: s => s.log.includes('Nevasca! '), texto: 'Quanta gente! Está frio aí fora... que tal uma nevasca?'},
-        {id: 'meianoite', quando: s => s.log.includes('MEIA-NOITE!'), texto: 'Ouviu o sino? É meia-noite. Hora de ir para a cama... para SEMPRE.'},
-        {id: 'apanhando', quando: s => !s.fase2 && s.chefeVida > 15 && s.chefeVida <= 25, texto: 'Ai, ai, ai... criança, você está ficando na lista errada.'},
-        {id: 'krampus',   quando: s => s.fase2, texto: 'CHEGA DE DISFARCE! O Papai Noel nunca existiu. Agora você conhece o KRAMPUS!'},
-        {id: 'veneno',    quando: s => s.log.includes('estavam envenenados'), texto: 'Gostou dos doces? Eu avisei que eram feitos com carinho. HEHEHEHE!'},
-        {id: 'elfos',     quando: s => s.log.includes('Elfos da Resistência: o Elfo'), texto: 'Elfos traidores! Quando eu acabar aqui, VOCÊS vão para o saco também!'},
-        {id: 'krFuria',   quando: s => s.fase2 && s.chefeVida > 0 && s.chefeVida <= 15, texto: 'NÃO! Eu sou o Krampus! Eu não perco para uma criança malcriada!'},
-        {id: 'derrota',   quando: s => s.fim && s.venci, texto: 'O feitiço... quebrou... Obrigado, criança. Feliz Natal... de verdade.'},
-        {id: 'vitoria',   quando: s => s.fim && !s.venci, texto: 'Ho, ho... HAHAHA! Carvão para você. Para SEMPRE!'},
+        {id: 'inicio',    quando: s => s.turno >= 1, texto: 'Ho, ho, ho! Mais uma criança para a minha lista. Vamos ver se você foi boazinha este ano...', en: "Ho, ho, ho! Another child for my list. Let's see if you've been good this year..."},
+        {id: 'doce',      quando: s => s.log.includes('Ganhou um presente!'), texto: 'Toma, um docinho! Pode comer, foi feito com muito... carinho.', en: "Here, have a sweet! Go on, eat it, it was made with lots of... love."},
+        {id: 'caixa',     quando: s => s.log.includes('Ganhou uma caixa misteriosa!'), texto: 'Uma caixa especial, só para você. Abre, abre! O que será que tem dentro?', en: "A special box, just for you. Open it, open it! What could be inside?"},
+        {id: 'carvao',    quando: s => s.log.includes('Ganhou um Carvão!'), texto: 'Que feio! Bateu no Papai Noel? CARVÃO para você!', en: "How naughty! You hit Santa? COAL for you!"},
+        {id: 'comeu',     quando: s => s.comeuDoce, texto: 'Hehehe... isso, come mais um. Está gostoso, não está?', en: "Hehehe... that's it, have another one. Tasty, isn't it?"},
+        {id: 'armadilha', quando: s => s.log.includes('era uma armadilha!'), texto: 'Surpresa! Hehehe! Nem todo presente é bonzinho.', en: "Surprise! Hehehe! Not every present is nice."},
+        {id: 'renas',     quando: s => s.log.includes('As renas estão prontas!'), texto: 'Corram, renas! Ho, ho, ho! Ninguém escapa do trenó!', en: "Run, reindeer! Ho, ho, ho! No one escapes the sleigh!"},
+        {id: 'nevasca',   quando: s => s.log.includes('Nevasca! '), texto: 'Quanta gente! Está frio aí fora... que tal uma nevasca?', en: "So many of you! It's cold out there... how about a blizzard?"},
+        {id: 'meianoite', quando: s => s.log.includes('MEIA-NOITE!'), texto: 'Ouviu o sino? É meia-noite. Hora de ir para a cama... para SEMPRE.', en: "Did you hear the bell? It's midnight. Time to go to bed... FOREVER."},
+        {id: 'apanhando', quando: s => !s.fase2 && s.chefeVida > 15 && s.chefeVida <= 25, texto: 'Ai, ai, ai... criança, você está ficando na lista errada.', en: "Oh, oh, oh... child, you're ending up on the wrong list."},
+        {id: 'krampus',   quando: s => s.fase2, texto: 'CHEGA DE DISFARCE! O Papai Noel nunca existiu. Agora você conhece o KRAMPUS!', en: "ENOUGH OF THIS DISGUISE! Santa Claus never existed. Now you meet KRAMPUS!"},
+        {id: 'veneno',    quando: s => s.log.includes('estavam envenenados'), texto: 'Gostou dos doces? Eu avisei que eram feitos com carinho. HEHEHEHE!', en: "Did you like the sweets? I told you they were made with love. HEHEHEHE!"},
+        {id: 'elfos',     quando: s => s.log.includes('Elfos da Resistência: o Elfo'), texto: 'Elfos traidores! Quando eu acabar aqui, VOCÊS vão para o saco também!', en: "Traitor elves! When I'm done here, YOU'RE going in the sack too!"},
+        {id: 'krFuria',   quando: s => s.fase2 && s.chefeVida > 0 && s.chefeVida <= 15, texto: 'NÃO! Eu sou o Krampus! Eu não perco para uma criança malcriada!', en: "NO! I am Krampus! I don't lose to a naughty child!"},
+        {id: 'derrota',   quando: s => s.fim && s.venci, texto: 'O feitiço... quebrou... Obrigado, criança. Feliz Natal... de verdade.', en: "The spell... is broken... Thank you, child. Merry Christmas... for real."},
+        {id: 'vitoria',   quando: s => s.fim && !s.venci, texto: 'Ho, ho... HAHAHA! Carvão para você. Para SEMPRE!', en: "Ho, ho... HAHAHA! Coal for you. FOREVER!"},
       ]
     },
     'Exército de Krenko': {
       pasta: 'krenko', nome: 'Krenko', retrato: 'campanha/artes/krenko.jpg', cor: '#ff6a2a',
       falas: [
-        {id: 'inicio',   quando: s => s.turno >= 1, texto: 'Mais um herói? Meus meninos ADORAM heróis. Eles quebram tão fácil!'},
-        {id: 'turno3',   quando: s => s.turno >= 3, texto: 'Tá ouvindo esse barulho? São os meus goblins. TODOS eles. E tem mais vindo!'},
-        {id: 'perdeu',   quando: s => s.chefeCemiterio > s.chefeCemiterioIni, texto: 'Tudo bem, tudo bem! Eu tenho mais. Eu SEMPRE tenho mais!'},
-        {id: 'ganhando', quando: s => s.minhaVida > 0 && s.minhaVida <= 15, texto: 'Tá cansado, herói? Eu nem comecei! Hehehe!'},
-        {id: 'apanhando',quando: s => s.chefeVida > 0 && s.chefeVida <= 15, texto: 'Não, não, não! Guardas! GUARDAS! Alguém faz alguma coisa!'},
-        {id: 'guardas',  quando: s => s.log.includes('Guardas, segurem ele'), texto: 'Guardas, segurem ele! Esse turno é MEU!'},
-        {id: 'horda',    quando: s => s.log.includes('Mais goblins!'), texto: 'Mais goblins! Eu SEMPRE tenho mais! Hehehe!'},
-        {id: 'furia',    quando: s => s.chefeVida > 0 && s.chefeVida < 20, texto: 'Vocês ouviram, meninos? Agora é sério! ATAQUEM!'},
-        {id: 'derrota',  quando: s => s.fim && s.venci, texto: 'O dragão... ele prometeu... que eu ia ser rei...'},
-        {id: 'vitoria',  quando: s => s.fim && !s.venci, texto: 'HAHA! Eu sabia! Ninguém derrota o Krenko! Volta quando tiver mais goblins!'},
+        {id: 'inicio',   quando: s => s.turno >= 1, texto: 'Mais um herói? Meus meninos ADORAM heróis. Eles quebram tão fácil!', en: "Another hero? My boys LOVE heroes. They break so easily!"},
+        {id: 'turno3',   quando: s => s.turno >= 3, texto: 'Tá ouvindo esse barulho? São os meus goblins. TODOS eles. E tem mais vindo!', en: "Hear that noise? Those are my goblins. ALL of them. And more are coming!"},
+        {id: 'perdeu',   quando: s => s.chefeCemiterio > s.chefeCemiterioIni, texto: 'Tudo bem, tudo bem! Eu tenho mais. Eu SEMPRE tenho mais!', en: "Fine, fine! I've got more. I ALWAYS have more!"},
+        {id: 'ganhando', quando: s => s.minhaVida > 0 && s.minhaVida <= 15, texto: 'Tá cansado, herói? Eu nem comecei! Hehehe!', en: "Tired, hero? I haven't even started! Hehehe!"},
+        {id: 'apanhando',quando: s => s.chefeVida > 0 && s.chefeVida <= 15, texto: 'Não, não, não! Guardas! GUARDAS! Alguém faz alguma coisa!', en: "No, no, no! Guards! GUARDS! Somebody do something!"},
+        {id: 'guardas',  quando: s => s.log.includes('Guardas, segurem ele'), texto: 'Guardas, segurem ele! Esse turno é MEU!', en: "Guards, hold him! This turn is MINE!"},
+        {id: 'horda',    quando: s => s.log.includes('Mais goblins!'), texto: 'Mais goblins! Eu SEMPRE tenho mais! Hehehe!', en: "More goblins! I ALWAYS have more! Hehehe!"},
+        {id: 'furia',    quando: s => s.chefeVida > 0 && s.chefeVida < 20, texto: 'Vocês ouviram, meninos? Agora é sério! ATAQUEM!', en: "You heard me, boys? Now it's serious! ATTACK!"},
+        {id: 'derrota',  quando: s => s.fim && s.venci, texto: 'O dragão... ele prometeu... que eu ia ser rei...', en: "The dragon... he promised... that I would be king..."},
+        {id: 'vitoria',  quando: s => s.fim && !s.venci, texto: 'HAHA! Eu sabia! Ninguém derrota o Krenko! Volta quando tiver mais goblins!', en: "HAHA! I knew it! Nobody beats Krenko! Come back when you have more goblins!"},
       ]
     }
   };
@@ -64,7 +64,7 @@ body.chefeFalando #chefeHeroi .ft{animation:chefeBalanca .16s ease-in-out infini
 body.chefeFalando #chefeBal{opacity:1;transform:none}`;
   document.head.appendChild(css);
   const heroi = document.createElement('div'); heroi.id = 'chefeHeroi'; heroi.innerHTML = '<div class="ft"></div><div class="mold"></div><div class="nm"></div>';
-  const bal = document.createElement('div'); bal.id = 'chefeBal';
+  const bal = document.createElement('div'); bal.id = 'chefeBal'; bal.setAttribute('data-sem-traducao', '');
   const pôr = () => { if (!heroi.isConnected && document.body){ document.body.appendChild(heroi); document.body.appendChild(bal); } };
   document.addEventListener('DOMContentLoaded', pôr); pôr();
 
@@ -111,17 +111,20 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     falando = true;
     document.documentElement.style.setProperty('--cf', ch.cor);
     bal.textContent = ''; document.body.classList.add('chefeFalando');
-    let i = 0; const t = setInterval(() => { bal.textContent = f.texto.slice(0, ++i); if (i >= f.texto.length) clearInterval(t); }, 30);
+    const txt = (window.LINGUA === 'en' && f.en) || f.texto;
+    let i = 0; const t = setInterval(() => { bal.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(t); }, 30);
     let acabou = false;
     const terminar = (espera) => { if (acabou) return; acabou = true; setTimeout(() => {
       document.body.classList.remove('chefeFalando'); setTimeout(() => { falando = false; proxima(); }, 500); }, espera); };
     if (ch.semVoz){ terminar(Math.max(3500, f.texto.length * 70)); setTimeout(() => terminar(0), 20000); return; }
     try {
       if (audio) audio.pause();
-      audio = new Audio(`cutscenes/${ch.pasta}/${f.id}.mp3`); audio.volume = volVoz();
-      audio.onended = () => terminar(700);
-      audio.onerror = () => terminar(Math.max(3500, f.texto.length * 70));
-      audio.play().catch(audio.onerror);
+      // em inglês tenta cutscenes/<pasta>/en/<id>.mp3; se não existir, toca a voz em português
+      const tocarVoz = (src, falhou) => { audio = new Audio(src); audio.volume = volVoz();
+        audio.onended = () => terminar(700); audio.onerror = falhou; audio.play().catch(() => {}); };
+      const semVoz = () => terminar(Math.max(3500, txt.length * 70));
+      if (window.LINGUA === 'en') tocarVoz(`cutscenes/${ch.pasta}/en/${f.id}.mp3`, () => tocarVoz(`cutscenes/${ch.pasta}/${f.id}.mp3`, semVoz));
+      else tocarVoz(`cutscenes/${ch.pasta}/${f.id}.mp3`, semVoz);
     } catch(e){ terminar(Math.max(3500, f.texto.length * 70)); }
     setTimeout(() => terminar(0), 20000);   // garantia
   }
@@ -190,7 +193,7 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     const f2 = base_.fase2 && base_.fase2.quando({log: logTxt});
     const ch = f2 ? Object.assign({}, base_, base_.fase2, {falas: base_.falas}) : base_;
     if (!chefeAtual || chefeAtual.retrato !== ch.retrato){
-      heroi.querySelector('.ft').style.backgroundImage = `url('${ch.retrato}')`; heroi.querySelector('.nm').textContent = ch.nome.toUpperCase();
+      heroi.querySelector('.ft').style.backgroundImage = `url('${ch.retrato}')`; heroi.querySelector('.nm').textContent = (window.t ? t(ch.nome) : ch.nome).toUpperCase();
     }
     chefeAtual = ch; chefeId = gid; posicionar();
     const eu = js.find(j => j.eu) || {};

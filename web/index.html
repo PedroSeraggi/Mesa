@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="foil.css">
 <script src="foil.js"></script>
 <script src="sons.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/en-jogo.js"></script>
+<script src="i18n/i18n.js"></script>
 <script src="mundo.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Metamorphous&display=swap" rel="stylesheet">
@@ -2233,6 +2236,11 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
 
   <div id="vConfig" class="vista oculto"><div class="caixa larga">
     <h2>Configurações</h2>
+    <div class="blocoJogar" id="blocoLingua">
+      <div class="tituloBloco">Idioma</div>
+      <select id="cfgLingua" data-sem-traducao onchange="trocarLingua(this.value)"><option value="pt">Português</option><option value="en">English</option></select>
+    <script>(function(){ const s=document.getElementById('cfgLingua'); if(!s) return; s.value=window.LINGUA||'en'; })();</script>
+    </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Cursor</div>
       <div class="opsCursor" id="cfgCursores"></div>
@@ -2525,10 +2533,11 @@ const PT_PALAVRAS = [
   [/\bfrom\b/gi, 'de'], [/\bon\b/gi, 'em'], [/\bof\b/gi, 'de'], [/\bthe\b/gi, 'o'], [/\ban?\b/gi, 'um'],
 ];
 function ptNum(n){ return ({one:'um',two:'dois',three:'três',four:'quatro',five:'cinco',six:'seis',seven:'sete'})[String(n).toLowerCase()] || n; }
-function ptPalavras(s){ let r = s; for (const [re,b] of PT_PALAVRAS) r = r.replace(re, b); return r; }
+function ptPalavras(s){ if (window.LINGUA==='en') return s; let r = s; for (const [re,b] of PT_PALAVRAS) r = r.replace(re, b); return r; }
 function tr(s){
   if (!s) return s;
   const t = String(s).replace(/\s*\[[0-9a-f]{3,4}\]/g,'').trim();
+  if (window.LINGUA==='en') return t;
   for (const [re, b] of PT_FRASES){
     const m = t.match(re);
     if (m) return typeof b === 'function' ? b(m) : t.replace(re, b);
@@ -2536,12 +2545,13 @@ function tr(s){
   return t;
 }
 const PT_OPCOES = {White:'Branco',Blue:'Azul',Black:'Preto',Red:'Vermelho',Green:'Verde',Colorless:'Incolor',Yes:'Sim',No:'Não',Heads:'Cara',Tails:'Coroa',Odd:'Ímpar',Even:'Par'};
-function trOpcao(s){ const t = String(s); return PT_OPCOES[t] || t; }
-let cartasPt = localGet('cartasPt') !== '0';
+function trOpcao(s){ const t = String(s); if (window.LINGUA==='en') return t; return PT_OPCOES[t] || t; }
+let cartasPt = window.LINGUA==='en' ? localGet('cartasPt') === '1' : localGet('cartasPt') !== '0';
 function langImg(c){ return cartasPt && !c.ficha ? '&l=pt' : ''; }
 
 // ---------------- comunicação ----------------
 async function post(url, corpo){
+  if (window.LINGUA==='en' && url==='/api/ia/perguntar' && corpo && corpo.pergunta) corpo = {...corpo, pergunta: corpo.pergunta + '\n\n(IMPORTANT: write the whole answer in English, including any text fields in JSON. Use English card names.)'};
   const r = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo||{})});
   return r.json();
 }
@@ -5336,9 +5346,9 @@ function desenharChefe(){
   box.innerHTML = `<div class="chDentro">
     <div class="chRotulo">Chefe do dia <span class="chTempo" id="chTempo">troca em ${tempoAte(C.fim)}</span></div>
     <div class="chNome">${esc(cmd.nome || C.nome)}</div>
-    <div class="chSub">${esc(C.nome)} · 1 contra 1${C.tipo ? ` · <span class="chTipo ${C.tipo}" title="${C.tipo==='brutal' ? 'Deck agressivo, que a IA joga bem: prepare-se para apanhar' : 'Deck com estratégia própria: a IA joga pior, mas o deck é ótimo de ganhar e aprender'}">${C.tipo==='brutal' ? 'Chefe brutal' : 'Chefe estratégico'}</span>` : ''}</div>
+    <div class="chSub">${window.LINGUA==='en' ? '1 vs 1' : esc(C.nome) + ' · 1 contra 1'}${C.tipo ? ` · <span class="chTipo ${C.tipo}" title="${C.tipo==='brutal' ? 'Deck agressivo, que a IA joga bem: prepare-se para apanhar' : 'Deck com estratégia própria: a IA joga pior, mas o deck é ótimo de ganhar e aprender'}">${C.tipo==='brutal' ? 'Chefe brutal' : 'Chefe estratégico'}</span>` : ''}</div>
     ${C.estrategia ? `<details class="chEstr"><summary>Como esse deck joga</summary><div>${esc(C.estrategia)}</div></details>` : ''}
-    ${C.euVenci ? '<div class="chVenci">Você já derrotou o chefe deste ciclo! Bônus de +250 XP recebido.</div>' : '<div class="chBonus">Primeira vitória: <b>+250 XP</b></div>'}
+    ${C.euVenci ? '<div class="chVenci">'+t('Você já derrotou o chefe deste ciclo! Bônus de +250 XP recebido.')+'</div>' : '<div class="chBonus">'+t('Primeira vitória:')+' <b>+250 XP</b></div>'}
     <div class="chLinha"><button class="pri" id="chEnfrentar">${C.euVenci ? 'Enfrentar de novo' : 'Enfrentar'}</button></div>
     ${(C.ranking||[]).length ? `<div class="chRank"><div class="chRankTit">Ranking de hoje</div>${C.ranking.slice(0,3).map((a,i)=>`<div class="chRankLin ${a.eu?'eu':''}"><b>${i+1}º</b><span class="chDerAv">${avAmigo(a)}</span><span class="nm">${esc(a.nome)}</span><span class="rd">turno ${a.turnos} · ${a.vida} de vida</span></div>`).join('')}
       ${C.ranking.length > 3 ? `<div class="chRankMais">e mais ${C.ranking.length-3} que venceram</div>` : ''}<div class="chRankDica">Às 20h o 1º lugar ganha +100 XP</div></div>`
@@ -5363,12 +5373,12 @@ function desenharNatal(){
   const rk = N.ranking || [], dias = Math.max(0, Math.ceil((N.fim - Date.now()) / 86400000));
   let neve = ''; for (let i=0;i<26;i++){ const d = 6 + Math.random()*8; neve += `<i style="left:${Math.random()*100}%;width:${1.5+Math.random()*2.5}px;height:${1.5+Math.random()*2.5}px;--x:${(Math.random()-.5)*60}px;animation-duration:${d}s;animation-delay:-${Math.random()*d}s"></i>`; }
   box.innerHTML = `<div class="ntNeve">${neve}</div><div class="chDentro">
-    <div class="chRotulo">Evento de Natal <span class="chTempo">${dias > 1 ? `acaba em ${dias} dias` : 'último dia'}</span></div>
+    <div class="chRotulo">Evento de Natal <span class="chTempo">${dias > 1 ? t('acaba em {x} dias',{x:dias}).replace('{x}',dias) : 'último dia'}</span></div>
     <div class="chNome">Papai Noel</div>
     <div class="chSub">Ele sabe quem foi bonzinho este ano. Você foi?</div>
     ${N.euVenci ? '<div class="chVenci">Você salvou o Natal! O playmat Noite de Neve e o título já são seus. Vença mais rápido para subir no ranking.</div>'
       : N.jaPremiado ? '<div class="chVenci">O ranking foi zerado: os seus prêmios continuam seus. Vença de novo para entrar no ranking.</div>'
-      : '<div class="ntPremio">Primeira vitória: <b>2500 de Ouro</b>, <b>5 boosters</b>, <b>+300 XP</b>, a carta do <b>Papai Noel</b>, o playmat <b>Noite de Neve</b>, o título <b>Salvador do Natal</b> e o deck dele</div>'}
+      : (window.LINGUA==='en' ? '<div class="ntPremio">First win: <b>2500 Gold</b>, <b>5 boosters</b>, <b>+300 XP</b>, the <b>Santa Claus</b> card, the <b>Snowy Night</b> playmat, the <b>Savior of Christmas</b> title and his deck</div>' : '<div class="ntPremio">Primeira vitória: <b>2500 de Ouro</b>, <b>5 boosters</b>, <b>+300 XP</b>, a carta do <b>Papai Noel</b>, o playmat <b>Noite de Neve</b>, o título <b>Salvador do Natal</b> e o deck dele</div>')}
     <div class="chLinha"><button class="pri" id="natalEnfrentar">${N.euVenci ? 'Enfrentar de novo' : 'Enfrentar o Papai Noel'}</button></div>
     ${rk.length ? `<div class="chRank"><div class="chRankTit">Ranking do Natal</div>${rk.slice(0,3).map(a=>`<div class="chRankLin ${a.eu?'eu':''}"><b>${a.pos}º</b><span class="chDerAv">${avAmigo(a)}</span><span class="nm">${esc(a.nome)}</span><span class="rd">turno ${a.turnos} · ${a.vida} de vida</span></div>`).join('')}
       ${rk.length > 3 ? `<div class="chRankMais">e mais ${rk.length-3} que venceram</div>` : ''}${!rk.slice(0,3).some(a=>a.eu) && rk.some(a=>a.eu) ? `<div class="chRankMais">você: ${rk.find(a=>a.eu).pos}º lugar</div>` : ''}
@@ -5398,7 +5408,7 @@ async function escolherDeckChefe(C, salvo){
     fecharModal(true);
     localSet('meuDeck', deck);
     krampusJogo = false;
-    const bt = $(C.botao || '#chEnfrentar'); if (bt){ bt.disabled = true; bt.textContent = 'Preparando o chefe...'; }
+    const bt = $(C.botao || '#chEnfrentar'); if (bt){ bt.disabled = true; bt.textContent = t('Preparando o chefe...'); }
     const meu = ((decks||[]).find(d=>d.arquivo===deck)||{}).comandantes || [];
     const fim = telaVsChefe(meu[0] || {nome: nomeDeckCurto((decks||[]).find(d=>d.arquivo===deck)||{nome:'Você'})}, C.comandante || {nome:C.nome}, C.papel);
     const r = await post(C.rota || '/api/chefe', {deck});
@@ -7426,7 +7436,7 @@ function emblemasAgrupados(l){
 }
 function ehComandante(c){ return !c.emblema && !/emblem|emblema|^the ring$|monarch|initiative|dungeon|masmorra/i.test((c.tipo||'') + ' ' + (c.nome||'')); }
 function nomeChave(k, c){
-  const base = CHAVES[k] ? CHAVES[k][1] : k;
+  const base = CHAVES[k] && window.LINGUA!=='en' ? CHAVES[k][1] : k;
   if (k === 'Protection' && (c.protecoes||[]).length){
     const lista = c.protecoes.map(x=>{ const t = x.toLowerCase().replace(/^cor escolhida:\s*/,''); const m = x.match(/^cor escolhida:\s*(\w+)/i);
       return m ? `cor escolhida (${PROT_PT[m[1].toLowerCase()]||m[1]})` : (PROT_PT[t] || x); });
