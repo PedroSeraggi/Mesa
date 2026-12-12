@@ -260,9 +260,9 @@
     listaVistas = linhas.length; listaVal = v;
     const pos = (v + 10) / 20 * 100;
     ln.querySelector('.marca').style.left = pos + '%';
-    const mi = ln.querySelector('.mini'); mi.querySelector('span').textContent = m[4] + ' (' + (v > 0 ? '+' : '') + v + ')'; mi.querySelector('i').style.color = nivelCor(v);
-    const nv = ln.querySelector('.nv'); nv.textContent = m[4]; nv.style.color = nivelCor(v); nv.style.left = Math.max(12, Math.min(88, pos)) + '%';
-    ln.querySelector('.ult').textContent = m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' (' + m[2] + ')';
+    const mi = ln.querySelector('.mini'); mi.querySelector('span').textContent = (window.t ? t(m[4]) : m[4]) + ' (' + (v > 0 ? '+' : '') + v + ')'; mi.querySelector('i').style.color = nivelCor(v);
+    const nv = ln.querySelector('.nv'); nv.textContent = (window.t ? t(m[4]) : m[4]); nv.style.color = nivelCor(v); nv.style.left = Math.max(12, Math.min(88, pos)) + '%';
+    { const u = m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' (' + m[2] + ')'; ln.querySelector('.ult').textContent = (window.t ? t(u) : u); }
     if (novo){
       const pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = m[2]; pop.style.left = pos + '%'; pop.style.color = +m[2] > 0 ? '#ff6a5a' : '#8fe08a';
       ln.querySelector('.trilho').appendChild(pop); setTimeout(() => pop.remove(), 1700);

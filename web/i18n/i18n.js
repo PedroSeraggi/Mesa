@@ -47,10 +47,12 @@
   }
   function percorre(raiz){
     if (raiz.nodeType === 3){ texto(raiz); return; }
+    if (raiz.nodeType === 1 && /^(INPUT|TEXTAREA)$/.test(raiz.tagName) && !raiz.closest?.('[data-sem-traducao]')) attrs(raiz);
     if (raiz.nodeType !== 1 || PULA.test(raiz.tagName) || raiz.closest?.('[data-sem-traducao]')) return;
     attrs(raiz);
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-      acceptNode: n => (n.nodeType === 1 && (PULA.test(n.tagName) || n.hasAttribute('data-sem-traducao'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      acceptNode: n => { if (n.nodeType === 1 && /^(INPUT|TEXTAREA)$/.test(n.tagName) && !n.hasAttribute('data-sem-traducao')) attrs(n);   // placeholder dos campos
+        return (n.nodeType === 1 && (PULA.test(n.tagName) || n.hasAttribute('data-sem-traducao'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
     });
     let n; while ((n = w.nextNode())) { if (n.nodeType === 3) texto(n); else attrs(n); }
   }

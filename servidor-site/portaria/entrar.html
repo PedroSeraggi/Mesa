@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-br">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/portaria/en-site.js"></script><script src="/portaria/i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mesa · Entrar</title>
 <link rel="icon" href="/portaria/icone.png">
@@ -146,7 +146,7 @@ input:focus{outline:none;border-color:rgba(232,201,138,.7);background:rgba(14,10
     <div class="links" id="bVoltar"><a href="/entrar">Voltar para entrar</a></div>
   </form>
 </div>
-<div class="rodape"><a href="/" style="color:inherit">Início</a> · <a href="/privacidade" style="color:inherit">Privacidade</a> · Conteúdo de fã não oficial, não aprovado pela Wizards of the Coast.</div>
+<div class="rodape"><a href="/" style="color:inherit">Início</a> · <a href="/privacidade" style="color:inherit">Privacidade</a> · <a style="color:inherit" href="#" data-sem-traducao onclick="trocarLingua(window.LINGUA==='en'?'pt':'en');return false"><script>document.write(window.LINGUA==='en'?'Português':'English')</script></a> · Conteúdo de fã não oficial, não aprovado pela Wizards of the Coast.</div>
 <script>
 const $ = s => document.querySelector(s);
 let criar = location.pathname === '/cadastro';
@@ -199,7 +199,7 @@ if (tela2){
   $('#f2').onsubmit = async ev=>{
     ev.preventDefault();
     let url, corpo;
-    if (tela2 === 'esqueci'){ url = '/auth/esqueci'; corpo = {quem: $('#quem').value.trim()}; if (!corpo.quem){ $('#erro2').textContent = 'Digite o nome ou o e-mail.'; return; } }
+    if (tela2 === 'esqueci'){ url = '/auth/esqueci'; corpo = {quem: $('#quem').value.trim(), lingua: window.LINGUA}; if (!corpo.quem){ $('#erro2').textContent = 'Digite o nome ou o e-mail.'; return; } }
     if (tela2 === 'redefinir'){
       const n = $('#nova').value;
       if (n.length < 8){ $('#erro2').textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }

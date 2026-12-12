@@ -2053,6 +2053,8 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 #afkAviso h3{margin:0 0 8px;font-family:var(--ff-titulo);color:var(--ouro)}
 #afkAviso p{margin:0 0 16px;color:var(--txt2)}
 html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
+@keyframes pulsaNovo{0%,100%{box-shadow:0 0 0 0 #ffcf6aaa}50%{box-shadow:0 0 0 10px #ffcf6a00}}
+.pulsaNovo{animation:pulsaNovo 1.4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -2622,6 +2624,17 @@ $('#mnSair').onclick = async ()=>{
 })();
 
 const nomeDeckCurto = d => (d.nome||'').replace(/\s+/g,' ');
+// primeira vez de uma conta nova (só o deck inicial do Krenko): abre a tela Jogar, onde está o Chefe do Dia
+(async function guiaContaNova(){
+  try {
+    if (localGet('guiaChefe')) return;
+    const ds = await (await fetch('/api/decks')).json();
+    if (!(ds.length === 1 && /^Krenko \(Goblins\)\.dck$/.test(ds[0].arquivo))) return;
+    localSet('guiaChefe', '1'); decks = ds;
+    const ir = () => { const b = $('#mnJogar'); if (b && b.offsetParent !== null) b.click(); else setTimeout(ir, 400); };
+    ir();
+  } catch(e){}
+})();
 async function iniciarLobby(){
   decks = await (await fetch('/api/decks')).json();
   const opt = opcoesDeck(d=>`<option value="${esc(d.arquivo)}">${esc(nomeDeckCurto(d))}${d.cartas && d.cartas!==100?` (${d.cartas} cartas)`:''}</option>`);
@@ -3140,7 +3153,7 @@ const FICHAS_NATAL = {'Carvão': 'carvao', 'Caixa Misteriosa': 'caixa', 'Rena': 
 function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}.jpg` : ''; }
 function ehNatalJogo(){ return !!(E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||''))); }
 function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av;
-  if (ehCartaNoel(c)){ const kr = krampusDesperto(); return v === 'art' ? (kr ? 'campanha/artes/krampus.jpg' : 'campanha/artes/papai-noel.jpg') : (kr ? 'campanha/artes/krampus-carta.jpg' : 'campanha/artes/papai-noel-carta.jpg'); }
+  if (ehCartaNoel(c)){ const kr = krampusDesperto(); return v === 'art' ? (kr ? 'campanha/artes/krampus.jpg' : 'campanha/artes/papai-noel.jpg') : (kr ? 'campanha/artes/krampus-carta' : 'campanha/artes/papai-noel-carta') + (window.LINGUA === 'en' ? '-en' : '') + '.jpg'; }
   return `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'').replace(/'/g,'%27')}${v?'&v='+v:''}${c.verso?'&b=1':''}${c.emblema?'&e=1':''}${cartasPt&&!c.emblema?'&l=pt':''}`; }
 // opções de deck em grupos: os seus primeiro, os ganhos do Chefe do dia embaixo
 function opcoesDeck(render){
@@ -5355,6 +5368,9 @@ function desenharChefe(){
       : '<div class="chDer"><span>Ninguém derrotou ainda. O 1º lugar às 20h ganha +100 XP.</span></div>'}
   </div>`;
   $('#chEnfrentar').onclick = ()=>escolherDeckChefe(C, salvo);
+  // conta nova (só o deck inicial do Krenko): o botão pulsa e já luta com ele, sem escolher deck
+  const ini = (decks||[]).length === 1 && /^Krenko \(Goblins\)\.dck$/.test(decks[0].arquivo) ? decks[0].arquivo : null;
+  if (ini){ $('#chEnfrentar').classList.add('pulsaNovo'); $('#chEnfrentar').onclick = ()=>{ localSet('meuDeck', ini); escolherDeckChefe(C, ini, true); }; }
   clearInterval(chefeTimer);
   chefeTimer = setInterval(()=>{ const t = $('#chTempo'); if (!t || !chefeInfo || !chefeInfo.fim){ clearInterval(chefeTimer); return; }
     if (Date.now() >= chefeInfo.fim){ clearInterval(chefeTimer); carregarChefe(true); return; }
@@ -5389,9 +5405,10 @@ function desenharNatal(){
     rota: '/api/natal', botao: '#natalEnfrentar', papel: 'Evento de Natal', redesenhar: desenharNatal}, localGet('meuDeck'));
 }
 // escolher o deck para enfrentar o chefe: cartões com a arte do comandante, igual à tela Decks
-async function escolherDeckChefe(C, salvo){
+async function escolherDeckChefe(C, salvo, direto){
   if (!(decks||[]).length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){}
   let escolhido = (decks||[]).some(d=>d.arquivo===salvo) ? salvo : null;
+  if (direto && escolhido) return lutarChefe(C, escolhido);
   const cartao = d=>{ const cmd = (d.comandantes||[])[0];
     return `<div class="deckCard edEscolha ${d.arquivo===escolhido?'sel':''}" data-arq="${esc(d.arquivo)}"><div class="arteDeck" ${cmd?`style="background-image:url('${imgCarta(cmd,'art')}')"`:''}></div><div class="infoDeck">
       <b>${esc(nomeDeckCurto(d))}</b><small>${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : 'sem comandante'}</small></div></div>`; };
@@ -5403,9 +5420,9 @@ async function escolherDeckChefe(C, salvo){
   cx.querySelectorAll('.edEscolha').forEach(el=>el.onclick=()=>{ escolhido = el.dataset.arq; cx.querySelectorAll('.edEscolha').forEach(x=>x.classList.toggle('sel', x===el)); $('#escConfirmar').disabled = false; });
   cx.querySelectorAll('.edEscolha').forEach(el=>el.ondblclick=()=>{ escolhido = el.dataset.arq; $('#escConfirmar').click(); });
   $('#escFechar').onclick = $('#escCancelar').onclick = ()=>fecharModal(true);
-  $('#escConfirmar').onclick = async ()=>{
-    const deck = escolhido; if (!deck) return;
-    fecharModal(true);
+  $('#escConfirmar').onclick = ()=>{ if (!escolhido) return; fecharModal(true); lutarChefe(C, escolhido); };
+}
+async function lutarChefe(C, deck){
     localSet('meuDeck', deck);
     krampusJogo = false;
     const bt = $(C.botao || '#chEnfrentar'); if (bt){ bt.disabled = true; bt.textContent = t('Preparando o chefe...'); }
@@ -5413,7 +5430,6 @@ async function escolherDeckChefe(C, salvo){
     const fim = telaVsChefe(meu[0] || {nome: nomeDeckCurto((decks||[]).find(d=>d.arquivo===deck)||{nome:'Você'})}, C.comandante || {nome:C.nome}, C.papel);
     const r = await post(C.rota || '/api/chefe', {deck});
     if (r.erro){ fim(r.erro); avisoLocal(r.erro); (C.redesenhar || desenharChefe)(); }
-  };
 }
 $('#mnJogar').addEventListener('click', async ()=>{ if (!decks.length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){} carregarNatal(); carregarChefe(); carregarDeckDia(); });
 
@@ -8673,7 +8689,7 @@ function abrirBolsa(p){
 }
 // Laboratório de Aberrações: 3 espécimes por vez (tipo, quantas criaturas sobram, arte de uma delas)
 const TIPOS_PT = {Zombie:'Zumbi',Warrior:'Guerreiro',Spirit:'Espírito',Knight:'Cavaleiro',Dragon:'Dragão',Vampire:'Vampiro',Human:'Humano',Elf:'Elfo',Goblin:'Goblin',Wizard:'Mago',Soldier:'Soldado',Cleric:'Clérigo',Rogue:'Ladino',Shaman:'Xamã',Beast:'Fera',Elemental:'Elemental',Angel:'Anjo',Demon:'Demônio',Merfolk:'Tritão',Cat:'Felino',Bird:'Pássaro',Horror:'Horror',Giant:'Gigante',Dwarf:'Anão',Druid:'Druida',Faerie:'Fada',Insect:'Inseto',Wolf:'Lobo',Werewolf:'Lobisomem',Snake:'Serpente',Serpent:'Serpente marinha',Skeleton:'Esqueleto',Construct:'Constructo',Golem:'Golem',Artificer:'Artífice',Advisor:'Conselheiro',Assassin:'Assassino',Berserker:'Berserker',Monk:'Monge',Pirate:'Pirata',Ninja:'Ninja',Samurai:'Samurai',Scout:'Batedor',Archer:'Arqueiro',Hydra:'Hidra',Sphinx:'Esfinge',Kraken:'Kraken',Octopus:'Polvo',Fish:'Peixe',Crab:'Caranguejo',Frog:'Sapo',Rat:'Rato',Bat:'Morcego',Spider:'Aranha',Plant:'Planta',Treefolk:'Arbóreo',Fungus:'Fungo',Ooze:'Gosma',Illusion:'Ilusão',Shade:'Sombra',Specter:'Espectro',Wraith:'Aparição',Nightmare:'Pesadelo',Minotaur:'Minotauro',Centaur:'Centauro',Troll:'Troll',Ogre:'Ogro',Orc:'Orc',Kor:'Kor',Avatar:'Avatar',God:'Deus',Eldrazi:'Eldrazi',Sliver:'Fractius',Phyrexian:'Phyrexiano',Mutant:'Mutante',Dinosaur:'Dinossauro',Lizard:'Lagarto',Bear:'Urso',Boar:'Javali',Ox:'Boi',Horse:'Cavalo',Unicorn:'Unicórnio',Pegasus:'Pégaso',Griffin:'Grifo',Phoenix:'Fênix',Wurm:'Verme',Leviathan:'Leviatã',Whale:'Baleia',Turtle:'Tartaruga',Noble:'Nobre',Peasant:'Camponês',Citizen:'Cidadão',Mercenary:'Mercenário',Warlock:'Bruxo',Bard:'Bardo',Ranger:'Patrulheiro',Barbarian:'Bárbaro',Detective:'Detetive',Gnome:'Gnomo',Kithkin:'Kithkin',Devil:'Diabo',Imp:'Diabrete',Gargoyle:'Gárgula',Spellshaper:'Moldador',Mystic:'Místico',Pilot:'Piloto',Dog:'Cão',Fox:'Raposa',Rabbit:'Coelho',Squirrel:'Esquilo',Mouse:'Camundongo',Otter:'Lontra',Raccoon:'Guaxinim',Lhurgoyf:'Lhurgoyf',Thopter:'Tóptero',Myr:'Myr',Scarecrow:'Espantalho',Spirit_:'Espírito'};
-const tipoPt = t => TIPOS_PT[t] || t;
+const tipoPt = t => window.LINGUA === 'en' ? t : (TIPOS_PT[t] || t);
 function abrirLaboratorio(p){
   const ja = $('#labJan'); if (ja && ja.dataset.seq == p.seq) return;   // a mesma pergunta: não remonta a janela
   fecharBolsa(); fecharLaboratorio();

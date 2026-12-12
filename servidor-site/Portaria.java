@@ -272,7 +272,9 @@ public class Portaria {
             }
             if (!p.pronta()) {
                 if (caminho.startsWith("/api/") || caminho.startsWith("/img")) { json(ex, 503, Collections.singletonMap("erro", "Preparando a sua mesa...")); return; }
-                pagina(ex, 200, "Preparando a sua mesa...", "Isso leva uns 20 segundos na primeira vez. A página atualiza sozinha.<meta http-equiv=refresh content=4>");
+                String al = String.valueOf(ex.getRequestHeaders().getFirst("Accept-Language")).toLowerCase();
+                if (!al.startsWith("pt")) pagina(ex, 200, "Preparing your table...", "This takes about 20 seconds the first time. The page refreshes by itself.<meta http-equiv=refresh content=4>");
+                else pagina(ex, 200, "Preparando a sua mesa...", "Isso leva uns 20 segundos na primeira vez. A página atualiza sozinha.<meta http-equiv=refresh content=4>");
                 return;
             }
             repassar(ex, p);
@@ -313,6 +315,13 @@ public class Portaria {
             salvar("usuarios.json", usuarios);
         }
         synchronized (l) { l.add(System.currentTimeMillis()); }
+        // conta nova já começa com um deck montado (o do Krenko) para ir direto ao Chefe do Dia
+        try {
+            Path decks = BASE.resolve("jogadores").resolve(nome).resolve("decks"); Files.createDirectories(decks);
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(BASE.resolve("app/web/decks-iniciais"), "*.dck")) {
+                for (Path d : ds) { Path alvo = decks.resolve(d.getFileName().toString()); if (!Files.exists(alvo)) Files.copy(d, alvo); }
+            }
+        } catch (Exception e) { System.out.println(new Date() + " deck inicial de " + nome + ": " + e); }
         novaSessao(ex, nome);
         json(ex, 200, Collections.singletonMap("ok", true));
     }
@@ -464,6 +473,7 @@ public class Portaria {
         JsonObject b = corpo(ex);
         String quem = b.has("quem") ? b.get("quem").getAsString().trim() : "";
         String nome = null, email = null;
+        final boolean en = b.has("lingua") && "en".equals(b.get("lingua").getAsString());
         synchronized (trava) {
             for (Map.Entry<String, JsonElement> e : usuarios.entrySet()) {
                 JsonObject u = e.getValue().getAsJsonObject();
@@ -483,7 +493,11 @@ public class Portaria {
             new Thread(() -> {
                 try {
                     String link = "https://mesa.seraggi.com.br/redefinir?c=" + codigo;
-                    Email.enviar(em, "Mesa: redefinir a sua senha",
+                    if (en) Email.enviar(em, "Mesa: reset your password",
+                            "Hi, " + n + "!\n\nSomeone (probably you) asked to reset the password of your Mesa account.\n\n"
+                            + "To choose a new password, open this link (valid for 30 minutes, works only once):\n" + link + "\n\n"
+                            + "If it wasn't you, just ignore this email: your password stays the same.\n\nMesa · mesa.seraggi.com.br");
+                    else Email.enviar(em, "Mesa: redefinir a sua senha",
                             "Oi, " + n + "!\n\nAlguém (provavelmente você) pediu para redefinir a senha da sua conta na Mesa.\n\n"
                             + "Para escolher uma senha nova, abra este link (vale 30 minutos e funciona uma vez só):\n" + link + "\n\n"
                             + "Se não foi você, é só ignorar este e-mail: a sua senha continua a mesma.\n\nMesa · mesa.seraggi.com.br");

@@ -271,7 +271,7 @@ function filtradas(){
   }).sort((a,b) => (cabe(b) - cabe(a)) || (a.cmc - b.cmc) || a.nome.localeCompare(b.nome));
 }
 const NOME_COR = {W:'Branco',U:'Azul',B:'Preto',R:'Vermelho',G:'Verde',C:'Incolor'};
-function tituloPagina(){ return filtroCor.size === 1 ? NOME_COR[[...filtroCor][0]] : filtroCor.size ? [...filtroCor].map(k=>NOME_COR[k]).join(' e ') : 'Coleção'; }
+function tituloPagina(){ return filtroCor.size === 1 ? NOME_COR[[...filtroCor][0]] : filtroCor.size ? [...filtroCor].map(k=>window.t ? t(NOME_COR[k]) : NOME_COR[k]).join(window.LINGUA==='en' ? ' and ' : ' e ') : 'Coleção'; }
 // foil: a carta mostra o brilho da versão em uso; o botão alterna entre normal e as versões que a pessoa tem
 let FOIL_ATIVO = {};
 function foilBotao(c){
