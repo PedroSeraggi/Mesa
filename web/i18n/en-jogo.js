@@ -1,5 +1,16 @@
 // Inglês: textos que aparecem durante o jogo ({x} = parte que muda: número, nome...).
 Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.MESA_TRADUCOES.en || {}, {
+  "Baixando... {x}%": "Downloading... {x}%",
+  "{x} de {x} MB": "{x} of {x} MB",
+  "Quando terminar, a Mesa fecha e o instalador abre sozinho.": "When it finishes, Mesa closes and the installer opens by itself.",
+  "Abrindo o instalador...": "Opening the installer...",
+  "Baixando...": "Downloading...",
+  "A atualização já está sendo baixada.": "The update is already downloading.",
+  "O download da atualização parou no meio. Tente de novo.": "The update download stopped halfway. Try again.",
+  "A Mesa não respondeu. Tente atualizar de novo.": "Mesa didn't respond. Try updating again.",
+  "Agora não": "Not now",
+  "{x} MB · perfil, decks e chave continuam": "{x} MB · profile, decks and key are kept",
+  "Download da atualização": "Update download",
   "Bracket 1 (Exibição)": "Bracket 1 (Exhibition)",
   "deck temático e casual, sem Game Changers, sem combos infinitos, sem destruição em massa de terrenos, sem turnos extras, poucos tutores.": "themed, casual deck, no Game Changers, no infinite combos, no mass land destruction, no extra turns, few tutors.",
   "Bracket 2 (Básico)": "Bracket 2 (Core)",
