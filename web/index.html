@@ -2472,7 +2472,8 @@ const CHAVES = {   // ícone desenhado + nome em português
   'Lifelink':[ICO.coracao,'Vínculo com a vida'], 'Vigilance':[ICO.olho,'Vigilância'], 'Trample':[ICO.atropelar,'Atropelar'], 'Menace':[ICO.ameaca,'Ameaça'],
   'Haste':[ICO.raio,'Ímpeto'], 'Reach':[ICO.arco,'Alcance'], 'Hexproof':[ICO.escudoChave,'Resistência a magia'], 'Shroud':[ICO.nevoa,'Manto'],
   'Indestructible':[ICO.escudo,'Indestrutível'], 'Defender':[ICO.torre,'Defensor'], 'Infect':[ICO.gota,'Infectar'], 'Flash':[ICO.brilho,'Lampejo'],
-  'Ward':[ICO.losango,'Proteção (ward)'], 'Protection':[ICO.proibido,'Proteção']
+  'Ward':[ICO.losango,'Proteção (ward)'], 'Protection':[ICO.proibido,'Proteção'],
+  'Poisonous':[ICO.gota,'Veneno'], 'Toxic':[ICO.gota,'Tóxico'], 'Wither':[ICO.gota,'Murchar']
 };
 // o XMage marca dicas com ICON_GOOD / ICON_BAD (o cliente dele troca por ícones): aqui vira ✓ / ✗
 const semIcones = t => String(t).replace(/ICON_GOOD\s*/g, '✓ ').replace(/ICON_BAD\s*/g, '✗ ');
@@ -7692,6 +7693,7 @@ function nomeChave(k, c){
       return m ? `cor escolhida (${PROT_PT[m[1].toLowerCase()]||m[1]})` : (PROT_PT[t] || x); });
     return 'Proteção contra ' + [...new Set(lista)].join(', ');
   }
+  if ((k === 'Poisonous' || k === 'Toxic') && c.veneno) return base + ' ' + c.veneno;
   return base;
 }
 // O Anel (LTR): nível = quantas habilidades o emblema já tem

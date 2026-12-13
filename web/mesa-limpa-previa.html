@@ -5,10 +5,10 @@
 /* Prévia do "modo limpo" da mesa: menos molduras, uma cor de destaque (o dourado), informação nas bordas
    e painéis secundários (registro, chat) recolhidos até a pessoa abrir. */
 :root{--bg:#120d09;--feltro:#1b1510;--linha:#ffffff12;--txt:#EFE4CC;--txt2:#a8977a;--ouro:#E4C874;--acento:#C0982F;--perigo:#d4705a;--ok:#8fb870;
-  --ff-t:'Cinzel',Georgia,serif;--ff:'EB Garamond',Georgia,serif;--cw:78px}
+  --ff-t:'Cinzel',Georgia,serif;--ff:'EB Garamond',Georgia,serif;--cw:clamp(70px,5.6vw,100px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--ff);overflow:hidden;user-select:none}
-body{display:grid;grid-template-rows:44px 1fr 150px}
+body{display:grid;grid-template-rows:44px 1fr 92px}
 button{font:inherit;cursor:pointer}
 
 /* ---------- barra de cima: oponentes em fichas finas ---------- */
@@ -36,14 +36,84 @@ button{font:inherit;cursor:pointer}
 .vida.baixa{color:var(--perigo)}
 .mini{display:flex;gap:10px;font-size:12px;color:var(--txt2)}
 .mini b{color:var(--txt);font-weight:600}
-.perms{display:flex;flex-wrap:wrap;gap:5px;align-content:center;justify-content:center;flex:1}
-.c{width:calc(var(--cw)*.62);aspect-ratio:63/88;border-radius:4px;background:#2a2118 center/cover;box-shadow:0 2px 6px #0008;transition:transform .12s}
+.perms{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:1;min-width:0}
+.perms .lin{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.perms .lin.terras .c{width:calc(var(--cw)*.55)}
+.c{width:calc(var(--cw)*.7);aspect-ratio:63/88;border-radius:4px;background:#2a2118 center/cover;box-shadow:0 2px 6px #0008;transition:transform .12s}
 .c:hover{transform:translateY(-3px) scale(1.06);z-index:2}
 .c.vir{transform:rotate(90deg) scale(.86)}
 .c.cmd{outline:1.5px solid var(--ouro);outline-offset:1px}
 
+.corpoOp{display:flex;gap:10px;flex:1;min-height:0;align-items:center}
+.zonasOp{display:flex;flex-direction:column;gap:7px;flex:none;padding-left:10px;border-left:1px solid var(--linha);align-self:stretch;justify-content:center}
+.zonasOp .zona{flex-direction:row;gap:7px;justify-content:flex-end}
+.zonasOp .zona .c{width:40px}
+.zonasOp .zona .rot{font-size:8px;width:40px;text-align:right}
+.zonasOp .n{width:auto;min-width:20px;height:20px;font-size:11px;right:-5px;bottom:-5px}
+.zonasOp .vazioCmd{width:40px;aspect-ratio:63/88;border:1px dashed #ffffff25;border-radius:4px;display:grid;place-items:center;font-size:9px;color:var(--txt2);text-align:center;line-height:1.1;padding:2px}
+/* contadores: bolinhas em cima da carta / ao lado da vida */
+.c{position:relative}
+.cont{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}
+.cont b{min-width:22px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 1px 4px #000c;font-family:var(--ff)}
+.cont .mais{background:#8fb870;color:#0f1a08}
+.cont .menos{background:#d4705a;color:#1a0a08}
+.cont .outro{background:#e4c874;color:#1a1208}
+.marcas{display:flex;gap:5px;margin-left:6px}
+.marca{display:flex;align-items:center;gap:3px;height:20px;padding:0 7px 0 5px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid}
+.marca svg{width:11px;height:11px}
+.marca.ven{color:#a6d36e;border-color:#a6d36e55;background:#a6d36e14}
+.marca.cmdD{color:var(--ouro);border-color:#e4c87455;background:#e4c87414}
+/* cartas iguais agrupadas: uma pilha com xN */
+.grupo{box-shadow:3px -3px 0 #120b06,4px -4px 0 #3a2a18,7px -7px 0 #120b06,8px -8px 0 #3a2a18,0 4px 10px #000a !important;margin:8px 8px 0 0}
+.qtd{position:absolute;top:-10px;right:-12px;min-width:26px;height:22px;padding:0 6px;border-radius:11px;background:var(--ouro);color:#1a1208;font-weight:700;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px #000c;z-index:3}
+/* pilha: no meio da mesa, entre os oponentes e você; a de cima é a que resolve primeiro */
+#campo{position:relative}
+#pilha{position:absolute;left:170px;top:75%;transform:translateY(-50%);z-index:8;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;
+  background:#0e0a07e8;border:1px solid #e4c87455;border-radius:12px;box-shadow:0 12px 40px #000c,0 0 0 1px #000;backdrop-filter:blur(3px)}
+#pilha .rotP{font-family:var(--ff-t);font-size:10px;letter-spacing:.16em;color:var(--ouro);writing-mode:vertical-rl;transform:rotate(180deg)}
+#pilha .cartas{position:relative;width:118px;height:calc(110px*88/63 + 20px)}
+#pilha .cartas .c{position:absolute;width:110px;left:0;box-shadow:0 8px 20px #000d}
+#pilha .cartas .c.baixo{top:0;left:0;filter:brightness(.55)}
+#pilha .cartas .c.topo{top:20px;left:8px;box-shadow:0 0 0 2px var(--ouro),0 10px 26px #000e}
+#pilha .info{display:flex;flex-direction:column;gap:10px;width:190px}
+#pilha .item{font-size:13px;color:var(--txt2);line-height:1.35}
+#pilha .item b{color:var(--txt)}
+#pilha .item.topo{border-left:2px solid var(--ouro);padding-left:9px}
+#pilha .item.baixo{border-left:2px solid #ffffff25;padding-left:9px;opacity:.75}
+#pilha .item small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);font-family:var(--ff-t);margin-bottom:2px}
+#pilha .item.baixo small{color:var(--txt2)}
+#pilha .alvo{display:inline-flex;align-items:center;gap:4px;color:#ff9a7a}
+/* alvo marcado no campo */
+.c.mirado{box-shadow:0 0 0 2px #ff7a5a,0 0 18px #ff7a5a99 !important}
+.c.mirado::after{content:'';position:absolute;inset:-6px;border:2px dashed #ff7a5a;border-radius:8px;animation:mira 1.2s linear infinite}
+@keyframes mira{to{transform:rotate(3deg) scale(1.03);opacity:.5}}
+#setaPilha{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:7}
+/* emblemas: fichas pequenas embaixo do comandante, na coluna de zonas */
+.emb{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2c1c,#140e09);border:1.5px solid #c0982f;display:grid;place-items:center;position:relative;color:var(--ouro);box-shadow:0 3px 10px #000a}
+.emb svg{width:20px;height:20px}
+.emb .nv{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;background:var(--ouro);color:#1a1208;border-radius:8px;padding:0 5px;white-space:nowrap}
+.emb.chefe{border-color:#e4c874;box-shadow:0 0 12px #e4c87466,0 3px 10px #000a}
+.emb .qtd{top:-8px;right:-10px;min-width:22px;height:18px;font-size:10px}
+.emb .dica{display:none;position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:220px;background:#0e0a07f5;border:1px solid #e4c87455;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--txt);line-height:1.35;z-index:20;text-align:left;box-shadow:0 8px 24px #000c}
+.emb:hover .dica{display:block}
+.emb .dica b{color:var(--ouro);display:block;font-family:var(--ff-t);font-size:10px;letter-spacing:.12em;margin-bottom:3px}
+/* playmat: aparece, mas escurecido e desfocado, como textura */
+.op,.eu{position:relative;isolation:isolate}
+.pm{position:absolute;inset:0;z-index:-1;background:center/cover;filter:blur(3px) saturate(.6) brightness(.32);opacity:.9}
+.pm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#120d0999,#120d09cc)}
+/* sua vez / sua prioridade: borda dourada que respira + aviso */
+.eu.prioridade{box-shadow:inset 0 0 0 2px #e4c87499,inset 0 0 40px #e4c87422;animation:resp 2.2s ease-in-out infinite}
+@keyframes resp{50%{box-shadow:inset 0 0 0 2px #e4c874,inset 0 0 60px #e4c87433}}
+.avisoVez{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--ouro);color:#1a1208;font-family:var(--ff-t);font-weight:700;font-size:12px;letter-spacing:.14em;padding:5px 16px;border-radius:20px;box-shadow:0 6px 20px #000a;z-index:9}
+/* tempo do turno: barra fina que diminui na borda de cima de quem joga */
+.op.vez{box-shadow:none}
+.tempo{position:absolute;left:0;top:0;height:3px;background:linear-gradient(90deg,#e4c874,#c0982f);animation:tempo 40s linear forwards;box-shadow:0 0 8px #e4c87488}
+@keyframes tempo{from{width:100%}to{width:0}}
+/* recém-chegada (enjoo de invocação): ícone pequeno no canto em vez do zZz grande */
+.enjoo{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#0e0a07dd;border:1px solid #ffffff40;display:grid;place-items:center;color:#cfc6b4}
+.enjoo svg{width:11px;height:11px}
 /* meu lado */
-.eu{padding:12px 16px;display:grid;grid-template-columns:150px 1fr 290px;gap:16px;min-height:0}
+.eu{padding:12px 16px;display:grid;grid-template-columns:150px 1fr auto;gap:16px;min-height:0}
 .eu .lado{display:flex;flex-direction:column;gap:10px;justify-content:center}
 .eu .vida{font-size:38px;margin:0;line-height:1}
 .eu .rot{font-family:var(--ff-t);font-size:10px;letter-spacing:.14em;color:var(--txt2);text-transform:uppercase}
@@ -54,7 +124,12 @@ button{font:inherit;cursor:pointer}
 .fileira .c{width:var(--cw)}
 .fileira .terra{width:calc(var(--cw)*.8)}
 
-.zonas{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.zonas{display:grid;grid-template-columns:repeat(2,auto);gap:8px 14px;align-content:center;padding-left:14px;border-left:1px solid var(--linha)}
+.zonas .zona{flex-direction:column;gap:4px;align-items:center}
+.zonas .zona .emb{margin:9px 0}
+.zonas .zona .c{width:44px}
+.zonas .zona .rot{text-align:center;line-height:1.2}
+.zonas .zona .rot small{display:block;color:var(--ouro);letter-spacing:.04em;text-transform:none;font-family:var(--ff);font-size:11px}
 .zona{display:flex;flex-direction:column;align-items:center;gap:5px}
 .zona .rot{font-family:var(--ff-t);font-size:9px;letter-spacing:.14em;color:var(--txt2);text-transform:uppercase}
 .zona .c{width:82px;position:relative}
@@ -68,13 +143,18 @@ button{font:inherit;cursor:pointer}
 .cmdOp i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .cmdOp i.zona{background:var(--ouro)}
 /* ---------- barra de baixo: mão + ação ---------- */
-#base{display:grid;grid-template-columns:1fr 250px;border-top:1px solid var(--linha);background:#0e0a07}
-.mao{display:flex;justify-content:center;align-items:center;overflow:visible}
-.mao .c{width:96px;margin:0 -10px;transform-origin:50% 120%;box-shadow:0 6px 16px #000c}
-.mao .c:hover{transform:translateY(-46px) scale(1.25);z-index:5}
+#base{display:grid;grid-template-columns:1fr 250px;border-top:1px solid var(--linha);background:#0e0a07;position:relative;z-index:30}
+/* mão em leque, como na Mesa de hoje: quase toda escondida embaixo; o mouse em cima faz ela subir */
+.mao{position:relative;overflow:visible}
+.mao .leque{--mw:128px;--alt:calc(var(--mw)*88/63);position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;padding-bottom:8px;
+  transform:translateY(calc(var(--alt)*.62));transition:transform .22s ease;pointer-events:none}
+.mao:hover .leque{transform:translateY(0)}
+.mao .c{width:var(--mw);margin:0 -12px;transform-origin:bottom center;box-shadow:0 6px 16px #000c;pointer-events:auto;
+  rotate:var(--rot,0deg);translate:0 var(--dy,0px);transition:transform .15s,box-shadow .15s,margin .15s,rotate .2s,translate .2s}
+.mao:hover .c:hover{rotate:0deg;translate:0 0;transform:translateY(-14px) scale(1.06);z-index:5;margin:0 10px}
 .mao .c.joga{box-shadow:0 0 0 2px var(--ouro),0 6px 16px #000c}
-.acao{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 16px;border-left:1px solid var(--linha)}
-.acao p{margin:0;font-size:14px;color:var(--txt2);line-height:1.3}
+.acao{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 14px;border-left:1px solid var(--linha)}
+.acao p{margin:0;font-size:12.5px;color:var(--txt2);line-height:1.3}
 .acao p b{color:var(--txt)}
 .bt{border:0;border-radius:6px;padding:10px;font-family:var(--ff-t);font-weight:700;letter-spacing:.08em;font-size:13px}
 .bt.pri{background:var(--ouro);color:#1a1208}
@@ -83,14 +163,14 @@ button{font:inherit;cursor:pointer}
 .bt.sec:hover{color:var(--txt);border-color:#ffffff50}
 
 /* ---------- painel recolhido (registro) ---------- */
-#painel{position:fixed;top:44px;right:0;bottom:150px;width:300px;background:#0e0a07f5;border-left:1px solid var(--linha);transform:translateX(100%);transition:transform .25s;padding:14px;font-size:13px;color:var(--txt2);display:flex;flex-direction:column;gap:7px}
+#painel{position:fixed;top:44px;right:0;bottom:92px;width:300px;background:#0e0a07f5;border-left:1px solid var(--linha);transform:translateX(100%);transition:transform .25s;padding:14px;font-size:13px;color:var(--txt2);display:flex;flex-direction:column;gap:7px}
 #painel.on{transform:none}
 #painel h3{margin:0 0 6px;font-family:var(--ff-t);font-size:11px;letter-spacing:.14em;color:var(--ouro);font-weight:700}
 #painel b{color:var(--txt);font-weight:600}
 
 /* zoom da carta */
 #zoom{position:fixed;pointer-events:none;width:250px;aspect-ratio:63/88;border-radius:12px;background:center/cover;box-shadow:0 12px 40px #000;opacity:0;transition:opacity .1s;z-index:20}
-.etq{position:fixed;left:14px;bottom:158px;font-size:11px;color:#ffffff55;letter-spacing:.06em}
+.etq{position:fixed;left:14px;bottom:100px;font-size:11px;color:#ffffff55;letter-spacing:.06em}
 </style></head>
 <body>
 <div id="topo">
@@ -103,12 +183,25 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <div id="campo">
+  <svg id="setaPilha"></svg>
+  <div id="pilha">
+    <span class="rotP">PILHA · 2</span>
+    <div class="cartas">
+      <div class="c baixo" data-n="Chaos Warp" style="background-image:url('https://api.scryfall.com/cards/named?exact=Chaos%20Warp&format=image&version=normal')"></div>
+      <div class="c topo" data-n="Counterspell" style="background-image:url('https://api.scryfall.com/cards/named?exact=Counterspell&format=image&version=normal')"></div>
+    </div>
+    <div class="info">
+      <div class="item topo"><small>Resolve primeiro</small><b>Kaldrax</b> conjurou <b>Counterspell</b><br><span class="alvo">alvo: Chaos Warp</span></div>
+      <div class="item baixo"><small>Embaixo</small><b>HUSHANICK</b> conjurou <b>Chaos Warp</b><br><span class="alvo">alvo: Goblin Chieftain</span></div>
+    </div>
+  </div>
   <div class="ops" id="ops"></div>
-  <div class="eu">
+  <div class="eu prioridade"><div class="pm" style="background-image:url('https://api.scryfall.com/cards/named?exact=Goblin%20Warrens&format=image&version=art_crop')"></div><div class="avisoVez">SUA VEZ DE RESPONDER</div>
     <div class="lado">
       <div class="rot">Você</div>
       <div class="vida">34</div>
-      <div class="mini"><span>Mão <b>5</b></span><span>Exílio <b>1</b></span></div>
+      <div class="mini"><span>Mão <b>5</b></span></div>
+      <div class="marcas" style="margin:0"><span class="marca ven" title="Veneno" id="meuVeneno">2</span></div>
       <div class="mana"><i style="background:#d9534f">R</i><i style="background:#d9534f">R</i><i style="background:#c8c2b4">2</i></div>
     </div>
     <div class="linhas">
@@ -116,19 +209,20 @@ button{font:inherit;cursor:pointer}
       <div class="fileira" id="minhasTerras"></div>
     </div>
     <div class="zonas">
-      <div class="zona cmdZ"><span class="rot">Comandante</span><div class="c" data-n="Krenko, Mob Boss" style="background-image:url('https://api.scryfall.com/cards/named?exact=Krenko%2C%20Mob%20Boss&format=image&version=normal')"></div><span class="imp">Imposto +2</span></div>
-      <div class="zona"><span class="rot">Grimório</span><div class="c verso pilha"><span class="n">78</span></div><span class="imp">&nbsp;</span></div>
-      <div class="zona"><span class="rot">Cemitério</span><div class="c pilha" data-n="Goblin Bombardment" style="background-image:url('https://api.scryfall.com/cards/named?exact=Goblin%20Bombardment&format=image&version=normal')"><span class="n">4</span></div><span class="imp">&nbsp;</span></div>
+      <div class="zona cmdZ"><span class="rot">Cmd <small style="display:inline">+2</small></span><div class="c" data-n="Krenko, Mob Boss" style="background-image:url('https://api.scryfall.com/cards/named?exact=Krenko%2C%20Mob%20Boss&format=image&version=normal')"></div></div>
+      <div class="zona"><span class="rot">Emblema</span><div id="meuEmb"></div></div>
+      <div class="zona"><span class="rot">Grimório</span><div class="c verso pilha"><span class="n">78</span></div></div>
+      <div class="zona"><span class="rot">Cemitério</span><div class="c pilha" data-n="Goblin Bombardment" style="background-image:url('https://api.scryfall.com/cards/named?exact=Goblin%20Bombardment&format=image&version=normal')"><span class="n">4</span></div></div>
+      <div class="zona"><span class="rot">Exílio</span><div class="c pilha" data-n="Skullclamp" style="background-image:url('https://api.scryfall.com/cards/named?exact=Skullclamp&format=image&version=normal')"><span class="n">1</span></div></div>
     </div>
   </div>
 </div>
 
 <div id="base">
-  <div class="mao" id="mao"></div>
+  <div class="mao"><div class="leque" id="mao"></div></div>
   <div class="acao">
-    <p>Sua vez, <b>principal 1</b>. Jogue uma terra ou conjure uma mágica.</p>
-    <button class="bt pri">Passar</button>
-    <button class="bt sec">Pular até o próximo turno</button>
+    <p><b>Counterspell</b> na pilha. Quer responder?</p>
+    <div style="display:flex;gap:6px"><button class="bt pri" style="flex:1;padding:8px">Passar</button><button class="bt sec" title="Pular até o próximo turno" style="padding:6px 10px">Pular turno</button></div>
   </div>
 </div>
 
@@ -144,23 +238,60 @@ button{font:inherit;cursor:pointer}
 <script>
 const img = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n).replace(/'/g,'%27')}&format=image&version=normal`;
 const art = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n).replace(/'/g,'%27')}&format=image&version=art_crop`;
+const VEN = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1c2 3 3.5 4.6 3.5 6.4A3.5 3.5 0 0 1 2.5 7.4C2.5 5.6 4 4 6 1z"/></svg>';
+const CMD = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 9.5 3 4l3 2.5L9 4l1 5.5z"/></svg>';
+const contHtml = l => l && l.length ? `<div class="cont">${l.map(([t,n,k])=>`<b class="${k}">${n>1?n+'× ':''}${t}</b>`).join('')}</div>` : '';
+const ANEL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="10" cy="11" rx="6.5" ry="5.5"/><path d="M6 6.5c1-1.5 2.4-2 4-2s3 .5 4 2" stroke-width="1.3"/></svg>';
+const ESTRELA = '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l2.2 5.4 5.8.4-4.5 3.7 1.4 5.7L10 14.1 5.1 17.2l1.4-5.7L2 7.8l5.8-.4z"/></svg>';
+const COROA = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15.5 4.5 6l4 4L10 4l1.5 6 4-4 1.5 9.5z"/></svg>';
+const EMB_ANEL = `<div class="emb">${ANEL}<span class="nv">2/4</span><div class="dica"><b>O ANEL TENTA VOCÊ · NÍVEL 2</b>Seu Portador é lendário e não pode ser bloqueado por criaturas com poder maior. Sempre que ele atacar, compre e depois descarte uma carta.</div></div>`;
+const EMB_PW = `<div class="emb">${ESTRELA}<span class="qtd">×2</span><div class="dica"><b>EMBLEMAS · 2</b>Elspeth: criaturas que você controla recebem +2/+2 e têm voar.<br>Nissa: terrenos que você controla têm "{T}: adicione uma mana de qualquer cor".</div></div>`;
+const EMB_CHEFE = `<div class="emb chefe">${COROA}<div class="dica"><b>EMBLEMA DO CHEFE</b>Chefe do Dia: no começo do seu turno, crie uma ficha de Goblin 1/1 vermelha com ímpeto.</div></div>`;
+const TERRAS = new Set(['Forest','Island','Plains','Swamp','Mountain']);
 const ops = [
-  {nome:'Kaldrax', cmd:'Tatyova, Benthic Druid', vida:38, mao:4, grim:71, cem:6, perms:['Tatyova, Benthic Druid','Forest','Island','Forest','Island','Forest','Sol Ring','Rampant Growth']},
-  {nome:'Bot Atraxa', cmd:"Atraxa, Praetors' Voice", vida:29, mao:6, grim:80, cem:2, vez:true, perms:["Atraxa, Praetors' Voice",'Plains','Swamp','Forest','Island','Arcane Signet','Llanowar Elves'], vir:[0]},
-  {nome:'HUSHANICK', cmd:'Edgar Markov', vida:9, mao:2, grim:64, cem:11, naZona:true, perms:['Swamp','Mountain','Plains','Swamp','Vampire Nighthawk','Bloodghast']},
+  {nome:'Kaldrax', cmd:'Tatyova, Benthic Druid', vida:38, mao:4, grim:71, cem:6, topo:'Harmonize', ven:3, cmdD:8, pm:'Island', perms:['Tatyova, Benthic Druid','Forest','Island','Forest','Island','Forest','Sol Ring','Rampant Growth']},
+  {nome:'Bot Atraxa', cmd:"Atraxa, Praetors' Voice", vida:29, mao:6, grim:80, cem:2, topo:'Swords to Plowshares', exilio:['Path to Exile',2], pm:'Plains', emb:EMB_PW, cont:{"Atraxa, Praetors' Voice":[['+1/+1',3,'mais']]}, vez:true, perms:["Atraxa, Praetors' Voice",'Plains','Swamp','Forest','Island','Arcane Signet','Llanowar Elves'], vir:[0]},
+  {nome:'HUSHANICK', cmd:'Edgar Markov', vida:9, mao:2, grim:64, cem:11, topo:'Bloodghast', cmdD:14, pm:'Bloodghast', emb:EMB_ANEL, cont:{'Vampire Nighthawk':[['-1/-1',1,'menos']]}, naZona:true, perms:['Swamp','Mountain','Plains','Swamp','Vampire Nighthawk','Bloodghast']},
 ];
-document.getElementById('ops').innerHTML = ops.map(o => `<div class="op ${o.vez?'vez':''}">
-  <div class="cab"><div class="av" style="background-image:url('${art(o.cmd)}')"></div><span class="nome">${o.nome}</span><span class="vida ${o.vida<=10?'baixa':''}">${o.vida}</span></div>
-  <div class="mini"><span>Mão <b>${o.mao}</b></span><span>Grim. <b>${o.grim}</b></span><span>Cemit. <b>${o.cem}</b></span><span class="cmdOp"><i class="${o.naZona?'zona':''}"></i>${o.cmd.split(',')[0]} · ${o.naZona?'na zona de comando':'no campo'}</span></div>
-  <div class="perms">${o.perms.map((p,i)=>`<div class="c ${p===o.cmd?'cmd':''} ${(o.vir||[]).includes(i)?'vir':''}" data-n="${p}" style="background-image:url('${img(p)}')"></div>`).join('')}</div></div>`).join('');
-const fil = (id, l, cls='') => document.getElementById(id).innerHTML = l.map((p,i)=>`<div class="c ${cls} ${p[1]||''}" data-n="${p[0]}" style="background-image:url('${img(p[0])}')"></div>`).join('');
-fil('minhasCriat', [['Goblin Instigator'],['Goblin Chieftain'],['Skirk Prospector']]);
+document.getElementById('ops').innerHTML = ops.map(o => `<div class="op ${o.vez?'vez':''}"><div class="pm" style="background-image:url('${art(o.pm)}')"></div>${o.vez?'<div class="tempo"></div>':''}
+  <div class="cab"><div class="av" style="background-image:url('${art(o.cmd)}')"></div><span class="nome">${o.nome}</span><span class="marcas">${o.ven?`<span class="marca ven" title="Veneno">${VEN}${o.ven}</span>`:''}${o.cmdD?`<span class="marca cmdD" title="Dano de comandante que você causou nele (40 em vez de 21 só no Papai Noel)">${CMD}${o.cmdD}/21</span>`:''}</span><span class="vida ${o.vida<=10?'baixa':''}">${o.vida}</span></div>
+  <div class="mini"><span>Mão <b>${o.mao}</b></span><span class="cmdOp"><i class="${o.naZona?'zona':''}"></i>${o.cmd.split(',')[0]} · ${o.naZona?'na zona de comando':'no campo'}</span></div>
+  <div class="corpoOp">
+    <div class="perms">${[o.perms.map((p,i)=>[p,i]).filter(([p])=>!TERRAS.has(p)), o.perms.map((p,i)=>[p,i]).filter(([p])=>TERRAS.has(p))].map((l,k)=>`<div class="lin ${k?'terras':''}">${l.map(([p,i])=>`<div class="c ${p===o.cmd?'cmd':''} ${(o.vir||[]).includes(i)?'vir':''}" data-n="${p}" style="background-image:url('${img(p)}')">${contHtml((o.cont||{})[p])}</div>`).join('')}</div>`).join('')}</div>
+    <div class="zonasOp">
+      <div class="zona ${o.naZona?'cmdZ':''}"><span class="rot">Cmd</span>${o.naZona?`<div class="c" data-n="${o.cmd}" style="background-image:url('${img(o.cmd)}')"></div>`:`<div class="vazioCmd">no campo</div>`}</div>
+      ${o.emb?`<div class="zona"><span class="rot">Emb.</span>${o.emb}</div>`:''}
+      <div class="zona"><span class="rot">Grim.</span><div class="c verso pilha"><span class="n">${o.grim}</span></div></div>
+      <div class="zona"><span class="rot">Cemit.</span><div class="c pilha" data-n="${o.topo}" style="background-image:url('${img(o.topo)}')"><span class="n">${o.cem}</span></div></div>
+      ${o.exilio?`<div class="zona"><span class="rot">Exílio</span><div class="c pilha" data-n="${o.exilio[0]}" style="background-image:url('${img(o.exilio[0])}')"><span class="n">${o.exilio[1]}</span></div></div>`:''}
+    </div>
+  </div></div>`).join('');
+// [nome, classes, contadores, quantidade agrupada, imagem]
+const fil = (id, l, cls='') => document.getElementById(id).innerHTML = l.map(p=>`<div class="c ${cls} ${p[1]||''} ${p[3]>1?'grupo':''}" data-n="${p[0]}" ${p[4]?`data-img="${p[4]}"`:''} style="background-image:url('${p[4]||img(p[0])}')">${p[3]>1?`<span class="qtd">×${p[3]}</span>`:''}${contHtml(p[2])}</div>`).join('');
+document.getElementById('meuVeneno').insertAdjacentHTML('afterbegin', VEN);
+document.getElementById('meuEmb').innerHTML = EMB_CHEFE;
+const GOBLIN = 'https://api.scryfall.com/cards/named?exact=Goblin&set=tmh2&format=image&version=normal';
+fil('minhasCriat', [['Goblin','','',7,GOBLIN],['Goblin Instigator','',[['+1/+1',2,'mais']]],['Goblin Chieftain'],['Skirk Prospector','enjoado']]);
+document.querySelectorAll('.c.enjoado').forEach(c=>c.insertAdjacentHTML('beforeend','<span class="enjoo" title="Acabou de chegar: não pode atacar nem usar {T} neste turno"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.2"/></svg></span>'));
+document.addEventListener('DOMContentLoaded', ()=>{});
+setTimeout(()=>{
+  const alvo = document.querySelector('#minhasCriat .c[data-n="Goblin Chieftain"]'); if (!alvo) return;
+  alvo.classList.add('mirado');
+  const campo = document.getElementById('campo').getBoundingClientRect();
+  const de = document.querySelector('#pilha .c.baixo').getBoundingClientRect(), pa = alvo.getBoundingClientRect();
+  const x1 = document.getElementById('pilha').getBoundingClientRect().right - campo.left, y1 = de.top + de.height*.7 - campo.top, x2 = pa.left + pa.width/2 - campo.left, y2 = pa.top - campo.top - 6;
+  document.getElementById('setaPilha').innerHTML = `<defs><marker id="pt" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ff7a5a"/></marker></defs>
+    <path d="M${x1},${y1} Q${x2},${y1} ${x2},${y2}" stroke="#ff7a5a" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#pt)" opacity=".85"/>`;
+}, 300);
 fil('minhasTerras', [['Mountain','vir'],['Mountain','vir'],['Mountain'],['Mountain'],['Mountain'],['Arcane Signet']], 'terra');
 fil('mao', [['Lightning Bolt','joga'],['Goblin Matron','joga'],['Mountain','joga'],['Beastmaster Ascension'],['Shared Animosity']]);
+// leque: cada carta gira um pouco e desce nas pontas
+{ const cs = [...document.querySelectorAll('#mao .c')], n = cs.length;
+  cs.forEach((c, i) => { const k = n > 1 ? i/(n-1)*2-1 : 0; c.style.setProperty('--rot', (k*9).toFixed(1)+'deg'); c.style.setProperty('--dy', (k*k*16).toFixed(0)+'px'); }); }
 const z = document.getElementById('zoom');
 document.addEventListener('mousemove', e => {
   const c = e.target.closest('.c'); if (!c){ z.style.opacity = 0; return; }
-  z.style.backgroundImage = `url('${img(c.dataset.n)}')`; z.style.opacity = 1;
+  z.style.backgroundImage = `url('${c.dataset.img || img(c.dataset.n)}')`; z.style.opacity = 1;
   z.style.left = Math.min(innerWidth-270, e.clientX+20)+'px'; z.style.top = Math.max(10, Math.min(innerHeight-360, e.clientY-180))+'px';
 });
 document.getElementById('abrirReg').onclick = () => document.getElementById('painel').classList.toggle('on');

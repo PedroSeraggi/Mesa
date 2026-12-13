@@ -4440,7 +4440,17 @@ public class Ponte implements MageClient {
     }
 
     static final String[] CHAVES = {"Flying", "First strike", "Double strike", "Deathtouch", "Lifelink", "Vigilance", "Trample",
-            "Menace", "Haste", "Reach", "Hexproof", "Shroud", "Indestructible", "Defender", "Infect", "Flash", "Ward", "Protection"};
+            "Menace", "Haste", "Reach", "Hexproof", "Shroud", "Indestructible", "Defender", "Infect", "Flash", "Ward", "Protection",
+            "Poisonous", "Toxic", "Wither"};
+    /** Veneno que a carta dá ("Poisonous 1", "Toxic 2"), inclusive ganho de outra carta (Virulent Sliver). 0 = nenhum. */
+    static int venenoDe(CardView c) {
+        int t = 0;
+        if (c.getRules() != null) for (String regra : c.getRules()) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)^\\s*(?:poisonous|toxic) (\\d+)").matcher(regra.replaceAll("<[^>]+>", ""));
+            if (m.find()) t += Integer.parseInt(m.group(1));
+        }
+        return t;
+    }
 
     /** Habilidades-chave atuais da carta (inclui as ganhas por efeitos, ex. lifelink de um buff). */
     static List<String> palavrasChave(CardView c) {
@@ -4524,6 +4534,7 @@ public class Ponte implements MageClient {
             m.put("ficha", f.isToken());
         }
         m.put("chaves", palavrasChave(c));
+        { int v = venenoDe(c); if (v > 0) m.put("veneno", v); }
         // portador do Anel (O Senhor dos Anéis) e de quê é a proteção ("from red", cor escolhida...)
         boolean portador = false; LinkedHashSet<String> prot = new LinkedHashSet<>();
         try {
