@@ -2102,6 +2102,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
   </div>
   <span style="position:relative"><button class="peq" id="btnCfg" title="Configurações da partida: visão, paradas, som, atalhos">⚙</button><div id="menuCfg" class="oculto"></div></span>
   <button class="peq" id="btnLang" title="Imagens das cartas em português quando existirem">Cartas: PT</button>
+  <button class="peq oculto" id="btnDesistir" title="Você perde esta partida, mas continua na mesa vendo os outros jogarem">Desistir</button>
   <button class="peq" id="btnSair">Sair da partida</button>
 </div>
 <div id="app">
@@ -5406,6 +5407,21 @@ $('#pfZerar').onclick = async ()=>{
   await post('/api/perfil', {zerar:true}); desenharPerfil();
 };
 $('#btnSair').onclick = ()=>{ if(confirm('Sair desta partida? Você desiste do jogo.')) post('/api/sair'); };
+// Desistir: perde a partida mas fica na mesa assistindo (no multiplayer os outros continuam). "Sair da partida"
+// também desiste, mas volta para o menu.
+let desistiuEm = null;   // seu id de jogador na partida em que desistiu (o XMage troca a cada partida)
+function atualizarBtnDesistir(){
+  const b = $('#btnDesistir'); if (!b) return;
+  const eu = E && E.jogo && (E.jogo.jogadores||[]).find(p=>p.eu);
+  b.classList.toggle('oculto', !(E && E.fase === 'jogo' && !E.assistindo && eu && !eu.saiu && desistiuEm !== E.eu));
+}
+$('#btnDesistir').onclick = async ()=>{
+  if (!confirm(t('Desistir desta partida? Você perde, mas continua na mesa vendo os outros jogarem.'))) return;
+  const r = await post('/api/acao', {t:'acao', v:'CONCEDE'});
+  if (r && r.erro){ avisoLocal(r.erro); return; }
+  desistiuEm = E && E.eu; atualizarBtnDesistir();
+  avisoLocal(t('Você desistiu. Pode continuar assistindo ou sair da partida.'));
+};
 $('#fimNovo').onclick = ()=>{ post('/api/sair'); irPara('menu'); };
 $('#fimRevanche').onclick = async ()=>{
   $('#fimRevanche').disabled = true;
@@ -6581,6 +6597,7 @@ function desenhar(){
   if(!E) return;
   const emLobby = E.fase==='lobby' || E.fase==='conectando' || E.fase==='iniciando' || E.fase==='sala' || !E.jogo;
   controlarSala();
+  atualizarBtnDesistir();
   $('#lobby').classList.toggle('oculto', !emLobby || E.fase==='fim');
   $('#lbStatus').textContent = (E.fase==='conectando'||E.fase==='iniciando') ? (E.servidor||'Preparando...') : '';
   $('#lbErro').textContent = E.erro || '';
