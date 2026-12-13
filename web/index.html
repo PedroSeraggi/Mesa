@@ -2285,6 +2285,16 @@ html.modoLimpo body.modoEspectador #prompt{display:none!important}
 html.modoLimpo #menuPassar{background:#120d09;border:1px solid #ffffff14;border-radius:10px;z-index:60}
 html.modoLimpo #menuPassar button{border-radius:7px;color:var(--txt2)}
 html.modoLimpo #menuPassar button:hover{background:#ffffff0c;color:var(--txt)}
+
+/* modo limpo: pilha menor e ao lado da sua coluna de zonas (comandante + grimório/cemitério), sem cobrir nada */
+html.modoLimpo #mesa:not(.livre):not(.m3d) ~ #pilhaF{right:calc(var(--carta-w,92px)*1.6 + 70px);top:72%}
+html.modoLimpo #pilhaF .monte{width:120px}
+html.modoLimpo #pilhaF .monte .carta{--w:120px}
+html.modoLimpo #pilhaF .monte:hover .listaPilha{right:calc(100% + 100px)}
+html.modoLimpo #pilhaF .listaPilha{background:#120d09f2;border:1px solid #e4c87455;border-radius:10px}
+html.modoLimpo #pilhaF .tipoTopo{font-size:11px;padding:2px 10px;background:#120d09dd}
+html.modoLimpo #pilhaF .btnResolver{padding:8px 20px;font-size:13px;border:0;border-radius:6px}
+html.modoLimpo #pilhaF .esperaPilha{border:0;background:#120d09dd}
 </style>
 </head>
 <body>
