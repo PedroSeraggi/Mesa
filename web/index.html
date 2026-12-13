@@ -7804,8 +7804,16 @@ let ultimoGolpe = '';
 const combateVisto = new Map();   // guarda os combates do turno, para animar mesmo se o dano vier sem aviso
 function alvoDoGolpe(g, wrap){
   if (g.bloqueadores.length) return g.bloqueadores.map(id=>wrap.querySelector(`#mesa .carta[data-id="${id}"]`)).filter(Boolean);
-  const el = wrap.querySelector(`#mesa .carta[data-id="${g.defensorId}"]`) || wrap.querySelector(`#mesa [data-jog="${g.defensorId}"] .vida`);
-  return el ? [el] : [];
+  // alvo precisa estar na tela: escondido (tamanho zero) o golpe voava para o canto da tela
+  const naTela = el => !!el && el.getBoundingClientRect().width > 0;
+  let el = wrap.querySelector(`#mesa .carta[data-id="${g.defensorId}"]`);
+  if (!naTela(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${g.defensorId}"] .vida`);
+  if (!naTela(el) && E && E.jogo){   // Two-Headed Giant: a vida do jogador fica escondida; a do time está nos brasões do centro
+    const p = E.jogo.jogadores.find(x=>x.id === g.defensorId), eu = E.jogo.jogadores.find(x=>x.eu);
+    if (p && eu) el = document.querySelector(`#vidasGig [data-k="${timeDe(p.nome) === timeDe(eu.nome) ? 'nos' : 'eles'}"]`);
+  }
+  if (!naTela(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${g.defensorId}"]`);   // último recurso: o cabeçalho do jogador
+  return naTela(el) ? [el] : [];
 }
 function golpe(atkEl, alvoEl, atraso){
   const a = atkEl.getBoundingClientRect(), b = alvoEl.getBoundingClientRect();
@@ -7965,7 +7973,10 @@ function desenharRevelado(){
 function animarAtaques(){
   if (!E || !E.jogo || !animLigada('ataque')) return;
   const j = E.jogo;
+  // ataque desfeito antes de confirmar (marcou o atacante e cancelou): esquece o combate guardado deste turno,
+  // senão o golpe era animado mesmo sem ninguém atacar
   if ((j.combate||[]).some(g=>g.atacantes.length)) combateVisto.set(j.turno, j.combate);
+  else if (/Begin Combat|Declare Attackers/i.test(j.passo||'')) combateVisto.delete(j.turno);
   const ehDano = /Damage/i.test(j.passo||'');
   const passouDoCombate = /End Combat|Postcombat Main|End Turn|Cleanup/i.test(j.passo||'');
   const chave = j.turno + '|' + (ehDano ? j.passo : 'fim');
