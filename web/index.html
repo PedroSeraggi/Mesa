@@ -1782,6 +1782,11 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .tituloRede{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.14em;color:var(--ouro);text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .tituloRede .pulso{width:8px;height:8px;border-radius:50%;background:#7FA063;box-shadow:0 0 0 0 #7FA06399;animation:pulsoRede 1.8s infinite}
 @keyframes pulsoRede{0%{box-shadow:0 0 0 0 #7FA06399}70%{box-shadow:0 0 0 9px #7FA06300}100%{box-shadow:0 0 0 0 #7FA06300}}
+/* deck escolhido na sala de espera */
+.salaDeck{display:flex;flex-direction:column;align-items:center;gap:6px}
+.salaDeck label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--txt2);font-weight:600}
+.salaDeck select{min-width:260px;max-width:90vw}
+.lbReservado{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:2;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;background:#000a;border:1px solid #e0a04099;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .salaEspera{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:10px}
 .avatar.comFotoJ{border:2px solid var(--ouro);color:transparent}
 .salaEspera .lugaresGrandes{display:grid;grid-template-columns:repeat(2,minmax(220px,300px));gap:14px}
@@ -3052,7 +3057,7 @@ function dadosLugares(m, cartoes, eu){
     const bot = !!l.bot, cmds = c.cmds || [];
     const nome = bot ? (nomeXm ? nomeXm.split(' · ')[0] : 'Bot') : (c.nome || l.nome);
     const numBot = bot && nomeXm ? (nomeXm.match(/\d+/)||[''])[0] : '';
-    return {i, vazio: !nomeXm, bot, nomeXm, eu: l.nome && l.nome===eu, nome, deck: c.deck || '', cmd: cmds[0] || null, cmds,
+    return {i, vazio: !nomeXm, bot, nomeXm, eu: l.nome && l.nome===eu, nome, deck: c.deck || '', cmd: cmds[0] || null, cmds, reservado: !!l.reservado,
       avatar: c.avatar || '', cor: c.cor || (bot ? '#3a2a4a' : CORES[i%CORES.length]), ini: bot ? 'B' + numBot : ((nome||'?')[0]||'?').toUpperCase()};
   });
 }
@@ -3088,7 +3093,8 @@ function lbLugarHtml(d){
     <div class="num">LUGAR ${d.i+1}</div>${mana.length?`<div class="mana">${mana.map(k=>`<img src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${k}">`).join('')}</div>`:''}
     <div class="cmd">${d.cmd ? esc(d.cmds.map(x=>x.nome).join(' + ')) : (d.bot ? '' : 'carregando deck...')}</div>
     <div class="av" ${av}>${d.avatar?'':esc(d.ini)}</div>
-    <div class="quem">${esc(d.nome)}${d.eu?' (você)':''}<small>${esc(d.deck)}</small></div></div>`;
+    <div class="quem">${esc(d.nome)}${d.eu?' (você)':''}<small>${esc(d.deck)}</small></div>
+    ${d.reservado ? `<div class="lbReservado" title="${esc(t('O dono escolhe o deck na sala e senta quando começar a partida.'))}">${esc(t('senta ao começar'))}</div>` : ''}</div>`;
 }
 let salaHtmlAnterior = '', ultimaSala = null;
 function lugarHtml(l, i, cartoes, eu){
@@ -3143,6 +3149,8 @@ async function desenharSala(){
       <div class="dicaMenu">Amigos na mesma rede do Radmin veem esta sala sozinhos em "Jogar online". Se não aparecer, eles colam o código.</div>` : ''}
     <div class="dicaMenu">${r.dono ? (cheia ? 'Todos sentados! Pode começar.' : 'Esperando os amigos entrarem...') : 'Esperando o dono da mesa começar...'}</div>
     ${lugaresHtml}
+    ${r.podeTrocarDeck ? `<div class="salaDeck"><label>${esc(t('Seu deck'))}<select id="salaDeck">${opcoesDeck(d=>`<option value="${esc(d.arquivo)}" ${d.arquivo===r.meuDeck?'selected':''}>${esc(nomeDeckCurto(d))}${d.cartas && d.cartas!==100?` (${d.cartas} cartas)`:''}</option>`)}</select></label>
+      <div class="dicaMenu">${esc(r.donoSentaAoComecar ? t('Você senta na mesa com este deck quando começar a partida.') : t('Pode trocar de deck enquanto a partida não começa.'))}</div></div>` : ''}
     <div style="display:flex;gap:10px">${r.dono?`<button class="pri" id="salaComecar" ${(cheia || (dupla && !online2 && dados.filter(d=>!d.bot && !d.vazio).length===2))?'':'disabled'}>Começar partida</button>`:''}<button id="salaSair">${r.dono?'Cancelar mesa':'Sair da mesa'}</button></div></div>`;
   if (novoHtml === salaHtmlAnterior) return;   // não redesenha à toa (a flutuação recomeçaria)
   salaHtmlAnterior = novoHtml;
@@ -3150,6 +3158,13 @@ async function desenharSala(){
   if (online2 && r.dono) ligarTrocaTimes(dados);
   const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
+  const sd = $('#salaDeck'); if (sd) sd.onchange = async ()=>{
+    const novo = sd.value; sd.disabled = true;
+    const res = await post('/api/mesa/deck', {deck: novo});
+    if (res.erro){ avisoLocal(res.erro); sd.value = r.meuDeck; sd.disabled = false; return; }
+    localSet('meuDeck', novo); avisoLocal(t('Deck trocado.'));
+    salaHtmlAnterior = ''; desenharSala();
+  };
   const cv = $('#salaConvite'); if (cv) cv.onclick = ()=>{
     const t = `Bora de Commander na Mesa! Abra a Mesa → Jogar → Jogar online. Se a sala "${m.nome}" não aparecer sozinha, cole este código: ${cod}`;
     try { navigator.clipboard.writeText(t); avisoLocal('Convite copiado! Cole no Discord/WhatsApp.'); } catch(e){ prompt('Copie o convite:', t); }
