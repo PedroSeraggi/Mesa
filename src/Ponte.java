@@ -53,6 +53,8 @@ public class Ponte implements MageClient {
     SessionImpl session;
     UUID roomId, tableId, gameId, playerId;
     volatile UUID gameChatId;
+    volatile UUID salaChatId;   // chat da mesa na sala de espera (o XMage tem um chat por mesa, separado do da partida)
+    final LinkedList<Map<String, Object>> chatSala = new LinkedList<>();
     String meuNome = "Voce";
     boolean pingLigado = false;
 
@@ -524,6 +526,7 @@ public class Ponte implements MageClient {
             if (modo2v2 && timesJogo != null) m.put("times", timesJogo);
             if ("lobby".equals(fase)) m.put("partidaSalva", partidaSalvaInfo());
             m.put("cartoes", "jogo".equals(fase) || "fim".equals(fase) ? cartoesPartida : null);
+            if ("sala".equals(fase)) synchronized (chatSala) { m.put("chatSala", new ArrayList<>(chatSala)); }
             return m;
         }
     }
@@ -1770,7 +1773,7 @@ public class Ponte implements MageClient {
         String antigo = deckAtual;
         session.leaveTable(roomId, tableId);
         long antes = System.currentTimeMillis();
-        if (session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, d, "")) { deckAtual = novo; mudou(); return; }
+        if (session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, d, "")) { deckAtual = novo; entrarChatSala(); mudou(); return; }
         String motivo = motivoRecusa(antes);
         // não entrou com o deck novo: volta com o anterior
         if (antigo != null && session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(antigo), "")) {
@@ -1781,6 +1784,22 @@ public class Ponte implements MageClient {
         synchronized (trava) { fase = "lobby"; }
         mudou();
         throw new IllegalStateException("Não consegui voltar para a mesa (alguém pode ter pegado o lugar)." + motivo);
+    }
+
+    /** Chat da sala de espera: entra no chat da mesa (o mesmo para quem criou e quem entrou). */
+    void entrarChatSala() {
+        if (session == null || tableId == null) return;
+        try {
+            Optional<UUID> id = session.getTableChatId(tableId);
+            if (!id.isPresent()) return;
+            if (!id.get().equals(salaChatId)) { sairChatSala(); synchronized (chatSala) { chatSala.clear(); } }
+            salaChatId = id.get();
+            session.joinChat(salaChatId);
+        } catch (Exception ignored) { }
+    }
+    void sairChatSala() {
+        UUID c = salaChatId; salaChatId = null;
+        try { if (c != null && session != null) session.leaveChat(c); } catch (Exception ignored) { }
     }
 
     /** Ao começar: o dono senta com o deck escolhido na sala (só quando todos os outros lugares estão ocupados). */
@@ -3114,6 +3133,14 @@ public class Ponte implements MageClient {
                 case "sair":
                     sairDaSala();
                     break;
+                case "chat": {   // mensagem no chat da sala de espera
+                    String txt = b.has("texto") && !b.get("texto").isJsonNull() ? b.get("texto").getAsString().trim() : "";
+                    if (txt.length() > 300) txt = txt.substring(0, 300);
+                    if (txt.isEmpty()) break;
+                    if (salaChatId == null) entrarChatSala();
+                    if (salaChatId == null || !session.sendChatMessage(salaChatId, txt)) throw new IllegalStateException("Não consegui mandar a mensagem.");
+                    break;
+                }
                 case "deck":   // trocar de deck na sala de espera
                     trocarDeckNaSala(b.get("deck").getAsString());
                     break;
@@ -3300,6 +3327,7 @@ public class Ponte implements MageClient {
         ultimaCriacao.put("tipo", "sala"); ultimaCriacao.put("deck", meuDeck); ultimaCriacao.put("lugares", lugares);
         ultimaCriacao.put("bots", new ArrayList<>(decksBots)); ultimaCriacao.put("nivel", skill); ultimaCriacao.put("nome", nomeMesa);
         synchronized (trava) { fase = "sala"; erro = null; jogo = null; prompt = null; resultado = null; log.clear(); avisos.clear(); }
+        entrarChatSala();
         status("Esperando os amigos entrarem...");
         mudou();
     }
@@ -3338,6 +3366,7 @@ public class Ponte implements MageClient {
         oponentesAtuais = new ArrayList<>();
         ultimaCriacao = null;   // entrou na sala de outra pessoa: a revanche é com o dono
         synchronized (trava) { fase = "sala"; erro = null; jogo = null; prompt = null; resultado = null; log.clear(); avisos.clear(); }
+        entrarChatSala();
         status("Você entrou na mesa. Esperando o dono começar...");
         mudou();
     }
@@ -3351,6 +3380,7 @@ public class Ponte implements MageClient {
         tableId = null;
         donoDaMesa = false;
         deckDonoPendente = null;
+        sairChatSala();
         synchronized (trava) { fase = "lobby"; }
         mudou();
     }
@@ -3674,7 +3704,9 @@ public class Ponte implements MageClient {
             if (abandonados.contains(m.getGameId()) || tableId == null || !tableId.equals(m.getCurrentTableId())) return;
             if (reconectando && gameId != null) return;   // já voltou
         } else if (met == ClientCallbackMethod.CHATMESSAGE) {
-            if (gameChatId == null || !gameChatId.equals(cb.getObjectId())) return;   // chat de outra partida
+            boolean daPartida = gameChatId != null && gameChatId.equals(cb.getObjectId());
+            boolean daSala = salaChatId != null && salaChatId.equals(cb.getObjectId());
+            if (!daPartida && !daSala) return;   // chat de outra partida ou mesa
         } else if (met.name().startsWith("GAME_") || met == ClientCallbackMethod.END_GAME_INFO) {
             // atualizações de jogo: só da partida atual (partidas antigas podem continuar rodando no servidor)
             UUID o = cb.getObjectId();
@@ -3689,7 +3721,7 @@ public class Ponte implements MageClient {
                 gameId = gw; playerId = null;   // no WATCHGAME o jogo vem como id da mensagem
                 stats = new Estatisticas(); stats.gameId = String.valueOf(gameId);
                 session.watchGame(gameId);
-                try { session.getGameChatId(gameId).ifPresent(id -> { gameChatId = id; session.joinChat(id); }); } catch (Exception ignored) { }
+                try { sairChatSala(); session.getGameChatId(gameId).ifPresent(id -> { gameChatId = id; session.joinChat(id); }); } catch (Exception ignored) { }
                 synchronized (trava) { fase = "jogo"; erro = null; }
                 status("Assistindo");
                 mudou();
@@ -3715,7 +3747,7 @@ public class Ponte implements MageClient {
             case GAME_INIT: {
                 fotos++;
                 try {
-                    session.getGameChatId(gameId).ifPresent(id -> { gameChatId = id; session.joinChat(id); });
+                    sairChatSala(); session.getGameChatId(gameId).ifPresent(id -> { gameChatId = id; session.joinChat(id); });
                 } catch (Exception ignored) { }
                 atualizar((GameView) d);
                 break;
@@ -3730,6 +3762,14 @@ public class Ponte implements MageClient {
             }
             case CHATMESSAGE: {
                 ChatMessage m = (ChatMessage) d;
+                if (salaChatId != null && salaChatId.equals(cb.getObjectId())) {   // chat da sala de espera: lista própria
+                    Map<String, Object> c = new LinkedHashMap<>();
+                    c.put("quem", m.getUsername()); c.put("msg", m.getMessage()); c.put("tipo", String.valueOf(m.getMessageType()));
+                    c.put("quando", m.getTime() == null ? System.currentTimeMillis() : m.getTime().getTime());
+                    synchronized (chatSala) { chatSala.add(c); while (chatSala.size() > 100) chatSala.removeFirst(); }
+                    mudou();
+                    break;
+                }
                 Map<String, Object> l = new LinkedHashMap<>();
                 l.put("turno", m.getTurnInfo());
                 l.put("quem", m.getUsername());
