@@ -2230,6 +2230,11 @@ html.modoLimpo #mesa.livre:not(.gigante) .ladoCmd .carta{--w:var(--carta-w,92px)
 html.semFundoMesa .tab::before,html.semFundoMesa .tab::after{display:none!important}
 html.semFundoMesa .tab.comPlaymat .corpoTab,html.semFundoMesa .tab.comPlaymat .corpoTab.pmPadrao{background:none!important}
 html.semFundoMesa .corpoTab > .pmFx{display:none!important}
+
+/* modo limpo: grimório e cemitério já aparecem nas pilhas ao lado; no cabeçalho ficam só mão e exílio
+   (no 2v2 Gigante e no 3D as pilhas não aparecem, então lá os números continuam) */
+html.modoLimpo #mesa:not(.gigante):not(.m3d) .stats .st:nth-child(2),
+html.modoLimpo #mesa:not(.gigante):not(.m3d) .stats .st[data-zona="cemiterio"]{display:none}
 </style>
 </head>
 <body>
