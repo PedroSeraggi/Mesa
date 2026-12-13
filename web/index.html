@@ -406,8 +406,10 @@ html.animLeque #mao:hover .maoCartas .carta:hover{rotate:0deg;translate:0 0}
 .reconRoda{width:46px;height:46px;margin:0 auto;border:4px solid #c9a24a33;border-top-color:#e8c870;border-radius:50%;animation:reconGira 1s linear infinite}
 @keyframes reconGira{to{transform:rotate(360deg)}}
 #reconBanner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8000;display:flex;gap:10px;align-items:center;background:linear-gradient(#3a2612,#24170c);border:1px solid #e8c870;border-radius:10px;padding:10px 16px;box-shadow:0 6px 24px #000a;color:#f2e2c0}
-.btnAmigos{position:fixed;right:18px;bottom:18px;z-index:45;box-shadow:0 6px 20px #000a;border:1px solid var(--borda2);border-radius:999px;background:var(--painel);color:var(--txt);padding:6px 14px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.08em;cursor:pointer}
+.btnAmigos{position:fixed;right:18px;bottom:18px;z-index:45;height:36px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 20px #000a;border:1px solid var(--borda2);border-radius:999px;background:var(--painel);color:var(--txt);padding:6px 14px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.08em;cursor:pointer}
 .btnAmigos:hover{border-color:var(--ouro)}
+/* botões do canto: a posição é recalculada (fila da direita para a esquerda) e não desliza ao mudar */
+.btnAmigos,.btnMissoes,.btnOuro,.btnDiscord{transition-property:border-color,color,background,box-shadow,filter}
 #nAmigos{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;background:#2f4a22;color:#cfe8b8;font-family:var(--ff-texto,inherit);font-size:11px}
 #nAmigos:empty{display:none}
 #painelAmigos{position:fixed;top:70px;right:14px;bottom:64px;width:340px;max-width:calc(100vw - 28px);z-index:46;background:linear-gradient(#24170e,#1a110b);border:1px solid var(--borda2);border-radius:12px;box-shadow:0 12px 40px #000c;display:flex;flex-direction:column;overflow:hidden}
@@ -3474,17 +3476,25 @@ if (SITE) (function(){
     }
   }, 1000 * 5);
 })();
-// botão do Discord: sempre logo à esquerda do ouro, e só quando o ouro aparece
+// botões do canto de baixo (Amigos, Missões, Ouro, Discord): enfileirados da direita para a esquerda, sempre com o
+// mesmo espaço entre eles. Antes cada um tinha uma posição fixa, e como "Amigos"/"Friends" e o ouro mudam de largura
+// (idioma, número), os espaços ficavam desiguais. O Discord só aparece junto com o ouro.
 (function(){
-  const d = $('#btnDiscord'), o = $('#btnOuro'); if (!d || !o) return;
+  const ESPACO = 10, BORDA = 18, ORDEM = ['btnAmigos', 'btnMissoes', 'btnOuro', 'btnDiscord'];
+  const visivel = el => el && !el.classList.contains('oculto') && getComputedStyle(el).display !== 'none';
   const ajustar = ()=>{
-    const escondido = o.classList.contains('oculto') || getComputedStyle(o).display === 'none';
-    d.classList.toggle('oculto', escondido);
-    if (escondido) return;
-    const r = o.getBoundingClientRect();
-    d.style.right = (window.innerWidth - r.left + 8) + 'px';
+    const d = $('#btnDiscord'), o = $('#btnOuro');
+    if (d && o) d.classList.toggle('oculto', !visivel(o));
+    let x = BORDA;
+    for (const id of ORDEM){
+      const el = $('#' + id); if (!visivel(el)) continue;
+      const v = x + 'px'; if (el.style.right !== v) el.style.right = v;
+      x += el.getBoundingClientRect().width + ESPACO;
+    }
   };
-  new MutationObserver(ajustar).observe(o, {attributes:true, childList:true, subtree:true, characterData:true});
+  // só class/texto: mexer no style.right aqui não pode disparar de novo
+  const obs = new MutationObserver(ajustar);
+  ORDEM.forEach(id=>{ const el = $('#' + id); if (el) obs.observe(el, {attributes:true, attributeFilter:['class'], childList:true, subtree:true, characterData:true}); });
   addEventListener('resize', ajustar); setInterval(ajustar, 2000); ajustar();
 })();
 $('#btnColar').onclick = ()=>{
