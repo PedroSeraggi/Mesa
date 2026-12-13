@@ -2210,6 +2210,21 @@ html.modoLimpo #log div.turno{font-family:var(--ff-titulo);font-size:10px;letter
 html.modoLimpo #mesa:not(.gigante) .ladoCmd{width:calc(var(--carta-w,92px)*.8 + 20px);padding:10px 10px}
 html.modoLimpo #mesa:not(.gigante) .ladoCmd .carta{--w:calc(var(--carta-w,92px)*.8)}
 html.modoLimpo #mesa:not(.gigante) .ladoCmd .emblemaTile.embChefe,html.modoLimpo #mesa:not(.gigante) .ladoCmd .emblemaTile.embTav{width:calc(var(--carta-w,92px)*.8)}
+
+/* modo limpo na câmera livre: como numa mesa de verdade, cada tipo na sua faixa e centralizado
+   (criaturas em cima, artefatos/encantamentos/equipamentos no meio, terrenos embaixo) */
+html.modoLimpo #mesa.livre .campo{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:14px}
+html.modoLimpo #mesa.livre .campo > .grupoCampo.cri{grid-row:1;align-self:start}
+html.modoLimpo #mesa.livre .campo > .grupoCampo.out{grid-row:2;align-self:center}
+html.modoLimpo #mesa.livre .campo > .grupoCampo.terras{grid-row:3;align-self:end;margin-top:0}
+html.modoLimpo #mesa.livre .campo > .vazio{grid-row:2}
+html.modoLimpo #mesa.livre .linha{justify-content:center}
+html.modoLimpo #mesa.livre .campo > .grupoCampo{justify-self:stretch;width:100%}
+html.modoLimpo #mesa:not(.livre) .grupoCampo{align-self:stretch}
+
+/* câmera livre: o comandante do tamanho de uma carta da mesa */
+html.modoLimpo #mesa.livre:not(.gigante) .ladoCmd{width:calc(var(--carta-w,92px) + 20px)}
+html.modoLimpo #mesa.livre:not(.gigante) .ladoCmd .carta{--w:var(--carta-w,92px)}
 </style>
 </head>
 <body>
@@ -8922,13 +8937,23 @@ function campoLivreHtml(p, lista, pos){
     const k = posPendente[c.id] ? c.id : Object.keys(posPendente).filter(id=>posPendente[id].nome === c.nome && Date.now() - posPendente[id].t < 60000).sort((x,y)=>posPendente[y].t - posPendente[x].t)[0];
     if (k){ const q = posPendente[k]; pos[c.id] = {x:q.x, y:q.y}; delete posPendente[k]; salvarPosMinhas(); avisarPosicoes(); }
   }
+  // cartas que você ainda não arrastou: arrumadas como numa mesa de verdade, cada fileira centralizada.
+  // criaturas em cima, artefatos/encantamentos/equipamentos no meio, terrenos embaixo
+  const auto = {}, POR_FILA = 12, DX = .072;
+  [[c=>c.criatura||c.pw, .2], [c=>!c.criatura && !c.pw && !c.terreno, .5], [c=>c.terreno && !c.criatura, .8]].forEach(([eh, y0])=>{
+    const g = lista.filter(c=>!pos[c.id] && eh(c));
+    g.forEach((c, i)=>{
+      const fila = Math.floor(i / POR_FILA), naFila = Math.min(POR_FILA, g.length - fila * POR_FILA), col = i % POR_FILA;
+      auto[c.id] = {x: .5 + (col - (naFila - 1) / 2) * DX, y: y0 + fila * .09};
+    });
+  });
   let k = 0;
   const itens = lista.map(c=>{
     let q = pos[c.id], chegou = false;
-    if (!q){ q = {x: .05 + (k % 13) * .075, y: BANDEJA_Y - Math.floor(k / 13) * .06}; k++; chegou = true; }
+    if (!q){ q = auto[c.id] || {x: .05 + (k % 13) * .075, y: BANDEJA_Y - Math.floor(k / 13) * .06}; chegou = true; }
     return `<div class="livreItem ${chegou?'chegou':''}" data-pid="${c.id}" style="left:${(q.x*100).toFixed(2)}%;top:${(q.y*100).toFixed(2)}%;z-index:${Math.round(q.y*20)+(q.z||0)}">${slotHtml(c)}</div>`;
   }).join('');
-  return `<div class="campoLivre" data-dono="${p.id}" ${p.eu?'data-eu="1"':''}>${p.eu && k ? '<div class="bandeja"><span>CHEGARAM · ARRASTE PARA O SEU LUGAR</span></div>' : ''}${itens}</div>`;
+  return `<div class="campoLivre" data-dono="${p.id}" ${p.eu?'data-eu="1"':''}>${itens}</div>`;
 }
 // grade invisível por cima da área: o navegador acha a célula sob o mouse mesmo com a mesa inclinada (3D)
 const GH_C = 48, GH_L = 24;
