@@ -71,6 +71,12 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .fp.feita{color:var(--txt2)}
 #menuCfg{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:300px;background:var(--painel);border:1px solid var(--borda2);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 14px 40px #000c}
 #menuCfg .tit{font-family:var(--ff-titulo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin-top:6px}
+/* ⚙ da partida: seções separadas, com espaço entre os itens */
+#menuCfg{gap:0!important;padding:4px 16px!important}
+#menuCfg .secCfg{display:flex;flex-direction:column;gap:9px;padding:14px 0}
+#menuCfg .secCfg+.secCfg{border-top:1px solid var(--borda)}
+#menuCfg .secCfg .tit{margin-top:0}
+#menuCfg .secCfg .tit:not(:first-child){margin-top:8px}
 #menuCfg label{display:flex;gap:8px;align-items:center;cursor:pointer}
 #menuCfg .dica{font-size:12px;color:var(--txt3)}
 #menuCfg{width:440px;max-height:calc(100vh - 80px);overflow-y:auto}
@@ -1759,6 +1765,22 @@ html.fundoParado #cena .slide.ativo{animation:none}
 #lobby .caixa.larga{width:min(1100px,96vw)}
 .caixa.jogar{gap:14px}
 .blocoJogar{background:var(--bg2);border:1px solid var(--borda);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+/* tela Configurações: blocos em duas colunas, com mais espaço dentro de cada um */
+.gradeCfg{columns:2 420px;column-gap:18px}
+.gradeCfg>.blocoJogar{break-inside:avoid;margin-bottom:18px}
+.gradeCfg .cfgAnims{display:flex;flex-direction:column;gap:9px}
+.gradeCfg .blocoJogar{padding:18px 20px;gap:14px}
+.gradeCfg .radioLinha{line-height:1.35;align-items:flex-start!important}
+.gradeCfg .radioLinha input{margin-top:3px}
+.itemCfg{display:flex;flex-direction:column;gap:8px}
+.rotCfg{font-size:14px;color:var(--txt);font-weight:600}
+/* botões lado a lado de uma escolha só (ordenar a mão) */
+.segmento{display:flex;gap:8px;flex-wrap:wrap}
+.segmento button{padding:7px 14px;border-radius:7px;background:var(--bg);border:1px solid var(--borda2);color:var(--txt);font-weight:600}
+.segmento button.on{background:#3a2a4a;border-color:#a487c4;color:#fff;box-shadow:0 0 0 1px #a487c455 inset}
+.rangeCfg{width:100%;max-width:420px;accent-color:var(--acento)}
+.btnTelaCheia{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
+.btnTelaCheia .ico{font-size:16px;line-height:1}
 .tituloBloco{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
 .radioLinha{flex-direction:row!important;align-items:center;gap:8px!important;font-size:15px!important;color:var(--txt)!important;cursor:pointer}
 .linhaIp{display:flex;gap:8px}.linhaIp input{flex:1}
@@ -2263,14 +2285,23 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
 
   <div id="vConfig" class="vista oculto"><div class="caixa larga">
     <h2>Configurações</h2>
+    <div class="gradeCfg">
     <div class="blocoJogar" id="blocoLingua">
       <div class="tituloBloco">Idioma</div>
       <select id="cfgLingua" data-sem-traducao onchange="trocarLingua(this.value)"><option value="pt">Português</option><option value="en">English</option></select>
     <script>(function(){ const s=document.getElementById('cfgLingua'); if(!s) return; s.value=window.LINGUA||'en'; })();</script>
     </div>
     <div class="blocoJogar">
-      <div class="tituloBloco">Cursor</div>
-      <div class="opsCursor" id="cfgCursores"></div>
+      <div class="tituloBloco">Partida</div>
+      <div class="itemCfg"><div class="rotCfg">Ordenar a mão</div>
+        <div class="segmento" id="cfgOrdemMao"></div>
+        <div class="dicaMenu">Manual mantém a ordem em que você arrumar as cartas; os modos automáticos também organizam as cartas novas.</div></div>
+      <div class="itemCfg"><div class="rotCfg">Tamanho das cartas · <span id="cfgTamanhoTxt"></span></div>
+        <input type="range" class="rangeCfg" id="cfgTamanho" min="70" max="130" step="5"></div>
+      <div class="itemCfg"><button class="btnTelaCheia" id="cfgTelaCheia"></button></div>
+      <label class="radioLinha"><input type="checkbox" id="cfgGradeAuto"> Grade automática no campo (desligada: você arruma as suas cartas onde quiser e precisa arrastar da mão até a mesa para jogar)</label>
+      <label class="radioLinha"><input type="checkbox" id="cfgFoil"> Mostrar o brilho das cartas foil na mesa</label>
+      <label class="radioLinha"><input type="checkbox" id="cfgConfirmarPassar"> Perguntar "tem certeza?" ao passar a minha fase principal</label>
     </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Animações</div>
@@ -2279,9 +2310,10 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
       <label class="radioLinha"><input type="checkbox" id="cfgReduzir"> Reduzir todas as animações (para PCs mais lentos)</label>
       <div class="subtCfg">Animações na partida</div>
       <div id="cfgAnims" class="cfgAnims"></div>
-      <label class="radioLinha"><input type="checkbox" id="cfgGradeAuto"> Grade automática no campo (desligada: você arruma as suas cartas onde quiser e precisa arrastar da mão até a mesa para jogar)</label>
-      <label class="radioLinha"><input type="checkbox" id="cfgFoil"> Mostrar o brilho das cartas foil na mesa</label>
-      <label class="radioLinha"><input type="checkbox" id="cfgConfirmarPassar"> Perguntar "tem certeza?" ao passar a minha fase principal</label>
+    </div>
+    <div class="blocoJogar">
+      <div class="tituloBloco">Cursor</div>
+      <div class="opsCursor" id="cfgCursores"></div>
     </div>
     <div class="blocoJogar">
       <div class="tituloBloco">Som</div>
@@ -2300,6 +2332,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
       <div class="dicaMenu">Tira dúvidas de regras e de cartas durante a partida (clique com o botão direito numa carta → "Perguntar ao Oráculo"). Já vem com uma chave do Google Gemini; não precisa configurar nada.</div>
       <div class="linhaIp"><input id="cfgIaChave" type="password" autocomplete="off" placeholder="Opcional: usar outra chave do Gemini no lugar da que vem com a Mesa"><button class="pri" id="cfgIaSalvar">Salvar chave</button></div>
       <div class="linhaBts"><span class="dicaMenu" id="cfgIaStatus"></span><button class="peq" id="cfgIaTestar">Testar</button><button class="peq" id="cfgIaApagar">Voltar para a chave da Mesa</button></div>
+    </div>
     </div>
   </div></div>
 
@@ -3871,6 +3904,44 @@ function cursorNoFrame(fr){
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IFRAME') cursorNoFrame(n); }))).observe(document.documentElement, {childList: true, subtree: true});
 function salvarCfgApp(){ localSet('cfgApp', JSON.stringify(cfgApp)); aplicarCfgApp(); }
+// ---- mão, tamanho das cartas e tela cheia (usados nas Configurações e no ⚙ da partida) ----
+const MODOS_MAO = [['manual','Manual'], ['cor','Cor'], ['custo','Custo de mana']];
+function modoMao(){ return MODOS_MAO.some(([k])=>k === cfgApp.ordemMao) ? cfgApp.ordemMao : 'manual'; }
+function escalaCartas(){ const v = +cfgApp.tamanhoCartas || 100; return Math.max(.7, Math.min(1.3, v / 100)); }
+function ligarOrdemMao(box){
+  if (!box) return;
+  box.innerHTML = MODOS_MAO.map(([k, n])=>`<button class="${modoMao()===k?'on':''}" data-v="${k}">${esc(t(n))}</button>`).join('');
+  box.querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{
+    ev.stopPropagation();
+    cfgApp.ordemMao = b.dataset.v; salvarCfgApp();
+    document.querySelectorAll('.segmento[data-ordem-mao]').forEach(ligarOrdemMao);
+    if (E && E.jogo) desenharMao();
+  });
+}
+let redesenhoTamanho = 0;
+function ligarTamanho(input, txt){
+  if (!input) return;
+  input.value = Math.round(escalaCartas() * 100); if (txt) txt.textContent = input.value + '%';
+  input.oninput = ()=>{
+    cfgApp.tamanhoCartas = +input.value; if (txt) txt.textContent = input.value + '%';
+    localSet('cfgApp', JSON.stringify(cfgApp));
+    cancelAnimationFrame(redesenhoTamanho);
+    redesenhoTamanho = requestAnimationFrame(()=>{ if (E && E.jogo){ desenharMesa(); desenharMao(); } });
+  };
+}
+function telaCheia(){ return !!document.fullscreenElement; }
+function textoTelaCheia(b){ b.innerHTML = `<span class="ico">${telaCheia() ? '⤡' : '⤢'}</span> ${esc(telaCheia() ? t('Sair da tela cheia') : t('Tela cheia'))}`; }
+function ligarTelaCheia(b){
+  if (!b) return;
+  b.classList.add('btnTelaCheia'); textoTelaCheia(b);
+  b.onclick = async ev=>{
+    ev.stopPropagation();
+    try { if (telaCheia()) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+    catch(e){ avisoLocal(t('O navegador não deixou entrar em tela cheia (tente F11).')); }
+  };
+}
+document.addEventListener('fullscreenchange', ()=>document.querySelectorAll('.btnTelaCheia').forEach(textoTelaCheia));
+
 function aplicarCfgApp(){
   const r = document.documentElement.style, t = cfgApp.cursor;
   if (t === 'sistema'){ r.setProperty('--cur-normal','auto'); r.setProperty('--cur-clique','pointer'); }
@@ -3941,6 +4012,9 @@ function desenharConfig(){
       <div class="imgsCursor">${k==='sistema' ? '<span class="setaSistema">➤</span>' : `<img src="cursores/${k}-aberta.png"><img src="cursores/${k}-apontando.png">`}</div><b>${n}</b></div>`).join('');
   $('#cfgCursores').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{ cfgApp.cursor = el.dataset.cur; salvarCfgApp(); desenharConfig(); });
   $('#cfgFundo').checked = cfgApp.fundoAnimado; $('#cfgReduzir').checked = cfgApp.reduzir;
+  $('#cfgOrdemMao').dataset.ordemMao = '1'; ligarOrdemMao($('#cfgOrdemMao'));
+  ligarTamanho($('#cfgTamanho'), $('#cfgTamanhoTxt'));
+  ligarTelaCheia($('#cfgTelaCheia'));
   desenharCfgAnims();
   $('#cfgMusica').checked = cfgApp.musica; $('#cfgVolume').value = cfgApp.volume; $('#cfgVolumeTxt').textContent = cfgApp.volume + '%';
   $('#cfgFundo').onchange = e=>{ cfgApp.fundoAnimado = e.target.checked; salvarCfgApp(); };
@@ -6794,30 +6868,43 @@ let cfg = Object.assign({duo:'lado', todos:'cima'}, JSON.parse(localGet('cfgMesa
 function salvarCfg(){ localSet('cfgMesa', JSON.stringify(cfg)); }
 function desenharMenuCfg(){
   const op = (grupo, val, txt) => `<label><input type="radio" name="${grupo}" value="${val}" ${cfg[grupo]===val?'checked':''}> ${txt}</label>`;
-  $('#menuCfg').innerHTML = `<div class="tit">Com 2 mesas (Eu + vez)</div>
+  $('#menuCfg').innerHTML = `<div class="secCfg">
+    <div class="tit">Mão e cartas</div>
+    <div class="rotCfg">Ordenar a mão</div>
+    <div class="segmento" id="mcOrdemMao" data-ordem-mao="1"></div>
+    <div class="rotCfg">Tamanho das cartas · <span id="mcTamanhoTxt"></span></div>
+    <input type="range" class="rangeCfg" id="mcTamanho" min="70" max="130" step="5">
+    <button id="mcTelaCheia"></button>
+    </div><div class="secCfg">
+    <div class="tit">Com 2 mesas (Eu + vez)</div>
     ${op('duo','lado','Lado a lado')}${op('duo','cima','Uma em cima da outra')}
     <div class="tit">Modo Todos</div>
     ${op('todos','cima','Oponentes em cima, você embaixo')}${op('todos','grade','Grade (2 colunas)')}${op('todos','colunas','Todas lado a lado')}
     <div class="tit">Câmera livre</div>
     <button class="peq" id="btnCentro">Centralizar a câmera</button>
     <div class="dica">Arraste o fundo para mover · rodinha = zoom · duplo clique no fundo = centralizar</div>
+    </div><div class="secCfg">
     <div class="tit">Paradas: quando o jogo espera você</div>
     <div class="dica">Nas fases desmarcadas o jogo passa sozinho. Ele sempre para quando você precisa decidir algo.</div>
     <div id="cfgParadas" class="dica">Carregando...</div>
+    </div><div class="secCfg">
     <div class="tit">Som</div>
     <label><input type="checkbox" id="mcMusica" ${cfgApp.musica?'checked':''}> Música de fundo</label>
     <div class="linhaVol"><span>Música</span><input type="range" id="mcVolMus" min="0" max="100" value="${cfgApp.volume}"><span id="mcVolMusT">${cfgApp.volume}%</span></div>
     <div class="linhaVol"><span>Efeitos</span><input type="range" id="mcVolFx" min="0" max="100" value="${cfgApp.volFx}"><span id="mcVolFxT">${cfgApp.volFx}%</span></div>
     <div class="linhaVol"><span>Vozes</span><input type="range" id="mcVolVoz" min="0" max="100" value="${cfgApp.volVoz ?? 90}"><span id="mcVolVozT">${cfgApp.volVoz ?? 90}%</span></div>
+    </div><div class="secCfg">
     <div class="tit">Outros jogadores (só na Câmera livre)</div>
     <label><input type="checkbox" id="mcCursores" ${cfgApp.verCursores!==false?'checked':''}> Ver o cursor dos outros jogadores</label>
     <label><input type="checkbox" id="mcDesenhos" ${cfgApp.verDesenhos!==false?'checked':''}> Ver desenhos e pings dos outros</label>
     <div class="dica">Cor do seu pincel e do seu ping:</div>${corPincelHtml('mcPincel')}
+    </div><div class="secCfg">
     <div class="tit">Atalhos</div>
     <div class="atalhos"><kbd>T</kbd><span>virar/usar a carta do seu campo embaixo do mouse</span>
       <kbd>Shift + D</kbd><span>modo desenho (rabiscar na mesa; some em 4 s) — Câmera livre</span>
       <kbd>Shift + P</kbd><span>ping: marca um ponto para todos verem — Câmera livre</span>
-      <kbd>Esc</kbd><span>fechar janelas / sair do modo desenho</span></div>`;
+      <kbd>Esc</kbd><span>fechar janelas / sair do modo desenho</span></div></div>`;
+  ligarOrdemMao($('#mcOrdemMao')); ligarTamanho($('#mcTamanho'), $('#mcTamanhoTxt')); ligarTelaCheia($('#mcTelaCheia'));
   $('#mcMusica').onchange = e=>{ cfgApp.musica = e.target.checked; salvarCfgApp(); };
   $('#mcVolMus').oninput = e=>{ cfgApp.volume = +e.target.value; $('#mcVolMusT').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); };
   $('#mcVolVoz').oninput = e=>{ cfgApp.volVoz = +e.target.value; $('#mcVolVozT').textContent = cfgApp.volVoz + '%'; localSet('cfgApp', JSON.stringify(cfgApp)); if (window.vozVolume) vozVolume(); };
@@ -7261,7 +7348,7 @@ function desenharMesa(){
   $('#app').classList.toggle('modo3d', usar3d);
   $('#mesa').classList.toggle('m3d', usar3d);
   if (usar3d){
-    document.documentElement.style.setProperty('--carta-w', '104px');
+    document.documentElement.style.setProperty('--carta-w', Math.round(104 * escalaCartas()) + 'px');
     $('#mesa').style.gridTemplateColumns = ''; $('#mesa').style.gridTemplateRows = '';
     const efeitos3 = capturarEfeitos();
     atualizarMesa3d();
@@ -7337,6 +7424,7 @@ function desenharMesa(){
     else { mesa.style.gridTemplateColumns = R(dois?2:1); mesa.style.gridTemplateRows = R(1); cw = 96; }
   } else { mesa.style.gridTemplateColumns=R(1); mesa.style.gridTemplateRows=R(1); cw = 124; }
   if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
+  cw = Math.round(cw * escalaCartas());   // Configurações → Tamanho das cartas
   document.documentElement.style.setProperty('--carta-w', cw+'px');
   let h='';
   ordem.forEach((p,i)=>{
@@ -8173,11 +8261,26 @@ function clicarCarta(id){
 // ordem da mão escolhida pelo jogador (arrastando para o lado); cartas novas entram no fim
 let ordemMao = [];
 try { ordemMao = JSON.parse(sessionStorage.getItem('ordemMao') || '[]'); } catch(e){}
+// ordenação automática: terrenos à esquerda; "cor" = branco, azul, preto, vermelho, verde, multicolor, incolor
+const ORDEM_COR = {W:0, U:1, B:2, R:3, G:4};
+function chaveCorCarta(c){
+  const cs = [...new Set(String(c.custo||'').toUpperCase().match(/[WUBRG]/g) || [])];
+  return !cs.length ? 6 : cs.length > 1 ? 5 : ORDEM_COR[cs[0]];
+}
 function ordenarMao(mao){
+  const modo = modoMao();
+  if (modo !== 'manual'){
+    const terra = c => c.terreno ? 0 : 1, mv = c => +c.mv || 0, nome = c => String(c.nome||'');
+    return mao.slice().sort((a, b)=> terra(a) - terra(b)
+      || (modo === 'cor' ? chaveCorCarta(a) - chaveCorCarta(b) || mv(a) - mv(b) : mv(a) - mv(b) || chaveCorCarta(a) - chaveCorCarta(b))
+      || nome(a).localeCompare(nome(b)));
+  }
   const pos = new Map(ordemMao.map((id,i)=>[id,i]));
   return mao.map((c,i)=>[c,i]).sort((a,b)=>{ const pa = pos.has(a[0].id) ? pos.get(a[0].id) : 1e6 + a[1], pb = pos.has(b[0].id) ? pos.get(b[0].id) : 1e6 + b[1]; return pa - pb; }).map(x=>x[0]);
 }
 function reordenarMao(id, x){
+  // arrastou uma carta com a mão ordenada automaticamente: passa para Manual, mantendo a ordem que estava na tela
+  if (modoMao() !== 'manual'){ cfgApp.ordemMao = 'manual'; salvarCfgApp(); avisoLocal(t('Mão em ordem manual.')); }
   const els = [...document.querySelectorAll('#mao .maoCartas:not(.parc) .carta[data-id]')].filter(el=>el.dataset.id !== id);
   const ids = els.map(el=>el.dataset.id);
   let k = els.findIndex(el=>{ const r = el.getBoundingClientRect(); return x < r.left + r.width/2; });
@@ -8191,8 +8294,8 @@ function desenharMao(){
   const mao = ordenarMao(E.jogo.mao||[]);
   const n = mao.length;
   const larg = $('#mao').clientWidth - 280;   // desconta a região dos botões
-  let w = Math.min(165, Math.max(100, larg / Math.max(n,1) + 12));
-  document.documentElement.style.setProperty('--mao-w', w+'px');
+  let w = Math.min(165, Math.max(100, larg / Math.max(n,1) + 12)) * escalaCartas();
+  document.documentElement.style.setProperty('--mao-w', Math.round(w)+'px');
   const dupla = !!(E.modo2v2 && !E.assistindo);
   const parc = dupla && maoParcInfo ? parceiroMao() : null;
   if (!dupla) abaMao = 'eu';
