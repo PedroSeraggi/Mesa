@@ -244,6 +244,9 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .coresPincel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .coresPincel .cp{width:24px;height:24px;border-radius:50%;border:2px solid #0008;padding:0;min-width:0}
 .coresPincel .cp.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ouro)}
+.listaAjuste{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
+.linhaAjuste{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--borda);border-radius:8px}
+.linhaAjuste small{display:block}
 .coresPincel .cp.perfil{width:auto;border-radius:12px;padding:0 8px;font-size:11px;background:var(--bg2);color:var(--txt2)}
 .avisoVersao{margin-top:12px;background:#1f3a1cf2;border:1px solid #7FA063;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-width:420px}
 .avisoVersao b{font-family:var(--ff-titulo);color:#c8f0b0}
@@ -1545,6 +1548,15 @@ html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-ou
 #prompt .msg small.orig{color:var(--txt3);font-style:italic;font-size:11px}
 #prompt .msg small{display:block;color:var(--txt2);font-weight:500;font-size:12px;margin-top:2px}
 #prompt.minha{background:linear-gradient(90deg,#C0982F22,var(--painel) 60%);border-top-color:var(--acento2)}
+/* pergunta (sim/não, escolha): borda dourada pulsando para o jogador achar onde responder */
+#prompt.pergunta{position:relative;box-shadow:inset 0 0 0 2px #f0c860,0 0 18px #f0c86088;animation:pergBrilha 1.6s ease-in-out infinite}
+@keyframes pergBrilha{0%,100%{box-shadow:inset 0 0 0 2px #f0c86099,0 0 8px #f0c86044}50%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 22px #f0c860aa}}
+/* mana flutuante: etiqueta e brilho para lembrar que dá para clicar e gastar */
+.pool.meu{position:relative;padding:2px 6px 2px 4px;border-radius:12px;background:#f0c86018;box-shadow:0 0 0 1px #f0c86088;animation:poolBrilha 1.8s ease-in-out infinite;cursor:pointer}
+.pool.meu .mn{cursor:pointer}
+.pool.meu::after{content:attr(data-dica);position:absolute;right:0;top:100%;margin-top:3px;white-space:nowrap;font-size:11px;letter-spacing:.04em;color:#f0d890;background:#1a1208ee;border:1px solid #f0c86066;border-radius:6px;padding:1px 6px;pointer-events:none}
+.pool.meu.pagando{animation:poolBrilha .8s ease-in-out infinite}
+@keyframes poolBrilha{0%,100%{box-shadow:0 0 0 1px #f0c86066,0 0 4px #f0c86033}50%{box-shadow:0 0 0 2px #ffe08a,0 0 14px #f0c860aa}}
 #prompt .botoes{display:flex;gap:7px;align-items:center}
 #mao{--alt:calc(var(--mao-w)*88/63);height:calc(var(--alt)*.3 + 10px);position:relative;z-index:30;background:var(--bg2);border-top:1px solid var(--borda)}
 /* a área vazia em volta das cartas deixa o clique passar (botão Passar etc.);
@@ -2172,7 +2184,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
       <div class="cabDecks"><h2 id="jgTitulo">Jogar com amigos</h2><div class="dicaMenu" id="jgConectado"></div></div>
       <div class="blocoJogar" style="display:none">
         <div class="tituloBloco">1 · Conexão</div>
-        <label class="radioLinha"><input type="radio" name="jgModo" value="grupo"> <b>Servidor do grupo (Zera)</b> <span class="dicaMenu">sempre ligado: ninguém precisa ser anfitrião e quem cair consegue voltar (precisa do Tailscale)</span></label>
+        <label class="radioLinha"><input type="radio" name="jgModo" value="grupo"> <b>Servidor da Mesa</b> <span class="dicaMenu">sempre ligado: ninguém precisa ser anfitrião e quem cair consegue voltar</span></label>
         <label class="radioLinha"><input type="radio" name="jgModo" value="anfitriao"> <b>Sou o anfitrião</b> <span class="dicaMenu">o servidor de regras roda no meu PC</span></label>
         <div id="jgIps" class="ipsBox"></div>
         <label class="radioLinha"><input type="radio" name="jgModo" value="amigo"> <b>Entrar no servidor de um amigo</b></label>
@@ -2378,7 +2390,7 @@ function semHtml(s){
   return r;
 }
 function simbolos(s){
-  return esc(s).replace(/\{this\}/gi,'esta carta')
+  return esc(s).replace(/\{this\}/gi, window.LINGUA==='en' ? 'this card' : 'esta carta')
     .replace(/\{([WUBRGCXYZTQSEP0-9]{1,2}(?:\/[WUBRGCP2])?|∞|½)\}/gi,(m,x)=>`<img class="sym" alt="${m}" src="https://svgs.scryfall.io/card-symbols/${x.replace('/','').toUpperCase()}.svg">`);
 }
 // habilidades-chave: ícone + nome em português
@@ -3346,12 +3358,30 @@ async function verDeck(arq){
     await post('/api/deck/apagar', {arquivo: arq}); fecharModal(); desenharDecks();
   };
 }
+// depois de importar: avisa na hora os decks que o XMage vai recusar (não têm 100 cartas ou não têm comandante)
+async function conferirImportados(antes){
+  let ds = [];
+  try { ds = await (await fetch('/api/decks')).json(); } catch(e){ return; }
+  const novos = ds.filter(d=>!d.chefe && (!antes || !antes.has(d.arquivo + '|' + (d.quando||0))));
+  const ruins = novos.filter(d=>d.cartas !== 100 || !(d.comandantes||[]).length);
+  if (!ruins.length) return;
+  const motivo = d => [d.cartas === 99 ? t('falta 1 carta') : d.cartas < 100 ? t('faltam {x} cartas', {x: 100 - d.cartas}) : d.cartas === 101 ? t('sobra 1 carta') : d.cartas > 100 ? t('sobram {x} cartas', {x: d.cartas - 100}) : '',
+    !(d.comandantes||[]).length ? t('sem comandante marcado') : ''].filter(Boolean).join(' · ');
+  const cx = abrirModal(`<h2>${t('Alguns decks precisam de ajuste')}</h2>
+    <div class="dicaMenu">${t('No Commander o deck precisa ter exatamente 100 cartas, contando o comandante. Do jeito que estão, estes decks vão ser recusados ao entrar numa mesa:')}</div>
+    <div class="listaAjuste">${ruins.map(d=>`<div class="linhaAjuste"><div><b>${esc(nomeDeckCurto(d))}</b><small class="aviso100">${d.cartas||0} ${t('cartas')} · ${esc(motivo(d))}</small></div><button class="peq" data-arq="${esc(d.arquivo)}">${t('Abrir no editor')}</button></div>`).join('')}</div>
+    <div class="linhaBts"><button class="pri" id="ajusteOk">${t('Entendi')}</button></div>`);
+  cx.querySelector('#ajusteOk').onclick = ()=>fecharModal();
+  cx.querySelectorAll('[data-arq]').forEach(b=>b.onclick=()=>{ fecharModal(); verDeck(b.dataset.arq); });
+}
+const chavesDecks = () => new Set((decks||[]).map(d=>d.arquivo + '|' + (d.quando||0)));
 $('#btnImportar').onclick = async ()=>{
   $('#btnImportar').disabled = true;
+  const antes = chavesDecks();
   const r = await post('/api/deck/importar', {});
   $('#btnImportar').disabled = false;
   avisoLocal(r.erro ? 'Erro: ' + r.erro : `${(r.decks||[]).length} decks importados do Grimório.`);
-  desenharDecks();
+  await desenharDecks(); if (!r.erro) conferirImportados(antes);
 };
 $('#btnNovoDeck').onclick = ()=>abrirEditor(null, '', []);
 $('#btnOraculoDeck').onclick = ()=>abrirOraculoDeck();
@@ -3361,12 +3391,13 @@ $('#arqDecks').onchange = async ev=>{
   const fs = [...ev.target.files].filter(f=>/\.(dck|txt)$/i.test(f.name) && f.size < 300000).slice(0, 100);
   if (!fs.length){ avisoLocal('Escolha arquivos .dck (ficam na pasta mesa-xmage\\decks do aplicativo).'); return; }
   avisoLocal(`Enviando ${fs.length} deck(s)...`);
+  const antes = chavesDecks();
   const arquivos = await Promise.all(fs.map(async f=>({nome: f.name, conteudo: await f.text()})));
   const r = await post('/api/deck/enviar', {arquivos});
   if (!r || r.erro){ avisoLocal('Não consegui importar: ' + ((r&&r.erro)||'sem resposta')); return; }
   const n = (r.salvos||[]).length, rec = r.recusados||[];
   avisoLocal(`${n} deck(s) importado(s).` + (rec.length ? ` Não parecem decks: ${rec.map(esc).join(', ')}.` : ''));
-  desenharDecks();
+  await desenharDecks(); conferirImportados(antes);
 };
 // site: quem fica 10 min sem mexer (mouse, teclado, toque) é desconectado para liberar a vaga.
 // Aos 9 min aparece "Você ainda está aí?"; mexer em qualquer coisa já conta.
@@ -3425,9 +3456,10 @@ $('#btnColar').onclick = ()=>{
   $('#clSalvar').onclick = async ()=>{
     const nome = $('#clNome').value.trim(), lista = $('#clLista').value.trim();
     if (!nome || !lista){ avisoLocal('Preencha o nome e a lista.'); return; }
+    const antes = chavesDecks();
     const r = await post('/api/deck/colar', {nome, comandante: $('#clCmd').value.trim(), lista});
     if (r.erro){ avisoLocal('Erro: ' + r.erro); return; }
-    fecharModal(); avisoLocal(`Deck salvo com ${r.cartas} cartas.`); desenharDecks();
+    fecharModal(); avisoLocal(`Deck salvo com ${r.cartas} cartas.`); await desenharDecks(); conferirImportados(antes);
   };
 };
 
@@ -3505,7 +3537,7 @@ function desenharEditor(){
   if (semX.length) avisos.push(`${semX.length} carta(s) ainda não existem no XMage e não entram na partida (em vermelho, riscadas): ${semX.map(c=>esc(c.nome)).join(', ')}. Troque por outras.`);
   checarXmage(ed.cartas.map(c=>c.nome), ()=>{ if (ed) desenharEditor(); });
   if (repetidas.length) avisos.push(`Commander só permite 1 cópia: ${repetidas.map(c=>esc(c.nome)).join(', ')}.`);
-  $('#edAvisos').innerHTML = avisos.length ? avisos.map(a=>`<div>⚠ ${a}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
+  $('#edAvisos').innerHTML = avisos.length ? avisos.map(a=>`<div>⚠ ${window.t(a)}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
   const foraSet = new Set(foraCorTodas.map(c=>c.nome));
   const ehNova = c => ed.base && !c.side && (ed.base.get(c.nome)||0) < c.qtd;
   const mcHtml = c => { const mc = (tiposCartas[c.nome]||{}).mc; return mc ? `<span class="edMc">${simbolos(mc)}</span>` : ''; };
@@ -3628,8 +3660,8 @@ function desenharFiltrosEd(){
   const ci = ciDoEditor();
   box.innerHTML = `<label class="edChk" title="${ci ? 'Mostra só cartas que cabem na identidade de cor do seu comandante' : 'Escolha um comandante para usar este filtro'}"><input type="checkbox" data-f="cores" ${edFiltro.cores?'checked':''} ${ci?'':'disabled'}> Só as cores do comandante</label>
     <label class="edChk" title="Procura também no texto das regras (em inglês): ex. draw, sacrifice, token"><input type="checkbox" data-f="texto" ${edFiltro.texto?'checked':''}> Buscar no texto da carta</label>
-    <div class="edChips">${ED_TIPOS.map(([k,t])=>`<button class="edChip ${edFiltro.tipo===k?'on':''}" data-tipo="${k}">${t}</button>`).join('')}</div>
-    <div class="edChips">${ED_MVS.map(([k,t])=>`<button class="edChip ${edFiltro.mv===k?'on':''}" data-mv="${k}">${t}</button>`).join('')}</div>`;
+    <div class="edChips">${ED_TIPOS.map(([k,t])=>`<button class="edChip ${edFiltro.tipo===k?'on':''}" data-tipo="${k}">${window.t(t)}</button>`).join('')}</div>
+    <div class="edChips">${ED_MVS.map(([k,t])=>`<button class="edChip ${edFiltro.mv===k?'on':''}" data-mv="${k}">${window.t(t)}</button>`).join('')}</div>`;
   const mudou = ()=>{ localSet('edFiltro', JSON.stringify(edFiltro)); desenharFiltrosEd(); buscarCartasEditor(); };
   box.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{ edFiltro[i.dataset.f] = i.checked; mudou(); });
   box.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{ edFiltro.tipo = b.dataset.tipo; mudou(); });
@@ -7504,7 +7536,7 @@ function tabuleiro(p, estilo){
       ${avatarJogador(p)}
       <div class="nomeBloco"><div class="nomeJ">${esc(p.nome)}${p.eu?' <span style="color:var(--txt3);font-weight:500">(você)</span>':''}</div>
         <div class="tags">${p.ativo?'<span class="tag vez">Vez</span>':''}${p.prioridade?'<span class="tag prio">Prioridade</span>':''}${p.monarca?'<span class="tag">Monarca</span>':''}${p.iniciativa?'<span class="tag">Iniciativa</span>':''}${nivelAnel(p)?`<span class="tag anelTagJ" title="O Anel tentou este jogador ${nivelAnel(p)} vez(es)">${ICO.anel} Anel nível ${nivelAnel(p)}</span>`:''}${marc}</div></div>
-      <div class="vidaBox">${pool.length?`<div class="pool" title="Mana sobrando no pool: clique para usar">${pool.map(([k,v])=>`<span class="mn" ${p.eu?`data-mana="${k}"`:''} title="Usar mana do pool"><img src="https://svgs.scryfall.io/card-symbols/${simb[k]}.svg">${v}</span>`).join('')}</div>`:''}<div class="vida ${p.vida<=10?'baixa':''}">${p.vida}</div>${danoCmdHtml(p)}${venenoHtml(p)}</div>
+      <div class="vidaBox">${pool.length?`<div class="pool${p.eu?' meu'+(E.prompt&&E.prompt.tipo==='mana'?' pagando':''):''}" ${p.eu?`data-dica="${esc(t('Mana flutuante: clique para usar'))}"`:''} title="Mana sobrando no pool: clique para usar">${pool.map(([k,v])=>`<span class="mn" ${p.eu?`data-mana="${k}"`:''} title="Usar mana do pool"><img src="https://svgs.scryfall.io/card-symbols/${simb[k]}.svg">${v}</span>`).join('')}</div>`:''}<div class="vida ${p.vida<=10?'baixa':''}">${p.vida}</div>${danoCmdHtml(p)}${venenoHtml(p)}</div>
       <div class="linha2">
       <div class="cmd">${(p.comando||[]).filter(c=>!ehComandante(c) && !c.emblema).map(c=>cartaHtml(c,{w:'46px'})).join('')}${p.topo?`<div class="topoGrim" title="Topo do grimório (revelado)">${cartaHtml(p.topo,{w:'46px'})}<span>topo</span></div>`:''}${p.eu?jogaveisOcultos():''}</div>
       <div class="stats">
@@ -8334,7 +8366,7 @@ function desenharPrompt(){
   }
   const msgEl = box.querySelector('.msg'), bt = box.querySelector('.botoes');
   if (!p || respondido){
-    box.classList.remove('minha');
+    box.classList.remove('minha', 'pergunta');
     const j = E.jogo;
     const quem = j && j.prioridade && j.prioridade!==eu()?.nome ? j.prioridade : null;
     // o relógio recomeça a cada coisa que ele faz (entrada nova no histórico): mede a decisão atual, não o turno inteiro
@@ -8345,6 +8377,7 @@ function desenharPrompt(){
     return;
   }
   box.classList.add('minha');
+  box.classList.toggle('pergunta', ['ask','choice','amount','number'].includes(p.tipo));
   const msgOrig = semHtml(p.msg).replace(/\s*\[[0-9a-f]{3,4}\]/g,'');
   const msg = tr(msgOrig);
   let sub = '';

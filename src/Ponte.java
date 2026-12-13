@@ -170,7 +170,7 @@ public class Ponte implements MageClient {
                     json(ex, 200, GSON.fromJson(postAmigos("natal", c), Map.class));
                 }
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo. O Tailscale está ligado?" : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
             }
         });
         srv.createContext("/api/chefe", ex -> {
@@ -185,7 +185,7 @@ public class Ponte implements MageClient {
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else json(ex, 200, infoChefe("1".equals(query(ex.getRequestURI().getRawQuery()).get("forcar"))));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo. O Tailscale está ligado?" : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
             }
         });
         srv.createContext("/api/deckDia", ex -> {
@@ -198,7 +198,7 @@ public class Ponte implements MageClient {
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else json(ex, 200, infoDeckDia("1".equals(query(ex.getRequestURI().getRawQuery()).get("forcar"))));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo. O Tailscale está ligado?" : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
             }
         });
         srv.createContext("/api/maoParceiro", ex -> {   // 2v2: manda a minha mão e traz a do parceiro (via Zera)
@@ -314,7 +314,7 @@ public class Ponte implements MageClient {
                 Path dir = CACHE.resolve("playmats"); Files.createDirectories(dir);
                 Path f = dir.resolve(cod + "_" + ver + ".jpg");
                 if (!Files.exists(f)) {
-                    HttpURLConnection hc = (HttpURLConnection) new URL("http://" + enderecoAmigos() + "/playmatImg?c=" + cod).openConnection();
+                    HttpURLConnection hc = (HttpURLConnection) new URL(enderecoAmigos() + "/playmatImg?c=" + cod).openConnection();
                     hc.setConnectTimeout(4000); hc.setReadTimeout(15000);
                     if (hc.getResponseCode() != 200) { ex.sendResponseHeaders(404, -1); ex.close(); return; }
                     byte[] d; try (InputStream in = hc.getInputStream()) { d = lerTudo(in); }
@@ -1109,7 +1109,7 @@ public class Ponte implements MageClient {
     }
     volatile Estatisticas stats = null;
     // ---------------- Chefe do dia (1 contra 1, deck forte vindo do Zera) ----------------
-    static final int NIVEL_CHEFE = 10;  // nível da IA do chefe (o "difícil" comum é 8); o nível só muda quantas jogadas ela testa na fase
+    static final int NIVEL_CHEFE = SITE ? 7 : 10;  // nível da IA do chefe (o "difícil" comum é 8); o nível só muda quantas jogadas ela testa na fase
     volatile String chefeCiclo = null, chefeNome = null;
     volatile Object chefeCache = null; volatile long chefeCacheEm = 0;
     Object infoChefe(boolean forcar) throws IOException {
@@ -1424,7 +1424,9 @@ public class Ponte implements MageClient {
     String servidor() { return usarPcLocal ? "localhost" : enderecoZera(); }
     String servidorBruto() { return usarPcLocal ? "localhost" : "zera"; }
     // Servidor do grupo (o Zera, ligado 24h): pelo Tailscale (amigos de fora) ou pela rede de casa
-    static final String[] ENDERECOS_ZERA = {"100.109.159.116", "192.168.15.13"};
+    // desde a 1.7.12 o servidor do grupo é o mesmo do site (Oracle): XMage na porta 17171 e amigos pelo HTTPS do site
+    static final String[] ENDERECOS_ZERA = {"mesa.seraggi.com.br"};
+    static final String URL_AMIGOS = "https://mesa.seraggi.com.br/amigos";
     volatile String zeraEscolhido = null; volatile long zeraQuando = 0;
     String enderecoZera() {
         String dev = System.getProperty("mesa.zera");   // testes: aponta para outro servidor XMage (a lista de amigos continua no Zera)
@@ -1434,7 +1436,7 @@ public class Ponte implements MageClient {
     /** Servidor de amigos: o Zera (ou -Dmesa.amigos=host:porta, para testes com uma cópia local). */
     String enderecoAmigos() {
         String dev = System.getProperty("mesa.amigos");
-        return dev != null && !dev.isEmpty() ? dev : enderecoZeraReal() + ":" + PORTA_AMIGOS;
+        return dev != null && !dev.isEmpty() ? "http://" + dev : URL_AMIGOS;
     }
     String enderecoZeraReal() {
         if (zeraEscolhido != null && System.currentTimeMillis() - zeraQuando < 60_000) return zeraEscolhido;
@@ -1463,7 +1465,7 @@ public class Ponte implements MageClient {
 
     void garantirServidor() throws Exception {
         if (!souAnfitriao()) {
-            if ("zera".equalsIgnoreCase(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor do grupo (Zera). Confira se o Tailscale está ligado neste PC.");
+            if ("zera".equalsIgnoreCase(servidorBruto()) && !portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor da Mesa. Confira a internet deste PC.");
             if (!portaAberta(servidor(), PORTA_XMAGE)) throw new IllegalStateException("Não consegui alcançar o servidor em " + servidor() + ":" + PORTA_XMAGE
                     + ". Confira se o anfitrião está com a Mesa aberta, se vocês estão na mesma rede (Radmin/Tailscale) e o IP.");
             return;
@@ -1816,7 +1818,7 @@ public class Ponte implements MageClient {
     }
     JsonObject postAmigos(String rota, JsonObject corpo) throws IOException {
         String senha = senhaGrupo();
-        HttpURLConnection c = (HttpURLConnection) new URL("http://" + enderecoAmigos() + "/" + rota).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL(enderecoAmigos() + "/" + rota).openConnection();
         c.setRequestMethod("POST"); c.setDoOutput(true);
         c.setConnectTimeout(4000); c.setReadTimeout(8000);
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
@@ -1912,7 +1914,7 @@ public class Ponte implements MageClient {
                 amigosFoto = GSON.fromJson(postAmigos("ping", corpo), Map.class); amigosErro = null;
                 if (pf != null) { perfilEnviado = pf; perfilEnviadoEm = System.currentTimeMillis(); }
             }
-            catch (Exception e) { amigosErro = (e instanceof IOException) ? "Sem conexão com o servidor do grupo. O Tailscale está ligado?" : (e.getMessage() == null ? "Sem conexão com a lista de amigos." : e.getMessage()); }
+            catch (Exception e) { amigosErro = (e instanceof IOException) ? "Sem conexão com o servidor da Mesa. Confira a internet." : (e.getMessage() == null ? "Sem conexão com a lista de amigos." : e.getMessage()); }
         }
     }
     volatile boolean decksChefeSincronizados = false;
@@ -3303,7 +3305,7 @@ public class Ponte implements MageClient {
         boolean noServidor = !noPc && config().has("botsNoServidor") && config().get("botsNoServidor").getAsBoolean();
         usarPcLocal = noPc || (temXmageLocal() && !noServidor);
         if (!usarPcLocal && !portaAberta(enderecoZera(), PORTA_XMAGE)) {
-            if (!temXmageLocal()) throw new IllegalStateException("Não consegui alcançar o servidor do grupo (Zera) e este PC não tem o XMage da Mesa.");
+            if (!temXmageLocal()) throw new IllegalStateException("Não consegui alcançar o servidor da Mesa e este PC não tem o XMage da Mesa.");
             usarPcLocal = true; aviso("O servidor do grupo não respondeu: esta partida contra bots vai rodar no seu PC.");
         }
         synchronized (trava) {

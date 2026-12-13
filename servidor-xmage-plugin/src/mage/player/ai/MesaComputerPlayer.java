@@ -14,7 +14,8 @@ import java.util.UUID;
 /**
  * Bot da Mesa: a mesma IA "mad" do XMage (ComputerPlayerControllableProxy / ComputerPlayer7), com três mudanças:
  *
- * 1. Passa na hora quando há algo na pilha e ele não tem nenhuma resposta possível (só habilidades de mana).
+ * 1. Passa na hora quando não tem nenhuma jogada possível além de gerar mana (com ou sem algo na pilha, em
+ *    qualquer etapa): antes ele simulava tudo a cada prioridade e travava o turno do jogador a cada passo.
  *    A IA original simula todas as jogadas a cada prioridade, mesmo quando só pode passar. Com a mesa cheia,
  *    isso gastava o tempo máximo inteiro antes de cada efeito resolver.
  *
@@ -81,7 +82,7 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
     public boolean priority(Game game) {
         if (!game.isSimulation() && isGameUnderControl()) ajustarAoTamanhoDaMesa(game);
         // só na partida de verdade, com o bot jogando por ele mesmo (não em simulação nem controlado por outro jogador)
-        if (!game.isSimulation() && isGameUnderControl() && !game.getStack().isEmpty() && semResposta(game)) {
+        if (!game.isSimulation() && isGameUnderControl() && semResposta(game)) {
             game.getState().setPriorityPlayerId(playerId);
             game.firePriorityEvent(playerId);
             pass(game);

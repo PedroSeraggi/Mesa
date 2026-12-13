@@ -120,8 +120,28 @@ public class Amigos {
 
     interface Rota { Object rodar(JsonObject corpo) throws Exception; }
 
+    // Pedidos que vêm da internet (pelo Caddy, com X-Forwarded-For): o app baixado fala com este serviço pelo
+    // https://mesa.seraggi.com.br/amigos/. Limite de pedidos e de contas novas por IP; a fábrica só por dentro.
+    static final Map<String, long[]> pedidosPorIp = new HashMap<>();
+    static final Map<String, List<Long>> novosPorIp = new HashMap<>();
+    static final ThreadLocal<String> ipAtual = new ThreadLocal<>();
+    static boolean barrarDeFora(HttpExchange ex) throws IOException {
+        String xff = ex.getRequestHeaders().getFirst("X-Forwarded-For");
+        ipAtual.set(xff == null ? null : xff.split(",")[0].trim());
+        if (xff == null) return false;
+        if (ex.getRequestURI().getPath().startsWith("/fabrica")) { responder(ex, 403, "{\"erro\":\"só pelo servidor\"}"); return true; }
+        long agora = System.currentTimeMillis();
+        synchronized (pedidosPorIp) {
+            if (pedidosPorIp.size() > 5000) pedidosPorIp.clear();
+            long[] j = pedidosPorIp.computeIfAbsent(ipAtual.get(), k -> new long[2]);   // [início da janela, pedidos]
+            if (agora - j[0] > 60_000) { j[0] = agora; j[1] = 0; }
+            if (++j[1] > 240) { responder(ex, 429, "{\"erro\":\"Muitos pedidos. Espere um minuto.\"}"); return true; }
+        }
+        return false;
+    }
     static void tratar(HttpExchange ex, Rota r) throws IOException {
         try {
+            if (barrarDeFora(ex)) return;
             if (!SENHA.isEmpty() && !SENHA.equals(ex.getRequestHeaders().getFirst("X-Senha"))) { responder(ex, 401, "{\"erro\":\"Senha do grupo errada.\"}"); return; }
             if (!"POST".equals(ex.getRequestMethod())) { responder(ex, 405, "{\"erro\":\"use POST\"}"); return; }
             JsonObject c = JsonParser.parseString(new String(ler(ex.getRequestBody()), StandardCharsets.UTF_8)).getAsJsonObject();
@@ -1588,7 +1608,16 @@ public class Amigos {
         String id = texto(c, "id", 64, "");
         if (id.length() < 16) throw new IllegalArgumentException("id inválido");
         Usuario u = b.porId.get(id);
-        if (u == null) { u = new Usuario(); u.id = id; u.codigo = codigoDe(id); b.porId.put(id, u); sujo = true; }
+        if (u == null) {
+            String ip = ipAtual.get();
+            if (ip != null) synchronized (novosPorIp) {   // de fora: no máximo 5 jogadores novos por IP por hora
+                List<Long> l = novosPorIp.computeIfAbsent(ip, k -> new ArrayList<>());
+                l.removeIf(t -> System.currentTimeMillis() - t > 3600_000L);
+                if (l.size() >= 5) throw new IllegalArgumentException("Muitos jogadores novos daqui. Tente mais tarde.");
+                l.add(System.currentTimeMillis());
+            }
+            u = new Usuario(); u.id = id; u.codigo = codigoDe(id); b.porId.put(id, u); sujo = true;
+        }
         return u;
     }
     static Usuario porCodigo(String cod) { for (Usuario u : b.porId.values()) if (u.codigo.equalsIgnoreCase(cod)) return u; return null; }

@@ -210,6 +210,16 @@ public class Portaria {
     static void tudo(HttpExchange ex) throws IOException {
         try {
             String caminho = ex.getRequestURI().getPath();
+            // páginas para o Google: versão em inglês da página inicial, robots.txt e sitemap
+            if (caminho.equals("/en") || caminho.equals("/en/")) { arquivo(ex, BASE.resolve("portaria/inicio-en.html"), "text/html; charset=utf-8"); return; }
+            if (caminho.equals("/robots.txt")) { enviar(ex, 200, "text/plain; charset=utf-8", ("User-agent: *\nAllow: /$\nAllow: /en\nAllow: /privacidade\nAllow: /portaria/\nDisallow: /\n\nSitemap: https://mesa.seraggi.com.br/sitemap.xml\n").getBytes(StandardCharsets.UTF_8)); return; }
+            if (caminho.equals("/sitemap.xml")) {
+                String u = "<url><loc>%s</loc><xhtml:link rel=\"alternate\" hreflang=\"pt\" href=\"https://mesa.seraggi.com.br/\"/><xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"https://mesa.seraggi.com.br/en\"/></url>";
+                String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">"
+                        + String.format(u, "https://mesa.seraggi.com.br/") + String.format(u, "https://mesa.seraggi.com.br/en")
+                        + "<url><loc>https://mesa.seraggi.com.br/privacidade</loc></url></urlset>\n";
+                enviar(ex, 200, "application/xml; charset=utf-8", xml.getBytes(StandardCharsets.UTF_8)); return;
+            }
             if (caminho.equals("/privacidade")) { arquivo(ex, BASE.resolve("portaria/privacidade.html"), "text/html; charset=utf-8"); return; }
             if (caminho.equals("/conta")) { arquivo(ex, BASE.resolve("portaria/conta.html"), "text/html; charset=utf-8"); return; }
             if (caminho.equals("/auth/apagar") && "POST".equals(ex.getRequestMethod())) { apagarConta(ex); return; }
