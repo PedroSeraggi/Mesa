@@ -3325,6 +3325,7 @@ public class Ponte implements MageClient {
         // bots e chefe: no próprio PC (cada um roda o seu bot e o Zera não fica sobrecarregado com várias partidas
         // ao mesmo tempo). Sem o XMage local, ou com "botsNoServidor": true no config.json, vão para o Zera.
         boolean noServidor = !noPc && config().has("botsNoServidor") && config().get("botsNoServidor").getAsBoolean();
+        if (SITE) noPc = false;   // no site não há XMage local: o da Oracle já tem o plugin dos chefes
         usarPcLocal = noPc || (temXmageLocal() && !noServidor);
         if (!usarPcLocal && !portaAberta(enderecoZera(), PORTA_XMAGE)) {
             if (!temXmageLocal()) throw new IllegalStateException("Não consegui alcançar o servidor da Mesa e este PC não tem o XMage da Mesa.");
@@ -3427,8 +3428,13 @@ public class Ponte implements MageClient {
             // decks salvos pelo editor do XMage podem ter bytes inválidos na linha NAME
             String txt = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
             StringBuilder limpo = new StringBuilder();
+            boolean foraDoDeck = false;   // .txt de outros sites: "Sideboard"/"Maybeboard" seguido das cartas de fora
             for (String linha : txt.split("\r?\n")) {
                 if (linha.startsWith("NAME:")) continue;
+                String cab = linha.trim().replaceAll("^/+\\s*", "").replaceAll("\\s*:?\\s*(\\(\\d+\\))?$", "").toLowerCase();
+                if (cab.matches("sideboard|maybeboard|maybe|considering|tokens?")) { foraDoDeck = true; continue; }
+                if (cab.matches("deck|main|mainboard|commander|comandante|companion")) { foraDoDeck = false; if (!cab.equals("commander")) continue; }
+                if (foraDoDeck) continue;
                 if (linha.trim().startsWith(PREFIXO_SIDE)) continue;   // sideboard da Mesa não entra na partida
                 limpo.append(linha).append('\n');
             }
@@ -3495,7 +3501,7 @@ public class Ponte implements MageClient {
         try { t.join(3000); } catch (InterruptedException ignored) { }
         try {
             if (servidorLigadoPorMim != null) servidorLigadoPorMim.destroy();
-            if (souAnfitriao()) {
+            if (souAnfitriao() && !SITE) {
                 // garante que nenhum servidor do XMage fique esquecido rodando neste PC
                 System.out.println("Sair: desligando o servidor do XMage...");
                 String script = "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'java.exe' -or $_.Name -eq 'javaw.exe') -and $_.CommandLine -like '*mage-server*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }";
