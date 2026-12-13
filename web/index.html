@@ -1779,6 +1779,13 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .tituloRede{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.14em;color:var(--ouro);text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .tituloRede .pulso{width:8px;height:8px;border-radius:50%;background:#7FA063;box-shadow:0 0 0 0 #7FA06399;animation:pulsoRede 1.8s infinite}
 @keyframes pulsoRede{0%{box-shadow:0 0 0 0 #7FA06399}70%{box-shadow:0 0 0 9px #7FA06300}100%{box-shadow:0 0 0 0 #7FA06300}}
+/* chat da sala de espera */
+.salaChat{width:min(560px,100%);display:flex;flex-direction:column;gap:6px;background:#0000002e;border:1px solid var(--borda);border-radius:10px;padding:10px;text-align:left}
+.salaChat .scTit{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.1em;color:var(--ouro);text-transform:uppercase}
+.salaChat .scLista{height:150px;overflow:auto;display:flex;flex-direction:column;gap:3px;font-size:14px;padding-right:4px}
+.salaChat .scMsg{color:var(--txt);line-height:1.3;overflow-wrap:anywhere}.salaChat .scMsg b{color:var(--txt2)}.salaChat .scMsg.eu b{color:var(--ouro)}
+.salaChat .scSis{color:var(--txt3);font-size:12.5px;font-style:italic}
+.salaChat .scForm{display:flex;gap:8px}.salaChat .scForm input{flex:1;min-width:0}
 /* deck escolhido na sala de espera */
 .salaDeck{display:flex;flex-direction:column;align-items:center;gap:6px}
 .salaDeck label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--txt2);font-weight:600}
@@ -3107,13 +3114,17 @@ async function desenharSala(){
     ${lugaresHtml}
     ${r.podeTrocarDeck ? `<div class="salaDeck"><label>${esc(t('Seu deck'))}<select id="salaDeck">${opcoesDeck(d=>`<option value="${esc(d.arquivo)}" ${d.arquivo===r.meuDeck?'selected':''}>${esc(nomeDeckCurto(d))}${d.cartas && d.cartas!==100?` (${d.cartas} cartas)`:''}</option>`)}</select></label>
       <div class="dicaMenu">${esc(r.donoSentaAoComecar ? t('Você senta na mesa com este deck quando começar a partida.') : t('Pode trocar de deck enquanto a partida não começa.'))}</div></div>` : ''}
+    <div id="salaChatVaga"></div>
     <div style="display:flex;gap:10px">${r.dono?`<button class="pri" id="salaComecar" ${(cheia || (dupla && !online2 && dados.filter(d=>!d.bot && !d.vazio).length===2))?'':'disabled'}>Começar partida</button>`:''}<button id="salaSair">${r.dono?'Cancelar mesa':'Sair da mesa'}</button></div></div>`;
+  meuNomeSala = r.eu || '';
   if (novoHtml === salaHtmlAnterior) return;   // não redesenha à toa (a flutuação recomeçaria)
   salaHtmlAnterior = novoHtml;
+  const focoChat = !!chatSalaEl && document.activeElement === chatSalaEl.querySelector('input');   // estava digitando no chat
   $('#jgSala').innerHTML = novoHtml;
   if (online2 && r.dono) ligarTrocaTimes(dados);
   const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
+  desenharChatSala(); if (focoChat) chatSalaEl.querySelector('input').focus();
   const sd = $('#salaDeck'); if (sd) sd.onchange = async ()=>{
     const novo = sd.value; sd.disabled = true;
     const res = await post('/api/mesa/deck', {deck: novo});
@@ -3125,6 +3136,43 @@ async function desenharSala(){
     const t = `Bora de Commander na Mesa! Abra a Mesa → Jogar → Jogar online. Se a sala "${m.nome}" não aparecer sozinha, cole este código: ${cod}`;
     try { navigator.clipboard.writeText(t); avisoLocal('Convite copiado! Cole no Discord/WhatsApp.'); } catch(e){ prompt('Copie o convite:', t); }
   };
+}
+// ---- chat da sala de espera (o chat da mesa no XMage; as mensagens chegam em E.chatSala) ----
+let chatSalaEl = null, chatSalaAss = '', meuNomeSala = '';
+function chatSalaNo(){
+  if (chatSalaEl) return chatSalaEl;
+  chatSalaEl = document.createElement('div'); chatSalaEl.className = 'salaChat';
+  chatSalaEl.innerHTML = `<div class="scTit">${esc(t('Chat da sala'))}</div><div class="scLista"></div>
+    <form class="scForm"><input maxlength="300" placeholder="${esc(t('Escreva uma mensagem...'))}"><button class="pri" type="submit">${esc(t('Enviar'))}</button></form>`;
+  chatSalaEl.querySelector('form').onsubmit = async ev=>{
+    ev.preventDefault();
+    const i = chatSalaEl.querySelector('input'), txt = i.value.trim(); if (!txt) return;
+    i.value = '';
+    const r = await post('/api/mesa/chat', {texto: txt});
+    if (r.erro){ avisoLocal(r.erro); i.value = txt; }
+  };
+  return chatSalaEl;
+}
+function desenharChatSala(){
+  const vaga = $('#salaChatVaga'); if (!vaga) return;
+  const el = chatSalaNo();
+  if (el.parentNode !== vaga){
+    const i = el.querySelector('input'), focado = document.activeElement === i;
+    vaga.appendChild(el); if (focado) i.focus();   // a sala redesenhou: continua digitando
+  }
+  const msgs = (E && E.chatSala) || [];
+  const ult = msgs[msgs.length - 1];
+  const ass = msgs.length + '|' + (ult ? ult.quando + ult.msg : '');
+  if (ass === chatSalaAss) return;
+  chatSalaAss = ass;
+  const lista = el.querySelector('.scLista'), noFim = lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 20;
+  const SIS = window.LINGUA === 'en' ? {} : {'has joined the table':'entrou na mesa', 'has left the table':'saiu da mesa'};
+  lista.innerHTML = msgs.length ? msgs.map(m=>{
+    const txt = semHtml(m.msg || '').trim(), quem = semHtml(m.quem || '').trim();
+    if (m.tipo !== 'TALK') return `<div class="scSis">${esc(quem)} ${esc(SIS[txt] || txt)}</div>`;
+    return `<div class="scMsg ${quem === meuNomeSala ? 'eu' : ''}"><b>${esc(quem)}</b> ${esc(txt)}</div>`;
+  }).join('') : `<div class="scSis">${esc(t('Ninguém falou nada ainda.'))}</div>`;
+  if (noFim) lista.scrollTop = lista.scrollHeight;
 }
 let estavaNaSala = false;
 // entrada ao começar: todo mundo vê (dono e quem entrou). 2v2: bots descem de cima, o time sobe de baixo, VS no meio.
@@ -3172,6 +3220,7 @@ function controlarSala(){
   $('#jgSala').classList.toggle('oculto', !naSala);
   $('#jgPrincipal').classList.toggle('oculto', naSala);
   if (naSala){
+    desenharChatSala();
     if (vista !== 'jogar') irPara('jogar');
     if (!timerSala){ desenharSala(); timerSala = setInterval(desenharSala, 2000); }
   } else if (timerSala){ clearInterval(timerSala); timerSala = null; }
