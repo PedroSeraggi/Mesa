@@ -8418,7 +8418,11 @@ function desenharPrompt(){
     case 'xmana': sub='Gere a mana para o X e confirme.'; h = B('Pronto','bool',true,'pri') + B('Cancelar','bool',false); break;
     default: h = `<button class="peq pri" id="btnReabrir">Responder</button>`;
   }
-  if (p.especial) h = B((p.opcoes && p.opcoes.UI_special)||'Especial','str','special') + h;
+  // botão especial que o XMage oferece no próprio pedido: "All attack" ao declarar atacantes. Com um defensor só,
+  // todas atacam nele; com mais de um, o XMage pergunta quem atacar (aparece como alvo: clique no jogador)
+  const espXmage = p.opcoes && p.opcoes.specialButton;
+  if (espXmage) h = `<button class="pri btnAtacarTodas" data-t="str" data-v='"special"' title="${esc(t('Declara como atacantes todas as criaturas que podem atacar. Com mais de um oponente, você escolhe quem atacar.'))}">${esc(espXmage === 'All attack' ? t('Atacar com todas') : espXmage)}</button>` + h;
+  else if (p.especial) h = B((p.opcoes && p.opcoes.UI_special)||'Especial','str','special') + h;
   msgEl.innerHTML = `${simbolos(msg)}${sub?`<small>${esc(sub)}</small>`:''}${msg!==msgOrig?`<small class="orig">${simbolos(msgOrig)}</small>`:''}`;
   bt.innerHTML = h;
   bt.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>responder(b.dataset.t, JSON.parse(b.dataset.v)));

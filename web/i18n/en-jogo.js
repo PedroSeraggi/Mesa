@@ -101,6 +101,8 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Passar": "Pass",
   "Passar ▾": "Pass ▾",
   "Passar fase": "Pass phase",
+  "Atacar com todas": "Attack with all",
+  "Declara como atacantes todas as criaturas que podem atacar. Com mais de um oponente, você escolhe quem atacar.": "Declares every creature that can attack as an attacker. With more than one opponent, you choose who to attack.",
   "Sim, passar": "Yes, pass",
   "Resolver ▸": "Resolve ▸",
   "Concluir": "Done",
