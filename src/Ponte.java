@@ -145,7 +145,7 @@ public class Ponte implements MageClient {
                     if ("procurar".equals(acao)) new Thread(this::procurarAtualizacao, "atualizador").start();
                 }
                 json(ex, 200, att);
-            } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage()))); }
+            } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", mensagem(t))); }
         });
         if (!SITE) new Thread(() -> {   // procura ao abrir e depois a cada 3 horas (Mesa aberta o dia todo)
             try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
@@ -163,14 +163,14 @@ public class Ponte implements MageClient {
                     synchronized (trava) { fase = "conectando"; erro = null; }
                     mudou();
                     new Thread(() -> { try { enfrentarNatal(deck); }
-                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else {
                     JsonObject c = new JsonObject(); c.addProperty("id", idMesa());
                     json(ex, 200, GSON.fromJson(postAmigos("natal", c), Map.class));
                 }
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : mensagem(e)));
             }
         });
         // chefes que já passaram pelo Chefe do dia (para escolher como deck dos bots)
@@ -186,11 +186,11 @@ public class Ponte implements MageClient {
                     synchronized (trava) { fase = "conectando"; erro = null; }
                     mudou();
                     new Thread(() -> { try { enfrentarChefe(deck); }
-                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else json(ex, 200, infoChefe("1".equals(query(ex.getRequestURI().getRawQuery()).get("forcar"))));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : mensagem(e)));
             }
         });
         srv.createContext("/api/deckDia", ex -> {
@@ -199,11 +199,11 @@ public class Ponte implements MageClient {
                     synchronized (trava) { fase = "conectando"; erro = null; }
                     mudou();
                     new Thread(() -> { try { jogarDeckDia(); }
-                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else json(ex, 200, infoDeckDia("1".equals(query(ex.getRequestURI().getRawQuery()).get("forcar"))));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : mensagem(e)));
             }
         });
         srv.createContext("/api/maoParceiro", ex -> {   // 2v2: manda a minha mão e traz a do parceiro (via Zera)
@@ -234,7 +234,7 @@ public class Ponte implements MageClient {
                 c.addProperty("id", idMesa());
                 json(ex, 200, postAmigos("loja", c));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/troca", ex -> {   // troca de cartas entre amigos (sessão no Zera)
@@ -244,7 +244,7 @@ public class Ponte implements MageClient {
                 c.addProperty("id", idMesa());
                 json(ex, 200, postAmigos("troca", c));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/bazar", ex -> {   // o Bazar: mercadoria do dia, lista de desejos, desmanchar (no Zera)
@@ -253,7 +253,7 @@ public class Ponte implements MageClient {
                 c.addProperty("id", idMesa());
                 json(ex, 200, postAmigos("bazar", c));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/nivel", ex -> {   // trilha de níveis: prêmios, molduras, carta à escolha (no Zera)
@@ -262,7 +262,7 @@ public class Ponte implements MageClient {
                 c.addProperty("id", idMesa());
                 json(ex, 200, postAmigos("nivel", c));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/campanha", ex -> {   // campanha: deck inicial e progresso (no Zera)
@@ -274,13 +274,13 @@ public class Ponte implements MageClient {
                     synchronized (trava) { fase = "conectando"; erro = null; }
                     mudou();
                     new Thread(() -> { try { jogarCampanha(n); }
-                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                        catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     json(ex, 200, Collections.singletonMap("ok", true));
                     return;
                 }
                 json(ex, 200, postAmigos("campanha", c));
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/playmat", ex -> {   // o meu playmat: modelo pronto ou foto (vai para o Zera, todos veem)
@@ -291,7 +291,7 @@ public class Ponte implements MageClient {
                 json(ex, 200, postAmigos("playmat", c));
                 synchronized (playmatsCache) { playmatsCache.clear(); }
             } catch (Exception e) {
-                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : String.valueOf(e.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
         srv.createContext("/api/playmats", ex -> {   // playmat de cada jogador da partida (nomes do XMage)
@@ -354,7 +354,7 @@ public class Ponte implements MageClient {
                     new Thread(() -> reconectar(false)).start();
                     json(ex, 200, Collections.singletonMap("ok", true));
                 } else json(ex, 200, partidaSalvaInfo());
-            } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage()))); }
+            } catch (Throwable t) { json(ex, 200, Collections.singletonMap("erro", mensagem(t))); }
         });
         srv.createContext("/api/chat", ex -> {   // manda mensagem no chat da partida (todos os jogadores recebem)
             try {
@@ -365,7 +365,7 @@ public class Ponte implements MageClient {
                 boolean ok = session.sendChatMessage(gameChatId, t);
                 json(ex, 200, Collections.singletonMap("ok", ok));
             } catch (Throwable t) {
-                json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+                json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
             }
         });
         srv.createContext("/api/salasRede", ex -> {   // salas anunciadas por outras Mesas na rede (Radmin/LAN)
@@ -778,7 +778,7 @@ public class Ponte implements MageClient {
                 json(ex, 404, Collections.singletonMap("erro", "rota desconhecida"));
             }
         } catch (Exception e) {
-            json(ex, 400, Collections.singletonMap("erro", String.valueOf(e.getMessage())));
+            json(ex, 400, Collections.singletonMap("erro", mensagem(e)));
         }
     }
 
@@ -1577,13 +1577,21 @@ public class Ponte implements MageClient {
         if (session != null && session.isConnected()) return;
         garantirServidor();
         status("Conectando no servidor...");
+        // sessão antiga que caiu: fecha antes de abrir outra (senão o servidor pode achar que você ainda está conectado)
+        if (session != null) { try { session.connectStop(false, false); } catch (Exception ignored) { } }
         session = new SessionImpl(this);
-        for (int t = 0; t < 5; t++) {
+        conectandoAgora = true; ultimoErroConexao = null;
+        try {
+        for (int t = 0; t < 6; t++) {
+            // as 4 primeiras tentativas usam o seu nome (rede instável ou sessão antiga que o servidor ainda não soltou);
+            // só depois tenta outro nome ("Kaldrax2"), para ainda conseguir jogar
+            String base = nomeServidor();
+            int extra = t < 4 ? 0 : t - 2;
+            if (t > 0) { status("Conectando no servidor... (tentativa " + (t + 1) + " de 6)"); Thread.sleep(t < 4 ? 1500L * t : 1000L); }
             Connection c = new Connection();
             c.setHost(servidor());
             c.setPort(PORTA_XMAGE);
-            String base = nomeServidor();
-            c.setUsername(usuarioForcado != null ? usuarioForcado : (t == 0 ? base : base + (t + 1)));
+            c.setUsername(usuarioForcado != null ? usuarioForcado : (extra == 0 ? base : base + extra));
             c.setProxyType(Connection.ProxyType.NONE);
             c.setUserData(montarUserData());   // em quais fases o jogo para pra você agir
             if (session.connectStart(c)) {
@@ -1600,7 +1608,10 @@ public class Ponte implements MageClient {
                 return;
             }
         }
-        throw new IllegalStateException("Não consegui conectar no servidor do XMage");
+        } finally { conectandoAgora = false; }
+        String e = ultimoErroConexao == null ? "" : ultimoErroConexao.toLowerCase();
+        if (e.contains("already connected")) throw new IllegalStateException("O servidor ainda acha que você está conectado (outra Mesa ou o site aberto com o mesmo nome?). Feche a outra janela e tente de novo em um minuto.");
+        throw new IllegalStateException("Não consegui conectar no servidor (" + servidor() + "). Confira sua internet e tente de novo.");
     }
 
     // =====================================================================
@@ -1762,7 +1773,7 @@ public class Ponte implements MageClient {
             o.put("servidor", hostConectado);
             json(ex, 200, o);
         } catch (Throwable t) {
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
         }
     }
 
@@ -2059,7 +2070,7 @@ public class Ponte implements MageClient {
             r.put("minhaMesa", draftMesa != null && "sala".equals(draftFase) ? draftMesa.toString() : "sala".equals(fase) && tableId != null ? tableId.toString() : null);
             json(ex, 200, r);
         } catch (Exception e) {
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(e.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(e)));
         }
     }
 
@@ -2275,7 +2286,7 @@ public class Ponte implements MageClient {
                 Files.write(tmp.resolve("pronta.json"), GSON.toJson(pronta).getBytes(StandardCharsets.UTF_8));
                 estadoAtt("pronta", "versao", versao, "reiniciar", reiniciar, "arquivos", faltam.size(), "total", total);
             } catch (Throwable t) {
-                estadoAtt("erro", "erro", String.valueOf(t.getMessage()));
+                estadoAtt("erro", "erro", mensagem(t));
             }
         }
     }
@@ -2373,7 +2384,7 @@ public class Ponte implements MageClient {
             new Thread(() -> { try { Thread.sleep(1500); } catch (InterruptedException ignored) { } desligar(); }).start();
         } catch (Throwable t) {
             baixandoAtt.set(false);
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
         }
     }
 
@@ -2413,7 +2424,7 @@ public class Ponte implements MageClient {
             r.put("final", k == null ? null : k.substring(Math.max(0, k.length() - 4)));   // só os 4 últimos, para reconhecer
             json(ex, 200, r);
         } catch (Throwable t) {
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
         }
     }
 
@@ -2917,7 +2928,7 @@ public class Ponte implements MageClient {
             }
             json(ex, 200, estadoDraft());
         } catch (Throwable t) {
-            draftErro = String.valueOf(t.getMessage());
+            draftErro = mensagem(t);
             json(ex, 200, Collections.singletonMap("erro", draftErro));
         }
     }
@@ -2954,7 +2965,7 @@ public class Ponte implements MageClient {
             r.put("seq", seq); r.put("eventos", l);
             json(ex, 200, r);
         } catch (Throwable t) {
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
         }
     }
     // listar as placas de rede no Windows demora (até segundos): guarda a lista por 1 minuto
@@ -3173,20 +3184,20 @@ public class Ponte implements MageClient {
                     if ("campanha".equals(u.get("tipo"))) {
                         int n = ((Number) u.get("n")).intValue();
                         new Thread(() -> { try { jogarCampanha(n); }
-                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     } else if ("deckDia".equals(u.get("tipo"))) {
                         new Thread(() -> { try { jogarDeckDia(); }
-                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     } else if ("natal".equals(u.get("tipo"))) {
                         new Thread(() -> { try { enfrentarNatal((String) u.get("deck")); }
-                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     } else if ("chefe".equals(u.get("tipo"))) {
                         new Thread(() -> { try { enfrentarChefe((String) u.get("deck")); }
-                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     } else if ("bots".equals(u.get("tipo"))) {
                         @SuppressWarnings("unchecked") List<String> ops = (List<String>) u.get("oponentes");
                         new Thread(() -> { try { criarPartida((String) u.get("deck"), ops, ((Number) u.get("nivel")).intValue()); }
-                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = String.valueOf(t.getMessage()); } mudou(); } }).start();
+                            catch (Throwable t) { synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
                     } else {
                         @SuppressWarnings("unchecked") List<String> bots = (List<String>) u.get("bots");
                         criarMesaAmigos((String) u.get("deck"), ((Number) u.get("lugares")).intValue(), bots, ((Number) u.get("nivel")).intValue(), (String) u.get("nome"));
@@ -3221,7 +3232,7 @@ public class Ponte implements MageClient {
             json(ex, 200, r);
         } catch (Throwable t) {
             t.printStackTrace();
-            json(ex, 200, Collections.singletonMap("erro", String.valueOf(t.getMessage())));
+            json(ex, 200, Collections.singletonMap("erro", mensagem(t)));
         }
     }
 
@@ -3416,7 +3427,7 @@ public class Ponte implements MageClient {
                 t.printStackTrace();
                 synchronized (trava) {
                     fase = "lobby";
-                    erro = String.valueOf(t.getMessage());
+                    erro = mensagem(t);
                 }
                 mudou();
             }
@@ -3694,8 +3705,20 @@ public class Ponte implements MageClient {
         status("Desconectado do servidor");
         if (!reconectando && gameId != null && "jogo".equals(fase) && lerPartida() != null) new Thread(() -> reconectar(true)).start();
     }
-    @Override public void showMessage(String message) { aviso(message); }
-    @Override public void showError(String message) { aviso("Erro: " + message); }
+    // durante a conexão, as mensagens cruas do XMage ("Network error...", "User X already connected...") não viram aviso:
+    // ficam guardadas e, se todas as tentativas falharem, conectar() explica numa mensagem só, em português
+    volatile boolean conectandoAgora = false;
+    volatile String ultimoErroConexao = null;
+    @Override public void showMessage(String message) { if (conectandoAgora) { ultimoErroConexao = message; return; } aviso(message); }
+    @Override public void showError(String message) { if (conectandoAgora) { ultimoErroConexao = message; return; } aviso("Erro: " + message); }
+
+    /** Texto de um erro para a tela: erro sem mensagem (ex.: NullPointerException) não aparece como "null". */
+    static String mensagem(Throwable t) {
+        String m = t == null ? null : t.getMessage();
+        if (m == null || m.trim().isEmpty() || "null".equals(m.trim()))
+            return "Algo deu errado (" + (t == null ? "erro" : t.getClass().getSimpleName()) + "). Tente de novo; se continuar, feche e abra a Mesa.";
+        return m;
+    }
     @Override public void onNewConnection() { }
 
     @Override

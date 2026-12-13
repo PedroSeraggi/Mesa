@@ -866,6 +866,14 @@ body.modoEspectador #prompt,body.modoEspectador #mao{display:none!important}
 .joMais summary{cursor:var(--cur-clique);font-family:var(--ff-titulo);font-size:12px;letter-spacing:.2em;color:#c9a24a;list-style:none;padding:6px 0}
 .joMais summary::before{content:'▸ '}.joMais[open] summary::before{content:'▾ '}
 .joMaisGrade{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:12px}
+/* espera ao criar sala */
+.giraBt{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:8px;vertical-align:-2px;animation:giraBt .8s linear infinite}
+.giraBt.grande{width:22px;height:22px;border-width:3px;margin:0;color:var(--ouro);flex:none}
+@keyframes giraBt{to{transform:rotate(360deg)}}
+button.carregando{opacity:.85;cursor:progress!important}
+#esperaSala{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:12px;background:var(--painel);border:1px solid var(--ouro);border-radius:12px;padding:12px 18px;box-shadow:0 12px 36px #000c;max-width:min(520px,92vw)}
+#esperaSala b{display:block;font-family:var(--ff-titulo);color:var(--ouro);letter-spacing:.04em}
+#esperaSala small{display:block;color:var(--txt2);font-size:13px;margin-top:2px}
 .joRodape{display:flex;align-items:center;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid #c9a24a26}
 .joResumo{flex:1;font-size:15px;color:#c9b48a}.joResumo b{color:#f0d890;font-weight:600}
 .joOuro{font-family:'Metamorphous',serif;font-size:19px;color:#2a1606;padding:12px 30px;border:0;border-radius:12px;cursor:var(--cur-clique);background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 24px #e8b84a44}
@@ -3168,13 +3176,32 @@ $('#joCriarBt').onclick = ()=>{
   $('#jgCriar').click();
 };
 $('#jgMaisOpc').onclick = ()=>{ const o = $('#jgOpcoes'); o.classList.toggle('oculto'); $('#jgMaisOpc .seta').classList.toggle('aberta', !o.classList.contains('oculto')); };
+// ---- espera ao criar uma sala: botões "Criando sala..." e uma caixa com o andamento (o que a ponte está fazendo) ----
+let esperaSalaTimer = null;
+function esperaSala(on){
+  const bts = [$('#jgCriar'), $('#joCriarBt')].filter(Boolean);
+  bts.forEach(b=>{
+    if (on){ if (!b.dataset.txt) b.dataset.txt = b.innerHTML; b.disabled = true; b.classList.add('carregando'); b.innerHTML = `<span class="giraBt"></span>${esc(t('Criando sala...'))}`; }
+    else if (b.dataset.txt){ b.innerHTML = b.dataset.txt; delete b.dataset.txt; b.disabled = false; b.classList.remove('carregando'); }
+  });
+  let box = $('#esperaSala');
+  if (!box){ box = document.createElement('div'); box.id = 'esperaSala'; box.className = 'oculto'; document.body.appendChild(box); }
+  clearInterval(esperaSalaTimer);
+  if (!on){ box.classList.add('oculto'); return; }
+  const atualizar = ()=>{ box.innerHTML = `<span class="giraBt grande"></span><div><b>${esc(t('Criando a sala...'))}</b><small>${esc((E && E.servidor) || t('Preparando...'))}</small></div>`; };
+  atualizar(); box.classList.remove('oculto');
+  esperaSalaTimer = setInterval(atualizar, 400);
+}
 $('#jgCriar').onclick = async ()=>{
-  $('#jgErro').textContent = ''; $('#jgCriar').disabled = true;
+  if ($('#jgCriar').classList.contains('carregando')) return;
+  $('#jgErro').textContent = ''; esperaSala(true);
   localSet('meuDeck', $('#jgDeckCriar').value);
-  const res = await post('/api/mesa/criar', {deck: $('#jgDeckCriar').value, lugares: +$('#jgLugares').value,
+  let res;
+  try { res = await post('/api/mesa/criar', {deck: $('#jgDeckCriar').value, lugares: +$('#jgLugares').value,
     bots: [...document.querySelectorAll('.jgBotDeck')].map(s=>s.value), nivel: +$('#jgNivel').value, nome: $('#jgNome').value,
     opcoes: {modo: $('#jgModoJogo').value, ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
-  $('#jgCriar').disabled = false;
+  } catch(e){ res = {erro: t('A Mesa não respondeu. Tente de novo.')}; }
+  esperaSala(false);
   if (res.erro) erroMesa(res.erro);
 };
 // erro ao criar/entrar: se o servidor explicou (deck recusado), mostra numa janela que fica até fechar
