@@ -7952,21 +7952,42 @@ function desenharPedido(){
 }
 
 // ---- janela das cartas olhadas/reveladas (Herald's Horn, vidência, revelar o topo...) ----
-let revAssinatura = '', revFechada = '';
+let revAssinatura = '';
+// o XMage manda as cartas reveladas/olhadas em UMA atualização só e limpa a lista logo depois (GameImpl limpa o
+// "revealed" a cada update). A janela sumia na atualização seguinte, às vezes antes de dar para ver: agora a tela
+// guarda cada revelação e mantém aberta até fechar (ou por REV_SEGUNDOS, se ninguém fechar)
+const REV_SEGUNDOS = 30;
+const revGuardadas = new Map();    // chave -> {z, quando}: revelações que já saíram da lista do servidor
+const revDispensadas = new Map();  // chave -> última vez vista: o jogador fechou (lembra até 2×REV_SEGUNDOS sem chegar)
+let revRelogio = null;
+const chaveRev = z => z.nome + '|' + (z.cartas||[]).map(c=>c.id).join(',');
 function desenharRevelado(){
   const box = $('#revelado'), btn = $('#btnRevelado');
-  const zonas = (E && E.jogo && E.jogo.zonas || []).filter(z=>(z.cartas||[]).length);
+  const agoraZ = (E && E.jogo && E.jogo.zonas || []).filter(z=>(z.cartas||[]).length);
+  const agoraK = new Set(agoraZ.map(chaveRev)), t = Date.now();
+  for (const k of agoraK) if (revDispensadas.has(k)) revDispensadas.set(k, t);
+  for (const z of agoraZ) if (/^(Revelado|Olhando): /.test(z.nome || '') && !revDispensadas.has(chaveRev(z))) revGuardadas.set(chaveRev(z), {z, quando: t});
+  for (const [k, v] of revGuardadas) if (!agoraK.has(k) && t - v.quando > REV_SEGUNDOS * 1000) revGuardadas.delete(k);
+  const guardadas = [...revGuardadas].filter(([k])=>!agoraK.has(k)).map(([, v])=>v.z);
+  guardadas.forEach(z=>z.cartas.forEach(c=>{ if (!cacheCartas.has(c.id)) cacheCartas.set(c.id, c); }));   // zoom continua funcionando
+  const todas = [...agoraZ, ...guardadas];
+  const zonas = todas.filter(z=>!revDispensadas.has(chaveRev(z)));
+  for (const [k, q] of revDispensadas) if (t - q > REV_SEGUNDOS * 2000) revDispensadas.delete(k);   // faz tempo que não chega: pode esquecer
+  clearTimeout(revRelogio);
+  if (guardadas.length) revRelogio = setTimeout(desenharRevelado, REV_SEGUNDOS * 1000 + 200);   // some sozinha depois do tempo
+  // fechou tudo, mas ainda há cartas do servidor (ex.: mão vista com Telepathy): botão para abrir de novo
+  btn.classList.toggle('oculto', !!zonas.length || !todas.length);
+  btn.onclick = ()=>{ revDispensadas.clear(); desenharRevelado(); };
+  if (!zonas.length){ box.classList.add('oculto'); revAssinatura = ''; return; }
+  box.classList.remove('oculto');
   const ass = JSON.stringify(zonas.map(z=>[z.nome, z.cartas.map(c=>c.id)]));
-  if (!zonas.length){ box.classList.add('oculto'); btn.classList.add('oculto'); revAssinatura = revFechada = ''; return; }
-  const fechada = revFechada === ass;
-  box.classList.toggle('oculto', fechada); btn.classList.toggle('oculto', !fechada);
-  btn.onclick = ()=>{ revFechada = ''; desenharRevelado(); };
-  if (ass === revAssinatura && !box.classList.contains('oculto') && box.innerHTML) return;
+  if (ass === revAssinatura && box.innerHTML) return;
   revAssinatura = ass;
   const nomeZona = n => n.replace(/^Olhando: /,'Você olhou · ').replace(/^Revelado: /,'Revelado · ');
   box.innerHTML = zonas.map((z,i)=>`<div class="zona"><div class="tit"><span>${esc(nomeZona(z.nome))}</span>${i===0?'<button class="fecharRev" title="Fechar">✕</button>':''}</div>
     <div class="cartasZona">${z.cartas.map(c=>cartaHtml(c)).join('')}</div></div>`).join('');
-  const f = box.querySelector('.fecharRev'); if (f) f.onclick = ()=>{ revFechada = ass; desenharRevelado(); };
+  // fechar: tudo que está na janela fica de fora (as guardadas não voltam; as que o servidor ainda manda, até ele parar)
+  const f = box.querySelector('.fecharRev'); if (f) f.onclick = ()=>{ zonas.forEach(z=>revDispensadas.set(chaveRev(z), Date.now())); revGuardadas.clear(); desenharRevelado(); };
   ligarCartas(box);
 }
 
