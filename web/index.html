@@ -406,8 +406,10 @@ html.animLeque #mao:hover .maoCartas .carta:hover{rotate:0deg;translate:0 0}
 .reconRoda{width:46px;height:46px;margin:0 auto;border:4px solid #c9a24a33;border-top-color:#e8c870;border-radius:50%;animation:reconGira 1s linear infinite}
 @keyframes reconGira{to{transform:rotate(360deg)}}
 #reconBanner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8000;display:flex;gap:10px;align-items:center;background:linear-gradient(#3a2612,#24170c);border:1px solid #e8c870;border-radius:10px;padding:10px 16px;box-shadow:0 6px 24px #000a;color:#f2e2c0}
-.btnAmigos{position:fixed;right:18px;bottom:18px;z-index:45;box-shadow:0 6px 20px #000a;border:1px solid var(--borda2);border-radius:999px;background:var(--painel);color:var(--txt);padding:6px 14px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.08em;cursor:pointer}
+.btnAmigos{position:fixed;right:18px;bottom:18px;z-index:45;height:36px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 20px #000a;border:1px solid var(--borda2);border-radius:999px;background:var(--painel);color:var(--txt);padding:6px 14px;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.08em;cursor:pointer}
 .btnAmigos:hover{border-color:var(--ouro)}
+/* botões do canto: a posição é recalculada (fila da direita para a esquerda) e não desliza ao mudar */
+.btnAmigos,.btnMissoes,.btnOuro,.btnDiscord{transition-property:border-color,color,background,box-shadow,filter}
 #nAmigos{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;background:#2f4a22;color:#cfe8b8;font-family:var(--ff-texto,inherit);font-size:11px}
 #nAmigos:empty{display:none}
 #painelAmigos{position:fixed;top:70px;right:14px;bottom:64px;width:340px;max-width:calc(100vw - 28px);z-index:46;background:linear-gradient(#24170e,#1a110b);border:1px solid var(--borda2);border-radius:12px;box-shadow:0 12px 40px #000c;display:flex;flex-direction:column;overflow:hidden}
@@ -1782,6 +1784,11 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .tituloRede{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.14em;color:var(--ouro);text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .tituloRede .pulso{width:8px;height:8px;border-radius:50%;background:#7FA063;box-shadow:0 0 0 0 #7FA06399;animation:pulsoRede 1.8s infinite}
 @keyframes pulsoRede{0%{box-shadow:0 0 0 0 #7FA06399}70%{box-shadow:0 0 0 9px #7FA06300}100%{box-shadow:0 0 0 0 #7FA06300}}
+/* deck escolhido na sala de espera */
+.salaDeck{display:flex;flex-direction:column;align-items:center;gap:6px}
+.salaDeck label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--txt2);font-weight:600}
+.salaDeck select{min-width:260px;max-width:90vw}
+.lbReservado{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:2;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;background:#000a;border:1px solid #e0a04099;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .salaEspera{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:10px}
 .avatar.comFotoJ{border:2px solid var(--ouro);color:transparent}
 .salaEspera .lugaresGrandes{display:grid;grid-template-columns:repeat(2,minmax(220px,300px));gap:14px}
@@ -3052,7 +3059,7 @@ function dadosLugares(m, cartoes, eu){
     const bot = !!l.bot, cmds = c.cmds || [];
     const nome = bot ? (nomeXm ? nomeXm.split(' · ')[0] : 'Bot') : (c.nome || l.nome);
     const numBot = bot && nomeXm ? (nomeXm.match(/\d+/)||[''])[0] : '';
-    return {i, vazio: !nomeXm, bot, nomeXm, eu: l.nome && l.nome===eu, nome, deck: c.deck || '', cmd: cmds[0] || null, cmds,
+    return {i, vazio: !nomeXm, bot, nomeXm, eu: l.nome && l.nome===eu, nome, deck: c.deck || '', cmd: cmds[0] || null, cmds, reservado: !!l.reservado,
       avatar: c.avatar || '', cor: c.cor || (bot ? '#3a2a4a' : CORES[i%CORES.length]), ini: bot ? 'B' + numBot : ((nome||'?')[0]||'?').toUpperCase()};
   });
 }
@@ -3088,7 +3095,8 @@ function lbLugarHtml(d){
     <div class="num">LUGAR ${d.i+1}</div>${mana.length?`<div class="mana">${mana.map(k=>`<img src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${k}">`).join('')}</div>`:''}
     <div class="cmd">${d.cmd ? esc(d.cmds.map(x=>x.nome).join(' + ')) : (d.bot ? '' : 'carregando deck...')}</div>
     <div class="av" ${av}>${d.avatar?'':esc(d.ini)}</div>
-    <div class="quem">${esc(d.nome)}${d.eu?' (você)':''}<small>${esc(d.deck)}</small></div></div>`;
+    <div class="quem">${esc(d.nome)}${d.eu?' (você)':''}<small>${esc(d.deck)}</small></div>
+    ${d.reservado ? `<div class="lbReservado" title="${esc(t('O dono escolhe o deck na sala e senta quando começar a partida.'))}">${esc(t('senta ao começar'))}</div>` : ''}</div>`;
 }
 let salaHtmlAnterior = '', ultimaSala = null;
 function lugarHtml(l, i, cartoes, eu){
@@ -3143,6 +3151,8 @@ async function desenharSala(){
       <div class="dicaMenu">Amigos na mesma rede do Radmin veem esta sala sozinhos em "Jogar online". Se não aparecer, eles colam o código.</div>` : ''}
     <div class="dicaMenu">${r.dono ? (cheia ? 'Todos sentados! Pode começar.' : 'Esperando os amigos entrarem...') : 'Esperando o dono da mesa começar...'}</div>
     ${lugaresHtml}
+    ${r.podeTrocarDeck ? `<div class="salaDeck"><label>${esc(t('Seu deck'))}<select id="salaDeck">${opcoesDeck(d=>`<option value="${esc(d.arquivo)}" ${d.arquivo===r.meuDeck?'selected':''}>${esc(nomeDeckCurto(d))}${d.cartas && d.cartas!==100?` (${d.cartas} cartas)`:''}</option>`)}</select></label>
+      <div class="dicaMenu">${esc(r.donoSentaAoComecar ? t('Você senta na mesa com este deck quando começar a partida.') : t('Pode trocar de deck enquanto a partida não começa.'))}</div></div>` : ''}
     <div style="display:flex;gap:10px">${r.dono?`<button class="pri" id="salaComecar" ${(cheia || (dupla && !online2 && dados.filter(d=>!d.bot && !d.vazio).length===2))?'':'disabled'}>Começar partida</button>`:''}<button id="salaSair">${r.dono?'Cancelar mesa':'Sair da mesa'}</button></div></div>`;
   if (novoHtml === salaHtmlAnterior) return;   // não redesenha à toa (a flutuação recomeçaria)
   salaHtmlAnterior = novoHtml;
@@ -3150,6 +3160,13 @@ async function desenharSala(){
   if (online2 && r.dono) ligarTrocaTimes(dados);
   const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
+  const sd = $('#salaDeck'); if (sd) sd.onchange = async ()=>{
+    const novo = sd.value; sd.disabled = true;
+    const res = await post('/api/mesa/deck', {deck: novo});
+    if (res.erro){ avisoLocal(res.erro); sd.value = r.meuDeck; sd.disabled = false; return; }
+    localSet('meuDeck', novo); avisoLocal(t('Deck trocado.'));
+    salaHtmlAnterior = ''; desenharSala();
+  };
   const cv = $('#salaConvite'); if (cv) cv.onclick = ()=>{
     const t = `Bora de Commander na Mesa! Abra a Mesa → Jogar → Jogar online. Se a sala "${m.nome}" não aparecer sozinha, cole este código: ${cod}`;
     try { navigator.clipboard.writeText(t); avisoLocal('Convite copiado! Cole no Discord/WhatsApp.'); } catch(e){ prompt('Copie o convite:', t); }
@@ -3474,17 +3491,25 @@ if (SITE) (function(){
     }
   }, 1000 * 5);
 })();
-// botão do Discord: sempre logo à esquerda do ouro, e só quando o ouro aparece
+// botões do canto de baixo (Amigos, Missões, Ouro, Discord): enfileirados da direita para a esquerda, sempre com o
+// mesmo espaço entre eles. Antes cada um tinha uma posição fixa, e como "Amigos"/"Friends" e o ouro mudam de largura
+// (idioma, número), os espaços ficavam desiguais. O Discord só aparece junto com o ouro.
 (function(){
-  const d = $('#btnDiscord'), o = $('#btnOuro'); if (!d || !o) return;
+  const ESPACO = 10, BORDA = 18, ORDEM = ['btnAmigos', 'btnMissoes', 'btnOuro', 'btnDiscord'];
+  const visivel = el => el && !el.classList.contains('oculto') && getComputedStyle(el).display !== 'none';
   const ajustar = ()=>{
-    const escondido = o.classList.contains('oculto') || getComputedStyle(o).display === 'none';
-    d.classList.toggle('oculto', escondido);
-    if (escondido) return;
-    const r = o.getBoundingClientRect();
-    d.style.right = (window.innerWidth - r.left + 8) + 'px';
+    const d = $('#btnDiscord'), o = $('#btnOuro');
+    if (d && o) d.classList.toggle('oculto', !visivel(o));
+    let x = BORDA;
+    for (const id of ORDEM){
+      const el = $('#' + id); if (!visivel(el)) continue;
+      const v = x + 'px'; if (el.style.right !== v) el.style.right = v;
+      x += el.getBoundingClientRect().width + ESPACO;
+    }
   };
-  new MutationObserver(ajustar).observe(o, {attributes:true, childList:true, subtree:true, characterData:true});
+  // só class/texto: mexer no style.right aqui não pode disparar de novo
+  const obs = new MutationObserver(ajustar);
+  ORDEM.forEach(id=>{ const el = $('#' + id); if (el) obs.observe(el, {attributes:true, attributeFilter:['class'], childList:true, subtree:true, characterData:true}); });
   addEventListener('resize', ajustar); setInterval(ajustar, 2000); ajustar();
 })();
 $('#btnColar').onclick = ()=>{
@@ -7804,8 +7829,16 @@ let ultimoGolpe = '';
 const combateVisto = new Map();   // guarda os combates do turno, para animar mesmo se o dano vier sem aviso
 function alvoDoGolpe(g, wrap){
   if (g.bloqueadores.length) return g.bloqueadores.map(id=>wrap.querySelector(`#mesa .carta[data-id="${id}"]`)).filter(Boolean);
-  const el = wrap.querySelector(`#mesa .carta[data-id="${g.defensorId}"]`) || wrap.querySelector(`#mesa [data-jog="${g.defensorId}"] .vida`);
-  return el ? [el] : [];
+  // alvo precisa estar na tela: escondido (tamanho zero) o golpe voava para o canto da tela
+  const naTela = el => !!el && el.getBoundingClientRect().width > 0;
+  let el = wrap.querySelector(`#mesa .carta[data-id="${g.defensorId}"]`);
+  if (!naTela(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${g.defensorId}"] .vida`);
+  if (!naTela(el) && E && E.jogo){   // Two-Headed Giant: a vida do jogador fica escondida; a do time está nos brasões do centro
+    const p = E.jogo.jogadores.find(x=>x.id === g.defensorId), eu = E.jogo.jogadores.find(x=>x.eu);
+    if (p && eu) el = document.querySelector(`#vidasGig [data-k="${timeDe(p.nome) === timeDe(eu.nome) ? 'nos' : 'eles'}"]`);
+  }
+  if (!naTela(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${g.defensorId}"]`);   // último recurso: o cabeçalho do jogador
+  return naTela(el) ? [el] : [];
 }
 function golpe(atkEl, alvoEl, atraso){
   const a = atkEl.getBoundingClientRect(), b = alvoEl.getBoundingClientRect();
@@ -7944,28 +7977,52 @@ function desenharPedido(){
 }
 
 // ---- janela das cartas olhadas/reveladas (Herald's Horn, vidência, revelar o topo...) ----
-let revAssinatura = '', revFechada = '';
+let revAssinatura = '';
+// o XMage manda as cartas reveladas/olhadas em UMA atualização só e limpa a lista logo depois (GameImpl limpa o
+// "revealed" a cada update). A janela sumia na atualização seguinte, às vezes antes de dar para ver: agora a tela
+// guarda cada revelação e mantém aberta até fechar (ou por REV_SEGUNDOS, se ninguém fechar)
+const REV_SEGUNDOS = 30;
+const revGuardadas = new Map();    // chave -> {z, quando}: revelações que já saíram da lista do servidor
+const revDispensadas = new Map();  // chave -> última vez vista: o jogador fechou (lembra até 2×REV_SEGUNDOS sem chegar)
+let revRelogio = null;
+const chaveRev = z => z.nome + '|' + (z.cartas||[]).map(c=>c.id).join(',');
 function desenharRevelado(){
   const box = $('#revelado'), btn = $('#btnRevelado');
-  const zonas = (E && E.jogo && E.jogo.zonas || []).filter(z=>(z.cartas||[]).length);
+  const agoraZ = (E && E.jogo && E.jogo.zonas || []).filter(z=>(z.cartas||[]).length);
+  const agoraK = new Set(agoraZ.map(chaveRev)), t = Date.now();
+  for (const k of agoraK) if (revDispensadas.has(k)) revDispensadas.set(k, t);
+  for (const z of agoraZ) if (/^(Revelado|Olhando): /.test(z.nome || '') && !revDispensadas.has(chaveRev(z))) revGuardadas.set(chaveRev(z), {z, quando: t});
+  for (const [k, v] of revGuardadas) if (!agoraK.has(k) && t - v.quando > REV_SEGUNDOS * 1000) revGuardadas.delete(k);
+  const guardadas = [...revGuardadas].filter(([k])=>!agoraK.has(k)).map(([, v])=>v.z);
+  guardadas.forEach(z=>z.cartas.forEach(c=>{ if (!cacheCartas.has(c.id)) cacheCartas.set(c.id, c); }));   // zoom continua funcionando
+  const todas = [...agoraZ, ...guardadas];
+  const zonas = todas.filter(z=>!revDispensadas.has(chaveRev(z)));
+  for (const [k, q] of revDispensadas) if (t - q > REV_SEGUNDOS * 2000) revDispensadas.delete(k);   // faz tempo que não chega: pode esquecer
+  clearTimeout(revRelogio);
+  if (guardadas.length) revRelogio = setTimeout(desenharRevelado, REV_SEGUNDOS * 1000 + 200);   // some sozinha depois do tempo
+  // fechou tudo, mas ainda há cartas do servidor (ex.: mão vista com Telepathy): botão para abrir de novo
+  btn.classList.toggle('oculto', !!zonas.length || !todas.length);
+  btn.onclick = ()=>{ revDispensadas.clear(); desenharRevelado(); };
+  if (!zonas.length){ box.classList.add('oculto'); revAssinatura = ''; return; }
+  box.classList.remove('oculto');
   const ass = JSON.stringify(zonas.map(z=>[z.nome, z.cartas.map(c=>c.id)]));
-  if (!zonas.length){ box.classList.add('oculto'); btn.classList.add('oculto'); revAssinatura = revFechada = ''; return; }
-  const fechada = revFechada === ass;
-  box.classList.toggle('oculto', fechada); btn.classList.toggle('oculto', !fechada);
-  btn.onclick = ()=>{ revFechada = ''; desenharRevelado(); };
-  if (ass === revAssinatura && !box.classList.contains('oculto') && box.innerHTML) return;
+  if (ass === revAssinatura && box.innerHTML) return;
   revAssinatura = ass;
   const nomeZona = n => n.replace(/^Olhando: /,'Você olhou · ').replace(/^Revelado: /,'Revelado · ');
   box.innerHTML = zonas.map((z,i)=>`<div class="zona"><div class="tit"><span>${esc(nomeZona(z.nome))}</span>${i===0?'<button class="fecharRev" title="Fechar">✕</button>':''}</div>
     <div class="cartasZona">${z.cartas.map(c=>cartaHtml(c)).join('')}</div></div>`).join('');
-  const f = box.querySelector('.fecharRev'); if (f) f.onclick = ()=>{ revFechada = ass; desenharRevelado(); };
+  // fechar: tudo que está na janela fica de fora (as guardadas não voltam; as que o servidor ainda manda, até ele parar)
+  const f = box.querySelector('.fecharRev'); if (f) f.onclick = ()=>{ zonas.forEach(z=>revDispensadas.set(chaveRev(z), Date.now())); revGuardadas.clear(); desenharRevelado(); };
   ligarCartas(box);
 }
 
 function animarAtaques(){
   if (!E || !E.jogo || !animLigada('ataque')) return;
   const j = E.jogo;
+  // ataque desfeito antes de confirmar (marcou o atacante e cancelou): esquece o combate guardado deste turno,
+  // senão o golpe era animado mesmo sem ninguém atacar
   if ((j.combate||[]).some(g=>g.atacantes.length)) combateVisto.set(j.turno, j.combate);
+  else if (/Begin Combat|Declare Attackers/i.test(j.passo||'')) combateVisto.delete(j.turno);
   const ehDano = /Damage/i.test(j.passo||'');
   const passouDoCombate = /End Combat|Postcombat Main|End Turn|Cleanup/i.test(j.passo||'');
   const chave = j.turno + '|' + (ehDano ? j.passo : 'fim');
@@ -8468,7 +8525,11 @@ function desenharPrompt(){
     case 'xmana': sub='Gere a mana para o X e confirme.'; h = B('Pronto','bool',true,'pri') + B('Cancelar','bool',false); break;
     default: h = `<button class="peq pri" id="btnReabrir">Responder</button>`;
   }
-  if (p.especial) h = B((p.opcoes && p.opcoes.UI_special)||'Especial','str','special') + h;
+  // botão especial que o XMage oferece no próprio pedido: "All attack" ao declarar atacantes. Com um defensor só,
+  // todas atacam nele; com mais de um, o XMage pergunta quem atacar (aparece como alvo: clique no jogador)
+  const espXmage = p.opcoes && p.opcoes.specialButton;
+  if (espXmage) h = `<button class="pri btnAtacarTodas" data-t="str" data-v='"special"' title="${esc(t('Declara como atacantes todas as criaturas que podem atacar. Com mais de um oponente, você escolhe quem atacar.'))}">${esc(espXmage === 'All attack' ? t('Atacar com todas') : espXmage)}</button>` + h;
+  else if (p.especial) h = B((p.opcoes && p.opcoes.UI_special)||'Especial','str','special') + h;
   msgEl.innerHTML = `${simbolos(msg)}${sub?`<small>${esc(sub)}</small>`:''}${msg!==msgOrig?`<small class="orig">${simbolos(msgOrig)}</small>`:''}`;
   bt.innerHTML = h;
   bt.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>responder(b.dataset.t, JSON.parse(b.dataset.v)));

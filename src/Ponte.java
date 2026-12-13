@@ -1724,10 +1724,19 @@ public class Ponte implements MageClient {
         m.put("tipo", t.getGameType());
         List<Map<String, Object>> lugares = new ArrayList<>();
         int livres = 0;
+        // dono que escolhe o deck na sala só senta ao começar: o primeiro lugar de gente vazio é dele
+        String dono = t.getControllerName();
+        boolean reservar = t.getTableState() == TableState.WAITING && dono != null && !dono.isEmpty()
+                && t.getSeats().stream().noneMatch(sv -> dono.equals(sv.getPlayerName()));
         for (SeatView sv : t.getSeats()) {
             Map<String, Object> l = new LinkedHashMap<>();
             String n = sv.getPlayerName();
             boolean bot = sv.getPlayerType() != null && sv.getPlayerType() != PlayerType.HUMAN;
+            if (reservar && (n == null || n.isEmpty()) && !bot) {
+                l.put("nome", dono); l.put("bot", false); l.put("reservado", true);
+                lugares.add(l); reservar = false;
+                continue;
+            }
             l.put("nome", n == null || n.isEmpty() ? null : n);
             l.put("bot", bot);
             if (n == null || n.isEmpty()) livres++;
@@ -1758,6 +1767,59 @@ public class Ponte implements MageClient {
     }
 
     boolean donoDaMesa = false;
+    // deck do dono que ainda não sentou (escolhe na sala e senta ao começar); null = já sentou ou não pode trocar
+    volatile String deckDonoPendente = null;
+    // modos da Taverna em que o deck é o do jogador, sem nada especial (os outros sorteiam ou mexem no deck)
+    static final Set<String> TAVERNA_DECK_NORMAL = new HashSet<>(Arrays.asList("planar", "pressa", "mana", "volta"));
+    static boolean deckTrocavel(String nomeMesa) {
+        if (nomeMesa == null || !nomeMesa.startsWith(PREFIXO_TAVERNA)) return true;
+        for (String k : TAVERNA_DECK_NORMAL) if (nomeMesa.startsWith(PREFIXO_TAVERNA + NOMES_TAVERNA.get(k))) return true;
+        return false;
+    }
+
+    /** Trocar de deck na sala de espera. Dono: só guarda (ele senta ao começar). Os outros: saem e entram de novo. */
+    void trocarDeckNaSala(String novo) throws Exception {
+        if (tableId == null || !"sala".equals(fase) || session == null) throw new IllegalStateException("Você não está numa sala de espera.");
+        DeckCardLists d = carregarDeck(novo);
+        if (donoDaMesa) {
+            if (deckDonoPendente == null) throw new IllegalStateException("Neste modo de jogo o deck do dono é o escolhido ao criar a sala.");
+            deckDonoPendente = novo; deckAtual = novo; mudou();
+            return;
+        }
+        String nm = session.getTable(roomId, tableId).map(TableView::getTableName).orElse("");
+        if (!deckTrocavel(nm)) throw new IllegalStateException("Neste modo de jogo o deck não pode ser trocado na sala.");
+        String antigo = deckAtual;
+        session.leaveTable(roomId, tableId);
+        long antes = System.currentTimeMillis();
+        if (session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, d, "")) { deckAtual = novo; mudou(); return; }
+        String motivo = motivoRecusa(antes);
+        // não entrou com o deck novo: volta com o anterior
+        if (antigo != null && session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(antigo), "")) {
+            mudou();
+            throw new IllegalStateException("O deck novo foi recusado; você continua com o anterior." + motivo);
+        }
+        tableId = null;
+        synchronized (trava) { fase = "lobby"; }
+        mudou();
+        throw new IllegalStateException("Não consegui voltar para a mesa (alguém pode ter pegado o lugar)." + motivo);
+    }
+
+    /** Ao começar: o dono senta com o deck escolhido na sala (só quando todos os outros lugares estão ocupados). */
+    void sentarDono() throws Exception {
+        Optional<TableView> tv = session.getTable(roomId, tableId);
+        if (!tv.isPresent()) throw new IllegalStateException("A mesa não existe mais.");
+        boolean sentado = tv.get().getSeats().stream().anyMatch(sv -> meuNome.equals(sv.getPlayerName()));
+        if (!sentado) {
+            long vazios = tv.get().getSeats().stream().filter(sv -> sv.getPlayerName() == null || sv.getPlayerName().isEmpty()).count();
+            if (vazios > 1) throw new IllegalStateException("Não deu para começar: todos os lugares precisam estar ocupados.");
+            if (vazios == 0) throw new IllegalStateException("Alguém sentou no seu lugar e a mesa ficou cheia. Cancele a mesa e crie outra.");
+            long antes = System.currentTimeMillis();
+            if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(deckDonoPendente), ""))
+                throw new IllegalStateException("Seu deck foi recusado. Escolha outro deck na sala." + motivoRecusa(antes));
+        }
+        deckAtual = deckDonoPendente;
+        deckDonoPendente = null;
+    }
 
     // =====================================================================
     // Lista de amigos: serviço "mesa-amigos" no servidor do grupo (Zera), porta 17190.
@@ -3041,6 +3103,7 @@ public class Ponte implements MageClient {
                     break;
                 }
                 case "comecar":
+                    if (tableId != null && donoDaMesa && deckDonoPendente != null) sentarDono();
                     if (tableId != null && botPendente2v2 != null) {   // 2v2: o 2º bot entra por último, para a ordem dos turnos alternar
                         long humanosSentados = session.getTable(roomId, tableId).map(t -> t.getSeats().stream()
                                 .filter(sv -> sv.getPlayerName() != null && !sv.getPlayerName().isEmpty() && sv.getPlayerType() == PlayerType.HUMAN).count()).orElse(0L);
@@ -3072,6 +3135,9 @@ public class Ponte implements MageClient {
                     break;
                 case "sair":
                     sairDaSala();
+                    break;
+                case "deck":   // trocar de deck na sala de espera
+                    trocarDeckNaSala(b.get("deck").getAsString());
                     break;
                 case "assistir":
                     assistir(UUID.fromString(b.get("mesa").getAsString()));
@@ -3113,6 +3179,9 @@ public class Ponte implements MageClient {
                 Optional<TableView> t = session.getTable(roomId, tableId);
                 if (t.isPresent()) { r.put("mesa", mesaJson(t.get())); r.put("dono", donoDaMesa); r.put("cartoes", cartoesDaMesa()); r.put("eu", meuNome);
                     String nm = t.get().getTableName();
+                    r.put("meuDeck", deckAtual);
+                    r.put("podeTrocarDeck", "sala".equals(fase) && (donoDaMesa ? deckDonoPendente != null : deckTrocavel(nm)));
+                    r.put("donoSentaAoComecar", donoDaMesa && deckDonoPendente != null);
                     boolean soGente = t.get().getSeats().stream().allMatch(sv -> sv.getPlayerType() == null || sv.getPlayerType() == PlayerType.HUMAN);
                     if (nm != null && nm.startsWith(PREFIXO_2V2) && soGente) {
                         List<String> sentados = new ArrayList<>();
@@ -3230,8 +3299,14 @@ public class Ponte implements MageClient {
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
         tableId = t.getTableId();
         donoDaMesa = true;
-        long antesJoin = System.currentTimeMillis();
-        if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, meu, "")) throw new IllegalStateException("Seu deck foi recusado." + motivoRecusa(antesJoin));
+        // mesa com deck normal: o dono escolhe o deck na sala e só senta ao começar. No XMage o dono sair da mesa
+        // apaga a mesa, então ele não pode trocar de deck saindo e entrando de novo como os outros. O lugar dele fica
+        // reservado (mesaJson). 2v2 e Taverna com deck especial: senta já, como antes.
+        deckDonoPendente = !dupla && (tav.isEmpty() || TAVERNA_DECK_NORMAL.contains(tav)) ? meuDeck : null;
+        if (deckDonoPendente == null) {
+            long antesJoin = System.currentTimeMillis();
+            if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, meu, "")) throw new IllegalStateException("Seu deck foi recusado." + motivoRecusa(antesJoin));
+        }
         botPendente2v2 = dupla && bots == 2 ? decksBots.get(1) : null; nivelBot2v2 = skill;
         for (int i = 0; i < (dupla && bots == 2 ? 1 : bots); i++) {
             long antesBot = System.currentTimeMillis();
@@ -3270,6 +3345,11 @@ public class Ponte implements MageClient {
             } } catch (Exception ignored) { }
         try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
         vitoriaTime = false; timesJogo = null;
+        try {
+            Optional<TableView> tvE = session.getTable(roomId, mesa);
+            if (tvE.isPresent() && ((Number) mesaJson(tvE.get()).get("livres")).intValue() == 0)
+                throw new IllegalStateException("A mesa está cheia: o último lugar é do dono, que senta quando começar a partida.");
+        } catch (IllegalStateException e) { tableId = null; throw e; } catch (Exception ignored) { }
         long antesJoin = System.currentTimeMillis();
         if (!session.joinTable(roomId, mesa, meuNome, PlayerType.HUMAN, 1, meu, "")) {
             tableId = null;
@@ -3292,6 +3372,7 @@ public class Ponte implements MageClient {
         } catch (Exception ignored) { }
         tableId = null;
         donoDaMesa = false;
+        deckDonoPendente = null;
         synchronized (trava) { fase = "lobby"; }
         mudou();
     }
