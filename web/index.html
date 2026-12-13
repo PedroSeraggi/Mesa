@@ -2108,6 +2108,76 @@ textarea{font:inherit;background:var(--bg2);color:var(--txt);border:1px solid va
 html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOraculoDeck,html.site #btnRoger,html.site #attCard{display:none!important}
 @keyframes pulsaNovo{0%,100%{box-shadow:0 0 0 0 #ffcf6aaa}50%{box-shadow:0 0 0 10px #ffcf6a00}}
 .pulsaNovo{animation:pulsaNovo 1.4s ease-in-out infinite}
+
+/* ================= ⚙ da partida: janela com abas (vale nos dois visuais) ================= */
+#menuCfg{position:fixed!important;inset:0!important;top:0!important;right:0!important;width:auto!important;max-height:none!important;z-index:200!important;background:#0009!important;border:0!important;border-radius:0!important;
+  padding:0!important;display:grid!important;place-items:center;backdrop-filter:blur(2px);overflow:hidden!important}
+#menuCfg.oculto{display:none!important}
+#menuCfg .cfgCaixa{width:min(880px,94vw);height:min(580px,88vh);display:grid;grid-template-columns:210px 1fr;background:#120d09;border:1px solid #ffffff12;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #000d;text-align:left}
+#menuCfg .cfgNav{background:#0e0a07;padding:16px 10px;display:flex;flex-direction:column;gap:3px}
+#menuCfg .cfgTit{margin:0 8px 12px;font-family:var(--ff-titulo);font-size:14px;letter-spacing:.14em;color:var(--ouro);text-transform:uppercase}
+#menuCfg .cfgNav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--txt2);padding:9px 10px;border-radius:8px;font-size:15px;font-weight:500}
+#menuCfg .cfgNav button svg{width:17px;height:17px;flex:none}
+#menuCfg .cfgNav button:hover{background:#ffffff08;color:var(--txt)}
+#menuCfg .cfgNav button.on{background:#e4c87418;color:var(--ouro);box-shadow:inset 2px 0 0 var(--ouro)}
+#menuCfg .cfgNav .cfgSair{margin-top:auto;color:#d4705a}
+#menuCfg .cfgNav .cfgSair:hover{background:#d4705a14;color:#ff8a70}
+#menuCfg .cfgConteudo{padding:20px 26px;overflow:auto;position:relative}
+#menuCfg .cfgFechar{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:none;color:var(--txt2);font-size:16px}
+#menuCfg .cfgFechar:hover{background:#ffffff0c;color:var(--txt)}
+#menuCfg .secCfg{border:0!important;padding:0!important;gap:10px}
+#menuCfg .secCfg.oculto{display:none!important}
+#menuCfg .secCfg .tit{font-size:12px;margin-top:10px!important}
+#menuCfg .secCfg .tit:first-child{margin-top:0!important}
+#menuCfg .segmento{gap:4px}
+#menuCfg .segmento button{border:0;background:none;color:var(--txt2);border-radius:8px;padding:8px 14px;font-weight:500;box-shadow:none}
+#menuCfg .segmento button:hover{background:#ffffff08;color:var(--txt)}
+#menuCfg .segmento button.on{background:#e4c87414;color:var(--ouro)}
+#menuCfg .peq{border:0;background:#ffffff0a;color:var(--txt);border-radius:8px;padding:8px 14px;font-weight:500;align-self:flex-start}
+#menuCfg .peq:hover{background:#ffffff14}
+#menuCfg .peq.perigo{background:#d4705a1c;color:#ff8a70}
+#menuCfg .btnTelaCheia{align-self:flex-start;border:0;background:#ffffff0a;border-radius:8px;padding:8px 14px}
+#menuCfg input[type=checkbox],#menuCfg input[type=radio]{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border-radius:5px;background:#0a0705;box-shadow:inset 0 0 0 1px #ffffff1f;cursor:pointer;flex:none;transition:background .15s,box-shadow .15s}
+#menuCfg input[type=radio]{border-radius:50%}
+#menuCfg input[type=checkbox]:hover,#menuCfg input[type=radio]:hover{box-shadow:inset 0 0 0 1px #e4c87466}
+#menuCfg input[type=checkbox]:checked{background:var(--ouro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%231a1208' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:none}
+#menuCfg input[type=radio]:checked{background:radial-gradient(circle,#1a1208 0 3px,var(--ouro) 3.5px);box-shadow:none}
+#menuCfg label{color:var(--txt2)}
+#menuCfg label:has(:checked){color:var(--txt)}
+
+/* ================= MODO LIMPO: só visual, por cima da mesa de sempre (a lógica e as animações não mudam) ================= */
+html.modoLimpo #topo{background:#0e0a07;border-bottom:1px solid #ffffff10}
+html.modoLimpo #visoes,html.modoLimpo #btnLang,html.modoLimpo #btnDesistir,html.modoLimpo #btnSair{display:none!important}   /* ficam no ⚙ */
+html.modoLimpo #btnRoger{border:0;background:none}
+html.modoLimpo #btnCfg{border:0;background:none;font-size:18px;color:var(--txt2);width:32px;height:32px;padding:0;border-radius:50%}
+html.modoLimpo #btnCfg:hover{background:#ffffff0c;color:var(--txt)}
+html.modoLimpo .tab{background:transparent;border:0;border-radius:0;box-shadow:none}
+html.modoLimpo #mesa{gap:0!important}
+html.modoLimpo #mesa:not(.livre) > .tab + .tab{box-shadow:-1px 0 0 #ffffff0d}
+html.modoLimpo .tab[data-eu]{box-shadow:0 -1px 0 #ffffff12!important}
+html.modoLimpo .tab.ativo{box-shadow:inset 0 2px 0 var(--ouro)!important}
+html.modoLimpo .cab{border-bottom:0;background:none;padding:8px 14px 2px}
+html.modoLimpo .tag{border:0;background:#ffffff0a}
+html.modoLimpo .tag.vez{background:#e4c87422;color:var(--ouro)}
+html.modoLimpo .tag.prio{background:#e4c87414;color:var(--ouro)}
+html.modoLimpo .st{border:0;background:none;flex-direction:row;gap:4px;padding:2px 4px;min-width:0;font-size:11.5px;align-items:baseline}
+html.modoLimpo .st b{font-size:13px}
+html.modoLimpo .st.clic:hover{background:#ffffff0a}
+html.modoLimpo .stats{gap:2px}
+html.modoLimpo .grupoCampo{border-top:0;padding-top:0}
+html.modoLimpo .grupoCampo .rotulo{display:none}
+html.modoLimpo #mesa:not(.livre) .linha{justify-content:center}
+html.modoLimpo .campo{justify-content:center}
+html.modoLimpo .grupoCampo.terras{margin-top:0}
+html.modoLimpo .ladoPilhas,html.modoLimpo .ladoCmd{border-left:1px solid #ffffff0d;background:none}
+html.modoLimpo .rotCmdLado{font-size:9px;letter-spacing:.16em;color:var(--txt2)}
+html.modoLimpo .tab.comPlaymat .corpoTab{background:linear-gradient(#0b0705d9,#0b0705e6),var(--pm);background-size:auto,cover;background-position:center}
+html.modoLimpo .tab.comPlaymat .corpoTab.pmPadrao{background:linear-gradient(#0b0705d9,#0b0705e6),var(--pm);background-size:auto,cover}
+html.modoLimpo .emblemaTile:not(.embChefe):not(.embTav){width:calc(var(--carta-w,92px)*.75);aspect-ratio:1;border-radius:50%;border:2px solid #c0982f}
+html.modoLimpo .emblemaTile:not(.embChefe):not(.embTav) .embQtd{border-radius:9px}
+html.modoLimpo #lateral{background:#0e0a07;border-left:1px solid #ffffff10}
+html.modoLimpo #prompt{border:0}
+html.modoLimpo #mao{background:#0e0a07;border-top:1px solid #ffffff10}
 </style>
 </head>
 <body>
@@ -3970,6 +4040,7 @@ function ligarTelaCheia(b){
 document.addEventListener('fullscreenchange', ()=>document.querySelectorAll('.btnTelaCheia').forEach(textoTelaCheia));
 
 function aplicarCfgApp(){
+  document.documentElement.classList.toggle('modoLimpo', cfgApp.visual === 'limpo');   // Configurações → Visão da mesa → Visual
   const r = document.documentElement.style, t = cfgApp.cursor;
   if (t === 'sistema'){ r.setProperty('--cur-normal','auto'); r.setProperty('--cur-clique','pointer'); }
   else {
@@ -6908,17 +6979,33 @@ function corDe(p){
 
 // ---------------- configuração da divisão ----------------
 let cfg = Object.assign({duo:'lado', todos:'cima'}, JSON.parse(localGet('cfgMesa')||'{}'));
+let menuCfgAba = 'visao';   // aba aberta no ⚙ da partida
 function salvarCfg(){ localSet('cfgMesa', JSON.stringify(cfg)); }
 function desenharMenuCfg(){
   const op = (grupo, val, txt) => `<label><input type="radio" name="${grupo}" value="${val}" ${cfg[grupo]===val?'checked':''}> ${txt}</label>`;
-  $('#menuCfg').innerHTML = `<div class="secCfg">
-    <div class="tit">Mão e cartas</div>
-    <div class="rotCfg">Ordenar a mão</div>
-    <div class="segmento" id="mcOrdemMao" data-ordem-mao="1"></div>
-    <div class="rotCfg">Tamanho das cartas · <span id="mcTamanhoTxt"></span></div>
-    <input type="range" class="rangeCfg" id="mcTamanho" min="70" max="130" step="5">
-    <button id="mcTelaCheia"></button>
-    </div><div class="secCfg">
+  const IC = {
+    visao:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 7.5h13M8 7.5v6"/></svg>',
+    paradas:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M6 5.5v5M10 5.5v5"/></svg>',
+    cartas:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="2" width="8" height="11" rx="1.2"/><path d="M6 14.5h6.5a1 1 0 0 0 1-1V5"/></svg>',
+    som:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 6v4h3l4 3V3l-4 3z"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5"/></svg>',
+    jog:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 14c.5-3 2.3-4.5 4.5-4.5s4 1.5 4.5 4.5"/><circle cx="11.5" cy="6" r="2"/><path d="M11 9.6c2 .1 3.2 1.5 3.6 3.9"/></svg>',
+    teclas:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h1M7 7h1M10 7h1M5 10h6"/></svg>',
+    partida:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 14V2.5M3 3h8.5l-2 3 2 3H3"/></svg>',
+    sair:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 2.5H3v11h3M10 5l3 3-3 3M13 8H6"/></svg>'};
+  const ABAS = [['visao','Visão da mesa'],['paradas','Paradas'],['cartas','Cartas e mão'],['som','Som'],['jog','Outros jogadores'],['teclas','Atalhos'],['partida','Partida']];
+  const aba = ABAS.some(([k])=>k===menuCfgAba) ? menuCfgAba : 'visao';
+  const VIS = [['todos','Todos'],['duo','Eu + vez'],['foco','Foco na vez'],['eu','Só eu'],['livre','Câmera livre'],['3d','Mesa 3D (beta)']];
+  const ehLimpo = cfgApp.visual === 'limpo';
+  $('#menuCfg').innerHTML = `<div class="cfgCaixa"><nav class="cfgNav"><div class="cfgTit">${esc(t('Configurações'))}</div>
+    ${ABAS.map(([k,n])=>`<button data-aba="${k}" class="${k===aba?'on':''}">${IC[k]}${esc(t(n))}</button>`).join('')}
+    <button class="cfgSair" id="mcSair">${IC.sair}${esc(t('Sair da partida'))}</button></nav>
+    <div class="cfgConteudo"><button class="cfgFechar" id="mcFechar" title="${esc(t('Fechar'))}">✕</button>
+    <div class="secCfg" data-aba="visao">
+    <div class="tit">Visual</div>
+    <div class="segmento" id="mcVisual"><button data-v="classico" class="${ehLimpo?'':'on'}">${esc(t('Clássico'))}</button><button data-v="limpo" class="${ehLimpo?'on':''}">${esc(t('Modo limpo'))}</button></div>
+    <div class="dica">${esc(t('O modo limpo tira molduras e rótulos para sobrar mais espaço para as cartas. Tudo funciona igual.'))}</div>
+    <div class="tit">Câmera</div>
+    <div class="segmento" id="mcVisao">${VIS.map(([k,n])=>`<button data-v="${k}" class="${visao===k?'on':''}">${esc(t(n))}</button>`).join('')}</div>
     <div class="tit">Com 2 mesas (Eu + vez)</div>
     ${op('duo','lado','Lado a lado')}${op('duo','cima','Uma em cima da outra')}
     <div class="tit">Modo Todos</div>
@@ -6926,27 +7013,63 @@ function desenharMenuCfg(){
     <div class="tit">Câmera livre</div>
     <button class="peq" id="btnCentro">Centralizar a câmera</button>
     <div class="dica">Arraste o fundo para mover · rodinha = zoom · duplo clique no fundo = centralizar</div>
-    </div><div class="secCfg">
+    </div><div class="secCfg" data-aba="paradas">
     <div class="tit">Paradas: quando o jogo espera você</div>
     <div class="dica">Nas fases desmarcadas o jogo passa sozinho. Ele sempre para quando você precisa decidir algo.</div>
     <div id="cfgParadas" class="dica">Carregando...</div>
-    </div><div class="secCfg">
+    </div><div class="secCfg" data-aba="cartas">
+    <div class="tit">Mão e cartas</div>
+    <div class="rotCfg">Ordenar a mão</div>
+    <div class="segmento" id="mcOrdemMao" data-ordem-mao="1"></div>
+    <div class="rotCfg">Tamanho das cartas · <span id="mcTamanhoTxt"></span></div>
+    <input type="range" class="rangeCfg" id="mcTamanho" min="70" max="130" step="5">
+    <div class="tit">${esc(t('Imagens das cartas'))}</div>
+    <button class="peq" id="mcLang"></button>
+    <div class="tit">${esc(t('Tela'))}</div>
+    <button id="mcTelaCheia"></button>
+    </div><div class="secCfg" data-aba="som">
     <div class="tit">Som</div>
     <label><input type="checkbox" id="mcMusica" ${cfgApp.musica?'checked':''}> Música de fundo</label>
     <div class="linhaVol"><span>Música</span><input type="range" id="mcVolMus" min="0" max="100" value="${cfgApp.volume}"><span id="mcVolMusT">${cfgApp.volume}%</span></div>
     <div class="linhaVol"><span>Efeitos</span><input type="range" id="mcVolFx" min="0" max="100" value="${cfgApp.volFx}"><span id="mcVolFxT">${cfgApp.volFx}%</span></div>
     <div class="linhaVol"><span>Vozes</span><input type="range" id="mcVolVoz" min="0" max="100" value="${cfgApp.volVoz ?? 90}"><span id="mcVolVozT">${cfgApp.volVoz ?? 90}%</span></div>
-    </div><div class="secCfg">
+    </div><div class="secCfg" data-aba="jog">
     <div class="tit">Outros jogadores (só na Câmera livre)</div>
     <label><input type="checkbox" id="mcCursores" ${cfgApp.verCursores!==false?'checked':''}> Ver o cursor dos outros jogadores</label>
     <label><input type="checkbox" id="mcDesenhos" ${cfgApp.verDesenhos!==false?'checked':''}> Ver desenhos e pings dos outros</label>
     <div class="dica">Cor do seu pincel e do seu ping:</div>${corPincelHtml('mcPincel')}
-    </div><div class="secCfg">
+    </div><div class="secCfg" data-aba="teclas">
     <div class="tit">Atalhos</div>
     <div class="atalhos"><kbd>T</kbd><span>virar/usar a carta do seu campo embaixo do mouse</span>
+      <kbd>F</kbd><span>${esc(t('tela cheia (liga e desliga)'))}</span>
       <kbd>Shift + D</kbd><span>modo desenho (rabiscar na mesa; some em 4 s) — Câmera livre</span>
       <kbd>Shift + P</kbd><span>ping: marca um ponto para todos verem — Câmera livre</span>
-      <kbd>Esc</kbd><span>fechar janelas / sair do modo desenho</span></div></div>`;
+      <kbd>Esc</kbd><span>fechar janelas / sair do modo desenho</span></div>
+    </div><div class="secCfg" data-aba="partida">
+    <div class="tit">${esc(t('Oráculo'))}</div>
+    <div class="dica">${esc(t('Tire dúvidas de regras e cartas.'))}</div>
+    <button class="peq" id="mcOraculo">${esc(t('Abrir o Oráculo'))}</button>
+    <div class="tit" id="mcDesTit">${esc(t('Desistir'))}</div>
+    <div class="dica" id="mcDesDica">${esc(t('Você perde esta partida, mas continua na mesa vendo os outros jogarem'))}</div>
+    <button class="peq perigo" id="mcDesistir">${esc(t('Desistir'))}</button>
+    </div></div></div>`;
+  const m = $('#menuCfg');
+  m.querySelectorAll('.secCfg').forEach(sc=>sc.classList.toggle('oculto', sc.dataset.aba !== aba));
+  m.querySelectorAll('.cfgNav [data-aba]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); menuCfgAba = b.dataset.aba;
+    m.querySelectorAll('.cfgNav [data-aba]').forEach(x=>x.classList.toggle('on', x===b));
+    m.querySelectorAll('.secCfg').forEach(sc=>sc.classList.toggle('oculto', sc.dataset.aba !== menuCfgAba)); });
+  $('#mcFechar').onclick = ev=>{ ev.stopPropagation(); m.classList.add('oculto'); };
+  $('#mcSair').onclick = ev=>{ ev.stopPropagation(); m.classList.add('oculto'); $('#btnSair').click(); };
+  $('#mcOraculo').onclick = ev=>{ ev.stopPropagation(); m.classList.add('oculto'); $('#btnRoger').click(); };
+  const bd = $('#btnDesistir'), podeDes = bd && !bd.classList.contains('oculto');
+  ['#mcDesTit','#mcDesDica','#mcDesistir'].forEach(q=>$(q).classList.toggle('oculto', !podeDes));
+  $('#mcDesistir').onclick = ev=>{ ev.stopPropagation(); m.classList.add('oculto'); bd.click(); };
+  const bl = $('#btnLang'); $('#mcLang').textContent = bl ? bl.textContent : '';
+  $('#mcLang').onclick = ev=>{ ev.stopPropagation(); if (bl){ bl.click(); $('#mcLang').textContent = bl.textContent; } };
+  $('#mcVisual').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); cfgApp.visual = b.dataset.v; salvarCfgApp();
+    $('#mcVisual').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); if (E && E.jogo) desenhar(); });
+  $('#mcVisao').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); const v = document.querySelector(`#visoes [data-v="${b.dataset.v}"]`); if (v) v.click();
+    $('#mcVisao').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x.dataset.v===visao)); });
   ligarOrdemMao($('#mcOrdemMao')); ligarTamanho($('#mcTamanho'), $('#mcTamanhoTxt')); ligarTelaCheia($('#mcTelaCheia'));
   $('#mcMusica').onchange = e=>{ cfgApp.musica = e.target.checked; salvarCfgApp(); };
   $('#mcVolMus').oninput = e=>{ cfgApp.volume = +e.target.value; $('#mcVolMusT').textContent = cfgApp.volume + '%'; musica.volume(cfgApp.volume/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); };
@@ -6972,7 +7095,7 @@ async function carregarParadas(){
   $('#btnParadasPadrao').onclick = async ()=>{ await post('/api/paradas', {padrao:true}); carregarParadas(); };
 }
 $('#btnCfg').onclick = ev=>{ ev.stopPropagation(); desenharMenuCfg(); $('#menuCfg').classList.toggle('oculto'); };
-$('#menuCfg').onclick = ev=>ev.stopPropagation();
+$('#menuCfg').onclick = ev=>{ ev.stopPropagation(); if (ev.target === $('#menuCfg')) $('#menuCfg').classList.add('oculto'); };   // clique no fundo escuro fecha
 document.addEventListener('click', ()=>$('#menuCfg').classList.add('oculto'));
 
 // ---------------- câmera livre: arrastar e dar zoom ----------------
@@ -8689,6 +8812,13 @@ document.addEventListener('keydown', ev=>{ if (ev.key==='Escape' && !$('#modal')
 // T = "virar" a carta do SEU campo que está embaixo do mouse (o mesmo que clicar nela: terreno gera mana, etc.)
 let cartaSobMouse = null;
 document.addEventListener('pointerover', ev=>{ cartaSobMouse = ev.target.closest ? ev.target.closest('.carta[data-id]') : null; }, true);
+document.addEventListener('keydown', ev=>{   // F: tela cheia (liga e desliga)
+  if ((ev.key !== 'f' && ev.key !== 'F') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (ev.target.closest && ev.target.closest('input, textarea, [contenteditable]')) return;
+  if (!E || !E.jogo) return;
+  ev.preventDefault();
+  (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{});
+});
 document.addEventListener('keydown', ev=>{
   if ((ev.key !== 't' && ev.key !== 'T') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
   if (ev.target.closest && ev.target.closest('input, textarea, [contenteditable]')) return;
