@@ -2205,6 +2205,11 @@ html.modoLimpo #log .icLog.compra{background:#6f9fc414;color:#a8c8e6}
 html.modoLimpo #log .icLog.entra{background:#8fb87018;color:#a6d38a}
 html.modoLimpo #log .icLog.sistema{background:#ffffff08;color:#8b7857}
 html.modoLimpo #log div.turno{font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);padding:12px 5px 4px;opacity:.85}
+
+/* modo limpo: comandante do tamanho das pilhas ao lado (antes 1,35× uma carta da mesa) */
+html.modoLimpo #mesa:not(.gigante) .ladoCmd{width:calc(var(--carta-w,92px)*.8 + 20px);padding:10px 10px}
+html.modoLimpo #mesa:not(.gigante) .ladoCmd .carta{--w:calc(var(--carta-w,92px)*.8)}
+html.modoLimpo #mesa:not(.gigante) .ladoCmd .emblemaTile.embChefe,html.modoLimpo #mesa:not(.gigante) .ladoCmd .emblemaTile.embTav{width:calc(var(--carta-w,92px)*.8)}
 </style>
 </head>
 <body>
