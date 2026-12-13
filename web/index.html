@@ -2225,6 +2225,11 @@ html.modoLimpo #mesa:not(.livre) .grupoCampo{align-self:stretch}
 /* câmera livre: o comandante do tamanho de uma carta da mesa */
 html.modoLimpo #mesa.livre:not(.gigante) .ladoCmd{width:calc(var(--carta-w,92px) + 20px)}
 html.modoLimpo #mesa.livre:not(.gigante) .ladoCmd .carta{--w:var(--carta-w,92px)}
+
+/* ⚙ → Fundo dos jogadores → Sem fundo: nem playmat nem arte do comandante atrás das cartas */
+html.semFundoMesa .tab::before,html.semFundoMesa .tab::after{display:none!important}
+html.semFundoMesa .tab.comPlaymat .corpoTab,html.semFundoMesa .tab.comPlaymat .corpoTab.pmPadrao{background:none!important}
+html.semFundoMesa .corpoTab > .pmFx{display:none!important}
 </style>
 </head>
 <body>
@@ -4087,7 +4092,8 @@ function ligarTelaCheia(b){
 document.addEventListener('fullscreenchange', ()=>document.querySelectorAll('.btnTelaCheia').forEach(textoTelaCheia));
 
 function aplicarCfgApp(){
-  document.documentElement.classList.toggle('modoLimpo', cfgApp.visual === 'limpo');   // Configurações → Visão da mesa → Visual
+  document.documentElement.classList.toggle('modoLimpo', cfgApp.visual === 'limpo');
+  document.documentElement.classList.toggle('semFundoMesa', cfgApp.fundoMesa === 'nada');   // ⚙ → Visão da mesa → Fundo dos jogadores   // Configurações → Visão da mesa → Visual
   const r = document.documentElement.style, t = cfgApp.cursor;
   if (t === 'sistema'){ r.setProperty('--cur-normal','auto'); r.setProperty('--cur-clique','pointer'); }
   else {
@@ -7051,6 +7057,8 @@ function desenharMenuCfg(){
     <div class="tit">Visual</div>
     <div class="segmento" id="mcVisual"><button data-v="classico" class="${ehLimpo?'':'on'}">${esc(t('Modo clássico'))}</button><button data-v="limpo" class="${ehLimpo?'on':''}">${esc(t('Modo limpo'))}</button></div>
     <div class="dica">${esc(t('O modo limpo tira molduras e rótulos para sobrar mais espaço para as cartas. Tudo funciona igual.'))}</div>
+    <div class="tit">${esc(t('Fundo dos jogadores'))}</div>
+    <div class="segmento" id="mcFundo"><button data-v="arte" class="${cfgApp.fundoMesa==='nada'?'':'on'}">${esc(t('Playmat ou arte do comandante'))}</button><button data-v="nada" class="${cfgApp.fundoMesa==='nada'?'on':''}">${esc(t('Sem fundo'))}</button></div>
     <div class="tit">Câmera</div>
     <div class="segmento" id="mcVisao">${VIS.map(([k,n])=>`<button data-v="${k}" class="${visao===k?'on':''}">${esc(t(n))}</button>`).join('')}</div>
     <div class="tit">Com 2 mesas (Eu + vez)</div>
@@ -7115,6 +7123,8 @@ function desenharMenuCfg(){
   $('#mcLang').onclick = ev=>{ ev.stopPropagation(); if (bl){ bl.click(); $('#mcLang').textContent = bl.textContent; } };
   $('#mcVisual').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); cfgApp.visual = b.dataset.v; salvarCfgApp();
     $('#mcVisual').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); if (E && E.jogo) desenhar(); });
+  $('#mcFundo').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); cfgApp.fundoMesa = b.dataset.v; salvarCfgApp();
+    $('#mcFundo').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); });
   $('#mcVisao').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); const v = document.querySelector(`#visoes [data-v="${b.dataset.v}"]`); if (v) v.click();
     $('#mcVisao').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x.dataset.v===visao)); });
   ligarOrdemMao($('#mcOrdemMao')); ligarTamanho($('#mcTamanho'), $('#mcTamanhoTxt')); ligarTelaCheia($('#mcTelaCheia'));
