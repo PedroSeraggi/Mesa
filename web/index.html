@@ -2183,6 +2183,28 @@ html.modoLimpo .tab{isolation:isolate}
 html.modoLimpo .tab:not(.comPlaymat)::before{content:'';position:absolute;inset:-6px;z-index:-1;pointer-events:none;background:var(--artCmd,none) center/cover;filter:blur(3px) saturate(.65) brightness(.4);opacity:.9}
 html.modoLimpo .tab:not(.comPlaymat)::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#120d0980,#120d09c0)}
 html.modoLimpo .tab.comPlaymat .corpoTab,html.modoLimpo .tab.comPlaymat .corpoTab.pmPadrao{background:linear-gradient(#0b0705b8,#0b0705cc),var(--pm);background-size:auto,cover;background-position:center}
+
+/* registro com ícones (no clássico os ícones ficam escondidos) */
+#log .lnLog{display:flex;gap:8px;align-items:flex-start}
+#log .icLog{display:none}
+html.modoLimpo #log div{border-bottom:0}
+html.modoLimpo #log .lnLog{padding:4px 5px;border-radius:6px;line-height:1.35}
+html.modoLimpo #log .lnLog:hover{background:#ffffff08}
+html.modoLimpo #log .icLog{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;margin-top:-1px}
+html.modoLimpo #log .icLog svg{width:12px;height:12px}
+html.modoLimpo #log .icLog.terra{background:#8fb87020;color:#a6d38a}
+html.modoLimpo #log .icLog.magia{background:#6f9fc420;color:#8fc1e6}
+html.modoLimpo #log .icLog.hab{background:#e4c87414;color:#e4c874}
+html.modoLimpo #log .icLog.ataque{background:#e4c87422;color:var(--ouro)}
+html.modoLimpo #log .icLog.bloqueio{background:#ffffff12;color:#cfc6b4}
+html.modoLimpo #log .icLog.dano{background:#d4705a22;color:#ff8a70}
+html.modoLimpo #log .icLog.cura{background:#8fb87022;color:#a6d38a}
+html.modoLimpo #log .icLog.contador{background:#a487c422;color:#c3a8e6}
+html.modoLimpo #log .icLog.morte{background:#ffffff10;color:#cfc6b4}
+html.modoLimpo #log .icLog.compra{background:#6f9fc414;color:#a8c8e6}
+html.modoLimpo #log .icLog.entra{background:#8fb87018;color:#a6d38a}
+html.modoLimpo #log .icLog.sistema{background:#ffffff08;color:#8b7857}
+html.modoLimpo #log div.turno{font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);padding:12px 5px 4px;opacity:.85}
 </style>
 </head>
 <body>
@@ -8542,16 +8564,47 @@ function desenharLateral(){
   podarPosicoes();
   desenharPlano();
   setTimeout(animarTaverna, 60);   // depois de a mesa estar no lugar
-  const log = $('#log'); const fimLog = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
+  const log = $('#log'); const noTopo = log.scrollTop < 30;   // o mais recente fica em cima
   desenharOraculoMesa(false);
-  log.innerHTML = (E.log||[]).filter(l=>!/has (joined|reconnected)/.test(l.msg) && !RE_RESP.test(semHtml(l.msg).replace(/^[^:]{1,40}:\s*/, ''))).map(l=>{
+  const linhasLog = (E.log||[]).filter(l=>!/has (joined|reconnected)/.test(l.msg) && !RE_RESP.test(semHtml(l.msg).replace(/^[^:]{1,40}:\s*/, ''))).map(l=>{
     const t0 = semHtml(l.msg), pm = t0.replace(/^[^:]{1,40}:\s*/, '').match(RE_PERG);
     if (pm) return `<div class="oraculoLog">⚖ ${esc(pm[2])} perguntou ao Oráculo: ${esc(pm[3])}</div>`;
-    const t = t0; return `<div class="${/^TURN \d+/.test(t)?'turno':''}" title="${esc(t)}">${esc(tr(t))}</div>`;
-  }).join('');
-  if (fimLog) log.scrollTop = log.scrollHeight;
+    const t = t0; if (/^TURN \d+/.test(t)) return `<div class="turno" title="${esc(t)}">${esc(tr(t))}</div>`;
+    const k = tipoLog(t); return `<div class="lnLog" title="${esc(t)}">${k ? `<i class="icLog ${k}">${ICO_LOG[k]}</i>` : ''}<span>${esc(tr(t))}</span></div>`;
+  });
+  // mais recente em cima: os turnos de trás para frente e, dentro de cada turno, o título primeiro e as linhas da mais nova para a mais velha
+  const grupos = []; let g = {cab:'', itens:[]};
+  for (const h of linhasLog){ if (h.startsWith('<div class="turno"')){ grupos.push(g); g = {cab:h, itens:[]}; } else g.itens.push(h); }
+  grupos.push(g);
+  log.innerHTML = grupos.reverse().map(x=>x.cab + x.itens.reverse().join('')).join('');
+  if (noTopo) log.scrollTop = 0;
 }
 
+// registro: um ícone por tipo de acontecimento (as frases do XMage vêm em inglês)
+const ICO_LOG = (()=>{ const s = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return { terra: s('<path d="M1.5 12.5l4-6 3 4 2-2.5 4 4.5z"/>'), magia: s('<path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7l-3.7 2.4 1.1-4.3L2 6l4.4-.3z"/>'),
+    hab: s('<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/>'), ataque: s('<path d="M2.5 13.5l8-8M9 2.5h4.5V7M3.5 10l2.5 2.5"/>'), bloqueio: s('<path d="M8 1.5l5.5 2v4.5c0 3-2.4 5.3-5.5 6.5-3.1-1.2-5.5-3.5-5.5-6.5V3.5z"/>'),
+    dano: s('<path d="M8 13.5S2 10 2 6a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.5-6 7.5z"/><path d="M8.6 4.8L7.3 8h2l-1.2 3"/>'), cura: s('<path d="M8 13.5S2 10 2 6a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.5-6 7.5z"/><path d="M8 6v4.5M5.8 8.2h4.4"/>'),
+    morte: s('<path d="M4 12.5V7a4 4 0 0 1 8 0v5.5l-1.3-1-1.4 1-1.3-1-1.3 1-1.4-1z"/><circle cx="6.3" cy="7.3" r=".7" fill="currentColor"/><circle cx="9.7" cy="7.3" r=".7" fill="currentColor"/>'),
+    contador: s('<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/>'), compra: s('<rect x="4" y="2" width="8" height="11" rx="1.2"/><path d="M8 5.5v4M6 7.5l2 2 2-2"/>'),
+    entra: s('<path d="M8 1.5v8M4.8 6.5L8 9.7l3.2-3.2M2.5 13.5h11"/>'),
+    sistema: s('<path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.5v2.8H9.2M4 14.5v-2.8h2.8"/>') }; })();
+function tipoLog(t){
+  if (/\bskips? (attack|combat)/i.test(t)) return 'sistema';
+  if (/onto the battlefield/i.test(t) && !/\bcasts?\b/.test(t)) return 'entra';
+  if (/\bplays\b/.test(t)) return 'terra';
+  if (/\bcasts?\b/.test(t)) return 'magia';
+  if (/\battacks?\b|declared? attack/i.test(t)) return 'ataque';
+  if (/\bblocks?\b/i.test(t)) return 'bloqueio';
+  if (/\b(dies|died)\b|graveyard from (the )?battlefield|\bdestroy|\bsacrific|\bexiles?\b/i.test(t)) return 'morte';
+  if (/loses? \d+ life|deals? \d+ (combat )?damage|did \d+ (combat )?damage/i.test(t)) return 'dano';
+  if (/gains? \d+ life/i.test(t)) return 'cura';
+  if (/\bcounters?\b/i.test(t)) return 'contador';
+  if (/\bactivates?\b|\btriggers?\b|\bability\b/i.test(t)) return 'hab';
+  if (/\bdraws?\b/i.test(t)) return 'compra';
+  if (/mulligan|shuffled|keeps hand|bottom of (their|his|her) library/i.test(t)) return 'sistema';
+  return '';
+}
 // pilha grande no canto da mesa; ao passar o mouse, a lista em ordem de resolução
 // que tipo de coisa está na pilha: [rótulo, classe de cor]
 function tipoPilha(c){
