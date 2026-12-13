@@ -2178,6 +2178,11 @@ html.modoLimpo .emblemaTile:not(.embChefe):not(.embTav) .embQtd{border-radius:9p
 html.modoLimpo #lateral{background:#0e0a07;border-left:1px solid #ffffff10}
 html.modoLimpo #prompt{border:0}
 html.modoLimpo #mao{background:#0e0a07;border-top:1px solid #ffffff10}
+
+html.modoLimpo .tab{isolation:isolate}
+html.modoLimpo .tab:not(.comPlaymat)::before{content:'';position:absolute;inset:-6px;z-index:-1;pointer-events:none;background:var(--artCmd,none) center/cover;filter:blur(3px) saturate(.65) brightness(.4);opacity:.9}
+html.modoLimpo .tab:not(.comPlaymat)::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#120d0980,#120d09c0)}
+html.modoLimpo .tab.comPlaymat .corpoTab,html.modoLimpo .tab.comPlaymat .corpoTab.pmPadrao{background:linear-gradient(#0b0705b8,#0b0705cc),var(--pm);background-size:auto,cover;background-position:center}
 </style>
 </head>
 <body>
@@ -3983,7 +3988,7 @@ async function salvarEditor(ficar){
 // ---------------- configurações do app (guardadas neste navegador) ----------------
 const PONTAS_CURSOR = {"esqueleto-aberta": [12, 0], "esqueleto-apontando": [2, 0], "cavaleiro-aberta": [14, 0], "cavaleiro-apontando": [3, 0], "maga-aberta": [10, 1], "maga-apontando": [3, 1], "druida-apontando": [4, 0], "druida-aberta": [11, 0], "dragao-apontando": [1, 0], "dragao-aberta": [11, 0]};
 const TEMAS_CURSOR = [['esqueleto','Esqueleto'],['cavaleiro','Cavaleiro'],['maga','Maga'],['druida','Druida'],['dragao','Dragão'],['sistema','Padrão do Windows']];
-let cfgApp = Object.assign({cursor:'esqueleto', fundoAnimado:true, ataque:true, reduzir:false, musica:true, volume:35, somUi:true, somFx:true, volFx:50, volVoz:90}, JSON.parse(localGet('cfgApp')||'{}'));
+let cfgApp = Object.assign({visual:'limpo', cursor:'esqueleto', fundoAnimado:true, ataque:true, reduzir:false, musica:true, volume:35, somUi:true, somFx:true, volFx:50, volVoz:90}, JSON.parse(localGet('cfgApp')||'{}'));
 if (!cfgApp.volFxV3){ cfgApp.volFx = 50; cfgApp.volFxV3 = true; localSet('cfgApp', JSON.stringify(cfgApp)); }   // novo padrão: 5%
 // telas em iframe (campanha, loja, booster, bazar...): usam o mesmo cursor escolhido nas configurações
 function cursorNoFrame(fr){
@@ -7002,7 +7007,7 @@ function desenharMenuCfg(){
     <div class="cfgConteudo"><button class="cfgFechar" id="mcFechar" title="${esc(t('Fechar'))}">✕</button>
     <div class="secCfg" data-aba="visao">
     <div class="tit">Visual</div>
-    <div class="segmento" id="mcVisual"><button data-v="classico" class="${ehLimpo?'':'on'}">${esc(t('Clássico'))}</button><button data-v="limpo" class="${ehLimpo?'on':''}">${esc(t('Modo limpo'))}</button></div>
+    <div class="segmento" id="mcVisual"><button data-v="classico" class="${ehLimpo?'':'on'}">${esc(t('Modo clássico'))}</button><button data-v="limpo" class="${ehLimpo?'on':''}">${esc(t('Modo limpo'))}</button></div>
     <div class="dica">${esc(t('O modo limpo tira molduras e rótulos para sobrar mais espaço para as cartas. Tudo funciona igual.'))}</div>
     <div class="tit">Câmera</div>
     <div class="segmento" id="mcVisao">${VIS.map(([k,n])=>`<button data-v="${k}" class="${visao===k?'on':''}">${esc(t(n))}</button>`).join('')}</div>
@@ -7621,6 +7626,11 @@ function desenharMesa(){
   desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
   mesa.querySelectorAll('.tab').forEach((t,i)=>aplicarPlaymat(t, (ordem[i]||{}).nome));
+  mesa.querySelectorAll('.tab').forEach((t,i)=>{   // modo limpo: sem playmat, o fundo é a arte do comandante (desfocada e escura)
+    const p = ordem[i]; if (!p) return;
+    const c = (p.comando||[]).find(ehComandante) || (p.campo||[]).find(x=>nomesComandantes.get(x.nome)===p.nome) || (((E.cartoes||[]).find(x=>x.jogador===p.nome)||{}).cmds||[])[0];
+    if (c) t.style.setProperty('--artCmd', `url("${imgCarta(c,'art')}")`); else t.style.removeProperty('--artCmd');
+  });
   if (dupla2v2){ const mt = meuTime(); mesa.querySelectorAll('.tab').forEach((t,i)=>t.classList.add(timeDe((ordem[i]||{}).nome)!==mt ? 'ladoBot' : 'ladoTime')); }
   dispararEfeitos(efeitosPendentes);
   if (visao==='livre' && !cam.ajustada){ cam.ajustada = true; centralizarCamera(); }
