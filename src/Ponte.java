@@ -3074,6 +3074,29 @@ public class Ponte implements MageClient {
         }, "descoberta-anuncio");
         anuncia.setDaemon(true);
         anuncia.start();
+
+        // o mesmo cartão pelo servidor da Mesa: jogadores em redes diferentes (o broadcast acima só chega na rede local)
+        Thread cartoesServidor = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(3000);
+                    UUID mesa = tableId;
+                    if (mesa == null || session == null || !"sala".equals(fase)) continue;
+                    JsonObject c = new JsonObject();
+                    c.addProperty("id", idMesa()); c.addProperty("mesa", mesa.toString());
+                    c.add("cartoes", GSON.toJsonTree(meusCartoes()));
+                    JsonObject r = postAmigos("cartoesMesa", c);
+                    if (r == null || !r.has("cartoes")) continue;
+                    for (com.google.gson.JsonElement e : r.getAsJsonArray("cartoes")) {
+                        @SuppressWarnings("unchecked") Map<String, Object> x = GSON.fromJson(e, Map.class);
+                        x.put("_t", System.currentTimeMillis()); x.put("_mesa", mesa.toString());
+                        synchronized (cartoesRede) { cartoesRede.put(mesa + "|" + x.get("jogador"), x); }
+                    }
+                } catch (InterruptedException e) { return; } catch (Throwable ignored) { }
+            }
+        }, "cartoes-servidor");
+        cartoesServidor.setDaemon(true);
+        cartoesServidor.start();
     }
 
     void rotaMesa(HttpExchange ex) throws IOException {

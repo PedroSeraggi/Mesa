@@ -36,24 +36,37 @@ button{font:inherit;cursor:pointer}
 .vida.baixa{color:var(--perigo)}
 .mini{display:flex;gap:10px;font-size:12px;color:var(--txt2)}
 .mini b{color:var(--txt);font-weight:600}
-.perms{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.perms{display:flex;flex-wrap:wrap;gap:5px;align-content:center;justify-content:center;flex:1}
 .c{width:calc(var(--cw)*.62);aspect-ratio:63/88;border-radius:4px;background:#2a2118 center/cover;box-shadow:0 2px 6px #0008;transition:transform .12s}
 .c:hover{transform:translateY(-3px) scale(1.06);z-index:2}
 .c.vir{transform:rotate(90deg) scale(.86)}
 .c.cmd{outline:1.5px solid var(--ouro);outline-offset:1px}
 
 /* meu lado */
-.eu{padding:12px 16px;display:grid;grid-template-columns:150px 1fr;gap:16px;min-height:0}
+.eu{padding:12px 16px;display:grid;grid-template-columns:150px 1fr 290px;gap:16px;min-height:0}
 .eu .lado{display:flex;flex-direction:column;gap:10px;justify-content:center}
 .eu .vida{font-size:38px;margin:0;line-height:1}
 .eu .rot{font-family:var(--ff-t);font-size:10px;letter-spacing:.14em;color:var(--txt2);text-transform:uppercase}
 .mana{display:flex;gap:5px}
 .mana i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#1a1208}
 .linhas{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
-.fileira{display:flex;gap:7px;align-items:center}
+.fileira{display:flex;gap:7px;align-items:center;justify-content:center}
 .fileira .c{width:var(--cw)}
 .fileira .terra{width:calc(var(--cw)*.8)}
 
+.zonas{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.zona{display:flex;flex-direction:column;align-items:center;gap:5px}
+.zona .rot{font-family:var(--ff-t);font-size:9px;letter-spacing:.14em;color:var(--txt2);text-transform:uppercase}
+.zona .c{width:82px;position:relative}
+.zona .n{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#0e0a07;border:1px solid #ffffff30;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--txt)}
+.verso{background-image:url('https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg') !important}
+/* pilha: bordas de cartas aparecendo embaixo, como um baralho de verdade */
+.pilha{border-radius:5px;box-shadow:1px 1px 0 #2a1a0e,2px 2px 0 #120b06,3px 3px 0 #2a1a0e,4px 4px 0 #120b06,5px 5px 0 #2a1a0e,6px 6px 0 #120b06,0 10px 18px #000c !important;transform:translate(-3px,-3px)}
+.cmdZ .c{outline:2px solid var(--ouro);outline-offset:2px;box-shadow:0 0 18px #e4c87455}
+.cmdZ .imp{font-size:11px;color:var(--ouro)}
+.cmdOp{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--txt2)}
+.cmdOp i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.cmdOp i.zona{background:var(--ouro)}
 /* ---------- barra de baixo: mão + ação ---------- */
 #base{display:grid;grid-template-columns:1fr 250px;border-top:1px solid var(--linha);background:#0e0a07}
 .mao{display:flex;justify-content:center;align-items:center;overflow:visible}
@@ -95,12 +108,17 @@ button{font:inherit;cursor:pointer}
     <div class="lado">
       <div class="rot">Você</div>
       <div class="vida">34</div>
-      <div class="mini"><span>Mão <b>5</b></span><span>Grim. <b>78</b></span><span>Cemit. <b>4</b></span></div>
+      <div class="mini"><span>Mão <b>5</b></span><span>Exílio <b>1</b></span></div>
       <div class="mana"><i style="background:#d9534f">R</i><i style="background:#d9534f">R</i><i style="background:#c8c2b4">2</i></div>
     </div>
     <div class="linhas">
       <div class="fileira" id="minhasCriat"></div>
       <div class="fileira" id="minhasTerras"></div>
+    </div>
+    <div class="zonas">
+      <div class="zona cmdZ"><span class="rot">Comandante</span><div class="c" data-n="Krenko, Mob Boss" style="background-image:url('https://api.scryfall.com/cards/named?exact=Krenko%2C%20Mob%20Boss&format=image&version=normal')"></div><span class="imp">Imposto +2</span></div>
+      <div class="zona"><span class="rot">Grimório</span><div class="c verso pilha"><span class="n">78</span></div><span class="imp">&nbsp;</span></div>
+      <div class="zona"><span class="rot">Cemitério</span><div class="c pilha" data-n="Goblin Bombardment" style="background-image:url('https://api.scryfall.com/cards/named?exact=Goblin%20Bombardment&format=image&version=normal')"><span class="n">4</span></div><span class="imp">&nbsp;</span></div>
     </div>
   </div>
 </div>
@@ -127,16 +145,16 @@ button{font:inherit;cursor:pointer}
 const img = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n).replace(/'/g,'%27')}&format=image&version=normal`;
 const art = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n).replace(/'/g,'%27')}&format=image&version=art_crop`;
 const ops = [
-  {nome:'Kaldrax', cmd:'Tatyova, Benthic Druid', vida:38, mao:4, perms:['Tatyova, Benthic Druid','Forest','Island','Forest','Island','Forest','Sol Ring','Rampant Growth']},
-  {nome:'Bot Atraxa', cmd:"Atraxa, Praetors' Voice", vida:29, mao:6, vez:true, perms:["Atraxa, Praetors' Voice",'Plains','Swamp','Forest','Island','Arcane Signet','Llanowar Elves'], vir:[0]},
-  {nome:'HUSHANICK', cmd:'Edgar Markov', vida:9, mao:2, perms:['Edgar Markov','Swamp','Mountain','Plains','Swamp','Vampire Nighthawk','Bloodghast']},
+  {nome:'Kaldrax', cmd:'Tatyova, Benthic Druid', vida:38, mao:4, grim:71, cem:6, perms:['Tatyova, Benthic Druid','Forest','Island','Forest','Island','Forest','Sol Ring','Rampant Growth']},
+  {nome:'Bot Atraxa', cmd:"Atraxa, Praetors' Voice", vida:29, mao:6, grim:80, cem:2, vez:true, perms:["Atraxa, Praetors' Voice",'Plains','Swamp','Forest','Island','Arcane Signet','Llanowar Elves'], vir:[0]},
+  {nome:'HUSHANICK', cmd:'Edgar Markov', vida:9, mao:2, grim:64, cem:11, naZona:true, perms:['Swamp','Mountain','Plains','Swamp','Vampire Nighthawk','Bloodghast']},
 ];
 document.getElementById('ops').innerHTML = ops.map(o => `<div class="op ${o.vez?'vez':''}">
   <div class="cab"><div class="av" style="background-image:url('${art(o.cmd)}')"></div><span class="nome">${o.nome}</span><span class="vida ${o.vida<=10?'baixa':''}">${o.vida}</span></div>
-  <div class="mini"><span>Mão <b>${o.mao}</b></span><span>Cmd <b>${o.cmd.split(',')[0]}</b></span></div>
-  <div class="perms">${o.perms.map((p,i)=>`<div class="c ${i===0?'cmd':''} ${(o.vir||[]).includes(i)?'vir':''}" data-n="${p}" style="background-image:url('${img(p)}')"></div>`).join('')}</div></div>`).join('');
+  <div class="mini"><span>Mão <b>${o.mao}</b></span><span>Grim. <b>${o.grim}</b></span><span>Cemit. <b>${o.cem}</b></span><span class="cmdOp"><i class="${o.naZona?'zona':''}"></i>${o.cmd.split(',')[0]} · ${o.naZona?'na zona de comando':'no campo'}</span></div>
+  <div class="perms">${o.perms.map((p,i)=>`<div class="c ${p===o.cmd?'cmd':''} ${(o.vir||[]).includes(i)?'vir':''}" data-n="${p}" style="background-image:url('${img(p)}')"></div>`).join('')}</div></div>`).join('');
 const fil = (id, l, cls='') => document.getElementById(id).innerHTML = l.map((p,i)=>`<div class="c ${cls} ${p[1]||''}" data-n="${p[0]}" style="background-image:url('${img(p[0])}')"></div>`).join('');
-fil('minhasCriat', [['Krenko, Mob Boss','cmd'],['Goblin Instigator'],['Goblin Chieftain'],['Skirk Prospector']]);
+fil('minhasCriat', [['Goblin Instigator'],['Goblin Chieftain'],['Skirk Prospector']]);
 fil('minhasTerras', [['Mountain','vir'],['Mountain','vir'],['Mountain'],['Mountain'],['Mountain'],['Arcane Signet']], 'terra');
 fil('mao', [['Lightning Bolt','joga'],['Goblin Matron','joga'],['Mountain','joga'],['Beastmaster Ascension'],['Shared Animosity']]);
 const z = document.getElementById('zoom');

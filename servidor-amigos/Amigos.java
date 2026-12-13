@@ -84,6 +84,7 @@ public class Amigos {
         srv.createContext("/natal", ex -> tratar(ex, Amigos::natal));
         srv.createContext("/deckDia", ex -> tratar(ex, Amigos::deckDia));
         srv.createContext("/mao", ex -> tratar(ex, Amigos::mao));
+        srv.createContext("/cartoesMesa", ex -> tratar(ex, Amigos::cartoesMesa));
         srv.createContext("/times", ex -> tratar(ex, Amigos::times));
         srv.createContext("/playmat", ex -> tratar(ex, Amigos::playmat));
         srv.createContext("/loja", ex -> tratar(ex, Amigos::loja));
@@ -1411,6 +1412,28 @@ public class Amigos {
     }
 
     // ---------------- 2v2: cada jogador vê a mão do parceiro (só na memória; some sozinho) ----------------
+    // Sala de espera: o "cartão" de cada jogador (deck, comandante, avatar). Antes ia por broadcast na rede local,
+    // que não passa entre redes diferentes; agora cada Mesa manda o seu aqui e recebe os dos outros da mesma mesa.
+    static final Map<String, Map<String, Object[]>> cartoesMesas = new HashMap<>();   // mesa -> código -> {cartões, quando}
+    static Object cartoesMesa(JsonObject c) {
+        Usuario u = usuario(c);
+        String mesa = texto(c, "mesa", 64, "");
+        if (!mesa.matches("[0-9a-f-]{36}")) throw new IllegalArgumentException("mesa inválida");
+        long agora = System.currentTimeMillis();
+        com.google.gson.JsonArray todos = new com.google.gson.JsonArray();
+        synchronized (cartoesMesas) {
+            cartoesMesas.values().forEach(m -> m.values().removeIf(x -> agora - (Long) x[1] > 15_000));
+            cartoesMesas.values().removeIf(Map::isEmpty);
+            Map<String, Object[]> m = cartoesMesas.computeIfAbsent(mesa, k -> new HashMap<>());
+            if (c.has("cartoes") && c.get("cartoes").isJsonArray() && c.getAsJsonArray("cartoes").size() <= 8
+                    && c.get("cartoes").toString().length() < 60_000)
+                m.put(u.codigo, new Object[]{c.getAsJsonArray("cartoes"), agora});
+            for (Map.Entry<String, Object[]> e : m.entrySet())
+                if (!e.getKey().equals(u.codigo)) todos.addAll((com.google.gson.JsonArray) e.getValue()[0]);
+        }
+        JsonObject r = new JsonObject(); r.add("cartoes", todos);
+        return r;
+    }
     static final Map<String, Map<String, Object[]>> maos = new HashMap<>();   // jogo -> código -> {nome, cartas, quando}
     static Object mao(JsonObject c) {
         Usuario u = usuario(c);
