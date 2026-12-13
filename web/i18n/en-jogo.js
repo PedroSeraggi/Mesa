@@ -1,5 +1,7 @@
 // Inglês: textos que aparecem durante o jogo ({x} = parte que muda: número, nome...).
 Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.MESA_TRADUCOES.en || {}, {
+  "Geral": "General",
+  "Visual da mesa": "Table look",
   "exílio": "exile",
   "Fundo dos jogadores": "Player backgrounds",
   "Playmat ou arte do comandante": "Playmat or commander art",
