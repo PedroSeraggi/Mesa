@@ -173,6 +173,11 @@ public class Ponte implements MageClient {
                 json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor da Mesa. Confira a internet." : String.valueOf(e.getMessage())));
             }
         });
+        // chefes que já passaram pelo Chefe do dia (para escolher como deck dos bots)
+        srv.createContext("/api/chefesPassados", ex -> {
+            try { json(ex, 200, GSON.fromJson(postAmigos("chefesPassados", corpoId()), Map.class)); }
+            catch (Exception e) { json(ex, 200, Collections.singletonMap("chefes", Collections.emptyList())); }
+        });
         srv.createContext("/api/chefe", ex -> {
             try {
                 if ("POST".equals(ex.getRequestMethod())) {
@@ -1119,6 +1124,22 @@ public class Ponte implements MageClient {
         r.remove("deck"); r.remove("lacaios");   // a tela não precisa da lista
         chefeCache = GSON.fromJson(r, Map.class); chefeCacheEm = System.currentTimeMillis();
         return chefeCache;
+    }
+    JsonObject corpoId() { JsonObject c = new JsonObject(); c.addProperty("id", idMesa()); return c; }
+    /** "@passado/<arquivo do chefe>": baixa o deck daquele chefe antigo do servidor e devolve o caminho dele no cache. */
+    String deckDeChefePassado(String deck) throws Exception {
+        if (deck == null || !deck.startsWith("@passado/")) return deck;
+        String arq = deck.substring(9);
+        if (!arq.matches("[A-Za-z0-9._-]+\\.json")) throw new IllegalArgumentException("deck inválido");
+        JsonObject c = corpoId(); c.addProperty("arq", arq);
+        JsonObject r = postAmigos("chefesPassados", c);
+        com.google.gson.JsonArray l = r.getAsJsonArray("chefes");
+        if (l == null || l.size() == 0 || !l.get(0).getAsJsonObject().has("deck")) throw new IllegalStateException("Não achei o deck desse chefe.");
+        Path dir = CACHE.resolve("chefe"); Files.createDirectories(dir);
+        JsonObject ch = l.get(0).getAsJsonObject();
+        String nome = arquivoSeguro(ch.has("nome") ? ch.get("nome").getAsString() : arq.replace(".json", "")) + ".dck";   // o nome do arquivo vira o nome do bot
+        Files.write(dir.resolve(nome), ch.get("deck").getAsString().getBytes(StandardCharsets.UTF_8));
+        return "@chefe/" + nome;
     }
     void enfrentarChefe(String meuDeck) throws Exception {
         JsonObject c = new JsonObject(); c.addProperty("id", idMesa());
@@ -3002,6 +3023,7 @@ public class Ponte implements MageClient {
                     opcoesSala = b.has("opcoes") && b.get("opcoes").isJsonObject() ? b.getAsJsonObject("opcoes") : new JsonObject();
                     List<String> bots = new ArrayList<>();
                     if (b.has("bots")) b.getAsJsonArray("bots").forEach(e -> bots.add(e.getAsString()));
+                    for (int i = 0; i < bots.size(); i++) bots.set(i, deckDeChefePassado(bots.get(i)));
                     criarMesaAmigos(b.get("deck").getAsString(), b.get("lugares").getAsInt(), bots,
                             b.has("nivel") ? b.get("nivel").getAsInt() : 7, b.has("nome") ? b.get("nome").getAsString() : "");
                     break;
@@ -3390,7 +3412,7 @@ public class Ponte implements MageClient {
 
     static String nomeDeck(String arquivo) {
         if (arquivo.startsWith("@evolucao/evo-")) { String t = arquivo.substring(14).replace(".dck", ""); return t.isEmpty() ? "Evolução" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
-        String n = arquivo.replace(".dck", "");
+        String n = arquivo.replace(".dck", "").replaceFirst("^@chefe/", "");
         int a = n.indexOf('('), b = n.indexOf(')');
         if (a >= 0 && b > a) return n.substring(a + 1, b);
         return n.length() > 18 ? n.substring(0, 18) : n;

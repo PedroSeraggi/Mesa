@@ -108,6 +108,25 @@ public class Amigos {
         }));
         srv.createContext("/fabrica", ex -> tratar(ex, c -> { usuario(c); if (c.has("rodar")) talvezRodarFabrica(true);
             Map<String, Object> r = new LinkedHashMap<>(); r.put("rodando", fabricaRodando); r.put("fila", arquivosChefes().size()); r.put("ultima", b.fabricaUltima); r.put("pendente", b.fabricaPendente); return r; }));
+        // chefes do Chefe do dia que já passaram (o de hoje fica de fora): para usar como deck dos bots nas salas
+        srv.createContext("/chefesPassados", ex -> tratar(ex, c -> {
+            usuario(c); String hoje = cicloAtual(); boolean comDeck = c.has("arq");
+            List<Map<String, Object>> l = new ArrayList<>(); Set<String> vistos = new HashSet<>();
+            List<String> ciclos = new ArrayList<>(b.chefePorCiclo.keySet()); Collections.sort(ciclos, Collections.reverseOrder());
+            for (String ciclo : ciclos) {
+                String arq = b.chefePorCiclo.get(ciclo);
+                if (ciclo.compareTo(hoje) >= 0 || arq == null || !vistos.add(arq)) continue;
+                if (comDeck && !arq.equals(c.get("arq").getAsString())) continue;
+                try {
+                    JsonObject o = JsonParser.parseString(new String(Files.readAllBytes(pastaChefes().resolve("usados").resolve(arq)), StandardCharsets.UTF_8)).getAsJsonObject();
+                    Map<String, Object> x = new LinkedHashMap<>(); x.put("arq", arq); x.put("ciclo", ciclo); x.put("nome", str(o, "nome"));
+                    if (o.has("comandante") && o.get("comandante").isJsonObject()) x.put("comandante", GSON.fromJson(o.get("comandante"), Map.class));
+                    if (comDeck) x.put("deck", str(o, "deck"));
+                    l.add(x);
+                } catch (Exception ignored) { }
+            }
+            return Collections.singletonMap("chefes", l);
+        }));
         srv.createContext("/saude", ex -> responder(ex, 200, "{\"ok\":true}"));
         srv.setExecutor(Executors.newFixedThreadPool(8));
         srv.start();

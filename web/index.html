@@ -244,6 +244,8 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .coresPincel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .coresPincel .cp{width:24px;height:24px;border-radius:50%;border:2px solid #0008;padding:0;min-width:0}
 .coresPincel .cp.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ouro)}
+.joBotDecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.joBotDeck{display:flex;align-items:center;gap:8px}.joBotDeck span{min-width:44px;color:var(--txt2);font-size:14px}.joBotDeck select{flex:1;min-width:0}
 .listaAjuste{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
 .linhaAjuste{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--borda);border-radius:8px}
 .linhaAjuste small{display:block}
@@ -1549,6 +1551,7 @@ html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-ou
 #prompt .msg small{display:block;color:var(--txt2);font-weight:500;font-size:12px;margin-top:2px}
 #prompt.minha{background:linear-gradient(90deg,#C0982F22,var(--painel) 60%);border-top-color:var(--acento2)}
 /* pergunta (sim/não, escolha): borda dourada pulsando para o jogador achar onde responder */
+#prompt .pulando{color:var(--txt2);font-size:14px;margin-right:8px;font-style:italic}
 #prompt.pergunta{position:relative;box-shadow:inset 0 0 0 2px #f0c860,0 0 18px #f0c86088;animation:pergBrilha 1.6s ease-in-out infinite}
 @keyframes pergBrilha{0%,100%{box-shadow:inset 0 0 0 2px #f0c86099,0 0 8px #f0c86044}50%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 22px #f0c860aa}}
 /* mana flutuante: etiqueta e brilho para lembrar que dá para clicar e gastar */
@@ -2210,6 +2213,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
             <div><h3>BOTS COMPLETANDO</h3><div class="joSeg" id="joBots"></div><div class="joDica" id="joDicaBots"></div></div>
             <div id="joBlNivel"><h3>NÍVEL DOS BOTS</h3><div class="joSeg" id="joNivel"></div></div>
           </div>
+          <div class="joBloco" id="joBlBotDecks"><h3>DECKS DOS BOTS</h3><div class="joBotDecks" id="joBotDecks"></div></div>
           <details class="joMais"><summary>MAIS OPÇÕES</summary><div class="joMaisGrade">
             <div><h3>VIDA INICIAL</h3><div class="joSeg" id="joVida"></div></div>
             <div><h3>MULLIGANS GRÁTIS</h3><div class="joSeg" id="joMull"></div></div>
@@ -2915,6 +2919,7 @@ function joDesenhar(){
   $('#joDicaBots').textContent = gig ? (JO.bots ? 'Você e um amigo contra 2 bots.' : 'Quatro pessoas: os times se arrumam na sala.') : 'Os bots ficam com os lugares que os amigos não ocuparem.';
   joSeg('#joNivel', [4,7,8], 'nivel', v=>({4:'Fácil',7:'Normal',8:'Difícil'})[v]);
   $('#joBlNivel').style.visibility = JO.bots ? 'visible' : 'hidden';
+  desenharBotDecks();
   const tav = JO.modo === 'taverna';
   $('#joBlCores').classList.toggle('oculto', !(tav && JO.tav === 'bolsa'));
   if (tav && JO.tav === 'bolsa'){
@@ -2938,7 +2943,41 @@ function joDesenhar(){
   const amigos = JO.lug - 1 - JO.bots;
   $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
   const d = tavTribo() ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
-  $('#joResumo').innerHTML = `<b>${gig ? '2v2 Gigante' : tav ? 'Taverna · ' + tavNome(JO.tav) : 'Todos contra todos'}</b> · ${JO.lug} lugares · ${amigos ? amigos + ' para amigos' : 'sem amigos'}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${JO.vida} de vida${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+  $('#joResumo').innerHTML = `<b>${gig ? t('2v2 Gigante') : tav ? t('Taverna') + ' · ' + t(tavNome(JO.tav)) : t('Todos contra todos')}</b> · ${t('{x} lugares', {x: JO.lug})} · ${amigos ? t('{x} para amigos', {x: amigos}) : t('sem amigos')}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${t('{x} de vida', {x: JO.vida})}${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+}
+// ---- deck de cada bot: sorteio, um deck seu ou um chefe que já passou pelo Chefe do dia ----
+let chefesPassados = null;
+async function carregarChefesPassados(){
+  if (chefesPassados) return chefesPassados;
+  try { chefesPassados = (await (await fetch('/api/chefesPassados')).json()).chefes || []; } catch(e){ chefesPassados = []; }
+  return chefesPassados;
+}
+function botDecksSalvos(){ try { return JSON.parse(localGet('botDecks') || '[]'); } catch(e){ return []; } }
+function desenharBotDecks(){
+  const box = $('#joBotDecks'), bl = $('#joBlBotDecks'); if (!box) return;
+  const semEscolha = tavTribo() || (JO.modo === 'taverna' && JO.tav === 'momir');
+  bl.style.display = JO.bots && !semEscolha ? '' : 'none';
+  if (!JO.bots || semEscolha) return;
+  if (!chefesPassados){ carregarChefesPassados().then(()=>desenharBotDecks()); }
+  const salvos = botDecksSalvos();
+  const meus = (decks||[]).filter(d=>!d.chefe), ganhos = (decks||[]).filter(d=>d.chefe);
+  const ops = (sel)=>`<option value="" ${!sel?'selected':''}>${t('Sorteio')}</option>`
+    + (meus.length ? `<optgroup label="${esc(t('Seus decks'))}">${meus.map(d=>`<option value="${esc(d.arquivo)}" ${sel===d.arquivo?'selected':''}>${esc(nomeDeckCurto(d))}</option>`).join('')}</optgroup>` : '')
+    + (ganhos.length ? `<optgroup label="${esc(t('Decks de chefe que você ganhou'))}">${ganhos.map(d=>`<option value="${esc(d.arquivo)}" ${sel===d.arquivo?'selected':''}>${esc(nomeDeckCurto(d))}</option>`).join('')}</optgroup>` : '')
+    + ((chefesPassados||[]).length ? `<optgroup label="${esc(t('Chefes que já passaram'))}">${chefesPassados.map(c=>`<option value="@passado/${esc(c.arq)}" ${sel==='@passado/'+c.arq?'selected':''}>${esc(c.nome)}${c.comandante&&c.comandante.nome?' · '+esc(c.comandante.nome):''}</option>`).join('')}</optgroup>` : '');
+  box.innerHTML = Array.from({length: JO.bots}, (_, i)=>`<label class="joBotDeck"><span>Bot ${i+1}</span><select data-i="${i}">${ops(salvos[i]||'')}</select></label>`).join('');
+  box.querySelectorAll('select').forEach(sl=>sl.onchange=()=>{ const v = botDecksSalvos(); v[+sl.dataset.i] = sl.value; localSet('botDecks', JSON.stringify(v)); });
+}
+/** os decks escolhidos para os bots; "Sorteio" pega um deck diferente a cada partida (seus e chefes passados) */
+function decksDosBots(n){
+  const salvos = botDecksSalvos(), meus = (decks||[]).filter(d=>!d.chefe).map(d=>d.arquivo);
+  const todos = meus.concat((decks||[]).filter(d=>d.chefe).map(d=>d.arquivo), (chefesPassados||[]).map(c=>'@passado/'+c.arq));
+  const usados = new Set(salvos.slice(0, n).filter(Boolean));
+  return Array.from({length:n}, (_, i)=>{
+    if (salvos[i]) return salvos[i];
+    const livres = todos.filter(x=>!usados.has(x)); const pool = livres.length ? livres : todos;
+    const v = pool[Math.floor(Math.random()*pool.length)] || meus[0]; usados.add(v); return v;
+  });
 }
 $('#joCriarBt').onclick = ()=>{
   // preenche os campos antigos e usa o mesmo botão de criar
@@ -2950,6 +2989,11 @@ $('#joCriarBt').onclick = ()=>{
   $('#jgLugares').disabled = false; $('#jgLugares').value = String(JO.lug);
   desenharBotsJogar();
   if (!gig){ $('#jgBots').value = String(JO.bots); desenharBotsJogar(); }
+  // os selects antigos (escondidos) recebem os decks escolhidos para os bots
+  if (JO.bots && !tavTribo() && !(JO.modo === 'taverna' && JO.tav === 'momir')){
+    const ds = decksDosBots(document.querySelectorAll('.jgBotDeck').length);
+    document.querySelectorAll('.jgBotDeck').forEach((sl, i)=>{ if (ds[i]){ if (![...sl.options].some(o=>o.value===ds[i])) sl.add(new Option(ds[i], ds[i])); sl.value = ds[i]; } });
+  }
   $('#jgNivel').value = String(JO.nivel); $('#jgMulligan').value = String(JO.mull); $('#jgTempo').value = String(JO.tempo);
   $('#jgVida').disabled = false; $('#jgVida').value = String(JO.vida);
   $('#jgCriar').click();
@@ -8344,6 +8388,8 @@ function textoPassos(){ return [
 ];}
 
 let pularAteMeuTurno = false;
+let pulandoXmage = false, turnoPulo = null;   // "Encerrar meu turno": quem pula é o XMage (até o próximo turno)
+function pararDePular(){ pularAteMeuTurno = false; if (pulandoXmage) post('/api/acao',{t:'acao',v:'PASS_PRIORITY_CANCEL_ALL_ACTIONS'}); pulandoXmage = false; desenharPrompt(); }
 let cancelandoAlvos = 0;   // Cancelar na escolha de alvos: desmarca um por vez (clicar de novo no alvo desmarca) e depois cancela
 function desenharPrompt(){
   if (!(E.prompt && E.prompt.tipo==='target' && /Bolsa de ferramentas/.test(semHtml(E.prompt.msg||'')))) fecharBolsa();
@@ -8373,10 +8419,14 @@ function desenharPrompt(){
     const ul = (E.log||[])[(E.log||[]).length - 1], nLog = (E.log||[]).length + '|' + (ul ? ul.msg : '');
     if (!quem || !pensando || pensando.nome !== quem || pensando.nLog !== nLog) pensando = quem ? {nome: quem, t: Date.now(), nLog} : null;
     desenharPensando(msgEl);
-    bt.innerHTML = '';
+    if (pulandoXmage && E.jogo && E.jogo.turno !== turnoPulo) pulandoXmage = false;
+    bt.innerHTML = (pularAteMeuTurno || pulandoXmage) && E.fase === 'jogo'
+      ? `<span class="pulando">${esc(t(pularAteMeuTurno ? 'Pulando até o seu turno' : 'Pulando o resto do seu turno'))}</span><button class="pri" id="btnPararPulo" title="${esc(t('Volta a receber a prioridade para responder'))}">${esc(t('Parar de pular'))}</button>` : '';
+    const pp = $('#btnPararPulo'); if (pp) pp.onclick = pararDePular;
     return;
   }
   box.classList.add('minha');
+  pulandoXmage = false;   // o jogo pediu algo: o pulo acabou
   box.classList.toggle('pergunta', ['ask','choice','amount','number'].includes(p.tipo));
   const msgOrig = semHtml(p.msg).replace(/\s*\[[0-9a-f]{3,4}\]/g,'');
   const msg = tr(msgOrig);
@@ -8430,7 +8480,7 @@ function desenharPrompt(){
   const mais = $('#btnMais'); if (mais) mais.onclick=(ev)=>{ ev.stopPropagation(); menuPassarAberto=!menuPassarAberto; desenharPrompt(); };
   const enc = $('#btnEncerrar'); if (enc) enc.onclick = ()=>{ const meu = E.jogo.jogadores.some(p=>p.eu && p.ativo);
     // no turno dos outros: "até o MEU próximo turno" (o "próximo turno" às vezes atravessava a sua fase principal)
-    if (meu){ post('/api/acao',{t:'acao',v:'PASS_PRIORITY_UNTIL_NEXT_TURN'}); responder('bool', false); return; }
+    if (meu){ post('/api/acao',{t:'acao',v:'PASS_PRIORITY_UNTIL_NEXT_TURN'}); pulandoXmage = true; turnoPulo = E.jogo.turno; responder('bool', false); return; }
     // turno dos outros: a própria Mesa vai passando até começar o SEU turno (os "pular" do XMage
     // atravessavam a sua fase principal e só paravam nos atacantes)
     pularAteMeuTurno = true; responder('bool', false); };

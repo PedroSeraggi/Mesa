@@ -1,6 +1,10 @@
 // Inglês: telas separadas (loja, bazar, booster, campanha, draft, troca, trilha, cutscene).
 Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.MESA_TRADUCOES.en || {}, {
   // ---- comuns ----
+  "COMUM · você tem {x}": "COMMON · you have {x}",
+  "INCOMUM · você tem {x}": "UNCOMMON · you have {x}",
+  "RARA · você tem {x}": "RARE · you have {x}",
+  "MÍTICA · você tem {x}": "MYTHIC · you have {x}",
   "Sem moldura": "No frame",
   "Prata": "Silver",
   "Chamas": "Flames",
