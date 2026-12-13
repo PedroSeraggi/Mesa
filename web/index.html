@@ -2147,7 +2147,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
 
 /* ================= MODO LIMPO: só visual, por cima da mesa de sempre (a lógica e as animações não mudam) ================= */
 html.modoLimpo #topo{background:#0e0a07;border-bottom:1px solid #ffffff10}
-html.modoLimpo #visoes,html.modoLimpo #btnLang,html.modoLimpo #btnDesistir,html.modoLimpo #btnSair{display:none!important}   /* ficam no ⚙ */
+html.modoLimpo #btnLang,html.modoLimpo #btnDesistir,html.modoLimpo #btnSair{display:none!important}   /* ficam no ⚙ */
 html.modoLimpo #btnRoger{border:0;background:none}
 html.modoLimpo #btnCfg{border:0;background:none;font-size:18px;color:var(--txt2);width:32px;height:32px;padding:0;border-radius:50%}
 html.modoLimpo #btnCfg:hover{background:#ffffff0c;color:var(--txt)}
@@ -2321,6 +2321,15 @@ html.modoLimpo .bd.c{background:#e4c874;color:#1a1208}
 html.modoLimpo .bd.c.mais{background:#8fb870;color:#0f1a08}
 html.modoLimpo .bd.c.menos{background:#d4705a;color:#1a0a08}
 html.modoLimpo .tag{border-radius:9px}
+
+/* modo limpo: câmeras no topo, só texto (a escolhida em dourado), como as fases */
+html.modoLimpo #visoes{display:flex;gap:2px;margin-left:auto;background:none;border:0;padding:0}
+html.modoLimpo #visoes button{border:0;background:none;color:var(--txt2);font-size:12px;padding:4px 10px;border-radius:14px;box-shadow:none;font-weight:500}
+html.modoLimpo #visoes button:hover{background:#ffffff0a;color:var(--txt)}
+html.modoLimpo #visoes button.on,html.modoLimpo #visoes button.ativo,html.modoLimpo #visoes button.sel{background:#e4c87418;color:var(--ouro)}
+html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;vertical-align:middle}
+
+@media (max-width:1480px){ html.modoLimpo #visoes button{padding:4px 7px;font-size:11.5px} html.modoLimpo #visoes .beta{display:none} html.modoLimpo #btnRoger{font-size:0;padding:0 6px} html.modoLimpo #btnRoger .rg{font-size:16px} }
 </style>
 </head>
 <body>
