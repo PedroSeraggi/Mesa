@@ -2295,6 +2295,32 @@ html.modoLimpo #pilhaF .listaPilha{background:#120d09f2;border:1px solid #e4c874
 html.modoLimpo #pilhaF .tipoTopo{font-size:11px;padding:2px 10px;background:#120d09dd}
 html.modoLimpo #pilhaF .btnResolver{padding:8px 20px;font-size:13px;border:0;border-radius:6px}
 html.modoLimpo #pilhaF .esperaPilha{border:0;background:#120d09dd}
+
+/* ===== modo limpo: o resto da prévia ===== */
+/* mana flutuante: faixa dourada com "MANA" e os símbolos do Magic (clique continua usando a mana) */
+html.modoLimpo .pool{align-items:center;gap:3px;padding:3px 9px 3px 7px;border-radius:14px;background:#e4c87410;box-shadow:inset 0 0 0 1px #e4c87455}
+html.modoLimpo .pool::before{content:'MANA';font-family:var(--ff-titulo);font-size:9px;letter-spacing:.14em;color:var(--ouro);margin-right:3px}
+html.modoLimpo .pool.meu{background:#e4c87414;box-shadow:inset 0 0 0 1px #e4c87488,0 0 12px #e4c87433;animation:none}
+html.modoLimpo .pool.meu::after{display:none}
+html.modoLimpo .mn{border:0;background:none;padding:0 2px 0 0;gap:1px;font-size:12px}
+html.modoLimpo .mn img{height:18px;filter:drop-shadow(0 1px 2px #000a)}
+html.modoLimpo .mn:hover img{transform:scale(1.12)}
+/* sua vez de agir: sua área ganha uma borda dourada que respira */
+html.modoLimpo .tab[data-eu]:has(.tag.prio){box-shadow:inset 0 0 0 2px #e4c87488,inset 0 0 40px #e4c8741c!important;animation:suaVezLimpo 2.2s ease-in-out infinite}
+@keyframes suaVezLimpo{50%{box-shadow:inset 0 0 0 2px #e4c874,inset 0 0 60px #e4c8742e}}
+html.semAnim .tab[data-eu]:has(.tag.prio){animation:none}
+/* recém-chegada (enjoo de invocação): reloginho no canto em vez do zZz grande no meio da arte */
+html.modoLimpo .zzz{left:auto;right:5%;top:5%;transform:none;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:16px;min-height:16px;border-radius:50%;background:#0e0a07dd;box-shadow:0 0 0 1px #ffffff40;display:grid;place-items:center}
+html.modoLimpo .zzz b{display:none}
+html.modoLimpo .zzz span{display:none}
+html.modoLimpo .zzz::before{content:'';width:62%;height:62%;background:#cfc6b4;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.6' fill='none' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M6 3.4V6l1.8 1.2' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.6' fill='none' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M6 3.4V6l1.8 1.2' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html.modoLimpo .enjoo img.arte{filter:none}
+/* marcadores em pílulas */
+html.modoLimpo .bd{border:0;border-radius:9px;padding:1px 6px;background:#0e0a07e6;box-shadow:0 1px 4px #000c}
+html.modoLimpo .bd.c{background:#e4c874;color:#1a1208}
+html.modoLimpo .bd.c.mais{background:#8fb870;color:#0f1a08}
+html.modoLimpo .bd.c.menos{background:#d4705a;color:#1a0a08}
+html.modoLimpo .tag{border-radius:9px}
 </style>
 </head>
 <body>
@@ -8097,7 +8123,7 @@ function cartaHtml(c, o={}){
   let extra = '';
   if (c.poder!==undefined && (c.criatura)) extra += `<div class="pt ${c.dano?'dano':''}">${esc(c.poder)}/${c.dano?(+c.resist - c.dano):esc(c.resist)}</div>`;
   else if (c.lealdade) extra += `<div class="pt" style="color:var(--roxo)">${esc(c.lealdade)}</div>`;
-  const bds = (c.marcadores||[]).map(([n,q])=>`<span class="bd c">${q}× ${esc(n.replace('+1/+1','+1'))}</span>`).join('');
+  const bds = (c.marcadores||[]).map(([n,q])=>`<span class="bd c ${/^\+1\/\+1/.test(n)?'mais':/^-1\/-1/.test(n)?'menos':''}">${q}× ${esc(n.replace('+1/+1','+1'))}</span>`).join('');
   if (bds) extra += `<div class="badges">${bds}</div>`;
   if (c._qtd>1) extra += `<span class="bd qtd">×${c._qtd}</span>`;
   if (c.enjoo && c.criatura && c.virada===false && !(c.chaves||[]).includes('Haste'))
