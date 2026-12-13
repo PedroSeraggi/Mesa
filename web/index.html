@@ -2257,7 +2257,7 @@ html:not(.site) .soSite,html.site .soApp,html.site #btnImportar,html.site #btnOr
   <div id="vDecks" class="vista oculto"><div class="caixa larga">
     <div class="cabDecks"><h2>Meus decks</h2>
       <div class="acoesDecks"><button id="btnImportar" title="Lê os decks do Grimório e atualiza aqui">⟳ Importar do Grimório</button><button id="btnEnviarDecks" class="soSite" title="Escolha os arquivos .dck da pasta mesa-xmage\decks do aplicativo no seu PC">⇪ Importar do PC</button><input type="file" id="arqDecks" accept=".dck,.txt" multiple hidden><button id="btnColar">＋ Colar lista</button><button id="btnOraculoDeck" title="Descreva uma ideia e o Oráculo monta um deck para você testar">⚖ Oráculo monta</button><button class="pri" id="btnNovoDeck">＋ Novo deck</button></div></div>
-    <div class="barraDecks"><input id="buscaDecks" placeholder="Buscar deck ou comandante..."><select id="ordemDecks" title="Ordem dos decks"><option value="recentes">Mais recentes</option><option value="nome">Nome</option><option value="cor">Cor</option><option value="cartas">Faltando cartas primeiro</option></select></div>
+    <div class="barraDecks"><input id="buscaDecks" type="search" name="buscaDecks" autocomplete="off" placeholder="Buscar deck ou comandante..."><select id="ordemDecks" title="Ordem dos decks"><option value="recentes">Mais recentes</option><option value="nome">Nome</option><option value="cor">Cor</option><option value="cartas">Faltando cartas primeiro</option></select></div>
     <div id="listaDecks" class="listaDecks"></div>
   </div></div>
 

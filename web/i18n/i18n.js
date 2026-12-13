@@ -25,7 +25,7 @@
   }
   function traduz(c){
     if (D[c]) return D[c];
-    for (const [re, tr] of MOLDES){ const m = c.match(re); if (m){ let i = 1; return tr.replace(/\{x\}/g, () => m[i++]); } }
+    for (const [re, tr] of MOLDES){ const m = c.match(re); if (m){ let i = 1; return tr.replace(/\{x\}/g, () => { const x = m[i++]; return D[x] || x; }); } }
     return null;
   }
   window.t = function(s, v){
