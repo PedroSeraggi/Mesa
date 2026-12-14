@@ -2663,6 +2663,16 @@ document.addEventListener('click', ev=>{
     <div class="linhaBts"><button class="pri" id="rkFechar">${t('Fechar')}</button></div>`);
   $('#rkFechar').onclick = ()=>fecharModal(true);
 }, true);
+
+// dica dos emblemas: fixa na tela (a área do jogador corta a dica na visão Todos), sempre dentro da janela
+document.addEventListener('mouseover', ev=>{
+  const tile = ev.target.closest && ev.target.closest('.emblemaTile'); if (!tile) return;
+  const d = tile.querySelector('.embDica'); if (!d) return;
+  const r = tile.getBoundingClientRect(), w = d.offsetWidth || 260, h = d.offsetHeight || 200;
+  let x = r.left - w - 10; if (x < 8) x = Math.min(innerWidth - w - 8, r.right + 10);
+  const y = Math.max(8, Math.min(r.top, innerHeight - h - 8));
+  Object.assign(d.style, {position:'fixed', left:x+'px', top:y+'px', right:'auto', zIndex:400});
+}, true);
 // modo site (mesa.seraggi.com.br): a Ponte roda no servidor; some o que só faz sentido no aplicativo do PC
 const SITE = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 if (SITE) document.documentElement.classList.add('site');
