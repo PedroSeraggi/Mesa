@@ -88,7 +88,16 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
             pass(game);
             return false;
         }
-        return super.priority(game);
+        if (game.isSimulation()) return super.priority(game);
+        try {
+            return super.priority(game);
+        } catch (RuntimeException e) {
+            // 5. Erro interno da IA do XMage ao simular (ex.: NullPointerException em ComputerPlayer6.addActionsTimed
+            //    com a pilha cheia): antes derrubava a partida inteira ("Game error"). Agora o bot só passa a vez.
+            System.err.println("MesaComputerPlayer: erro da IA, passando a vez - " + e);
+            try { pass(game); } catch (RuntimeException ignorado) { }
+            return false;
+        }
     }
 
     /** Nada para fazer agora além de gerar mana: não há o que simular. */
