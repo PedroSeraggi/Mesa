@@ -4780,7 +4780,7 @@ public class Ponte implements MageClient {
         try {
             java.lang.management.OperatingSystemMXBean os = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
             long total = ((com.sun.management.OperatingSystemMXBean) os).getTotalPhysicalMemorySize() / (1024 * 1024);
-            return (int) Math.max(1536, Math.min(3072, total / 4));
-        } catch (Throwable t) { return 1536; }
+            return (int) Math.max(2048, Math.min(6144, total / 4));   // um quarto da RAM, entre 2 e 6 GB (é teto, não reserva)
+        } catch (Throwable t) { return 2048; }
     }
 }
