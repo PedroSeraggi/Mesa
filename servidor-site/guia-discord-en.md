@@ -10,7 +10,7 @@ Mesa lets you play **Magic: The Gathering Commander** with full automatic rules 
 
 ## Two ways to play
 **🌐 In your browser:** open **https://mesa.seraggi.com.br**, click **Create account** and you're in. Nothing to install.
-**🪟 Windows app:** download the latest installer from https://github.com/PedroSeraggi/Mesa/releases/latest. The app also has **Play vs bots** and the **Oracle** (AI rules assistant and deck builder), games against bots run on your own PC (faster), and it **updates itself** after that.
+**🪟 Windows app:** download the latest installer from https://mesa.seraggi.com.br/baixar. The app also has **Play vs bots** and the **Oracle** (AI rules assistant and deck builder), games against bots run on your own PC (faster), and it **updates itself** after that.
 
 ## Your first 5 minutes
 1. **Profile:** pick your name, photo and banner.
