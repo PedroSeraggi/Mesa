@@ -9358,8 +9358,8 @@ function mostrarEsquema(nome, carta, texto){
   const vil = E && E.jogo && E.jogo.jogadores.find(p=>p.vilao);
   let fx = $('#esquemaFx'); if (fx) fx.remove();
   fx = document.createElement('div'); fx.id = 'esquemaFx';
-  fx.innerHTML = `<div class="fumo"></div><div class="carta" style="background-image:url('${joSf(carta)}')"><span class="rot">ESQUEMA</span>
-    <div class="tx"><b>${esc(nome)}</b><span>${esc(texto)}</span><small>${vil ? esc(vil.nome) + ' põe o plano em ação' : ''}</small></div></div>`;
+  fx.innerHTML = `<div class="fumo"></div><div class="carta" style="background-image:url('${joSf(carta)}')"><span class="rot">${esc(t('ESQUEMA'))}</span>
+    <div class="tx"><b>${esc(window.LINGUA==='en' ? carta : nome)}</b><span>${esc(t(texto))}</span><small>${vil ? esc(t('{x} põe o plano em ação',{x:vil.nome}).replace('{x}', vil.nome)) : ''}</small></div></div>`;
   document.body.appendChild(fx);
   try { Sons.tocar('chefe'); } catch(e){}
   setTimeout(()=>fx.remove(), 6300);
