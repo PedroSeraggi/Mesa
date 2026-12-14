@@ -1,6 +1,11 @@
 // Inglês: textos que aparecem durante o jogo ({x} = parte que muda: número, nome...).
 Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.MESA_TRADUCOES.en || {}, {
   "Geral": "General",
+  "ORDEM DE RESOLUÇÃO": "RESOLUTION ORDER",
+  "Alvo: {x}": "Target: {x}",
+  "Alvo:": "Target:",
+  "At the beginning of your upkeep, {x}.": "At the beginning of your upkeep, {x}.",
+  "At the beginning of your upkeep, {x}": "At the beginning of your upkeep, {x}",
   "Ver mais": "See more",
   "Todos que venceram": "Everyone who won",
   "turno": "turn",
