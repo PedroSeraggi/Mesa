@@ -2862,7 +2862,7 @@ function tr(s){
 }
 const PT_OPCOES = {White:'Branco',Blue:'Azul',Black:'Preto',Red:'Vermelho',Green:'Verde',Colorless:'Incolor',Yes:'Sim',No:'Não',Heads:'Cara',Tails:'Coroa',Odd:'Ímpar',Even:'Par'};
 function trOpcao(s){ const t = String(s); if (window.LINGUA==='en') return t; return PT_OPCOES[t] || t; }
-let cartasPt = window.LINGUA==='en' ? localGet('cartasPt') === '1' : localGet('cartasPt') !== '0';
+let cartasPt = window.LINGUA !== 'en'; // imagens das cartas seguem a lingua escolhida
 function langImg(c){ return cartasPt && !c.ficha ? '&l=pt' : ''; }
 
 // ---------------- comunicação ----------------
@@ -7203,8 +7203,7 @@ function desenharMenuCfg(){
     <div class="segmento" id="mcOrdemMao" data-ordem-mao="1"></div>
     <div class="rotCfg">Tamanho das cartas · <span id="mcTamanhoTxt"></span></div>
     <input type="range" class="rangeCfg" id="mcTamanho" min="70" max="130" step="5">
-    <div class="tit">${esc(t('Imagens das cartas'))}</div>
-    <button class="peq" id="mcLang"></button>
+
     <div class="tit">${esc(t('Tela'))}</div>
     <button id="mcTelaCheia"></button>
     </div><div class="secCfg" data-aba="som">
@@ -7244,8 +7243,8 @@ function desenharMenuCfg(){
   const bd = $('#btnDesistir'), podeDes = bd && !bd.classList.contains('oculto');
   ['#mcDesTit','#mcDesDica','#mcDesistir'].forEach(q=>$(q).classList.toggle('oculto', !podeDes));
   $('#mcDesistir').onclick = ev=>{ ev.stopPropagation(); m.classList.add('oculto'); bd.click(); };
-  const bl = $('#btnLang'); $('#mcLang').textContent = bl ? bl.textContent : '';
-  $('#mcLang').onclick = ev=>{ ev.stopPropagation(); if (bl){ bl.click(); $('#mcLang').textContent = bl.textContent; } };
+
+
   $('#mcVisual').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); cfgApp.visual = b.dataset.v; salvarCfgApp();
     $('#mcVisual').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); if (E && E.jogo) desenhar(); });
   $('#mcFundo').querySelectorAll('[data-v]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); cfgApp.fundoMesa = b.dataset.v; salvarCfgApp();
@@ -9609,7 +9608,7 @@ window.addEventListener('resize', ()=>E && E.jogo && desenhar());
 $('#btnLog').onclick = ()=>{ const l=$('#lateral'); l.classList.toggle('fechado'); $('#btnLog').textContent = l.classList.contains('fechado')?'⟨':'⟩'; localSet('logFechado', l.classList.contains('fechado')?'1':''); setTimeout(()=>E&&E.jogo&&desenhar(),200); };
 if (localGet('logFechado')) { $('#lateral').classList.add('fechado'); $('#btnLog').textContent='⟨'; }
 const atualizaLang = ()=>{ $('#btnLang').textContent = 'Cartas: ' + (cartasPt?'PT':'EN'); };
-$('#btnLang').onclick = ()=>{ cartasPt=!cartasPt; localSet('cartasPt', cartasPt?'1':'0'); atualizaLang(); desenhar(); };
+$('#btnLang').onclick = null; $('#btnLang').style.display='none';
 atualizaLang();
 carregarPerfil();
 irPara('menu');
