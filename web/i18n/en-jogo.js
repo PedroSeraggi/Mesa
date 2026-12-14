@@ -1,6 +1,15 @@
 // Inglês: textos que aparecem durante o jogo ({x} = parte que muda: número, nome...).
 Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.MESA_TRADUCOES.en || {}, {
   "Geral": "General",
+  "Ver mais": "See more",
+  "Todos que venceram": "Everyone who won",
+  "turno": "turn",
+  "de vida": "life",
+  "nº 1 resolve primeiro": "#1 resolves first",
+  "VITÓRIA": "VICTORY",
+  "VITÓRIA DO TIME": "TEAM VICTORY",
+  "DERROTA": "DEFEAT",
+  "{x} venceu com {x}": "{x} won with {x}",
   "Visual da mesa": "Table look",
   "exílio": "exile",
   "Fundo dos jogadores": "Player backgrounds",

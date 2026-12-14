@@ -21,8 +21,9 @@
   const MOLDES = [];
   for (const k in D) if (k.includes('{x}')){
     const re = new RegExp('^' + k.split('{x}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$');
-    MOLDES.push([re, D[k]]);
+    MOLDES.push([re, D[k], k.replace(/\{x\}/g,'').length]);
   }
+  MOLDES.sort((a, b) => b[2] - a[2]);   // o molde mais específico primeiro ("turno {x} · {x} de vida" antes de "{x} de vida")
   function traduz(c){
     if (D[c]) return D[c];
     for (const [re, tr] of MOLDES){ const m = c.match(re); if (m){ let i = 1; return tr.replace(/\{x\}/g, () => { const x = m[i++]; return D[x] || x; }); } }
