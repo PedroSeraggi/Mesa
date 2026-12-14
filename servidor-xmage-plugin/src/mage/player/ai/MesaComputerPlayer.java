@@ -42,6 +42,7 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
     static final int MESA_CHEIA = 20, MESA_LOTADA = 35;
     private final boolean chefe;
     private int depthBase = -1, nodesBase = -1, tempoBase = -1;
+    private boolean pouco = false;   // estourou a memória há pouco
 
     public MesaComputerPlayer(String name, RangeOfInfluence range, int skill) {
         super(name, range, skill);
@@ -53,13 +54,17 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
     public MesaComputerPlayer(final MesaComputerPlayer player) {
         super(player);
         this.chefe = player.chefe;
-        this.depthBase = player.depthBase; this.nodesBase = player.nodesBase; this.tempoBase = player.tempoBase;
+        this.depthBase = player.depthBase; this.nodesBase = player.nodesBase; this.tempoBase = player.tempoBase; this.pouco = player.pouco;
     }
 
     /** Ajusta o tamanho da simulação ao tamanho da mesa (só na partida de verdade). */
     private void ajustarAoTamanhoDaMesa(Game game) {
         if (depthBase < 0) return;
         int n = game.getBattlefield().getAllActivePermanents().size();
+        // PC com pouca memória (o XMage local recebe 1,5 GB em PCs de ~6 GB): conta como mesa maior
+        long maxMb = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+        if (maxMb < 2500) n += 10;
+        if (pouco) n += 15;   // a última decisão estourou a memória: pensa bem menos por um tempo
         if (n >= MESA_LOTADA) {
             maxDepth = Math.max(2, depthBase / 3); maxNodes = Math.max(300, nodesBase / 8); maxThinkTimeSecs = Math.min(4, Math.max(2, tempoBase / 2));
         } else if (n >= MESA_CHEIA) {
@@ -91,6 +96,15 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
         if (game.isSimulation()) return super.priority(game);
         try {
             return super.priority(game);
+        } catch (OutOfMemoryError e) {
+            // 6. Mesa cheia em PC com pouca memória: a árvore de simulação estourava a memória e o XMage
+            //    encerrava a partida ("GC overhead limit exceeded"). A árvore é descartada aqui; o bot passa a vez
+            //    e passa a pensar bem menos até o fim da partida.
+            pouco = true;
+            System.err.println("MesaComputerPlayer: memória acabou ao pensar, passando a vez");
+            System.gc();
+            try { pass(game); } catch (Throwable ignorado) { }
+            return false;
         } catch (RuntimeException e) {
             // 5. Erro interno da IA do XMage ao simular (ex.: NullPointerException em ComputerPlayer6.addActionsTimed
             //    com a pilha cheia): antes derrubava a partida inteira ("Game error"). Agora o bot só passa a vez.
