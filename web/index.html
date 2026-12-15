@@ -2058,6 +2058,7 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .linhaCarta.cmd{color:var(--ouro);font-weight:600}
 .perfilTopo{display:flex;gap:16px;align-items:center}
 .perfilCaixa{padding-top:0!important;overflow:hidden}
+.perfilCaixa.apCaixa{overflow-y:auto;overflow-x:hidden}
 .pfCapa{position:relative;height:220px;margin:0 -28px;background:#2a1b0e center/cover no-repeat;border-bottom:1px solid var(--ouro);flex:none}
 .pfCapa::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#140d07f0 0%,#140d0788 40%,transparent 75%);pointer-events:none}
 .pfCapaBts{position:absolute;top:12px;right:14px;z-index:2;display:flex;gap:8px}
@@ -5303,7 +5304,7 @@ async function verPerfilAmigo(codigo){
     <div class="pfCapa" style="background-image:url('${esc(p.banner||'fundos/gw-30.jpg')}')">
       <div class="pfCapaBts"><button class="peq" id="apFechar">✕ Fechar</button></div>
       <div class="pfIdent"><div class="pfAvatarWrap">${avHtml}</div>
-        <div class="pfNomeBloco"><div class="pfNomeGrande">${esc(p.nome||r.nome||'?')} ${r.nivel?`<span class="nvChip grande">Nível ${r.nivel.nivel}</span>`:''}</div>${r.titulo?`<div class="pfTitulo tituloLenda">${esc(r.titulo.toUpperCase())}</div>`:''}<div class="pfFrase">${esc(p.frase||'')}</div></div></div>
+        <div class="pfNomeBloco"><div class="pfNomeGrande">${esc(p.nome||r.nome||'?')} ${r.nivel?`<span class="nvChip grande">Nível ${r.nivel.nivel}</span>`:''}</div>${r.titulo?`<div class="pfTitulo tituloLenda">${esc(t(r.titulo).toUpperCase())}</div>`:''}<div class="pfFrase">${esc(p.frase||'')}</div></div></div>
     </div>
     <div class="apSit">${situacao}<span class="amCod">código <b>${esc(r.codigo)}</b></span>${r.amigo?'':'<span class="apOff">· ainda não é seu amigo</span>'}</div>
     ${conquistasAmigoHtml(r.conquistas)}
@@ -5344,7 +5345,7 @@ function confrontoHtml(r, p){
 function conquistasAmigoHtml(lista){
   if (!lista || !lista.length) return '';
   const feitas = lista.filter(c=>c.quando);
-  return `<h3 class="subt">Conquistas <small style="font-family:inherit;text-transform:none;letter-spacing:0;color:var(--txt3)">${feitas.length} de ${lista.length}</small></h3>
+  return `<h3 class="subt">Conquistas <small style="font-family:inherit;text-transform:none;letter-spacing:0;color:var(--txt3)">${feitas.length} ${window.LINGUA==='en'?'of':'de'} ${lista.length}</small></h3>
     ${feitas.length ? `<div class="cqGrade">${feitas.map(conquistaHtml).join('')}</div>` : '<div class="pfVazio">Nenhuma conquista ainda.</div>'}`;
 }
 function galeriaChefesHtml(ts, meu){
@@ -5785,7 +5786,7 @@ async function desenharPerfil(){
   desenharSleevePerfil();
   const p = await carregarPerfil();
   fetch('/api/amigos').then(r=>r.json()).then(async a=>{ const n = a && a.foto && a.foto.nivel, f = (a && a.foto) || {};
-    $('#pfNivel').innerHTML = n ? `<div class="pfNivelLinha clicavel" id="pfAbrirTrilha" title="Ver as recompensas de nível">${barraNivel(n)}<span class="verTrilha">Ver recompensas de nível</span></div>${f.titulo ? `<div class="pfTitulo tituloLenda">${esc(f.titulo.toUpperCase())}</div>` : ''}` : '';
+    $('#pfNivel').innerHTML = n ? `<div class="pfNivelLinha clicavel" id="pfAbrirTrilha" title="Ver as recompensas de nível">${barraNivel(n)}<span class="verTrilha">Ver recompensas de nível</span></div>${f.titulo ? `<div class="pfTitulo tituloLenda">${esc(t(f.titulo).toUpperCase())}</div>` : ''}` : '';
     if ($('#pfAbrirTrilha')) $('#pfAbrirTrilha').onclick = ()=>abrirTrilha();
     aplicarMoldura($('#avatarGrande'), f.moldura);
     desenharConquistasPerfil(a && a.foto && a.foto.conquistas);
