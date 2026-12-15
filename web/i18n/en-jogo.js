@@ -306,6 +306,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Verde": "Green",
   "Incolor": "Colorless",
   "Não": "No",
+  "Clique num alvo destacado (amarelo).": "Click a highlighted target (yellow).",
   "Resolvendo...": "Resolving...",
   "{x} pode responder...": "{x} can respond...",
   "Sim": "Yes",
