@@ -219,11 +219,23 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .dcLinha{display:flex;justify-content:space-between;gap:12px;font-size:13px}
 .dcLinha.alerta b{color:#ffcf4a}.dcLinha.perigo b{color:#ff7a6a}
 .dcBarra{height:4px;background:#0006;border-radius:2px;margin:2px 0 6px}.dcBarra div{height:100%;background:linear-gradient(90deg,var(--ouro),#ff6a4a);border-radius:2px}
-.perguntaCarta{display:flex;gap:22px;align-items:center;max-width:760px}
-.perguntaCarta img{width:300px;border-radius:14px;box-shadow:0 14px 40px #000c;flex:none}
-.pcLado{display:flex;flex-direction:column;gap:10px}
-.pcLado h2{margin:0}
-.pcNome{font-family:var(--ff-titulo);color:var(--ouro);font-size:20px}
+.perguntaCarta{display:flex;gap:28px;align-items:center;max-width:720px}
+.perguntaCarta img{width:260px;border-radius:12px;box-shadow:0 12px 34px #000,0 0 0 1px #e4c87444;flex:none;transform:rotate(-2deg)}
+.pcLado{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.pcTag{font:700 11px var(--ff-titulo);letter-spacing:.22em;color:var(--ouro,#e4c874);opacity:.75}
+.pcLado h2{margin:2px 0;font-size:26px;line-height:1.15}
+.pcNome{font-family:var(--ff-titulo);color:var(--ouro);font-size:15px}
+.pcSep{height:1px;margin:10px 0;background:linear-gradient(90deg,#e4c87466,transparent)}
+.pcDesc{font-size:17px;line-height:1.4;opacity:.85}
+.pcBts{display:flex;gap:10px;margin-top:16px;align-items:center}
+.pcBts button{display:flex;gap:8px;align-items:center;font-family:var(--ff-titulo);font-weight:700;letter-spacing:.06em;border-radius:10px;padding:11px 22px;transition:.15s}
+.pcBts button svg{width:16px;height:16px;flex:none}
+.pcBts #pcVer{background:none;border:none;box-shadow:none;opacity:.7;padding:11px 6px;margin-right:auto;font-size:12px}
+.pcBts #pcVer:hover{opacity:1;color:var(--ouro,#e4c874)}
+.pcBts #pcNao{background:#ffffff0a;border:1px solid #e4c87440}
+.pcBts #pcNao:hover{background:#ffffff16;border-color:#e4c874aa}
+.pcBts #pcSim{background:linear-gradient(180deg,#f0d68a,#c9a24a);border:1px solid #f6e3a8;color:#1d1408;box-shadow:0 4px 16px #e4c87444}
+.pcBts #pcSim:hover{transform:translateY(-1px);box-shadow:0 6px 22px #e4c87477}
 .tab.livreAtivo,.tab.livreAtivo .campo,.tab.livreAtivo .linha,.tab.livreAtivo .grupoCampo{overflow:visible!important}
 .tab.livreAtivo{z-index:3}
 .slot.livre{position:relative}
@@ -9594,14 +9606,21 @@ function abrirModalSePreciso(){
   // pergunta de sim/não sobre uma carta (cascata, "conjurar sem pagar", "pôr no campo"...): mostra a carta grande
   if (p.tipo==='ask' && !/mulligan/i.test(p.sim||'')){
     const txt = semHtml(p.msg||''), m = txt.match(/\(([^()]{2,60})\)\??\s*$/);
-    const nomeC = m && m[1].replace(/\s*\[[0-9a-z]{1,6}\]\s*$/i,'').trim();   // tira o código do XMage, ex.: "Gemhide Sliver [126]"
-    const conhecida = nomeC && [...cacheCartas.values()].find(c=>c.nome===nomeC);
+    let nomeC = m && m[1].replace(/\s*\[[0-9a-z]{1,6}\]\s*$/i,'').trim();   // tira o código do XMage, ex.: "Gemhide Sliver [126]"
+    let conhecida = nomeC && [...cacheCartas.values()].find(c=>c.nome===nomeC);
+    // parêntese que é explicação ("otherwise X becomes tapped"), não nome: procura uma carta conhecida citada no texto
+    if (!conhecida && nomeC && /^[a-z]/.test(nomeC)){
+      conhecida = [...cacheCartas.values()].filter(c=>c.nome && txt.includes(c.nome)).sort((a,b)=>b.nome.length-a.nome.length)[0];
+      nomeC = conhecida ? conhecida.nome : null;
+    }
     if (nomeC && (conhecida || !/^\d/.test(nomeC))){
       const img = conhecida ? imgCarta(conhecida) : `/img?s=&n=&nm=${encodeURIComponent(nomeC).replace(/'/g,'%27')}${cartasPt?'&l=pt':''}`;
+      const pergunta = tr(txt.replace(/\s*\([^()]*\)\??\s*$/,'?')), expl = m && m[1].trim()!==nomeC ? m[1].trim() : '';
+      const ico = d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       const cx = abrirModal(`<div class="perguntaCarta"><img src="${img}" alt="${esc(nomeC)}" onerror="this.remove()">
-        <div class="pcLado"><h2>${esc(tr(txt.replace(/\s*\([^()]*\)\??\s*$/,'?')))}</h2><div class="pcNome">${esc(nomeC)}</div>
-        <div class="dicaMenu" style="font-style:italic">${esc(txt)}</div>
-        <div class="rodape"><button id="pcVer">Ver a mesa</button><button id="pcNao">${esc(p.nao && !/^no$/i.test(p.nao) ? p.nao : 'Não')}</button><button class="pri" id="pcSim">${esc(p.sim && !/^yes$/i.test(p.sim) ? p.sim : 'Sim')}</button></div></div></div>`);
+        <div class="pcLado"><div class="pcTag">${esc(t('DECISÃO'))}</div><h2>${esc(pergunta)}</h2><div class="pcNome">${esc(nomeC)}</div>
+        <div class="pcSep"></div><div class="pcDesc">${esc(expl ? tr(expl.charAt(0).toUpperCase()+expl.slice(1)+'.') : txt)}</div>
+        <div class="pcBts"><button id="pcVer">${ico('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>')}${esc(t('Ver a mesa'))}</button><button id="pcNao">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}${esc(p.nao && !/^no$/i.test(p.nao) ? p.nao : t('Não'))}</button><button class="pri" id="pcSim">${ico('<path d="M4 12l5 5L20 6"/>')}${esc(p.sim && !/^yes$/i.test(p.sim) ? p.sim : t('Sim'))}</button></div></div></div>`);
       $('#pcSim').onclick = ()=>responder('bool', true);
       $('#pcNao').onclick = ()=>responder('bool', false);
       $('#pcVer').onclick = ()=>fecharModal();

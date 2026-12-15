@@ -55,6 +55,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Fechar": "Close",
   "Sim, comprar": "Yes, buy",
   "Não": "No",
+  "Sim": "Yes",
   "comprar": "buy",
   "abrir": "open",
   "jogar": "play",
