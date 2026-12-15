@@ -219,6 +219,18 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .dcLinha{display:flex;justify-content:space-between;gap:12px;font-size:13px}
 .dcLinha.alerta b{color:#ffcf4a}.dcLinha.perigo b{color:#ff7a6a}
 .dcBarra{height:4px;background:#0006;border-radius:2px;margin:2px 0 6px}.dcBarra div{height:100%;background:linear-gradient(90deg,var(--ouro),#ff6a4a);border-radius:2px}
+.habCaixa{display:flex;gap:28px;align-items:center;max-width:860px}
+.habCaixa>img{width:240px;border-radius:12px;box-shadow:0 12px 34px #000,0 0 0 1px #e4c87444;flex:none;transform:rotate(-2deg)}
+.habLado{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.habLado h2{margin:2px 0;font-size:24px;line-height:1.15}
+.habLista{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;overflow-x:hidden;padding:2px 6px 2px 2px}
+.habOp{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:12px;background:#ffffff08;border:1px solid #e4c87430;transition:.15s;font:inherit;color:inherit}
+.habOp:hover{background:#e4c8741a;border-color:#e4c874aa;transform:translateX(3px)}
+.habN{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--ff-titulo);color:#1d1408;background:linear-gradient(180deg,#f0d68a,#c9a24a)}
+.habTx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.habCusto{font-family:var(--ff-titulo);font-size:13px;color:var(--ouro,#e4c874);letter-spacing:.03em}
+.habEf{font-size:16px;line-height:1.35}
+.pcBts #habCancelar{margin-left:auto;background:#ffffff0a;border:1px solid #e4c87440}
 .perguntaCarta{display:flex;gap:28px;align-items:center;max-width:720px}
 .perguntaCarta img{width:260px;border-radius:12px;box-shadow:0 12px 34px #000,0 0 0 1px #e4c87444;flex:none;transform:rotate(-2deg)}
 .pcLado{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
@@ -2718,7 +2730,30 @@ function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<
 // tira as tags HTML de um texto. Antes criava um documento inteiro a cada chamada (milhares por atualização
 // do histórico = tela travando); agora usa um único elemento e lembra dos textos já limpos.
 const _semHtmlCache = new Map(), _semHtmlEl = document.createElement('textarea');
-function semHtml(s){
+// textos do evento de Natal vêm do XMage em português: no inglês, troca os pedaços conhecidos
+const NATAL_EN = [
+  ['ficha de encantamento Carvão com "No começo da sua manutenção, Carvão causa 1 de dano a você."', 'Coal enchantment token with "At the beginning of your upkeep, Coal deals 1 damage to you."'],
+  ['No começo da sua manutenção, Carvão causa 1 de dano a você.', 'At the beginning of your upkeep, Coal deals 1 damage to you.'],
+  ['ficha de criatura Diabrete preta 2/1 com ímpeto', '2/1 black Imp creature token with haste'],
+  ['guarde sua vida para a Lista de bons e malcriados', 'save your life for the Naughty or Nice List'],
+  ['abra a caixa: metade das vezes você compra duas cartas; na outra metade, sai um Diabrete 2/1 com ímpeto para o Papai Noel', 'open the box: half the time you draw two cards; the other half, a 2/1 Imp with haste appears for Santa'],
+  ['Lista de bons e malcriados: conforme a nota de cada oponente na Lista, ele ganha presentes (bonzinho) ou Carvões (malcriado). ', "Naughty or Nice List: based on each opponent's score on the List, they get presents (nice) or Coal (naughty). "],
+  ['Oficina: crie um Elfo Guerreiro 1/1; a cada 3 manutenções, uma Rena 2/2 voadora', 'Workshop: create a 1/1 Elf Warrior; every 3 upkeeps, a 2/2 flying Reindeer'],
+  ['Krampus: enquanto ele estiver desperto, as criaturas que você controla recebem +1/+0', 'Krampus: while he is awake, creatures you control get +1/+0'],
+  ['Ajudantes sem medo: as fichas de criatura que você controla atacam em todo combate, se puderem', 'Fearless helpers: creature tokens you control attack each combat if able'],
+  ['um elfo da resistência aleatório vem ajudar: Ladrão (resgata uma carta do Saco do Krampus), Curandeiro (você ganha 4 de vida e um Carvão seu some), Arqueiro (3 de dano numa criatura do Krampus) ou Mensageiro (você compra duas cartas). Uma vez por turno', "a random resistance elf comes to help: Thief (rescues a card from Krampus's Sack), Healer (you gain 4 life and one of your Coals disappears), Archer (3 damage to a Krampus creature) or Messenger (you draw two cards). Once per turn"],
+  ['Natal: Elfos da Resistência', 'Christmas: Resistance Elves'],
+  ['Caixa Misteriosa', 'Mystery Box'], ['Carvões', 'Coal'], ['Carvão', 'Coal'], ['Diabrete', 'Imp'], ['Papai Noel', 'Santa Claus'],
+];
+function natalEn(s){
+  if (window.LINGUA !== 'en' || !/[ãõçéêíóúâ]|Diabrete|Caixa|Papai|malcriad|guarde|Oficina|Ajudantes|Krampus|Natal|resist/i.test(s)) return s;
+  for (const [pt, en] of NATAL_EN){
+    if (s.toLowerCase().includes(pt.toLowerCase())) s = s.replace(new RegExp(pt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => /^[A-ZÁ-Ú]/.test(m) && /^[a-z]/.test(en) ? en[0].toUpperCase() + en.slice(1) : en);
+  }
+  return s;
+}
+function semHtml(s){ return natalEn(semHtml0(s)); }
+function semHtml0(s){
   s = String(s ?? '');
   if (!s.includes('<') && !s.includes('&')) return s;
   let r = _semHtmlCache.get(s);
@@ -3624,7 +3659,7 @@ function controlarSala(){
 function ehCartaNoel(c){ return c && c.nome === 'Lathril, Blade of the Elves' && E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||'')); }
 // fichas próprias do evento de Natal (o XMage não tem imagem para elas)
 const FICHAS_NATAL = {'Carvão': 'carvao', 'Caixa Misteriosa': 'caixa', 'Rena': 'rena', 'Diabrete': 'diabrete'};
-function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}.jpg` : ''; }
+function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}${window.LINGUA==='en'?'-en':''}.jpg` : ''; }
 function ehNatalJogo(){ return !!(E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||''))); }
 function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av;
   if (ehCartaNoel(c)){ const kr = krampusDesperto(); return v === 'art' ? (kr ? 'campanha/artes/krampus.jpg' : 'campanha/artes/papai-noel.jpg') : (kr ? 'campanha/artes/krampus-carta' : 'campanha/artes/papai-noel-carta') + (window.LINGUA === 'en' ? '-en' : '') + '.jpg'; }
@@ -6416,7 +6451,7 @@ async function verColecao(){
     for (const t of ['galaxia','gravada','foil']) if (f[t]) col.push({...c, qtd: f[t], foil: t});
   }
   let filtro = '';
-  const nomesF = {'':'Todas', comum:'Comuns', incomum:'Incomuns', rara:'Raras', mitica:'Míticas', foil:'Só foils'};
+  const nomesF = window.LINGUA==='en' ? {'':'All', comum:'Commons', incomum:'Uncommons', rara:'Rares', mitica:'Mythics', foil:'Foils only'} : {'':'Todas', comum:'Comuns', incomum:'Incomuns', rara:'Raras', mitica:'Míticas', foil:'Só foils'};
   const ordem = {mitica:0, rara:1, incomum:3, comum:4};
   const passa = c => !filtro || (filtro === 'foil' ? !!c.foil : c.faixa === filtro);
   const desenhar = ()=>{
@@ -9683,9 +9718,22 @@ function abrirModalSePreciso(){
     rolarPlanoPendente = false;   // clicou em "Rolar o dado planar": escolhe a habilidade do dado sozinho
     responder('uuid', p.opcoes.find(o=>/planar die/i.test(o.texto||'')).id);
   } else if (p.tipo==='ability'){
-    const cx = abrirModal(`<h2>${msg||'Escolha uma habilidade'}</h2><div class="lista">${p.opcoes.map(o=>`<button data-id="${o.id}">${simbolos(semHtml(o.texto))}</button>`).join('')}</div><div class="rodape"><button data-c>Cancelar</button></div>`);
-    cx.querySelectorAll('.lista button').forEach(b=>b.onclick=()=>responder('uuid', b.dataset.id));
-    cx.querySelector('[data-c]').onclick=()=>responder('bool',false);
+    // menu de habilidades: carta de origem (quando dá para saber) + cada opção com o custo separado do efeito
+    const textos = p.opcoes.map(o=>semHtml(o.texto).replace(/^\s*\d+\.\s*/,''));
+    const tudo = textos.join(' ') + ' ' + semHtml(p.msg||'');
+    const origem = [...cacheCartas.values()].filter(c=>c.nome && c.nome.length>2 && tudo.includes(c.nome)).sort((a,b)=>b.nome.length-a.nome.length)[0];
+    const ops = p.opcoes.map((o,i)=>{
+      const tx = textos[i], k = tx.indexOf(': ');
+      const temCusto = k>0 && k<70 && /\{|^(Sacrifi|Discard|Pay|Exile|Remove|Tap|Untap|Return)/i.test(tx.slice(0,k));
+      const custo = temCusto ? tx.slice(0,k) : '', efeito = temCusto ? tx.slice(k+2) : tx;
+      return `<button class="habOp" data-id="${o.id}"><span class="habN">${i+1}</span><span class="habTx">${custo?`<span class="habCusto">${simbolos(esc(custo))}</span>`:''}<span class="habEf">${simbolos(esc(efeito))}</span></span></button>`;
+    }).join('');
+    const cx = abrirModal(`<div class="habCaixa">${origem?`<img src="${imgCarta(origem)}" alt="${esc(origem.nome)}" onerror="this.remove()">`:''}
+      <div class="habLado"><div class="pcTag">${esc(t('HABILIDADES'))}</div><h2>${esc(msg?semHtml(msg):t('Escolha uma habilidade'))}</h2>${origem?`<div class="pcNome">${esc(origem.nome)}</div>`:''}
+      <div class="pcSep"></div><div class="habLista">${ops}</div>
+      <div class="pcBts"><button id="habCancelar">${esc(t('Cancelar'))}</button></div></div></div>`);
+    cx.querySelectorAll('.habOp').forEach(b=>b.onclick=()=>responder('uuid', b.dataset.id));
+    $('#habCancelar').onclick=()=>responder('bool',false);
   } else if (p.tipo==='choice' && /^Laboratório/.test(semHtml(p.msg||''))){
     abrirLaboratorio(p);
   } else if (p.tipo==='choice'){

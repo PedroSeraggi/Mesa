@@ -12,6 +12,7 @@ def fonte(nomes, t):
     return ImageFont.load_default()
 NEG = ['GeorgiaPro-Bold.ttf', 'georgiab.ttf']; REG = ['GeorgiaPro-Regular.ttf', 'georgia.ttf']; ITA = ['GeorgiaPro-Italic.ttf', 'georgiai.ttf']
 W, H = 744, 1039
+ROT, ROD = 'FICHA', 'Mesa · Evento de Natal'
 AX0, AY0, AX1, AY1 = 46, 122, 698, 640   # área da arte
 
 def degrade(w, h, c0, c1, radial=False):
@@ -151,7 +152,7 @@ def carta(arte, nome, tipo, texto, moldura, pt=None, flavor=None):
     # nome (barra) e o rótulo FICHA
     d.rounded_rectangle((40, 44, W - 40, 112), 16, fill=(236, 228, 210), outline=escuro, width=3)
     d.text((62, 78), nome, font=fonte(NEG, 38), fill=(22, 16, 10), anchor='lm')
-    d.text((W - 62, 78), 'FICHA', font=fonte(NEG, 20), fill=(110, 90, 60), anchor='rm')
+    d.text((W - 62, 78), ROT, font=fonte(NEG, 20), fill=(110, 90, 60), anchor='rm')
     # tipo
     d.rounded_rectangle((40, 650, W - 40, 708), 14, fill=(236, 228, 210), outline=escuro, width=3)
     d.text((62, 679), tipo, font=fonte(NEG, 29), fill=(22, 16, 10), anchor='lm')
@@ -168,7 +169,7 @@ def carta(arte, nome, tipo, texto, moldura, pt=None, flavor=None):
     if pt:
         d.rounded_rectangle((W - 190, H - 128, W - 46, H - 56), 16, fill=(236, 228, 210), outline=escuro, width=4)
         d.text((W - 118, H - 92), pt, font=fonte(NEG, 44), fill=(22, 16, 10), anchor='mm')
-    d.text((W / 2, H - 38), 'Mesa · Evento de Natal', font=fonte(REG, 18), fill=(200, 190, 170), anchor='mm')
+    d.text((W / 2, H - 38), ROD, font=fonte(REG, 18), fill=(200, 190, 170), anchor='mm')
     return im
 
 def main():
@@ -188,5 +189,24 @@ def main():
           'Ímpeto', preto, pt='2/1', flavor='O Krampus nunca anda sozinho.').save(os.path.join(out, 'diabrete.jpg'), quality=90)
     print('ok')
 
+def main_en():
+    """Versões em inglês (-en.jpg). Rena e Diabrete reaproveitam a arte das cartas em PT já geradas."""
+    global ROT, ROD
+    out = sys.argv[2]; ROT, ROD = 'TOKEN', 'Mesa · Christmas Event'
+    aw, ah = AX1 - AX0, AY1 - AY0
+    cinza = ((150, 146, 140), (40, 38, 36)); verde = ((90, 130, 80), (24, 44, 22)); preto = ((70, 60, 64), (14, 10, 12))
+    arte = lambda n: Image.open(os.path.join(out, n + '.jpg')).convert('RGB').crop((AX0, AY0, AX1, AY1))
+    carta(arte_carvao(aw, ah), 'Coal', 'Token Enchantment — Coal',
+          'At the beginning of your upkeep, Coal deals 1 damage to you.', cinza,
+          flavor='A present for whoever hit Santa.').save(os.path.join(out, 'carvao-en.jpg'), quality=90)
+    carta(arte_caixa(aw, ah), 'Mystery Box', 'Token Artifact',
+          '{1}, {T}, sacrifice Mystery Box: open the box. Half the time you draw two cards; otherwise, a 2/1 Imp appears for Santa.', cinza,
+          flavor='Go on, open it! What could be inside?').save(os.path.join(out, 'caixa-en.jpg'), quality=90)
+    carta(arte('rena'), 'Reindeer', 'Token Creature — Elk',
+          'Flying', verde, pt='2/2', flavor='No one escapes the sleigh.').save(os.path.join(out, 'rena-en.jpg'), quality=90)
+    carta(arte('diabrete'), 'Imp', 'Token Creature — Devil',
+          'Haste', preto, pt='2/1', flavor='Krampus never walks alone.').save(os.path.join(out, 'diabrete-en.jpg'), quality=90)
+    print('ok en')
+
 if __name__ == '__main__':
-    main()
+    main_en() if sys.argv[1] == 'en' else main()
