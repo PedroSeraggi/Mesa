@@ -4620,6 +4620,20 @@ public class Ponte implements MageClient {
         }
         if (portador) m.put("portadorAnel", true);
         if (!prot.isEmpty()) m.put("protecoes", new ArrayList<>(prot));
+        // o que foi escolhido/nomeado ao entrar (Unclaimed Territory, Roaming Throne, Pithing Needle...): o XMage
+        // anota na permanente "Chosen type: Elf", "Chosen name: Sol Ring", "Chosen color: Red", "Chosen player: Fulano"
+        List<Map<String, String>> escolhas = new ArrayList<>();
+        if (c.getRules() != null) for (String regra : c.getRules()) {
+            String t = regra.replaceAll("<[^>]+>", "").trim();
+            java.util.regex.Matcher es = java.util.regex.Pattern.compile("(?i)^(chosen [a-z ]{1,30}?|named card)\\s*:\\s*(.+?)\\s*\\.?$").matcher(t);
+            if (es.find()) {
+                Map<String, String> e = new LinkedHashMap<>();
+                e.put("r", es.group(1).toLowerCase());
+                e.put("v", es.group(2));
+                escolhas.add(e);
+            }
+        }
+        if (!escolhas.isEmpty()) m.put("escolhas", escolhas);
         // carta deitada no zoom: só as divididas de verdade ("Fire // Ice", Rooms). O XMage também diz isSplitCard
         // para cartas com Aventura (ex.: Midgar, City of Mako), que são em pé e não têm " // " no nome
         String nomeDiv = c.getName() != null ? c.getName() : "";
