@@ -5300,7 +5300,7 @@ function desenharAmigos(){
         ${sala ? `<button class="pri" data-entrar="${esc(JSON.stringify(sala))}">${sala.draft ? 'Entrar no draft' : 'Entrar'}</button>` : ''}
         ${jogoAmigo ? `<button data-assistir="${esc(JSON.stringify(jogoAmigo))}">Assistir</button>` : ''}
         ${podeConv ? `<button data-am="convidar" data-c="${a.codigo}">Convidar</button>` : ''}
-        ${a.online ? `<button data-trocar="${a.codigo}" title="Trocar cartas com ${esc(a.nome)}">Trocar</button>` : ''}
+        ${a.online ? `<button data-trocar="${a.codigo}" title="Trocar cartas com ${esc(a.nome)}">${window.LINGUA==='en'?'Trade':'Trocar'}</button>` : ''}
         <button class="amX" title="Remover amigo" data-am="remover" data-c="${a.codigo}" data-n="${esc(a.nome)}">✕</button></div></div>`; }).join('')
       : `<div class="dicaMenu bnVazio">${q ? 'Ninguém com esse nome.' : 'Nenhum amigo ainda. Clique no ícone de adicionar, ali em cima.'}</div>`);
     // quem não é amigo só aparece ao buscar pelo nome (para adicionar); sem busca a lista mostra só os amigos
