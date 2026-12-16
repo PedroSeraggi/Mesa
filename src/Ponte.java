@@ -914,12 +914,21 @@ public class Ponte implements MageClient {
         for (String bruta : lista.split("\r?\n")) {
             String l = bruta.trim();
             if (l.isEmpty() || l.matches("(?i)^(deck|sideboard|commander|comandante)\\s*:?$")) continue;
+            // export do Archidekt: "1x Nome (set) 123 *F* [Commander{top}] ^Tag,#cor^" -> categoria marca comandante / talvez
+            String cat = "";
+            java.util.regex.Matcher mc = java.util.regex.Pattern.compile("\\[([^\\]]*)\\]").matcher(l);
+            while (mc.find()) cat += "," + mc.group(1);
+            l = l.replaceAll("\\^[^^]*\\^", "").replaceAll("\\[[^\\]]*\\]", "").replaceAll("\\*[A-Za-z]+\\*", "").trim();
+            if (cat.matches("(?i).*\\b(maybeboard|sideboard)\\b.*")) continue;
+            boolean catCmd = cat.matches("(?i).*\\bcommander\\b.*");
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s+(.+?)(\\s+\\([A-Za-z0-9]+\\)\\s*\\S*)?$").matcher(l);
             int q; String n;
             if (m.matches()) { q = Integer.parseInt(m.group(1)); n = m.group(2); } else { q = 1; n = l; }
             n = semAcento(n.split(" // ")[0].trim());
             total += q;
-            if (!cmd.isEmpty() && n.equalsIgnoreCase(cmd) && !achouCmd) { side.append(q).append(' ').append(n).append('\n'); achouCmd = true; }
+            if (catCmd && cmd.isEmpty()) cmd = n;
+            if (catCmd || (!cmd.isEmpty() && n.equalsIgnoreCase(cmd) && !achouCmd)) {   // categoria Commander: vale também para a dupla de parceiros
+                side.append(q).append(' ').append(n).append('\n'); achouCmd = true; }
             else main.append(q).append(' ').append(n).append('\n');
         }
         if (!cmd.isEmpty() && !achouCmd) { side.append("1 ").append(cmd).append('\n'); total++; }

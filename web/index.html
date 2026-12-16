@@ -3708,7 +3708,7 @@ function deckboxHtml(d){
       <div class="dbx-face dbx-frente dbx-couro dbx-costura"><div class="dbx-janela" ${cmd ? `style="background-image:url('${imgCarta(cmd,'art')}')"` : ''}></div><div class="dbx-janelaMoldura"></div><div class="dbx-gemas ${cs.length >= 4 ? 'dbx-muitas' : ''}">${gemas}</div></div>
       <div class="dbx-tampa"><div class="dbx-face dbx-topo dbx-couro dbx-costura"><div class="dbx-marca">M</div></div><div class="dbx-face dbx-forro"></div></div>
     </div>
-  </div><div class="dbx-rotulo"><b>${esc(nomeDeckCurto(d))}</b><small class="${n !== 100 ? 'dbx-aviso' : ''}">${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : 'sem comandante'} · ${n} cartas${n !== 100 ? ' (Commander pede 100)' : ''}</small></div></div>`;
+  </div><div class="dbx-rotulo"><b>${esc(nomeDeckCurto(d))}</b><small class="${n !== 100 ? 'dbx-aviso' : ''}">${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : (window.LINGUA==='en'?'no commander':'sem comandante')} · ${n} ${window.LINGUA==='en'?'cards':'cartas'}${n !== 100 ? (window.LINGUA==='en'?' (Commander needs 100)':' (Commander pede 100)') : ''}</small></div></div>`;
 }
 let dbxBuscouTipos = false;
 async function desenharDecks(){
@@ -3723,7 +3723,7 @@ async function desenharDecks(){
     return `<div class="deckCard" data-arq="${esc(d.arquivo)}"><div class="arteDeck" ${arte}></div><div class="infoDeck">
       <b>${esc(nomeDeckCurto(d))}</b>
       <small>${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : '<span class="aviso100">sem comandante</span>'}</small>
-      <small class="${d.cartas!==100?'aviso100':''}">${d.cartas||0} cartas${d.cartas!==100?' (Commander pede 100)':''}</small></div></div>`;
+      <small class="${d.cartas!==100?'aviso100':''}">${d.cartas||0} ${window.LINGUA==='en'?'cards':'cartas'}${d.cartas!==100?(window.LINGUA==='en'?' (Commander needs 100)':' (Commander pede 100)'):''}</small></div></div>`;
   };
   // busca e ordem (guardada)
   const fb = $('#buscaDecks'), fo = $('#ordemDecks');
