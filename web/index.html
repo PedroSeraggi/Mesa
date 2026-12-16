@@ -1610,8 +1610,8 @@ html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-ou
   transform:translateY(calc(var(--alt)*.7));transition:transform .22s ease;pointer-events:none}
 #mao .maoCartas .carta{pointer-events:auto}
 #mao:hover .maoCartas,#mao.aberta .maoCartas{transform:translateY(0)}
-#mao .carta{--w:var(--mao-w);margin:0 -8px;transform-origin:bottom center}
-#mao:hover .carta:hover{transform:translateY(-14px) scale(1.06);z-index:5;margin:0 10px}
+#mao .carta{--w:var(--mao-w);margin:0 var(--mao-m,-8px);transform-origin:bottom center}
+#mao:hover .carta:hover{transform:translateY(-14px) scale(var(--mao-zoom,1.06));z-index:5;margin:0 max(10px, calc(var(--mao-w)*(var(--mao-zoom,1.06) - 1)/2 + 6px))}
 #mao .carta.jog:hover{box-shadow:0 0 0 2px var(--ok),0 10px 24px #000c}
 #maoInfo{position:absolute;left:14px;top:8px;font-size:11px;color:var(--txt3);letter-spacing:1px;text-transform:uppercase}
 
@@ -8826,6 +8826,13 @@ function desenharMao(){
   const larg = $('#mao').clientWidth - 280;   // desconta a região dos botões
   let w = Math.min(165, Math.max(100, larg / Math.max(n,1) + 12)) * escalaCartas();
   document.documentElement.style.setProperty('--mao-w', Math.round(w)+'px');
+  // sobreposição automática: a mão inteira sempre cabe; quanto mais cartas, mais encavaladas (sem sumir nenhuma)
+  let mg = -8;
+  const livre = $('#mao').clientWidth - (document.documentElement.classList.contains('modoLimpo') ? 350 : 240) - 28 - 40;   // área real das cartas (menos folga do leque)
+  if (n > 1){ mg = Math.min(-8, (livre - n*w) / (2*(n-1))); mg = Math.max(mg, -(w - 26) / 2); }
+  document.documentElement.style.setProperty('--mao-m', mg.toFixed(1)+'px');
+  // carta sob o mouse cresce mais quando a mão está apertada, para dar pra ler
+  document.documentElement.style.setProperty('--mao-zoom', (mg < -30 ? 1.45 : mg < -15 ? 1.25 : 1.06).toFixed(2));
   const dupla = !!(E.modo2v2 && !E.assistindo);
   const parc = dupla && maoParcInfo ? parceiroMao() : null;
   if (!dupla) abaMao = 'eu';
@@ -8853,7 +8860,7 @@ function desenharMao(){
   ligarCartas($('#mao'));
   $('#mao').querySelectorAll('.carta[data-id]').forEach(el=>{ el.onpointerdown = ev=>comecarArraste(ev, el); });
   // leque: cada carta gira um pouco a partir do meio e as das pontas descem
-  const cm = [...$('#mao').querySelectorAll('.maoCartas .carta')], meio = (cm.length - 1) / 2, passo = cm.length > 10 ? 1.6 : 2.6;
+  const cm = [...$('#mao').querySelectorAll('.maoCartas .carta')], meio = (cm.length - 1) / 2, passo = Math.max(.5, Math.min(2.6, 26 / Math.max(cm.length, 1)));
   cm.forEach((el, k)=>{ const d = k - meio; el.style.setProperty('--rot', (d * passo).toFixed(2) + 'deg'); el.style.setProperty('--dy', (Math.abs(d) * Math.abs(d) * .55).toFixed(1) + 'px'); });
 }
 
