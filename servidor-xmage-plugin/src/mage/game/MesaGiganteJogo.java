@@ -20,6 +20,8 @@ import java.util.*;
  *  - ataque do time: no turno do 1º do time não há ataque; no turno do 2º os dois declaram atacantes;
  *  - defesa do time: quem é atacado e o parceiro dele declaram bloqueadores, e as criaturas do parceiro podem bloquear.
  * O enjoo fica como no Two-Headed Giant sem regra extra: o que o 1º conjurou no turno dele ainda está enjoado no turno do 2º.
+ *  - turno do time: o que dura "até o fim do turno" no turno do 1º vale até o fim do turno do 2º (ver EstadoGigante),
+ *    senão o pump/ímpeto/"não pode bloquear" do 1º acabava antes do ataque do time.
  */
 public class MesaGiganteJogo extends CommanderFreeForAll {
 
@@ -28,6 +30,7 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
 
     public MesaGiganteJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
+        state = new EstadoGigante(state);   // já com os observadores que o GameImpl pôs
     }
 
     protected MesaGiganteJogo(final MesaGiganteJogo game) {
@@ -59,7 +62,8 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
         } catch (Exception e) {
             informPlayers("[Mesa] Não consegui ativar o combate do time: " + e);
         }
-        informPlayers("2v2 Gigante: os dois de cada time atacam juntos no turno do segundo, defendem um ao outro e dividem a vida.");
+        informPlayers("2v2 Gigante: os dois de cada time atacam juntos no turno do segundo, defendem um ao outro e dividem a vida. "
+                + "O que dura até o fim do turno no turno do primeiro vale até o fim do turno do segundo.");
     }
 
     public UUID parceiroDe(UUID id) { return parceiro.get(id); }
@@ -154,6 +158,35 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
         UUID p = parceiro.get(id); if (p == null) return false;
         Player pl = game.getPlayer(p);
         return pl != null && !fora(pl);
+    }
+
+    // ---------- turno do time: "até o fim do turno" ----------
+    /** Cada um tem o próprio turno, mas o time ataca junto no turno do 2º. Os efeitos "até o fim do turno" (Giant Growth,
+     *  ímpeto, "não pode bloquear neste turno"...) criados no turno do 1º ficam até a limpeza do turno do 2º, como no
+     *  turno compartilhado do Two-Headed Giant. O dano marcado nas criaturas sai normalmente na limpeza de cada turno. */
+    public static class EstadoGigante extends GameState {
+        public EstadoGigante(final GameState s) { super(s); }
+
+        @Override
+        public EstadoGigante copy() { return new EstadoGigante(this); }
+
+        @Override
+        public void removeEotEffects(Game game) {
+            if (game instanceof MesaGiganteJogo && ((MesaGiganteJogo) game).turnoDoTimeContinua(game)) return;
+            super.removeEotEffects(game);
+        }
+    }
+
+    /** limpeza do turno do 1º do time, e o próximo turno é mesmo o do parceiro (sem turno extra nem turno pulado) */
+    boolean turnoDoTimeContinua(Game game) {
+        UUID ativo = game.getActivePlayerId();
+        if (ativo == null || !ehPrimeiro(ativo) || !parceiroAtivo(ativo, game)) return false;
+        UUID par = parceiro.get(ativo);
+        for (mage.game.turn.TurnMod m : game.getState().getTurnMods()) {
+            if (m.isExtraTurn()) return false;   // turno extra esperando: o próximo turno não é o do parceiro
+            if (m.isSkipTurn() && par.equals(m.getPlayerId())) return false;
+        }
+        return true;
     }
 
     // ---------- combate do time ----------
