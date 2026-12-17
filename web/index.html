@@ -1956,6 +1956,7 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .edTopo{display:flex;gap:10px;align-items:center}.edTopo input{flex:1;font-size:17px;font-family:var(--ff-titulo)}
 .edConta{font-size:15px;color:var(--txt2);white-space:nowrap}.edConta b{font-size:20px}
 .ok100{color:var(--ok)}.nao100{color:var(--ouro)}
+.edAvisos .avisoMotor{color:#fff;background:#8b1e1e;border:1px solid #e0484888;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;margin-bottom:4px}
 .edAvisos{font-size:13px;color:var(--ouro);display:flex;flex-direction:column;gap:2px}.edAvisos .tudoCerto{color:var(--ok)}
 .edLista{flex:1;overflow-y:auto;overflow-x:hidden;padding-right:6px;min-height:0}
 .edCols{columns:2 280px;column-gap:18px}
@@ -4019,7 +4020,8 @@ function desenharEditor(){
   const principal = ed.cartas.filter(c=>!c.side), nSide = ed.cartas.filter(c=>c.side).reduce((n,c)=>n+c.qtd,0);
   const total = principal.reduce((n,c)=>n+c.qtd,0);
   const cmds = principal.filter(c=>c.comandante);
-  $('#edConta').innerHTML = `<b class="${total===100?'ok100':'nao100'}">${total}</b> / 100${nSide?`<span class="edContaSide" title="Sideboard: fica guardado com o deck, não entra na partida"> + ${nSide} SB</span>`:''}`;
+  const semXc = principal.filter(c=>naoTemXmage(c.nome)), totalReal = total - semXc.reduce((n,c)=>n+c.qtd,0);
+  $('#edConta').innerHTML = `<b class="${totalReal===100?'ok100':'nao100'}">${totalReal}</b> / 100${nSide?`<span class="edContaSide" title="Sideboard: fica guardado com o deck, não entra na partida"> + ${nSide} SB</span>`:''}`;
   // identidade de cor do(s) comandante(s)
   const idCmd = new Set(cmds.flatMap(c=>(tiposCartas[c.nome]||{}).ci||[]));
   const foraCorTodas = cmds.length ? ed.cartas.filter(c=>!c.comandante && ((tiposCartas[c.nome]||{}).ci||[]).some(x=>!idCmd.has(x))) : [];
@@ -4030,10 +4032,10 @@ function desenharEditor(){
   if (total !== 100) avisos.push(total < 100 ? `Faltam ${100-total} cartas.` : `Sobram ${total-100} cartas.`);
   if (foraCor.length) avisos.push(`${foraCor.length} carta(s) fora das cores do comandante (em vermelho).`);
   const semX = principal.filter(c=>naoTemXmage(c.nome));
-  if (semX.length) avisos.push(`${semX.length} carta(s) ainda não existem no XMage e não entram na partida (em vermelho, riscadas): ${semX.map(c=>esc(c.nome)).join(', ')}. Troque por outras.`);
+  if (semX.length) avisos.unshift(`${semX.length} carta(s) ainda não existem no XMage e não entram na partida (em vermelho, riscadas): ${semX.map(c=>esc(c.nome)).join(', ')}. Troque por outras.`);
   checarXmage(ed.cartas.map(c=>c.nome), ()=>{ if (ed) desenharEditor(); });
   if (repetidas.length) avisos.push(`Commander só permite 1 cópia: ${repetidas.map(c=>esc(c.nome)).join(', ')}.`);
-  $('#edAvisos').innerHTML = avisos.length ? avisos.map(a=>`<div>⚠ ${window.t(a)}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
+  $('#edAvisos').innerHTML = avisos.length ? avisos.map((a,k)=>`<div class="${k===0&&semX.length?'avisoMotor':''}">⚠ ${window.t(a)}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
   const foraSet = new Set(foraCorTodas.map(c=>c.nome));
   const ehNova = c => ed.base && !c.side && (ed.base.get(c.nome)||0) < c.qtd;
   const mcHtml = c => { const mc = (tiposCartas[c.nome]||{}).mc; return mc ? `<span class="edMc">${simbolos(mc)}</span>` : ''; };
@@ -8223,7 +8225,7 @@ function tabuleiro(p, estilo){
         <div class="embDica"><b>${esc(tav.nome)}</b>${tav.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
       const regrasE = (e.regras||[]).map(r=>semHtml(r)).filter(Boolean);
       return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
-  const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} Clique aqui para escolher <b>${esc(p.nome)}</b> como alvo</div>` : '';
+  const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} ${window.LINGUA==='en'?'Click here to target':'Clique aqui para escolher'} <b>${esc(p.nome)}</b>${window.LINGUA==='en'?'':' como alvo'}</div>` : '';
   // grimório (pilha com a sleeve do dono, mais alta quanto mais cartas) e cemitério (a última carta, virada para cima)
   const cemTopo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1], nGrim = p.grimorio || 0, sl = sleeveDe(p.nome);
   const camadas = Math.min(6, Math.ceil(nGrim / 15));
