@@ -1748,7 +1748,8 @@ public class Ponte implements MageClient {
         List<Map<String, Object>> lugares = new ArrayList<>();
         int livres = 0;
         // dono que escolhe o deck na sala só senta ao começar: o primeiro lugar de gente vazio é dele
-        String dono = t.getControllerName();
+        // (o XMage devolve "dono, jogador2, jogador3" quando já há gente sentada: só o primeiro nome é o dono)
+        String dono = t.getControllerName() == null ? null : t.getControllerName().split(", ")[0];
         boolean reservar = t.getTableState() == TableState.WAITING && dono != null && !dono.isEmpty()
                 && t.getSeats().stream().noneMatch(sv -> dono.equals(sv.getPlayerName()));
         for (SeatView sv : t.getSeats()) {
