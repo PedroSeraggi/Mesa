@@ -47,6 +47,7 @@ O XMage instalado e o código-fonte só são lidos.
 | `mesa/testes/CabecasVidaTest` | Two-Headed Giant novo, fase 2: vida, veneno e fim de jogo |
 | `mesa/testes/CabecasGatilhosTest` | Two-Headed Giant novo, fase 3: gatilhos de etapa e prioridade do time |
 | `mesa/testes/CabecasCombateTest` | Two-Headed Giant novo, fase 4: o time ataca e defende junto |
+| `mesa/testes/CabecasTurnosTest` | Two-Headed Giant novo, fase 5: turno extra, pular, controlar, sair, cair e voltar |
 | `mesa/testes/PartidaDeCabecas` | base das cenas do modo novo, no carregador de plugins do servidor |
 | `mesa/testes/PartidaDeTimes` | base das partidas A e B contra C e D |
 | `mesa/testes/JogadorDeTeste` | o jogador roteirizado, ajustado para times. `escolheTodos` escolhe todos ao proliferar |

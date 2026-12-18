@@ -254,7 +254,7 @@ public class CabecasVidaTest extends PartidaDeCabecas {
         venceu(playerA, playerB, playerC, playerD);
     }
 
-    /** regra da casa, por enquanto: quem caiu ou estourou o tempo não derruba o parceiro, que joga os turnos do time */
+    /** regra da casa: quem caiu de vez ou estourou o tempo não derruba o parceiro, que joga os turnos do time */
     @Test
     public void quemCaiDeixaOParceiroJogando() {
         ve("cai", 1, PhaseStep.PRECOMBAT_MAIN, g -> playerC.quit(g));

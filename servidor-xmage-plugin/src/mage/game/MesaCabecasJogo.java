@@ -37,15 +37,21 @@ import java.util.regex.Pattern;
  *    parceiro quando o motor avisa a etapa, em fireEvent. Assim vale também para etapas extras, e pular vale para os dois.
  *
  * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2); gatilhos de etapa e prioridade do time
- * (fase 3); combate do time (fase 4, em MesaCabecasCombate). Falta: turno extra.
+ * (fase 3); combate do time (fase 4, em MesaCabecasCombate);
+ * turnos, fases e etapas a mais ou a menos, controle e ausência (fase 5). Falta: aparecer na Mesa.
  */
 public class MesaCabecasJogo extends CommanderFreeForAll {
 
-    private static final String TIME_ATUAL = "cabecas:timeAtual", TIME_ANTERIOR = "cabecas:timeAnterior";
+    private static final String TIME_ATUAL = "cabecas:timeAtual", TIME_ANTERIOR = "cabecas:timeAnterior", ULTIMO_NA_ORDEM = "cabecas:ultimoNaOrdem";
+    /** o motor pergunta por estes se a etapa ou fase vai ser pulada */
+    private static final Set<GameEvent.EventType> ETAPAS = EnumSet.noneOf(GameEvent.EventType.class);
     /** os avisos de começo e fim de turno, fase e etapa, que o motor dá em nome do jogador ativo */
     private static final Set<GameEvent.EventType> AVISOS = EnumSet.of(GameEvent.EventType.BEGIN_TURN);
     static {
-        for (GameEvent.EventType t : GameEvent.EventType.values()) if (t.name().matches(".+_(STEP|PHASE)_(PRE|POST)(_EXTRA)?")) AVISOS.add(t);
+        for (GameEvent.EventType t : GameEvent.EventType.values()) {
+            if (t.name().matches(".+_(STEP|PHASE)_(PRE|POST)(_EXTRA)?")) AVISOS.add(t);
+            else if (t.name().matches(".+_(STEP|PHASE)(_EXTRA)?")) ETAPAS.add(t);
+        }
     }
     private static final FilterPermanent SAGAS = new FilterPermanent("Saga");   // o mesmo filtro do PreCombatMainStep
     static {
@@ -63,6 +69,10 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     /** gatilhos que já saíram no aviso da âncora, enquanto o mesmo aviso é dado ao parceiro */
     private Set<UUID> jaDispararam = null;
     private boolean vezDoParceiro = false;
+    /** de quem é o turno extra que vai começar agora */
+    private UUID turnoExtraDe = null;
+    /** quem está sem conexão (ver setAusente) */
+    private final Set<UUID> ausentes = Collections.synchronizedSet(new HashSet<>());
 
     public MesaCabecasJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
@@ -71,8 +81,11 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
             Field f = GameState.class.getDeclaredField("combat");
             f.setAccessible(true);
             f.set(state, new MesaCabecasCombate());
+            f = GameState.class.getDeclaredField("turnMods");
+            f.setAccessible(true);
+            f.set(state, new MesaCabecasTurnos(parceiro));
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("O XMage mudou onde guarda o combate", e);
+            throw new IllegalStateException("O XMage mudou onde guarda o combate ou os turnos extras", e);
         }
     }
 
@@ -103,6 +116,8 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         dandoPrioridade = game.dandoPrioridade;
         jaDispararam = game.jaDispararam == null ? null : new HashSet<>(game.jaDispararam);
         vezDoParceiro = game.vezDoParceiro;
+        turnoExtraDe = game.turnoExtraDe;
+        ausentes.addAll(game.ausentes);
         proliferando = game.proliferando;
         jaProliferou.addAll(game.jaProliferou);
         checandoEstado = game.checandoEstado;
@@ -179,11 +194,20 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
 
     @Override
     public boolean replaceEvent(GameEvent event) {
-        // o turno de quem não é a âncora já aconteceu: foi o do time
-        if (event.getType() == GameEvent.EventType.PLAY_TURN && event.getPlayerId() != null && !event.getPlayerId().equals(ancora(event.getPlayerId()))) return true;
+        if (event.getType() == GameEvent.EventType.PLAY_TURN && event.getPlayerId() != null) {
+            boolean extra = event.getPlayerId().equals(turnoExtraDe);   // é jogado em nome de quem ganhou, mesmo o 2º
+            turnoExtraDe = null;
+            if (!extra) {
+                // o turno dele já aconteceu: foi o do time. (Olhar quem jogou, e não quem é o 1º: ele pode ter saído no meio do turno.)
+                if (String.valueOf(parceiro.get(event.getPlayerId())).equals(getState().getValue(ULTIMO_NA_ORDEM))) return true;
+                getState().setValue(ULTIMO_NA_ORDEM, event.getPlayerId().toString());
+            }
+        }
         if (parceiro.isEmpty()) return super.replaceEvent(event);
+        if (foco == null && ETAPAS.contains(event.getType()) && event.getPlayerId() != null && event.getPlayerId().equals(super.getActivePlayerId())) return pularParaOTime(event);
         // primeiro o que as cartas dizem deste jogador, depois o que vem do parceiro
         if (super.replaceEvent(event) || impedidoPeloTime(event)) return true;
+        if (event.getType() == GameEvent.EventType.EXTRA_TURN) turnoExtraDe = event.getPlayerId();
         if (event.getType() == GameEvent.EventType.PROLIFERATE) { proliferando = event.getAmount(); jaProliferou.clear(); }
         else if (proliferando > 0 && event.getType() == GameEvent.EventType.ADD_COUNTERS && CounterType.POISON.getName().equals(event.getData())) jaProliferou.add(event.getTargetId());
         return false;
@@ -211,7 +235,10 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     }
 
     private void parteDoParceiro(GameEvent.EventType aviso, UUID par) {
-        if (aviso == GameEvent.EventType.BEGIN_TURN) {   // para o dia e a noite (ver setDaytime)
+        if (aviso == GameEvent.EventType.BEGIN_TURN) {
+            for (UUID id : new ArrayList<>(ausentes)) { Player p = getPlayer(id); if (p != null) p.abort(); }   // voltar um turno tira a marca
+            controlarOTime(super.getActivePlayerId(), par);
+            // para o dia e a noite (ver setDaytime)
             getState().setValue(TIME_ANTERIOR, getState().getValue(TIME_ATUAL));
             getState().setValue(TIME_ATUAL, String.valueOf(super.getActivePlayerId()));
         }
@@ -298,6 +325,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     /** "O jogador ativo" de um gatilho de etapa é o daquela etapa; nos outros efeitos, quem os controla, se for do time ativo. */
     @Override
     protected void resolve() {
+        if (getState().getTurnMods() instanceof MesaCabecasTurnos) ((MesaCabecasTurnos) getState().getTurnMods()).novoEfeito();
         StackObject topo = getState().getStack().peek();
         UUID ativo = super.getActivePlayerId(), par = ativo == null ? null : parceiro.get(ativo), antes = resolvendo;
         if (topo != null && par != null) {
@@ -338,10 +366,42 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         return p != null && p.canRespond() && !p.isPassed();
     }
 
+    /** 805.8: "pule a sua etapa de compra" de um pula a do time. Um de cada vez em foco: há efeito que conta quantas vezes foi perguntado. */
+    private boolean pularParaOTime(GameEvent etapa) {
+        UUID ativo = etapa.getPlayerId(), par = parceiro.get(ativo);
+        boolean[] pula = {false};
+        comFoco(ativo, () -> pula[0] = super.replaceEvent(etapa));
+        if (!pula[0] && jogando(par)) comFoco(par, () -> pula[0] = super.replaceEvent(new GameEvent(etapa.getType(), etapa.getTargetId(), null, par)));
+        return pula[0];
+    }
+
     private void comFoco(UUID id, Runnable r) {
         foco = id;
         try { r.run(); } finally { foco = null; }
     }
+
+    /** 805.8: quem controla um jogador neste turno controla o time. O motor acabou de passar o controle da âncora. */
+    private void controlarOTime(UUID ativo, UUID par) {
+        Player a = getPlayer(ativo);
+        if (a == null || !jogando(par) || a.getTurnControlledBy() == null || a.getTurnControlledBy().equals(ativo)) return;
+        Player dono = getPlayer(a.getTurnControlledBy());
+        if (dono != null && !dono.getId().equals(par)) dono.controlPlayersTurn(this, par, "");
+    }
+
+    // ---------- quem caiu e pode voltar ----------
+    /**
+     * Enquanto está ausente, ninguém espera resposta do jogador: ele passa sempre, não ataca, não bloqueia e não escolhe nada, e o
+     * parceiro joga os turnos do time. As cartas dele ficam, e ele compra e desvira. É a marca que o próprio XMage usa para soltar
+     * um pedido de resposta (abort). Os gatilhos dele esperam e vão para a pilha quando ele volta.
+     */
+    public void setAusente(UUID id, boolean ausente) {
+        Player p = getPlayer(id);
+        if (p == null || !p.isInGame() || ausente == ausentes.contains(id)) return;
+        if (ausente) { ausentes.add(id); p.abort(); } else { ausentes.remove(id); p.abortReset(); }
+        informPlayers(p.getLogName() + (ausente ? " caiu. A partida segue, e a vez passa direto por ele até voltar." : " voltou para a partida."));
+    }
+
+    public boolean isAusente(UUID id) { return ausentes.contains(id); }
 
     /** 502.2a: a noite só vira dia se UM jogador do time anterior conjurou duas mágicas. O XMage soma as do time. */
     @Override
@@ -453,7 +513,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         return false;
     }
 
-    /** Perdeu um, perde o time. Quem caiu ou estourou o tempo (hasQuit) não derruba o parceiro, que segue pelo time: regra da casa, a confirmar na fase 5. */
+    /** Perdeu um, perde o time. Quem caiu ou estourou o tempo (hasQuit) não derruba o parceiro, que segue pelo time: regra da casa (decidida em 18/12/2026). */
     private void perderJunto(UUID id) {
         Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
         if (p != null && par != null && !p.hasQuit() && par.isInGame()) par.lostForced(this);

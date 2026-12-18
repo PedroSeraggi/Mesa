@@ -49,7 +49,7 @@ Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6
 **Pronto quando:** uma partida de quatro roteiros joga turnos inteiros e acaba, com um só comando.
 
 ### 1. Turno do time (pronta)
-Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas no carregador de plugins do servidor. Cada peça foi retirada para conferir que alguma cena acusa. Ainda não dá para criar mesa do modo, e o turno extra do 2º do time some até a fase 5.
+Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas no carregador de plugins do servidor. Cada peça foi retirada para conferir que alguma cena acusa. Ainda não dá para criar mesa do modo.
 
 - Um turno por time; número de turno por time; desvirar, comprar, terreno de cada um, Sagas, enjoo, descarte e limpeza.
 - Time que começa não compra. Dia e noite por time.
@@ -57,7 +57,7 @@ Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas no carre
 **Testes:** ordem A, B, A, B por dez turnos; os dois baixam terreno e conjuram criatura no mesmo turno; Giant Growth de A1 vale até o fim do turno do time; as duas mãos descartam; voltar um turno (rollback) restaura o turno do time.
 
 ### 2. Vida, veneno e fim de jogo (pronta)
-Feita em `MesaCabecasJogo`, com 21 cenas em `CabecasVidaTest`. Os 21 de dano de comandante contam por jogador. Quem desiste derruba o time; quem cai ou estoura o tempo não derruba, por enquanto (decisão 3). Faltam cantos raros: efeitos em que os dois perdem "metade da vida" ao mesmo tempo (o segundo calcula sobre o total já reduzido), Reverse the Sands, e um pagamento de vida que o parceiro impede só falha na hora de pagar. Transcendence foi trocada por Phyrexian Unlife, que testa a mesma regra sem outros efeitos, e o veneno foi dado direto, não por dano de infectar.
+Feita em `MesaCabecasJogo`, com 21 cenas em `CabecasVidaTest`. Os 21 de dano de comandante contam por jogador. Faltam cantos raros: efeitos em que os dois perdem "metade da vida" ao mesmo tempo (o segundo calcula sobre o total já reduzido), Reverse the Sands, e um pagamento de vida que o parceiro impede só falha na hora de pagar. Transcendence foi trocada por Phyrexian Unlife, que testa a mesma regra sem outros efeitos, e o veneno foi dado direto, não por dano de infectar.
 
 - Total igualado na hora; "não pode ganhar", "perder" e "pagar" por time; veneno 15; vitória, derrota e empate no servidor.
 
@@ -94,12 +94,22 @@ Achado no 2v2 Gigante de hoje, sem correção: maldições do tipo "quando o jog
 
 **Testes:** os dois atacam alvos diferentes; "sempre que você ataca" de cada um; bloqueio duplo com um bloqueador de cada; provocar e "deve atacar"; iniciativa e atropelar.
 
-### 5. O que mexe no turno
+### 5. O que mexe no turno (pronta)
+Feita em `MesaCabecasJogo` e `MesaCabecasTurnos`, com 13 cenas em `CabecasTurnosTest`. Turno, combate e etapa a mais ou a menos de um valem para o time; um efeito só que dá o mesmo aos dois conta uma vez; controlar um é controlar o time.
+
+Sair, cair e voltar (decidido em 18/12/2026):
+- **Desistir** derruba o time, como na regra.
+- **Cair** não derruba. Enquanto a pessoa está fora, o parceiro joga sozinho: as cartas dela ficam, ela compra e desvira, mas ninguém espera resposta dela. Ao voltar, joga normalmente. No jogo é `setAusente`; quem percebe a queda fica para a fase 6.
+- **Não voltou a tempo:** o XMage guarda o lugar por cerca de 3 minutos sem conexão (valor fixo no servidor, `UserManagerImpl`). Depois a pessoa sai de vez, as cartas dela vão junto e o parceiro segue até o fim. Aumentar esse prazo pede o caminho B.
+
+Os gatilhos de quem está fora esperam e vão para a pilha quando ele volta.
+
 - Turno, fase, combate e etapa extras; pular; `endTurn`; controlar jogador; saída de um jogador conforme a decisão da casa; monarca.
 
 **Testes:** Time Warp, Relentless Assault, Necropotence, Time Stop, Mindslaver, desistir no meio do combate.
 
 ### 6. Ponte e tela, escondido
+- **Perceber a queda:** o jogo não sabe da conexão. O servidor sabe (`User.isConnected`), e plugins enxergam as classes dele; falta achar um caminho até ali a partir do jogo e chamar `setAusente`, com uns segundos de tolerância. Testar com duas pontes de verdade, derrubando uma. A ponte já tenta voltar sozinha por 3 minutos.
 - Ponte: criar a mesa, incluir o tipo de jogo no `config.xml`, marcar os dois como ativos, paradas do turno do parceiro como "minhas", fim de jogo vindo do servidor.
 - Tela: "vez do time", quem está com a prioridade agora, botões de encerrar turno. Aproveitar a mesa do 2v2 Gigante.
 - Atrás de uma opção de teste.
@@ -153,9 +163,9 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na
 
 1. **Caminho:** decidido, o plugin (A).
 2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
-3. **Quem desiste ou cai:** a regra derruba o time; hoje o parceiro continua sozinho. Recomendo a regra para desistência e a casa para queda de conexão.
+3. **Quem desiste ou cai:** decidido em 18/12/2026. Quem desiste derruba o time; quem cai deixa o parceiro jogando sozinho até voltar.
 4. **Dano de comandante:** decidido em 18/12/2026, 21 por jogador, e o time cai junto.
 5. **Bots:** o modo novo precisa deles já no primeiro lançamento, ou pode estrear só entre pessoas?
 6. **PR #37:** juntar agora para melhorar o 2v2 atual?
 
-A 3 é necessária na fase 5; a 5, antes da 7.
+A 5 é necessária antes da fase 7.
