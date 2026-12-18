@@ -295,6 +295,7 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .numVersao{margin-top:8px;font-size:11px;color:var(--txt3);letter-spacing:.06em}
 .jogavelOculto .carta{box-shadow:0 0 0 2px var(--ok,#7dff8a),0 0 10px #4cd96388}
 .jogavelOculto span{color:var(--ok,#9fd18b)}
+.escolhaChip{background:#3a2a08!important;border-color:#e8c870!important;color:#ffe08a}
 .anelTag{position:absolute;left:4px;top:18%;z-index:3;font-size:calc(var(--w,92px)*.16);filter:drop-shadow(0 0 4px #ffd34a) drop-shadow(0 1px 2px #000);pointer-events:none}
 .anelChip{border-color:#e8c870!important;color:#ffe08a}
 .anelTagJ{background:#3a2a08;border-color:#e8c870;color:#ffe08a}
@@ -2810,6 +2811,11 @@ const CHAVES = {   // ícone desenhado + nome em português
 // o XMage marca dicas com ICON_GOOD / ICON_BAD (o cliente dele troca por ícones): aqui vira ✓ / ✗
 const semIcones = t => String(t).replace(/ICON_GOOD\s*/g, '✓ ').replace(/ICON_BAD\s*/g, '✗ ');
 function regrasTxt(c){ return (c.regras||[]).map(r=>simbolos(semIcones(semHtml(r)))).join('<br>'); }
+// o que a carta escolheu ao entrar ("Chosen type: Elf", "Chosen name: Sol Ring"...), vindo da Ponte em c.escolhas
+const ROTULOS_ESCOLHA = {'chosen type':'Tipo escolhido','chosen creature type':'Tipo escolhido','chosen color':'Cor escolhida',
+  'chosen name':'Nome escolhido','named card':'Nome escolhido','chosen player':'Jogador escolhido','chosen opponent':'Oponente escolhido',
+  'chosen basic land type':'Tipo de terreno escolhido','chosen land type':'Tipo de terreno escolhido','chosen mode':'Modo escolhido'};
+function rotuloEscolha(r){ const s = ROTULOS_ESCOLHA[r] || 'Escolha'; return window.t ? window.t(s) : s; }
 
 
 // ---------------- tradução (só o que aparece na tela; o que volta pro servidor não muda) ----------------
@@ -9019,7 +9025,8 @@ function mostrarPreview(id){
   const src = (foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome)) || ((ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c) : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.arteEscolhida?'&a=1':''}${c.verso?'&b=1':''}${langImg(c)}`);
   const pt = c.poder!==undefined && c.criatura ? `<b>${esc(c.poder)}/${esc(c.resist)}</b>${c.dano?` (${c.dano} de dano)`:''}` : '';
   const ch = (c.chaves||[]).filter(k=>CHAVES[k]);
-  const chHtml = (ch.length || c.portadorAnel) ? `<div class="chavesPrev">${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
+  const escs = c.escolhas||[];
+  const chHtml = (ch.length || c.portadorAnel || escs.length) ? `<div class="chavesPrev">${escs.map(e=>`<span class="escolhaChip">${esc(rotuloEscolha(e.r))}: <b>${esc(e.v)}</b></span>`).join('')}${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
   const marc = (c.marcadores||[]).map(([n,q])=>`${q}× ${esc(n)}`).join(' · ');
   const estado = [c.origem?`<b style="color:var(--ouro)">Habilidade na pilha:</b> ${simbolos(semHtml((c.regras||[]).join(' ')))}`:'', pt, c.virada?'Virada':'', c.enjoo&&c.criatura?'Enjoo de invocação':'', c.ficha?'Ficha':'', marc].filter(Boolean).join(' · ');
   const presos = E && E.jogo ? anexosDe(c.id) : [];
