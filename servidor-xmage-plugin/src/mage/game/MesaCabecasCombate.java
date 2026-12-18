@@ -99,6 +99,27 @@ public class MesaCabecasCombate extends Combat {
         de(game).resumeSelectAttackers(game);
     }
 
+    /** 508.4: o que já entra atacando (miríade, fichas "viradas e atacando") só vale, no XMage, se for d"o" jogador atacante, e é ele quem
+     *  escolhe a quem ataca. Aqui vale o de quem controla a criatura. */
+    @Override
+    public void addEnteringAttackers(List<UUID> entram, Game game) {
+        for (UUID id : entram) comoAtacante(id, game, () -> super.addEnteringAttackers(Collections.singletonList(id), game));
+    }
+
+    @Override
+    public boolean addAttackingCreature(UUID id, Game game, UUID quem) {
+        boolean[] entrou = {false};
+        comoAtacante(id, game, () -> entrou[0] = super.addAttackingCreature(id, game, quem));
+        return entrou[0];
+    }
+
+    private void comoAtacante(UUID criatura, Game game, Runnable r) {
+        UUID antes = attackingPlayerId, par = antes == null ? null : parceiro(game, antes);
+        Permanent p = game.getPermanent(criatura);
+        if (p != null && par != null && p.isControlledBy(par)) attackingPlayerId = par;
+        try { r.run(); } finally { attackingPlayerId = antes; }
+    }
+
     /** Vira as criaturas e dá os avisos de ataque, em nome de quem controla cada uma. */
     @Override
     public void resumeSelectAttackers(Game game) {

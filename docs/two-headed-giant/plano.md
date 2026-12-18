@@ -139,10 +139,19 @@ Achado na versão publicada, corrigido aqui com uma linha (`mesaJson`): na sala 
 
 **Testes:** vinte partidas de quatro bots sem travar nem dar erro; bot ajuda e não atrapalha o parceiro em cenas montadas; memória e tempo comparados com o modo atual.
 
-### 8. Cartas
-- Rodar os decks de vocês e cruzar com a lista das 161 classes. Corrigir as que aparecem; registrar as outras como limitação conhecida.
+### 8. Cartas (pronta para os decks deste PC)
+Feita antes dos bots. Cruzei os 11 decks da Mesa deste PC e o deck inicial do Krenko (706 cartas diferentes) com tudo o que no XMage supõe um jogador por turno. Li o texto das que falam de turno, etapa, oponente, vida ou ataque, e montei 28 cenas em `CabecasCartasTest`, quase sempre com a carta na mão do 2º do time.
 
-**Ponto de decisão:** quantas valem a pena, e se isso justifica o caminho B.
+**Defeito achado e corrigido:** o que já *entra atacando* só valia se fosse do 1º do time. A ficha de miríade do 2º (Battle Angels of Tyr, Legion Loyalty) entrava e não atacava. Corrigido em `MesaCabecasCombate` para qualquer carta desse tipo; quem controla a criatura escolhe a quem ela ataca.
+
+**Já estavam certas, com cena:** Grand Abolisher, Dragonlord Dromoka, Rivaz of the Claw, Bloodletter of Aclazotz, Wedding Ring, Endbringer, Murkfiend Liege, Mana Vault, Glorybringer, Orcish Bowmasters, Alhammarret's Archive, Thought Vessel, Cosmos Elixir, Exquisite Blood, Blood Tribute, Teferi's Protection, Mangara, Archangel of Tithes, Territorial Hellkite, Angel of Indemnity, Goblin Piledriver, Minas Tirith, Twenty-Toed Toad, Emrakul the Promised End, Mana Drain, Karmic Guide. As demais foram só lidas.
+
+Limites conhecidos, fora dos decks:
+- Efeito permanente de "enquanto não for o seu turno" (Glory of Warfare, Mesa Lynx, Warden of the Wall) liga por engano no turno do time, enquanto quem está com a vez é o parceiro. Conferido com Glory of Warfare.
+- Das 161 classes que leem o jogador ativo direto, só a Mangara está nos decks; outras sete cartas usam partes comuns do motor que fazem o mesmo. Testei por fora Muldrotha, Fires of Invention, Force of Negation, Alela e Giant Turtle: certas. O resto não foi conferido.
+- Deck novo com carta diferente pede nova conferência.
+
+O código das cartas não precisou ser baixado, e o caminho B continua desnecessário.
 
 ### 9. Online e troca
 - Plugin e `config.xml` no Zera, partida de quatro pessoas, aviso de beta.
@@ -183,7 +192,7 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na
 2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
 3. **Quem desiste ou cai:** decidido em 18/12/2026. Quem desiste derruba o time; quem cai deixa o parceiro jogando sozinho até voltar.
 4. **Dano de comandante:** decidido em 18/12/2026, 21 por jogador, e o time cai junto.
-5. **Bots:** o modo novo precisa deles já no primeiro lançamento, ou pode estrear só entre pessoas?
+5. **Bots:** decidido em 18/12/2026, ficam para o final. O modo estreia só entre pessoas.
 6. **PR #37:** juntar agora para melhorar o 2v2 atual?
 
-A 5 é necessária antes da fase 7.
+A fase 7 (bots) vem depois da 9.
