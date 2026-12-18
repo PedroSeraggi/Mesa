@@ -43,6 +43,9 @@ O XMage instalado e o código-fonte só são lidos.
 | `mesa/testes/CamposTest` | os campos privados que os plugins usam por reflexão ainda existem. Rode antes de trocar a versão do XMage |
 | `mesa/testes/GiganteHojeTest` | retrato do 2v2 Gigante de hoje, com o código do repositório |
 | `mesa/testes/GiganteNoJarTest` | os mesmos testes com o `.jar` do repositório, carregado como o servidor carrega |
+| `mesa/testes/CabecasTurnoTest` | Two-Headed Giant novo, fase 1: o turno do time |
+| `mesa/testes/CabecasNoPluginTest` | as mesmas cenas no carregador de plugins do servidor |
+| `mesa/testes/PartidaDeTimes` | base das partidas A e B contra C e D |
 | `mesa/testes/JogadorDeTeste` | o jogador roteirizado, ajustado para times |
 | `org/junit/` | substituto mínimo do JUnit 4, que não vem com o XMage |
 

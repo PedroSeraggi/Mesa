@@ -22,6 +22,8 @@ public class JogadorDeTeste extends TestPlayer {
     private static final int NADA = Integer.MIN_VALUE;
     private int vidaEscrita = NADA;
     private Counters marcadores;
+    /** de quem era a vez de responder quando este jogador descartou até o limite da mão */
+    String prioridadeNoDescarte;
 
     public JogadorDeTeste(String nome, RangeOfInfluence alcance) {
         super(new TestComputerPlayer(nome, alcance));
@@ -46,6 +48,12 @@ public class JogadorDeTeste extends TestPlayer {
 
     @Override
     public void beginTurn(Game game) { getRealPlayer().beginTurn(game); }   // sem a checagem "não é o turno dele"
+
+    @Override
+    public void discardToMax(Game game) {
+        prioridadeNoDescarte = game.getPlayer(game.getPriorityPlayerId()).getName();
+        super.discardToMax(game);
+    }
 
     /** A checagem de estado do motor lê a vida logo depois de o jogo escrever: é aí que o valor passa para dentro. */
     @Override

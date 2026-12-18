@@ -5,16 +5,13 @@ import mage.abilities.common.PassAbility;
 import mage.constants.*;
 import mage.counters.CounterType;
 import mage.game.Game;
-import mage.game.GameException;
 import mage.game.MesaGiganteJogo;
 import mage.game.mulligan.MulliganType;
 import mage.players.Player;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mage.test.player.TestPlayer;
-import org.mage.test.serverside.base.impl.CardTestPlayerAPIImpl;
 
-import java.io.FileNotFoundException;
 import java.util.*;
 
 /**
@@ -22,24 +19,16 @@ import java.util.*;
  * Serve para o modo novo não mudar este sem querer. Os testes "difereDaRegra..." não são o comportamento desejado.
  * Times: A e B contra C e D. Ordem dos turnos: A, B, C, D.
  */
-public class GiganteHojeTest extends CardTestPlayerAPIImpl {
+public class GiganteHojeTest extends PartidaDeTimes {
 
     @Override
-    protected Game createNewGameAndPlayers() throws GameException, FileNotFoundException {
-        Game g = novoJogo();
+    protected Game novoJogo() {
+        Game g = criar();
         JogadorDeTeste.ligar(g.getClass());
-        // a bancada senta cada um antes do anterior: criando de trás para a frente, a ordem fica A, B, C, D
-        playerD = createPlayer(g, "PlayerD");
-        playerC = createPlayer(g, "PlayerC");
-        playerB = createPlayer(g, "PlayerB");
-        playerA = createPlayer(g, "PlayerA");
         return g;
     }
 
-    @Override
-    protected TestPlayer createPlayer(String nome, RangeOfInfluence alcance) { return new JogadorDeTeste(nome, alcance); }
-
-    protected Game novoJogo() {
+    protected Game criar() {
         return new MesaGiganteJogo(MultiplayerAttackOption.MULTIPLE, RangeOfInfluence.ALL, MulliganType.GAME_DEFAULT.getMulligan(0), 60, 7);
     }
 

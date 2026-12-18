@@ -27,7 +27,7 @@ A licença do XMage é MIT: modificar e distribuir é permitido, mantendo o avis
 
 - **`MesaCabecasJogo`** estende `CommanderFreeForAll`, sem herdar do Gigante. O 1º de cada time é a âncora: `getActivePlayerId` devolve ele e `isActivePlayer` aceita os dois.
 - O turno do 2º é pulado ao responder `PLAY_TURN`. Testado em partida roteirizada.
-- **`TurnoTime`** e etapas próprias fazem desvirar, comprar, Sagas e descarte para os dois.
+- O motor avisa o começo de cada turno e etapa por evento. Ali o jogo faz a parte do parceiro: comprar, desvirar, Sagas e descarte. A ideia inicial era trocar o turno e as etapas por versões nossas, com reflexão; assim ficou mais simples e já vale para etapas extras.
 - Os eventos de etapa saem uma vez por jogador, com um **jogador em foco**, e um filtro segura os que devem sair uma vez só.
 - **`TurnModsTime`** trata turno extra e pulado como do time.
 - Vida e veneno são igualados no próprio evento de perda ou ganho.
@@ -48,7 +48,9 @@ Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6
 
 **Pronto quando:** uma partida de quatro roteiros joga turnos inteiros e acaba, com um só comando.
 
-### 1. Turno do time
+### 1. Turno do time (pronta)
+Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas também no carregador de plugins do servidor (`CabecasNoPluginTest`). Cada peça foi retirada para conferir que alguma cena acusa. Ainda não dá para criar mesa do modo, e o turno extra do 2º do time some até a fase 5.
+
 - Um turno por time; número de turno por time; desvirar, comprar, terreno de cada um, Sagas, enjoo, descarte e limpeza.
 - Time que começa não compra. Dia e noite por time.
 
