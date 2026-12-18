@@ -41,3 +41,6 @@ atualizacao-comando.txt
 ponte.log
 ponte-anterior.log
 servidor-site/classes/
+
+# regras oficiais do Magic (texto da Wizards: só no PC; o guia com as nossas palavras é docs/two-headed-giant/regras.md)
+docs/two-headed-giant/oficial/

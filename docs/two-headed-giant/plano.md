@@ -1,0 +1,138 @@
+# Plano do Two-Headed Giant de verdade
+
+Base: [mapa do XMage](mapa-xmage.md) e [guia de regras](regras.md). Nada foi implementado ainda.
+
+## Recomendação
+
+Fazer o turno compartilhado **no plugin, num modo novo**, ao lado do 2v2 Gigante atual. Alterar o XMage só se uma fase provar que precisa, e começando por um jar pequeno de correções, não por um XMage inteiro modificado.
+
+O que pesou: `isActivePlayer` pode ser sobrescrito pelo nosso jogo e já resolve "seu turno", feitiços, terrenos e durações para os dois; turno e estado próprios sobrevivem às cópias que a IA usa; e o atualizador da Mesa já entrega plugins.
+
+## Caminhos comparados
+
+| | A. Plugin (recomendado) | B. Plugin + jar de correções | C. XMage modificado |
+|---|---|---|---|
+| Como é | subclasses de jogo, estado, turno, `TurnMods` e combate | A, mais algumas classes do motor ou cartas corrigidas, carregadas antes das originais | nosso próprio `mage-1.4.63.jar`, compilado do código deles |
+| Alcança | quase todas as regras do modo | também métodos privados e cartas | tudo |
+| Chega aos jogadores | atualização automática | local: pela pasta `mesa-xmage/`, mudando como a ponte liga o servidor (não testado). Zera: à mão | instalador novo, ou atualizador ampliado, e Zera |
+| Afeta os outros modos | não | sim, as classes trocadas valem para todos | sim |
+| Quando o XMage muda de versão | recompilar e refazer os testes de reflexão | idem, e refazer cada correção | juntar as mudanças deles com as nossas |
+| Maior risco | reflexão em campo privado; cauda de cartas | duas versões da mesma classe | manutenção para sempre |
+
+A licença do XMage é MIT: modificar e distribuir é permitido, mantendo o aviso de licença.
+
+**Quando passar de A para B:** se a prioridade por time não couber em `playPriority`, ou se as cartas que leem `getActivePlayerId` fizerem falta nos decks de vocês.
+
+## Como o modo novo funcionaria
+
+- **`MesaCabecasJogo`** estende `CommanderFreeForAll`, sem herdar do Gigante. O 1º de cada time é a âncora: `getActivePlayerId` devolve ele e `isActivePlayer` aceita os dois.
+- O turno do 2º é pulado ao responder `PLAY_TURN`.
+- **`TurnoTime`** e etapas próprias fazem desvirar, comprar, Sagas e descarte para os dois.
+- Os eventos de etapa saem uma vez por jogador, com um **jogador em foco**, e um filtro segura os que devem sair uma vez só.
+- **`TurnModsTime`** trata turno extra e pulado como do time.
+- Vida e veneno são igualados no próprio evento de perda ou ganho.
+- O fim de jogo é decidido no servidor, por time.
+- As regras ficam no jogo, não no jogador, porque a IA troca os jogadores ao simular.
+
+Nome, jar e prefixo próprios: tipo `Commander Two-Headed Mesa`, em `mage-game-mesagigante-1.4.63.jar`. O `mage-game-mesachefe` não muda, então o 2v2 Gigante continua igual até vocês decidirem trocar.
+
+## Fases
+
+Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6 nada aparece na tela dos outros.
+
+### 0. Bancada de testes
+- Montar partidas sem tela, com jogadores que seguem um roteiro e mesa montada. O projeto `Mage.Tests` do XMage já tem isso para multijogador; por isso o código-fonte ajuda tanto. Sem ele, escrevemos uma bancada menor.
+- Teste que confere, na versão instalada, se os campos usados por reflexão existem.
+- Rodar a bancada no 2v2 atual, para saber o que ele faz hoje.
+
+**Pronto quando:** uma partida de quatro roteiros joga turnos inteiros e acaba, com um só comando.
+
+### 1. Turno do time
+- Um turno por time; número de turno por time; desvirar, comprar, terreno de cada um, Sagas, enjoo, descarte e limpeza.
+- Time que começa não compra. Dia e noite por time.
+
+**Testes:** ordem A, B, A, B por dez turnos; os dois baixam terreno e conjuram criatura no mesmo turno; Giant Growth de A1 vale até o fim do turno do time; as duas mãos descartam; voltar um turno (rollback) restaura o turno do time.
+
+### 2. Vida, veneno e fim de jogo
+- Total igualado na hora; "não pode ganhar", "perder" e "pagar" por time; veneno 15; vitória, derrota e empate no servidor.
+
+**Testes:** os exemplos oficiais da 810 (Flame Rift, Beacon of Immortality, Test of Endurance, Lurking Evil, "vira 10", Repay in Kind, Transcendence, grimório vazio, Platinum Angel), infectar em cada parceiro e 21 de um comandante.
+
+### 3. Gatilhos e prioridade
+- Eventos por jogador com foco e o filtro da 805.4d; gatilhos atrasados e "seu próximo turno" para os dois.
+- Laço de prioridade do time em `playPriority`.
+
+**Testes:** "sua manutenção" de cada parceiro sai uma vez; "cada manutenção" sai uma; Howling Mine dá uma carta a cada um; A2 age e A1 responde antes dos oponentes; ninguém perde a vez por passar uma vez.
+
+**Ponto de decisão:** se a prioridade não couber aqui, escolher entre ficar com a ordem A1, A2, B1, B2 ou ir para o caminho B.
+
+### 4. Combate
+- Aproveitar `CombateGigante` e `GrupoGigante`, com ataque dos dois em todo turno do time; avisos de ataque por controlador; restrições e bloqueio conferidos no conjunto.
+
+**Testes:** os dois atacam alvos diferentes; "sempre que você ataca" de cada um; bloqueio duplo com um bloqueador de cada; provocar e "deve atacar"; iniciativa e atropelar.
+
+### 5. O que mexe no turno
+- Turno, fase, combate e etapa extras; pular; `endTurn`; controlar jogador; saída de um jogador conforme a decisão da casa; monarca.
+
+**Testes:** Time Warp, Relentless Assault, Necropotence, Time Stop, Mindslaver, desistir no meio do combate.
+
+### 6. Ponte e tela, escondido
+- Ponte: criar a mesa, incluir o tipo de jogo no `config.xml`, marcar os dois como ativos, paradas do turno do parceiro como "minhas", fim de jogo vindo do servidor.
+- Tela: "vez do time", quem está com a prioridade agora, botões de encerrar turno. Aproveitar a mesa do 2v2 Gigante.
+- Atrás de uma opção de teste.
+
+**Pronto quando:** dois humanos e dois bots jogam uma partida inteira no servidor local.
+
+### 7. Bots
+- Avaliar time contra time, somando os quatro jogadores; parceiro não é adversário na busca; não atacar nem mirar em quem não deve; tempo por decisão.
+
+**Testes:** vinte partidas de quatro bots sem travar nem dar erro; bot ajuda e não atrapalha o parceiro em cenas montadas; memória e tempo comparados com o modo atual.
+
+### 8. Cartas
+- Rodar os decks de vocês e cruzar com a lista das 161 classes. Corrigir as que aparecem; registrar as outras como limitação conhecida.
+
+**Ponto de decisão:** quantas valem a pena, e se isso justifica o caminho B.
+
+### 9. Online e troca
+- Plugin e `config.xml` no Zera, partida de quatro pessoas, aviso de beta.
+- Só depois decidir se o modo novo substitui o 2v2 Gigante.
+
+## Riscos
+
+| Risco | Efeito | Como reduzir |
+|---|---|---|
+| Os dois não agem ao mesmo tempo | o XMage roda a partida num fio só e pergunta a um por vez. Jogam no mesmo turno, alternando | mostrar bem de quem é a vez; deixar passar a vez ao parceiro sem encerrar a fase |
+| Filtro de gatilhos erra o número de disparos | carta dispara a mais ou a menos | lista de exceções e cenas por tipo de texto |
+| Cartas que leem o jogador ativo direto | uma carta age só no 1º, ou ignora o 2º | fase 8, decks de vocês primeiro |
+| Cartas que tratam todos como oponentes | atingem o parceiro | já acontece hoje no 2v2; corrigir as que aparecerem |
+| 2º do time pulado sozinho na própria fase | perde a vez sem querer | teste próprio nas fases 3 e 6 |
+| Bot joga mal ou demora | partida contra bots chata ou lenta | fase 7; lançar primeiro só entre pessoas é possível |
+| Nova versão do XMage | reflexão quebra, ou o comportamento muda | teste de compatibilidade da fase 0 antes de atualizar |
+| `config.xml` sem o tipo novo | a mesa não é criada | ponte ajusta no local; passo manual anotado para o Zera |
+| Jogo novo, campo novo fora da cópia | IA e rollback com estado errado | teste que copia o jogo e compara |
+| `main` anda enquanto isso | conflitos em `Ponte.java` e `index.html` | esses arquivos só na fase 6; trazer a `main` para cá com frequência |
+
+## O PR #37
+
+O [PR #37](https://github.com/PedroSeraggi/Mesa/pull/37) segura efeitos de "até o fim do turno" do 1º até o turno do 2º. Ele serve ao **2v2 Gigante atual** e independe deste projeto.
+
+| Parte | No modo novo |
+|---|---|
+| `EstadoGigante`: trocar `state` por subclasse com `copy()` | aproveita o padrão |
+| Conhecimento sobre `handleEvent`, atrasados e `removeEotEffects` | aproveita |
+| Cenas do teste (pump, ímpeto, fichas exiladas no fim do turno) | viram testes da fase 1 e 3 |
+| Segurar a limpeza e os gatilhos de etapa final | desnecessário: só existe uma limpeza |
+| `turnoDoTimeContinua` | desnecessário |
+
+Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Ele ainda precisa de uma partida inteira de teste.
+
+## Decisões de vocês
+
+1. **Caminho:** começar por A, o plugin? Recomendo que sim.
+2. **Baixar o código-fonte do XMage?** Origem: `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`, de 17/11/2026, um minuto antes da compilação dos jars instalados). Só as pastas do motor, do servidor, dos plugins e dos testes: 6.663 arquivos, cerca de **25 MB**, mais os metadados do git. Com as cartas (`Mage.Sets`), mais 33 mil arquivos e 82 MB. Ficaria fora do repositório. Recomendo sem as cartas, por enquanto.
+3. **Quem desiste ou cai:** a regra derruba o time; hoje o parceiro continua sozinho. Recomendo a regra para desistência e a casa para queda de conexão.
+4. **Dano de comandante:** 21 por jogador (Comprehensive Rules e o que o XMage faz) ou somado no time (leitura possível da página do formato)? Recomendo por jogador.
+5. **Bots:** o modo novo precisa deles já no primeiro lançamento, ou pode estrear só entre pessoas?
+6. **PR #37:** juntar agora para melhorar o 2v2 atual?
+
+As decisões 1 e 2 destravam a fase 0. A 3 e a 4 só são necessárias nas fases 5 e 2; a 5, antes da 7.
