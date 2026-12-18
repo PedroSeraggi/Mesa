@@ -118,7 +118,7 @@ As Comprehensive Rules não têm uma seção de Commander em 2HG: 903 fala de jo
 | Dano de comandante | 903.10a | um **jogador** que recebeu 21 de um mesmo comandante perde, e o time cai junto |
 | Dano de comandante | página do formato | escreve que o **time** perde ao receber 21 de um mesmo comandante |
 
-Os dois últimos podem divergir: 11 num parceiro e 10 no outro derrotam o time se a soma valer. As Comprehensive Rules são o documento de maior autoridade e contam por jogador, que é o que o XMage faz. **Fica como decisão da casa.**
+Os dois últimos podem divergir: 11 num parceiro e 10 no outro derrotam o time se a soma valer. As Comprehensive Rules são o documento de maior autoridade e contam por jogador, que é o que o XMage faz. **Decidido em 18/12/2026: por jogador.**
 
 ## Cartas e habilidades que citam time
 

@@ -2,10 +2,6 @@ package mesa.testes;
 
 import mage.constants.*;
 import mage.counters.CounterType;
-import mage.game.Game;
-import mage.game.MesaCabecasJogo;
-import mage.game.mulligan.MulliganType;
-import mage.game.permanent.Permanent;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mage.test.player.TestPlayer;
@@ -13,21 +9,7 @@ import org.mage.test.player.TestPlayer;
 import java.util.*;
 
 /** Two-Headed Giant, fase 1: o turno é do time. Regras citadas: docs/two-headed-giant/regras.md. */
-public class CabecasTurnoTest extends PartidaDeTimes {
-
-    @Override
-    protected Game novoJogo() {
-        return new MesaCabecasJogo(MultiplayerAttackOption.MULTIPLE, RangeOfInfluence.ALL, MulliganType.GAME_DEFAULT.getMulligan(0), 60, 7);
-    }
-
-    private void ve(String oque, int turno, PhaseStep etapa, java.util.function.Consumer<Game> f) {
-        runCode(oque, turno, etapa, playerA, (info, player, game) -> f.accept(game));
-    }
-
-    private static Permanent acha(Game g, TestPlayer dono, String nome) {
-        for (Permanent p : g.getBattlefield().getAllActivePermanents(dono.getId())) if (p.getName().equals(nome)) return p;
-        throw new AssertionError(dono.getName() + " não tem " + nome);
-    }
+public class CabecasTurnoTest extends PartidaDeCabecas {
 
     /** 805.4 */
     @Test

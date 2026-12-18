@@ -44,9 +44,10 @@ O XMage instalado e o código-fonte só são lidos.
 | `mesa/testes/GiganteHojeTest` | retrato do 2v2 Gigante de hoje, com o código do repositório |
 | `mesa/testes/GiganteNoJarTest` | os mesmos testes com o `.jar` do repositório, carregado como o servidor carrega |
 | `mesa/testes/CabecasTurnoTest` | Two-Headed Giant novo, fase 1: o turno do time |
-| `mesa/testes/CabecasNoPluginTest` | as mesmas cenas no carregador de plugins do servidor |
+| `mesa/testes/CabecasVidaTest` | Two-Headed Giant novo, fase 2: vida, veneno e fim de jogo |
+| `mesa/testes/PartidaDeCabecas` | base das cenas do modo novo, no carregador de plugins do servidor |
 | `mesa/testes/PartidaDeTimes` | base das partidas A e B contra C e D |
-| `mesa/testes/JogadorDeTeste` | o jogador roteirizado, ajustado para times |
+| `mesa/testes/JogadorDeTeste` | o jogador roteirizado, ajustado para times. `escolheTodos` escolhe todos ao proliferar |
 | `org/junit/` | substituto mínimo do JUnit 4, que não vem com o XMage |
 
 Os testes `difereDaRegra_...` registram o que o 2v2 Gigante faz **diferente** da regra oficial. Se um deles falhar depois de uma melhoria de propósito, atualize o teste. O PR #37 muda o `ateOFimDoTurnoAcabaAntesDoAtaque`.

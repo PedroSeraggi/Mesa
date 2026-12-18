@@ -1,11 +1,13 @@
 package mage.game;
 
 import mage.abilities.common.SagaAbility;
+import mage.constants.CommanderCardType;
 import mage.constants.MultiplayerAttackOption;
 import mage.constants.PhaseStep;
 import mage.constants.RangeOfInfluence;
 import mage.constants.SubType;
 import mage.counters.CounterType;
+import mage.counters.Counters;
 import mage.filter.FilterPermanent;
 import mage.filter.predicate.mageobject.AbilityPredicate;
 import mage.game.events.GameEvent;
@@ -14,7 +16,9 @@ import mage.game.permanent.Permanent;
 import mage.game.turn.TurnMod;
 import mage.players.Player;
 import mage.watchers.common.CastSpellLastTurnWatcher;
+import mage.watchers.common.CommanderInfoWatcher;
 
+import java.lang.reflect.Field;
 import java.util.*;
 
 /**
@@ -27,7 +31,7 @@ import java.util.*;
  *  - o que o motor faz só para o jogador ativo no começo do turno e das etapas (comprar, desvirar...) é repetido para o
  *    parceiro quando o motor avisa a etapa, em fireEvent. Assim vale também para etapas extras, e pular vale para os dois.
  *
- * Pronto: fase 1 (turno). Falta: vida e fim de jogo do time, gatilhos de etapa do parceiro, combate junto, turno extra.
+ * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2). Falta: gatilhos de etapa do parceiro, combate junto, turno extra.
  */
 public class MesaCabecasJogo extends CommanderFreeForAll {
 
@@ -54,6 +58,9 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         parceiro.putAll(game.parceiro);
         primeiros.addAll(game.primeiros);
         foco = game.foco;
+        proliferando = game.proliferando;
+        jaProliferou.addAll(game.jaProliferou);
+        checandoEstado = game.checandoEstado;
     }
 
     @Override
@@ -117,7 +124,12 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     public boolean replaceEvent(GameEvent event) {
         // o turno de quem não é a âncora já aconteceu: foi o do time
         if (event.getType() == GameEvent.EventType.PLAY_TURN && event.getPlayerId() != null && !event.getPlayerId().equals(ancora(event.getPlayerId()))) return true;
-        return super.replaceEvent(event);
+        if (parceiro.isEmpty()) return super.replaceEvent(event);
+        // primeiro o que as cartas dizem deste jogador, depois o que vem do parceiro
+        if (super.replaceEvent(event) || impedidoPeloTime(event)) return true;
+        if (event.getType() == GameEvent.EventType.PROLIFERATE) { proliferando = event.getAmount(); jaProliferou.clear(); }
+        else if (proliferando > 0 && event.getType() == GameEvent.EventType.ADD_COUNTERS && CounterType.POISON.getName().equals(event.getData())) jaProliferou.add(event.getTargetId());
+        return false;
     }
 
     @Override
@@ -127,7 +139,15 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
             UUID ativo = event.getPlayerId();
             if (ativo != null && ativo.equals(super.getActivePlayerId())) parteDoParceiro(event.getType(), parceiro.get(ativo));
         }
+        switch (event.getType()) {
+            case LOST_LIFE: case GAINED_LIFE: igualarVida(event.getPlayerId()); break;
+            case COUNTER_ADDED: case COUNTER_REMOVED: if (CounterType.POISON.getName().equals(event.getData())) igualarVeneno(event.getTargetId()); break;
+            case PROLIFERATED: proliferando--; jaProliferou.clear(); break;
+            case BEGIN_TURN: proliferando = 0; break;   // se uma volta de turno interrompeu a proliferação
+            default:
+        }
         super.fireEvent(event);
+        if (event.getType() == GameEvent.EventType.LOST) perderJunto(event.getPlayerId());
     }
 
     private void parteDoParceiro(GameEvent.EventType aviso, UUID par) {
@@ -184,5 +204,128 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         UUID a = UUID.fromString(anterior.toString());
         for (UUID id : new UUID[]{a, parceiro.get(a)}) if (w.getAmountOfSpellsCastOnPrevTurn().getOrDefault(id, 0) >= 2) return true;
         return false;
+    }
+
+    // ---------- vida e veneno do time (810.9 e 810.10) ----------
+    /** A vida e o veneno mudam num jogador só; antes de qualquer carta ouvir o aviso, o parceiro fica com o mesmo total. */
+    private void igualarVida(UUID id) {
+        Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
+        if (p != null && par != null) par.initLife(p.getLife());   // só troca o número: não conta como ganhar nem perder vida
+    }
+
+    private void igualarVeneno(UUID id) {
+        Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
+        if (p == null || par == null) return;
+        int n = p.getCountersCount(CounterType.POISON), v = par.getCountersCount(CounterType.POISON);
+        Counters m = marcadores(par);
+        if (n > v) m.addCounter(CounterType.POISON.createInstance(n - v));
+        else if (n < v) m.removeCounter(CounterType.POISON, v - n);
+    }
+
+    private static Field campoMarcadores;
+    private static Counters marcadores(Player p) {   // direto: pelo caminho normal o parceiro "receberia" o marcador de novo
+        try {
+            if (campoMarcadores == null) {
+                campoMarcadores = mage.players.PlayerImpl.class.getDeclaredField("counters");
+                campoMarcadores.setAccessible(true);
+            }
+            return (Counters) campoMarcadores.get(p.getRealPlayer());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("O XMage mudou onde guarda os marcadores do jogador", e);
+        }
+    }
+
+    /** 701.34b: ao proliferar, só um do time ganha o marcador de veneno. Quantas vezes ainda falta proliferar, e quem já ganhou nesta. */
+    private int proliferando = 0;
+    private final Set<UUID> jaProliferou = new HashSet<>();
+
+    /** o que é impedido num jogador do time por causa do parceiro */
+    private boolean impedidoPeloTime(GameEvent event) {
+        switch (event.getType()) {
+            case GAIN_LIFE: {          // 810.9g
+                Player par = getPlayer(parceiro.get(event.getTargetId()));
+                return par != null && par.isInGame() && !par.isCanGainLife();
+            }
+            case LOSE_LIFE: {          // 810.9h
+                Player par = getPlayer(parceiro.get(event.getTargetId()));
+                return par != null && par.isInGame() && !par.isCanLoseLife();
+            }
+            case ADD_COUNTERS: {
+                UUID id = event.getTargetId(), par = parceiro.get(id);
+                if (par == null || !CounterType.POISON.getName().equals(event.getData())) return false;
+                if (proliferando > 0 && jaProliferou.contains(par)) return true;
+                // 810.10c: "não pode receber veneno" do parceiro vale para este
+                return jogando(par) && super.replaceEvent(GameEvent.getEvent(event.getType(), par, null, event.getPlayerId(), event.getData(), event.getAmount()));
+            }
+            case LOSES:                // 810.8a: não perde se o time não tem motivo, ou se o parceiro não pode perder
+            case WINS: {
+                UUID id = event.getPlayerId(), par = parceiro.get(id);
+                if (event.getType() == GameEvent.EventType.LOSES && checandoEstado && !timeTemMotivoParaPerder(id)) return true;
+                return jogando(par) && super.replaceEvent(new GameEvent(event.getType(), null, null, par));
+            }
+            default:
+                return false;
+        }
+    }
+
+    // ---------- ganhar e perder (810.8) ----------
+    private static final int VENENO_DO_TIME = 15;
+    /** na checagem de estado: o motor aponta quem perderia pelas regras de um jogador, e aqui valem as do time */
+    private boolean checandoEstado = false;
+
+    @Override
+    protected boolean checkStateBasedActions() {
+        checandoEstado = true;
+        try {
+            return super.checkStateBasedActions();   // ele aponta com 10 de veneno; quem decide é timeTemMotivoParaPerder
+        } finally { checandoEstado = false; }
+    }
+
+    private boolean timeTemMotivoParaPerder(UUID id) {
+        Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
+        if (p == null) return false;
+        if (p.getLibrary().isEmptyDraw() || p.getCountersCount(CounterType.POISON) >= VENENO_DO_TIME || levou21DeUmComandante(id)) return true;
+        return p.getLife() <= 0 && p.canLoseByZeroOrLessLife() && (par == null || !par.isInGame() || par.canLoseByZeroOrLessLife());
+    }
+
+    /** 903.10a: conta por jogador, como no GameCommanderImpl */
+    private boolean levou21DeUmComandante(UUID id) {
+        for (Player dono : getPlayers().values()) {
+            if (!dono.isInGame()) continue;
+            for (UUID comandante : getCommandersIds(dono, CommanderCardType.COMMANDER_OR_OATHBREAKER, false)) {
+                CommanderInfoWatcher w = getState().getWatcher(CommanderInfoWatcher.class, comandante);
+                if (w != null && w.getDamageToPlayer().getOrDefault(id, 0) >= 21) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Perdeu um, perde o time. Quem caiu ou estourou o tempo (hasQuit) não derruba o parceiro, que segue pelo time: regra da casa, a confirmar na fase 5. */
+    private void perderJunto(UUID id) {
+        Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
+        if (p != null && par != null && !p.hasQuit() && par.isInGame()) par.lostForced(this);
+    }
+
+    /** Acaba quando sobra um time. Durante a checagem de estado espera ela terminar: os dois times podem cair juntos (104.4d), e aí é empate. */
+    @Override
+    public boolean checkIfGameIsOver() {
+        if (parceiro.isEmpty() || getState().isGameOver() || Thread.currentThread().isInterrupted()) return super.checkIfGameIsOver();
+        if (checandoEstado) return false;
+        Set<UUID> times = new HashSet<>();
+        for (Player p : getPlayers().values()) if (!p.hasLeft() && !p.hasLost()) times.add(primeiros.contains(p.getId()) ? p.getId() : parceiro.get(p.getId()));
+        if (times.size() > 1) return false;
+        end();
+        for (Player p : getPlayers().values()) if (!p.hasLeft() && !p.hasLost()) p.won(this);
+        return true;
+    }
+
+    /** o motor deixa um vencedor só e tiraria o parceiro dele da partida, como derrotado */
+    @Override
+    protected UUID findWinnersAndLosers() {
+        UUID vencedor = null;
+        for (Player p : getPlayers().values()) if (vencedor == null && p.hasWon()) vencedor = p.getId();
+        if (vencedor == null) return super.findWinnersAndLosers();
+        for (Player p : getPlayers().values()) if (!p.hasWon() && !p.hasLost()) p.lost(this);
+        return vencedor;
     }
 }

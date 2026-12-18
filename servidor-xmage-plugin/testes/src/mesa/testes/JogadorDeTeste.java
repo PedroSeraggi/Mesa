@@ -1,14 +1,21 @@
 package mesa.testes;
 
+import mage.abilities.Ability;
+import mage.constants.Outcome;
 import mage.constants.RangeOfInfluence;
 import mage.counters.Counters;
 import mage.game.Game;
 import mage.players.Player;
 import mage.players.PlayerImpl;
+import mage.target.Target;
+import mage.target.common.TargetPermanentOrPlayer;
 import org.mage.test.player.TestComputerPlayer;
 import org.mage.test.player.TestPlayer;
 
+import java.io.Serializable;
 import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * O jogador roteirizado do XMage com dois ajustes para partidas em time:
@@ -24,6 +31,10 @@ public class JogadorDeTeste extends TestPlayer {
     private Counters marcadores;
     /** de quem era a vez de responder quando este jogador descartou até o limite da mão */
     String prioridadeNoDescarte;
+    /** ao escolher permanentes ou jogadores (proliferar), pega todos: o roteiro do XMage só consegue um jogador */
+    boolean escolheTodos = false;
+    /** o motor chegou a declarar este jogador vencedor, mesmo que depois volte atrás */
+    boolean declaradoVencedor = false;
 
     public JogadorDeTeste(String nome, RangeOfInfluence alcance) {
         super(new TestComputerPlayer(nome, alcance));
@@ -33,6 +44,7 @@ public class JogadorDeTeste extends TestPlayer {
     private JogadorDeTeste(final JogadorDeTeste j) {
         super(j);
         vidaEscrita = j.vidaEscrita;
+        escolheTodos = j.escolheTodos;
         religarMarcadores();
     }
 
@@ -53,6 +65,19 @@ public class JogadorDeTeste extends TestPlayer {
     public void discardToMax(Game game) {
         prioridadeNoDescarte = game.getPlayer(game.getPriorityPlayerId()).getName();
         super.discardToMax(game);
+    }
+
+    @Override
+    public boolean choose(Outcome outcome, Target target, Ability source, Game game, Map<String, Serializable> options) {
+        if (!escolheTodos || !(target.getOriginalTarget() instanceof TargetPermanentOrPlayer)) return super.choose(outcome, target, source, game, options);
+        for (UUID id : target.possibleTargets(getId(), source, game)) target.addTarget(id, source, game);
+        return true;
+    }
+
+    @Override
+    public void won(Game game) {
+        super.won(game);
+        declaradoVencedor |= hasWon();
     }
 
     /** A checagem de estado do motor lê a vida logo depois de o jogo escrever: é aí que o valor passa para dentro. */

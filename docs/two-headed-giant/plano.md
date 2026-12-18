@@ -49,14 +49,16 @@ Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6
 **Pronto quando:** uma partida de quatro roteiros joga turnos inteiros e acaba, com um só comando.
 
 ### 1. Turno do time (pronta)
-Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas também no carregador de plugins do servidor (`CabecasNoPluginTest`). Cada peça foi retirada para conferir que alguma cena acusa. Ainda não dá para criar mesa do modo, e o turno extra do 2º do time some até a fase 5.
+Feita em `MesaCabecasJogo`, com 15 cenas em `CabecasTurnoTest`, rodadas no carregador de plugins do servidor. Cada peça foi retirada para conferir que alguma cena acusa. Ainda não dá para criar mesa do modo, e o turno extra do 2º do time some até a fase 5.
 
 - Um turno por time; número de turno por time; desvirar, comprar, terreno de cada um, Sagas, enjoo, descarte e limpeza.
 - Time que começa não compra. Dia e noite por time.
 
 **Testes:** ordem A, B, A, B por dez turnos; os dois baixam terreno e conjuram criatura no mesmo turno; Giant Growth de A1 vale até o fim do turno do time; as duas mãos descartam; voltar um turno (rollback) restaura o turno do time.
 
-### 2. Vida, veneno e fim de jogo
+### 2. Vida, veneno e fim de jogo (pronta)
+Feita em `MesaCabecasJogo`, com 21 cenas em `CabecasVidaTest`. Os 21 de dano de comandante contam por jogador. Quem desiste derruba o time; quem cai ou estoura o tempo não derruba, por enquanto (decisão 3). Faltam cantos raros: efeitos em que os dois perdem "metade da vida" ao mesmo tempo (o segundo calcula sobre o total já reduzido), Reverse the Sands, e um pagamento de vida que o parceiro impede só falha na hora de pagar. Transcendence foi trocada por Phyrexian Unlife, que testa a mesma regra sem outros efeitos, e o veneno foi dado direto, não por dano de infectar.
+
 - Total igualado na hora; "não pode ganhar", "perder" e "pagar" por time; veneno 15; vitória, derrota e empate no servidor.
 
 **Testes:** os exemplos oficiais da 810 (Flame Rift, Beacon of Immortality, Test of Endurance, Lurking Evil, "vira 10", Repay in Kind, Transcendence, grimório vazio, Platinum Angel), infectar em cada parceiro e 21 de um comandante.
@@ -131,11 +133,11 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na
 
 ## Decisões de vocês
 
-1. **Caminho:** começar por A, o plugin? Recomendo que sim.
+1. **Caminho:** decidido, o plugin (A).
 2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
 3. **Quem desiste ou cai:** a regra derruba o time; hoje o parceiro continua sozinho. Recomendo a regra para desistência e a casa para queda de conexão.
-4. **Dano de comandante:** 21 por jogador (Comprehensive Rules e o que o XMage faz) ou somado no time (leitura possível da página do formato)? Recomendo por jogador.
+4. **Dano de comandante:** decidido em 18/12/2026, 21 por jogador, e o time cai junto.
 5. **Bots:** o modo novo precisa deles já no primeiro lançamento, ou pode estrear só entre pessoas?
 6. **PR #37:** juntar agora para melhorar o 2v2 atual?
 
-A decisão 1 destrava a fase 0. A 3 e a 4 só são necessárias nas fases 5 e 2; a 5, antes da 7.
+A 3 é necessária na fase 5; a 5, antes da 7.
