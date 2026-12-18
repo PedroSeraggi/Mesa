@@ -38,7 +38,7 @@ Nome, jar e prefixo próprios: tipo `Commander Two-Headed Mesa`, em `mage-game-m
 
 ## Fases
 
-Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6 nada aparece na tela dos outros.
+Cada fase termina com os testes dela e os das anteriores passando. Nada aparece na tela dos outros sem a opção de teste.
 
 ### 0. Bancada de testes (pronta)
 - `servidor-xmage-plugin\testes\testar.cmd` compila os plugins e roda tudo com a bancada oficial do XMage. Como usar: [LEIA-ME](../../servidor-xmage-plugin/testes/LEIA-ME.md).
@@ -108,8 +108,25 @@ Os gatilhos de quem está fora esperam e vão para a pilha quando ele volta.
 
 **Testes:** Time Warp, Relentless Assault, Necropotence, Time Stop, Mindslaver, desistir no meio do combate.
 
-### 6. Ponte e tela, escondido
-- **Perceber a queda:** o jogo não sabe da conexão. O servidor sabe (`User.isConnected`), e plugins enxergam as classes dele; falta achar um caminho até ali a partir do jogo e chamar `setAusente`, com uns segundos de tolerância. Testar com duas pontes de verdade, derrubando uma. A ponte já tenta voltar sozinha por 3 minutos.
+### 6. Ponte e tela, escondido (pronta)
+O modo está na Mesa, mas só aparece se a ponte abrir com `-Dmesa.cabecas=true`. Para jogar neste PC, sem mexer no que está instalado: `servidor-xmage-plugin\testes\jogar-teste.cmd` ([LEIA-ME](../../servidor-xmage-plugin/testes/LEIA-ME.md)).
+
+Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro que usa as mesmas rotas da tela:
+- dois humanos e dois bots, até o turno 16; quatro humanos, do começo ao fim da partida;
+- uma Mesa derrubada no meio: em uns 25 segundos o parceiro passou a jogar sozinho, por quatro turnos do time; ao voltar, em 4 segundos estava na mesa e jogou no turno seguinte;
+- desistir dá derrota ao time e vitória ao outro, na tela dos quatro, em menos de meio segundo (o XMage só trataria isso na próxima jogada de quem está com a vez);
+- o 2v2 Gigante de hoje, na mesma ponte, continua com um jogador ativo por vez.
+
+Como ficou: a ponte usa as salas e a mesa do 2v2 Gigante, marca os dois do time como ativos e deixa o servidor encerrar. Quem percebe a queda é `MesaCabecasConexao`, que chega do jogo ao servidor pelo `GameController`. O `config.xml` deste PC ganha a linha do modo sozinho; no Zera é à mão (ver `compilar-cabecas.cmd`).
+
+Limites conhecidos:
+- Ninguém jogou clicando na tela ainda: só vi a mesa, a sala e o fim de jogo. Arrastar, bloquear e os pedidos raros precisam de gente.
+- Quem está ausente não descarta até 7 enquanto está fora; descarta ao voltar.
+- O histórico ainda escreve "Turno 16 — Teste2", com um nome só.
+- O botão do XMage "passar até a etapa final antes do meu turno" continua como está dito na fase 3.
+
+Achado na versão publicada, corrigido aqui com uma linha (`mesaJson`): na sala online de 2v2 e 2v2 Gigante, a quarta pessoa recebia "A mesa está cheia". Falta levar à `main`.
+
 - Ponte: criar a mesa, incluir o tipo de jogo no `config.xml`, marcar os dois como ativos, paradas do turno do parceiro como "minhas", fim de jogo vindo do servidor.
 - Tela: "vez do time", quem está com a prioridade agora, botões de encerrar turno. Aproveitar a mesa do 2v2 Gigante.
 - Atrás de uma opção de teste.

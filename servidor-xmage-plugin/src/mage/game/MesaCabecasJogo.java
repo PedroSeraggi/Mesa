@@ -27,8 +27,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Two-Headed Giant com o turno do time (regras 805 e 810; guia em docs/two-headed-giant). EM CONSTRUÇÃO: ainda não dá para
- * criar mesa deste modo. O "2v2 Gigante" que se joga hoje é o MesaGiganteJogo, e este não depende dele.
+ * Two-Headed Giant com o turno do time (regras 805 e 810; guia em docs/two-headed-giant). EM TESTE: a Mesa só oferece este modo
+ * com a opção de teste ligada. O "2v2 Gigante" que se joga hoje é o MesaGiganteJogo; só a formação dos times é a mesma.
  *
  * Como funciona: o XMage só sabe ter UM jogador ativo. Aqui ele é a âncora do time (o 1º, ou o 2º se o 1º saiu), e:
  *  - o turno do parceiro é pulado (PLAY_TURN), então sai um turno por time;
@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
  *
  * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2); gatilhos de etapa e prioridade do time
  * (fase 3); combate do time (fase 4, em MesaCabecasCombate);
- * turnos, fases e etapas a mais ou a menos, controle e ausência (fase 5). Falta: aparecer na Mesa.
+ * turnos, fases e etapas a mais ou a menos, controle e ausência (fase 5). Quem cai e volta é percebido em MesaCabecasConexao.
  */
 public class MesaCabecasJogo extends CommanderFreeForAll {
 
@@ -118,6 +118,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         vezDoParceiro = game.vezDoParceiro;
         turnoExtraDe = game.turnoExtraDe;
         ausentes.addAll(game.ausentes);
+        desistiram.addAll(game.desistiram);
         proliferando = game.proliferando;
         jaProliferou.addAll(game.jaProliferou);
         checandoEstado = game.checandoEstado;
@@ -138,6 +139,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         super.init(choosingPlayerId);
         // 103.8b: o time que começa pula a compra do primeiro turno
         getState().getTurnMods().add(new TurnMod(startingPlayerId).withSkipStep(PhaseStep.DRAW));
+        if (!isSimulation()) MesaCabecasConexao.vigiar(this, playerQueryEventSource);
     }
 
     // ---------- times ----------
@@ -513,10 +515,29 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         return false;
     }
 
-    /** Perdeu um, perde o time. Quem caiu ou estourou o tempo (hasQuit) não derruba o parceiro, que segue pelo time: regra da casa (decidida em 18/12/2026). */
+    /** Perdeu ou desistiu um, perde o time. Quem só caiu ou estourou o tempo (hasQuit) não derruba o parceiro, que segue pelo time: regra da casa (decidida em 18/12/2026). */
     private void perderJunto(UUID id) {
         Player p = getPlayer(id), par = getPlayer(parceiro.get(id));
-        if (p != null && par != null && !p.hasQuit() && par.isInGame()) par.lostForced(this);
+        if (p != null && par != null && (!p.hasQuit() || desistiram.contains(id)) && par.isInGame()) par.lostForced(this);
+    }
+
+    /** O botão de desistir só pede ao servidor para tirar o jogador, e o aviso de que ele saiu chega logo depois. É na hora do pedido que dá para saber. */
+    private final Set<UUID> desistiram = Collections.synchronizedSet(new HashSet<>());
+
+    @Override
+    public synchronized void setConcedingPlayer(UUID playerId) {
+        Player p = getPlayer(playerId);
+        if (p != null && !p.hasQuit()) desistiram.add(playerId);
+        super.setConcedingPlayer(playerId);
+        // o XMage só trataria isto na próxima jogada de quem está com a vez. Assim ele acorda, trata a saída e volta a esperar a jogada (ver HumanPlayer.waitForResponse)
+        for (Player outro : getPlayers().values()) if (!outro.hasLeft()) outro.signalPlayerConcede(true);
+    }
+
+    /** o XMage tira da partida quem desistiu sem dizer às cartas que ele perdeu */
+    @Override
+    protected void leave(UUID playerId) {
+        super.leave(playerId);
+        if (desistiram.contains(playerId)) perderJunto(playerId);
     }
 
     /** Acaba quando sobra um time. Durante a checagem de estado espera ela terminar: os dois times podem cair juntos (104.4d), e aí é empate. */

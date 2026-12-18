@@ -527,7 +527,7 @@ public class Ponte implements MageClient {
             m.put("pedido", pedido);
             m.put("reconexao", reconexao);
             m.put("assistindo", assistindo);
-            m.put("modo2v2", modo2v2); m.put("gigante", modo2v2 && gigante2v2);
+            m.put("modo2v2", modo2v2); m.put("gigante", modo2v2 && gigante2v2); m.put("cabecas", modo2v2 && cabecas2v2); m.put("oferecerCabecas", OFERECER_CABECAS);
             if (modo2v2 && timesJogo != null) m.put("times", timesJogo);
             if ("lobby".equals(fase)) m.put("partidaSalva", partidaSalvaInfo());
             m.put("cartoes", "jogo".equals(fase) || "fim".equals(fase) ? cartoesPartida : null);
@@ -1258,7 +1258,7 @@ public class Ponte implements MageClient {
         status("Entrando como espectador...");
         mudou();
         assistindo = true; tableId = mesa; playerId = null;
-        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
+        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); cabecas2v2 = modo2v2 && nmT.startsWith(PREFIXO_CABECAS); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; cabecas2v2 = false; }
         timesJogo = null;
         if (!session.watchTable(roomId, mesa)) {
             assistindo = false; tableId = null;
@@ -1513,6 +1513,8 @@ public class Ponte implements MageClient {
     // máximo 10 s por decisão. Entra no lugar do "Computer - mad" no config.xml; a IA original continua carregada
     // numa linha antes (o XMage põe todos os plugins no mesmo classloader e o bot da Mesa estende a classe dela).
     static final String JAR_BOT_MESA = "mage-player-ai-mesa-1.4.63.jar";
+    static final String JAR_CABECAS = "mage-game-mesagigante-1.4.63.jar";
+    static final String LINHA_CABECAS = "<gameType name=\"Commander Two-Headed Mesa\" jar=\"" + JAR_CABECAS + "\" className=\"mage.game.MesaCabecasMatch\" typeName=\"mage.game.MesaCabecasType\"/>";
     // O XMage só aceita os nomes de bot que já conhece ("Computer - mad"...), então a linha do "Computer - mad" passa
     // a apontar para o jar da Mesa; esse jar já leva junto as classes da IA original (ver compilar-bot.cmd).
     static final String JAR_MAD = "mage-player-ai-mad-1.4.63.jar", CLASSE_MAD = "mage.player.ai.ComputerPlayerControllableProxy";
@@ -1527,6 +1529,8 @@ public class Ponte implements MageClient {
             String linha = temJar ? "<playerType name=\"Computer - mad\" jar=\"" + JAR_BOT_MESA + "\" className=\"mage.player.ai.MesaComputerPlayer\"/>"
                                   : "<playerType name=\"Computer - mad\" jar=\"" + JAR_MAD + "\" className=\"" + CLASSE_MAD + "\"/>";
             novo = novo.replaceFirst("<playerType name=\"Computer - mad\" jar=\"[^\"]+\" className=\"[^\"]+\"\\s*/>", java.util.regex.Matcher.quoteReplacement(linha));
+            // Two-Headed Giant novo: a atualização traz o jar, mas não o config.xml
+            if (Files.exists(dirServidor.resolve("plugins").resolve(JAR_CABECAS)) && !novo.contains("\"Commander Two-Headed Mesa\"")) novo = novo.replaceFirst("(?m)^([ \\t]*)</gameTypes>", java.util.regex.Matcher.quoteReplacement("        " + LINHA_CABECAS + System.lineSeparator()) + "$1</gameTypes>");
             if (!novo.equals(x)) {
                 Files.write(cfg, novo.getBytes(StandardCharsets.UTF_8));
                 System.out.println(temJar ? "Bot da Mesa ativado no XMage deste PC." : "Bot da Mesa desativado (jar não encontrado).");
@@ -1748,7 +1752,8 @@ public class Ponte implements MageClient {
         List<Map<String, Object>> lugares = new ArrayList<>();
         int livres = 0;
         // dono que escolhe o deck na sala só senta ao começar: o primeiro lugar de gente vazio é dele
-        String dono = t.getControllerName();
+        // com gente sentada, o XMage manda "dono, jogador 2, jogador 3..." neste campo: o dono é o primeiro
+        String dono = t.getControllerName() == null ? null : t.getControllerName().split(", ")[0];
         boolean reservar = t.getTableState() == TableState.WAITING && dono != null && !dono.isEmpty()
                 && t.getSeats().stream().noneMatch(sv -> dono.equals(sv.getPlayerName()));
         for (SeatView sv : t.getSeats()) {
@@ -2120,6 +2125,7 @@ public class Ponte implements MageClient {
             o.addProperty("gameId", gameId == null ? "" : gameId.toString());
             o.addProperty("quando", System.currentTimeMillis());
             o.addProperty("dupla", modo2v2);   // 2v2: ao voltar, a Mesa precisa saber (vitória do time, barras, mão do parceiro)
+            o.addProperty("cabecas", modo2v2 && cabecas2v2);
             if (campanhaBatalha > 0) o.addProperty("campanha", campanhaBatalha);   // campanha: a vitória depois de voltar ainda conta para o progresso
             Files.write(arqPartida(), GSON.toJson(o).getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) { }
@@ -2164,7 +2170,7 @@ public class Ponte implements MageClient {
                     if (session != null) { try { session.connectStop(false, false); } catch (Exception ignored) { } session = null; }
                     usarPcLocal = "localhost".equals(o.get("servidor").getAsString());   // partida contra bot que caiu para o PC
                     usuarioForcado = o.get("usuario").getAsString();
-                    modo2v2 = o.has("dupla") && o.get("dupla").getAsBoolean(); vitoriaTime = false; maoEnviada = ""; timesJogo = null;
+                    modo2v2 = o.has("dupla") && o.get("dupla").getAsBoolean(); cabecas2v2 = modo2v2 && o.has("cabecas") && o.get("cabecas").getAsBoolean(); if (cabecas2v2) gigante2v2 = true; vitoriaTime = false; maoEnviada = ""; timesJogo = null;
                     if (o.has("campanha")){ campanhaBatalha = o.get("campanha").getAsInt(); ultimaCriacao = new LinkedHashMap<>(); ultimaCriacao.put("tipo", "campanha"); ultimaCriacao.put("n", campanhaBatalha); }
                     tableId = mesa; gameId = null; int fotosAntes = fotos;
                     synchronized (trava) { if (!"jogo".equals(fase)) fase = "iniciando"; }
@@ -3281,9 +3287,9 @@ public class Ponte implements MageClient {
         String tav = dupla ? "" : tavernaCriando;
         boolean momir = "momir".equals(tav);
         boolean planar = "planar".equals(tav);   // Caos Planar: Commander normal com o Planechase do próprio XMage
-        String nomeTipo = dupla ? (salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() && !planar ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
+        String nomeTipo = dupla ? (cabecas2v2 ? "Commander Two-Headed Mesa" : salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() && !planar ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
         for (GameTypeView g : session.getGameTypes()) if (g.getName().equals(nomeTipo)) tipo = g;
-        if (tipo == null && dupla) throw new IllegalStateException(salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
+        if (tipo == null && dupla) throw new IllegalStateException(cabecas2v2 ? "O servidor ainda não tem o Two-Headed Giant de teste instalado." : salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
         if (tipo == null && !tav.isEmpty()) throw new IllegalStateException("O servidor do grupo ainda não tem os modos da Taverna instalados.");
         if (tipo == null) throw new IllegalStateException("Tipo de jogo Commander não encontrado no servidor");
         String deckType = momir ? "Variant Magic - Momir Basic" : Arrays.asList(session.getDeckTypes()).contains("Variant Magic - Commander") ? "Variant Magic - Commander" : "Variant Magic - Freeform Commander";
@@ -3337,6 +3343,7 @@ public class Ponte implements MageClient {
         boolean online2v2 = "2v2online".equals(modoSala) || "giganteonline".equals(modoSala);
         boolean dupla = "2v2".equals(modoSala) || online2v2 || gigante;
         salaGigante = gigante;
+        boolean cabecas = gigante && OFERECER_CABECAS && opc(opcoesSala == null ? new JsonObject() : opcoesSala, "cabecas", 0) == 1;
         if (online2v2) decksBots = new ArrayList<>();   // 2 contra 2 online: só gente
         else if (dupla && decksBots.size() != 2) throw new IllegalStateException("O 2 contra 2 (beta) precisa de 2 bots.");
         if (dupla) lugares = 4;
@@ -3345,7 +3352,7 @@ public class Ponte implements MageClient {
         if (humanos < 1) throw new IllegalStateException("Precisa sobrar pelo menos o seu lugar.");
         DeckCardLists meu = carregarDeck(meuDeck);
         String nome = nomeMesa.trim().isEmpty() ? "Mesa de " + perfil().get("nome").getAsString() : nomeMesa.trim();
-        if (dupla) nome = PREFIXO_2V2 + (gigante ? "Gigante · " : "") + nome;
+        if (dupla) nome = (cabecas ? PREFIXO_CABECAS : PREFIXO_2V2 + (gigante ? "Gigante · " : "")) + nome;
         String tav = !dupla && modoSala.startsWith("taverna:") ? modoSala.substring(8) : "";
         if (!NOMES_TAVERNA.containsKey(tav)) tav = "";
         if (!tav.isEmpty()) nome = PREFIXO_TAVERNA + NOMES_TAVERNA.get(tav) + " · " + nome;
@@ -3363,7 +3370,7 @@ public class Ponte implements MageClient {
         if ("arqui".equals(tav) && "eu".equals(vilaoOp)) meu.setName("vilao");
         if ("momir".equals(tav)) { meu = deckMomir(); List<String> nb = new ArrayList<>(); for (String b : decksBots) nb.add(b); decksBots = nb; }
         tavernaCriando = tav;
-        modo2v2 = dupla; gigante2v2 = gigante; vitoriaTime = false; timesJogo = null;
+        modo2v2 = dupla; gigante2v2 = gigante; cabecas2v2 = cabecas; vitoriaTime = false; timesJogo = null;
         TableView t;
         try { t = session.createTable(roomId, opcoesCommander(nome, humanos, bots, dupla)); } finally { tavernaCriando = ""; }
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
@@ -3414,7 +3421,7 @@ public class Ponte implements MageClient {
                 for (String d : ev) { String t = nomeDeck(d).toLowerCase(); if (sentados.stream().noneMatch(n -> n.endsWith("· " + t))) { meuDeck = d; break; } }
                 meu = carregarDeck(meuDeck);
             } } catch (Exception ignored) { }
-        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; }
+        try { String nmT = session.getTable(roomId, mesa).map(TableView::getTableName).orElse(""); modo2v2 = nmT != null && nmT.startsWith(PREFIXO_2V2); gigante2v2 = modo2v2 && nmT.startsWith(PREFIXO_2V2 + "Gigante"); cabecas2v2 = modo2v2 && nmT.startsWith(PREFIXO_CABECAS); } catch (Exception e) { modo2v2 = false; gigante2v2 = false; cabecas2v2 = false; }
         vitoriaTime = false; timesJogo = null;
         try {
             Optional<TableView> tvE = session.getTable(roomId, mesa);
@@ -3631,7 +3638,9 @@ public class Ponte implements MageClient {
         gameChatId = null;
         if (session == null) return;
         try { if (g != null) session.sendPlayerAction(PlayerAction.CONCEDE, g, null); } catch (Exception ignored) { }
+        if (g != null && modo2v2 && cabecas2v2) try { Thread.sleep(400); } catch (InterruptedException ignored) { }   // desistir derruba o time e sair não: o pedido tem de chegar primeiro
         try { if (g != null) session.quitMatch(g); } catch (Exception ignored) { }
+        if (g != null && t != null && modo2v2 && cabecas2v2) try { Thread.sleep(2000); } catch (InterruptedException ignored) { }   // quem encerra é o servidor: apagar a mesa antes tira o resultado dos outros
         try { if (t != null) session.removeTable(roomId, t); } catch (Exception ignored) { }
     }
 
@@ -3781,7 +3790,7 @@ public class Ponte implements MageClient {
                 JsonObject sv = lerPartida();
                 if (sv != null && sv.get("tableId").getAsString().equals(String.valueOf(m.getCurrentTableId()))) {
                     tableId = m.getCurrentTableId();
-                    modo2v2 = sv.has("dupla") && sv.get("dupla").getAsBoolean(); vitoriaTime = false;
+                    modo2v2 = sv.has("dupla") && sv.get("dupla").getAsBoolean(); cabecas2v2 = modo2v2 && sv.has("cabecas") && sv.get("cabecas").getAsBoolean(); if (cabecas2v2) gigante2v2 = true; vitoriaTime = false;
                 }
             }
             if (abandonados.contains(m.getGameId()) || tableId == null || !tableId.equals(m.getCurrentTableId())) return;
@@ -4032,8 +4041,15 @@ public class Ponte implements MageClient {
                     prompt = null;
                     resultado = new LinkedHashMap<>();
                     resultado.put("venceu", g.getWins() > 0);
+                    if (modo2v2 && cabecas2v2) resultado.put("time", true);
                     resultado.put("texto", limpar(g.getGameInfo()));
                     if (stats != null) try { resultado.put("resumo", stats.resumo(jogo, limpar(g.getGameInfo()))); } catch (Exception e) { e.printStackTrace(); }
+                    if (modo2v2 && cabecas2v2 && timesJogo != null && resultado.get("resumo") instanceof Map) {   // os dois do time ganharam
+                        String meu = timesJogo.get(meuNome); List<String> ganharam = new ArrayList<>();
+                        for (Map.Entry<String, String> e : timesJogo.entrySet()) if (meu != null && meu.equals(e.getValue()) == g.getWins() > 0) ganharam.add(e.getKey());
+                        @SuppressWarnings("unchecked") Map<String, Object> rs = (Map<String, Object>) resultado.get("resumo");
+                        if (meu != null) rs.put("timeVencedor", ganharam);
+                    }
                     resultado.put("revanche", ultimaCriacao != null && !assistindo);
                 }
                 int turnos = 0;
@@ -4128,7 +4144,7 @@ public class Ponte implements MageClient {
             fase = "jogo";
             if (g != null) jogo = mapearJogo(g, Boolean.TRUE.equals(p.get("jogaveis")));
         }
-        if (modo2v2 && g != null && !assistindo && !vitoriaTime) verificarVitoriaTime(g);   // a atualização pode chegar junto com uma pergunta
+        if (modo2v2 && !cabecas2v2 && g != null && !assistindo && !vitoriaTime) verificarVitoriaTime(g);   // a atualização pode chegar junto com uma pergunta
         if (!modo2v2 && g != null && !assistindo && !vitoriaTime) verificarVitoriaArqui(g);
         mudou();
     }
@@ -4142,7 +4158,7 @@ public class Ponte implements MageClient {
         Estatisticas st = stats;
         if (st != null) try { st.foto(jogo); } catch (Exception ignored) { }
         if (modo2v2) garantirTimes(g);
-        if (modo2v2 && !assistindo && !vitoriaTime) verificarVitoriaTime(g);
+        if (modo2v2 && !cabecas2v2 && !assistindo && !vitoriaTime) verificarVitoriaTime(g);
         if (!modo2v2 && !assistindo && !vitoriaTime) verificarVitoriaArqui(g);
         if (modo2v2 && !assistindo) enviarMaoSeMudou();
         mudou();
@@ -4195,6 +4211,12 @@ public class Ponte implements MageClient {
     volatile Map<String, String> timesJogo = null; volatile boolean buscandoTimes = false;
     void garantirTimes(GameView g) {
         if (timesJogo != null || buscandoTimes) return;
+        if (cabecas2v2) {   // o plugin senta o time junto: 1º e 2º contra 3º e 4º
+            if (g.getPlayers().size() != 4) return;
+            Map<String, String> m = new HashMap<>();
+            for (int i = 0; i < 4; i++) m.put(g.getPlayers().get(i).getName(), i < 2 ? "A" : "B");
+            timesJogo = m; return;
+        }
         boolean temBot = false;
         for (PlayerView p : g.getPlayers()) if (ehBot(p.getName())) temBot = true;
         if (temBot) {
@@ -4260,6 +4282,10 @@ public class Ponte implements MageClient {
         } catch (IOException e) { throw new IllegalStateException("Não consegui montar o deck do Momir: " + e.getMessage()); }
     }
     volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false, gigante2v2 = false;
+    // Two-Headed Giant novo (MesaCabecasJogo), em teste: usa as mesas e a tela do 2v2 Gigante, mas o turno é do time e quem encerra é o servidor
+    static final String PREFIXO_CABECAS = PREFIXO_2V2 + "Gigante (teste) · ";
+    static final boolean OFERECER_CABECAS = Boolean.getBoolean("mesa.cabecas");   // só com a opção de teste ligada ao abrir a ponte
+    volatile boolean cabecas2v2 = false;
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde
      *  e a partida acaba. A Mesa declara o resultado e sai (o XMage sozinho só termina com 1 sobrevivente). */
@@ -4347,6 +4373,14 @@ public class Ponte implements MageClient {
         return l;
     }
 
+    /** Two-Headed Giant novo: o XMage só aponta um jogador ativo; o parceiro dele (lugares 1-2 e 3-4) também está no turno, se ainda joga. */
+    static PlayerView parceiroDoAtivo(GameView g) {
+        List<PlayerView> l = g.getPlayers();
+        if (l.size() != 4) return null;
+        for (int i = 0; i < 4; i++) if (l.get(i).getPlayerId().equals(g.getActivePlayerId())) { PlayerView p = l.get(i ^ 1); return p.hasLeft() ? null : p; }
+        return null;
+    }
+
     Map<String, Object> mapearJogo(GameView g, boolean comJogaveis) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("turno", g.getTurn());
@@ -4354,6 +4388,11 @@ public class Ponte implements MageClient {
         m.put("passo", g.getStep() == null ? null : g.getStep().toString());
         m.put("ativo", g.getActivePlayerName());
         m.put("ativoId", g.getActivePlayerId() == null ? null : g.getActivePlayerId().toString());
+        PlayerView parceiroAtivo = modo2v2 && cabecas2v2 ? parceiroDoAtivo(g) : null;
+        if (parceiroAtivo != null) {   // o turno é do time: os dois estão na vez
+            m.put("ativo", g.getActivePlayerName() + " & " + parceiroAtivo.getName());
+            if (parceiroAtivo.getPlayerId().equals(playerId)) m.put("ativoId", playerId.toString());
+        }
         m.put("prioridade", g.getPriorityPlayerName());
         m.put("pilha", cartas(g.getStack()));
         List<Map<String, Object>> combate = new ArrayList<>();
@@ -4383,7 +4422,7 @@ public class Ponte implements MageClient {
             j.put("vida", p.getLife());
             j.put("mao", p.getHandCount());
             j.put("grimorio", p.getLibraryCount());
-            j.put("ativo", p.isActive());
+            j.put("ativo", p.isActive() || parceiroAtivo != null && p.getPlayerId().equals(parceiroAtivo.getPlayerId()));
             j.put("prioridade", p.hasPriority());
             j.put("saiu", p.hasLeft());
             j.put("eu", p.getPlayerId().equals(playerId));

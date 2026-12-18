@@ -14,6 +14,21 @@ Com um texto no fim, roda só os testes com ele no nome: `testar.cmd Gigante`, `
 
 O comando compila os plugins e os testes a partir do código atual e mostra uma linha por teste. Código de saída 0 quer dizer que tudo passou. O log das jogadas fica em `saida\log.txt`. Tudo o que é gerado fica em `saida\`, ignorada pelo git; pode apagar quando quiser.
 
+## Jogar o Two-Headed Giant de teste neste PC
+
+```powershell
+servidor-xmage-plugin\testes\jogar-teste.cmd
+```
+
+Copia o servidor do XMage para `saida\jogo`, em outra porta, liga um servidor de amigos local e abre duas Mesas no navegador, `Teste1` e `Teste2`. Com `jogar-teste.cmd 4`, abre quatro. A primeira vez demora mais e ocupa alguns GB, por causa do banco de cartas de cada uma. Nada fala com o Zera nem muda a Mesa instalada.
+
+1. No `Teste1`: Jogar online, Criar sala, modo **Two-Headed Giant (teste)**. Com 2 bots, bastam as duas Mesas.
+2. No `Teste2`: entrar na sala. De volta ao `Teste1`: começar.
+
+Na janela do comando: `cair 2` derruba a Mesa 2, `voltar 2` abre de novo (clique em *Voltar para a partida*), `sair` fecha tudo. Os decks usados são uma cópia dos seus.
+
+Mudou o código do modo? Rode antes `servidor-xmage-plugin\compilar-cabecas.cmd`: este teste usa o `.jar`.
+
 ## O que precisa no PC
 
 1. **JDK 11 ou mais novo** no PATH.

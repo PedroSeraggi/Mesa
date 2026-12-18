@@ -16,24 +16,29 @@ import java.util.stream.Stream;
 /** O que os plugins pegam por reflexão continua existindo no XMage instalado? Rode antes de trocar de versão. */
 public class CamposTest {
 
-    /** campos que a Mesa usa ou vai usar no modo de duas cabeças: classe, nome, tipo */
+    /** campos que a Mesa usa por reflexão: classe, nome, tipo */
     static final String[][] CAMPOS = {
             {"mage.game.GameState", "combat", "mage.game.combat.Combat"},
-            {"mage.game.GameState", "turn", "mage.game.turn.Turn"},
             {"mage.game.GameState", "turnMods", "mage.game.turn.TurnMods"},
             {"mage.game.combat.Combat", "attackersTappedByAttack", "java.util.HashSet"},
             {"mage.players.PlayerImpl", "life", "int"},
+            // MesaCabecasConexao: do jogo até o servidor
+            {"mage.game.events.PlayerQueryEventSource", "dispatcher", "mage.game.events.EventDispatcher"},
+            {"mage.game.events.EventDispatcher", "listeners", "java.util.List"},
+            {"mage.server.game.GameController", "managerFactory", "mage.server.managers.ManagerFactory"},
+            {"mage.server.game.GameController", "userPlayerMap", "java.util.concurrent.ConcurrentMap"},
             {"mage.players.PlayerImpl", "counters", "mage.counters.Counters"},
-            {"mage.game.turn.Phase", "steps", "java.util.List"},
     };
+
+    static final java.util.Set<String> TROCADOS = new java.util.HashSet<>(java.util.Arrays.asList("combat", "turnMods", "life"));
 
     @Test
     public void camposExistemEPodemSerTrocados() throws Exception {
         for (String[] c : CAMPOS) {
             Field f = Class.forName(c[0]).getDeclaredField(c[1]);
             Assert.assertEquals(c[0] + "." + c[1], c[2], f.getType().getName());
-            // estas listas são mexidas por dentro; os outros são trocados, então não podem ser finais
-            if (!"steps".equals(c[1]) && !"attackersTappedByAttack".equals(c[1])) Assert.assertFalse(c[0] + "." + c[1] + " virou final", Modifier.isFinal(f.getModifiers()));
+            // os que são trocados não podem ser finais; os outros são só lidos, ou listas mexidas por dentro
+            if (TROCADOS.contains(c[1])) Assert.assertFalse(c[0] + "." + c[1] + " virou final", Modifier.isFinal(f.getModifiers()));
             f.setAccessible(true);
         }
     }

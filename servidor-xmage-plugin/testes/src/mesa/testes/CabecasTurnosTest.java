@@ -163,6 +163,15 @@ public class CabecasTurnosTest extends PartidaDeCabecas {
         assertHandCount(playerB, 1);
     }
 
+    /** como o botão de desistir da Mesa faz no servidor: pede para sair, e em seguida sai da partida */
+    @Test
+    public void botaoDeDesistirDerrubaOTime() {
+        ve("desiste", 1, PhaseStep.PRECOMBAT_MAIN, g -> { g.setConcedingPlayer(playerC.getId()); playerC.quit(g); });
+        setStopAt(3, PhaseStep.UPKEEP);
+        execute();
+        venceu(playerA, playerB, playerC, playerD);
+    }
+
     /** quem cai no próprio turno não dá ao parceiro um turno a mais */
     @Test
     public void sairNoProprioTurnoNaoDaTurnoAMais() {
