@@ -6,15 +6,18 @@ import mage.constants.PhaseStep;
 import mage.constants.RangeOfInfluence;
 import mage.counters.Counters;
 import mage.game.Game;
+import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.players.PlayerImpl;
 import mage.target.Target;
 import mage.target.common.TargetPermanentOrPlayer;
+import org.mage.test.player.PlayerAction;
 import org.mage.test.player.TestComputerPlayer;
 import org.mage.test.player.TestPlayer;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 
@@ -84,6 +87,23 @@ public class JogadorDeTeste extends TestPlayer {
     public void won(Game game) {
         super.won(game);
         declaradoVencedor |= hasWon();
+    }
+
+    /** o original só acha o atacante entre as criaturas de um jogador atacante; aqui podem ser dois */
+    @Override
+    public void selectBlockers(Ability source, Game game, UUID defendingPlayerId) {
+        for (PlayerAction a : new ArrayList<>(getActions())) {
+            if (a.getTurnNum() != game.getTurnNum() || !a.getAction().startsWith("block:")) continue;
+            String[] p = a.getAction().substring(6).split("\\$");
+            for (UUID atacante : new ArrayList<>(game.getCombat().getAttackers())) {
+                if (!game.getPermanent(atacante).getName().equals(p[1])) continue;
+                for (Permanent b : game.getBattlefield().getAllActivePermanents(getId())) {
+                    if (b.getName().equals(p[0]) && b.getBlocking() == 0) { getRealPlayer().declareBlocker(defendingPlayerId, b.getId(), atacante, game); break; }
+                }
+                getActions().remove(a);
+                break;
+            }
+        }
     }
 
     @Override

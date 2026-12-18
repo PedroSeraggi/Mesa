@@ -78,7 +78,18 @@ Limites conhecidos:
 
 **Testes:** "sua manutenção" de cada parceiro sai uma vez; "cada manutenção" sai uma; Howling Mine dá uma carta a cada um; A2 age e A1 responde antes dos oponentes; ninguém perde a vez por passar uma vez.
 
-### 4. Combate
+### 4. Combate (pronta)
+Feita em `MesaCabecasCombate`, com 18 cenas em `CabecasCombateTest`. Os dois declaram um ataque só e os dois defensores um bloqueio só, conferidos como conjunto. "O jogador atacante" é, em cada aviso, quem controla a criatura.
+
+Uma partida de seis turnos com quatro bots do XMage, num teste avulso, acabou sem erro. Quase não houve combate: serve para dizer que a simulação deles aguenta, não que jogam bem.
+
+Limites conhecidos:
+- A tela de atacar e bloquear do jogador humano do XMage não foi exercitada; só os jogadores de teste. Ver na fase 6.
+- Se o conjunto não vale, os dois escolhem de novo, mesmo que o erro seja de um.
+- Cartas raras que mandam no combate inteiro (Master Warcraft, Camouflage, Raging River) não foram testadas.
+
+Achado no 2v2 Gigante de hoje, sem correção: maldições do tipo "quando o jogador encantado for atacado" também disparam quando o atacado é o parceiro. No modo novo isso está certo.
+
 - Aproveitar `CombateGigante` e `GrupoGigante`, com ataque dos dois em todo turno do time; avisos de ataque por controlador; restrições e bloqueio conferidos no conjunto.
 
 **Testes:** os dois atacam alvos diferentes; "sempre que você ataca" de cada um; bloqueio duplo com um bloqueador de cada; provocar e "deve atacar"; iniciativa e atropelar.

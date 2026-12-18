@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
  *    parceiro quando o motor avisa a etapa, em fireEvent. Assim vale também para etapas extras, e pular vale para os dois.
  *
  * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2); gatilhos de etapa e prioridade do time
- * (fase 3). Falta: combate junto, turno extra.
+ * (fase 3); combate do time (fase 4, em MesaCabecasCombate). Falta: turno extra.
  */
 public class MesaCabecasJogo extends CommanderFreeForAll {
 
@@ -66,6 +66,32 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
 
     public MesaCabecasJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
+        state = new Estado(state);   // já com os vigias que o motor pôs
+        try {
+            Field f = GameState.class.getDeclaredField("combat");
+            f.setAccessible(true);
+            f.set(state, new MesaCabecasCombate());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("O XMage mudou onde guarda o combate", e);
+        }
+    }
+
+    private static final Set<GameEvent.EventType> DE_ATAQUE = EnumSet.of(GameEvent.EventType.ATTACKER_DECLARED, GameEvent.EventType.DECLARED_ATTACKERS, GameEvent.EventType.DEFENDER_ATTACKED);
+
+    /** Os avisos de ataque saem depois, em fila, e muitas cartas perguntam ao combate quem é "o jogador atacante": é o do aviso. */
+    private static class Estado extends GameState {
+        Estado(final GameState s) { super(s); }
+
+        @Override
+        public Estado copy() { return new Estado(this); }
+
+        @Override
+        public void handleEvent(GameEvent event, Game game) {
+            if (!DE_ATAQUE.contains(event.getType()) || !(getCombat() instanceof MesaCabecasCombate)) { super.handleEvent(event, game); return; }
+            MesaCabecasCombate c = (MesaCabecasCombate) getCombat();
+            c.focar(event.getPlayerId(), game);
+            try { super.handleEvent(event, game); } finally { c.focar(null, game); }
+        }
     }
 
     protected MesaCabecasJogo(final MesaCabecasJogo game) {

@@ -21,6 +21,7 @@ public class CamposTest {
             {"mage.game.GameState", "combat", "mage.game.combat.Combat"},
             {"mage.game.GameState", "turn", "mage.game.turn.Turn"},
             {"mage.game.GameState", "turnMods", "mage.game.turn.TurnMods"},
+            {"mage.game.combat.Combat", "attackersTappedByAttack", "java.util.HashSet"},
             {"mage.players.PlayerImpl", "life", "int"},
             {"mage.players.PlayerImpl", "counters", "mage.counters.Counters"},
             {"mage.game.turn.Phase", "steps", "java.util.List"},
@@ -31,8 +32,8 @@ public class CamposTest {
         for (String[] c : CAMPOS) {
             Field f = Class.forName(c[0]).getDeclaredField(c[1]);
             Assert.assertEquals(c[0] + "." + c[1], c[2], f.getType().getName());
-            // a lista de etapas é mexida por dentro; os outros são trocados, então não podem ser finais
-            if (!"steps".equals(c[1])) Assert.assertFalse(c[0] + "." + c[1] + " virou final", Modifier.isFinal(f.getModifiers()));
+            // estas listas são mexidas por dentro; os outros são trocados, então não podem ser finais
+            if (!"steps".equals(c[1]) && !"attackersTappedByAttack".equals(c[1])) Assert.assertFalse(c[0] + "." + c[1] + " virou final", Modifier.isFinal(f.getModifiers()));
             f.setAccessible(true);
         }
     }
