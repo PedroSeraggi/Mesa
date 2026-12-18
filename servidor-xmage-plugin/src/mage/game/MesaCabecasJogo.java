@@ -1,5 +1,6 @@
 package mage.game;
 
+import mage.abilities.TriggeredAbility;
 import mage.abilities.common.SagaAbility;
 import mage.constants.CommanderCardType;
 import mage.constants.MultiplayerAttackOption;
@@ -13,13 +14,17 @@ import mage.filter.predicate.mageobject.AbilityPredicate;
 import mage.game.events.GameEvent;
 import mage.game.mulligan.Mulligan;
 import mage.game.permanent.Permanent;
+import mage.game.stack.StackObject;
 import mage.game.turn.TurnMod;
 import mage.players.Player;
+import mage.players.PlayerList;
 import mage.watchers.common.CastSpellLastTurnWatcher;
 import mage.watchers.common.CommanderInfoWatcher;
 
 import java.lang.reflect.Field;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Two-Headed Giant com o turno do time (regras 805 e 810; guia em docs/two-headed-giant). EM CONSTRUÇÃO: ainda não dá para
@@ -31,13 +36,17 @@ import java.util.*;
  *  - o que o motor faz só para o jogador ativo no começo do turno e das etapas (comprar, desvirar...) é repetido para o
  *    parceiro quando o motor avisa a etapa, em fireEvent. Assim vale também para etapas extras, e pular vale para os dois.
  *
- * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2). Falta: gatilhos de etapa do parceiro, combate junto, turno extra.
+ * Pronto: turno (fase 1); vida, veneno e fim de jogo do time (fase 2); gatilhos de etapa e prioridade do time
+ * (fase 3). Falta: combate junto, turno extra.
  */
 public class MesaCabecasJogo extends CommanderFreeForAll {
 
     private static final String TIME_ATUAL = "cabecas:timeAtual", TIME_ANTERIOR = "cabecas:timeAnterior";
-    private static final Set<GameEvent.EventType> AVISOS = EnumSet.of(GameEvent.EventType.BEGIN_TURN, GameEvent.EventType.UNTAP_STEP_PRE, GameEvent.EventType.UNTAP_STEP_POST,
-            GameEvent.EventType.DRAW_STEP_PRE, GameEvent.EventType.PRECOMBAT_MAIN_STEP_PRE, GameEvent.EventType.CLEANUP_STEP_PRE);
+    /** os avisos de começo e fim de turno, fase e etapa, que o motor dá em nome do jogador ativo */
+    private static final Set<GameEvent.EventType> AVISOS = EnumSet.of(GameEvent.EventType.BEGIN_TURN);
+    static {
+        for (GameEvent.EventType t : GameEvent.EventType.values()) if (t.name().matches(".+_(STEP|PHASE)_(PRE|POST)(_EXTRA)?")) AVISOS.add(t);
+    }
     private static final FilterPermanent SAGAS = new FilterPermanent("Saga");   // o mesmo filtro do PreCombatMainStep
     static {
         SAGAS.add(SubType.SAGA.getPredicate());
@@ -48,6 +57,12 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     private final Set<UUID> primeiros = new HashSet<>();
     /** enquanto o motor faz algo em nome de um só do time, "o jogador ativo" é ele */
     private UUID foco = null;
+    /** o jogador ativo de que fala o efeito que está resolvendo */
+    private UUID resolvendo = null;
+    private boolean dandoPrioridade = false;
+    /** gatilhos que já saíram no aviso da âncora, enquanto o mesmo aviso é dado ao parceiro */
+    private Set<UUID> jaDispararam = null;
+    private boolean vezDoParceiro = false;
 
     public MesaCabecasJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
@@ -58,6 +73,10 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         parceiro.putAll(game.parceiro);
         primeiros.addAll(game.primeiros);
         foco = game.foco;
+        resolvendo = game.resolvendo;
+        dandoPrioridade = game.dandoPrioridade;
+        jaDispararam = game.jaDispararam == null ? null : new HashSet<>(game.jaDispararam);
+        vezDoParceiro = game.vezDoParceiro;
         proliferando = game.proliferando;
         jaProliferou.addAll(game.jaProliferou);
         checandoEstado = game.checandoEstado;
@@ -110,8 +129,20 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     }
 
     // ---------- o turno do time ----------
+    /** "O jogador ativo", quando o XMage quer um só (805.9: é um deles). Na ordem: quem está em foco; o do efeito que está
+     *  resolvendo; quem do time está com a prioridade (o jogador humano do XMage se compara com isto para saber se o turno é
+     *  dele, e sem isto o 2º pularia as próprias fases); e a âncora. */
     @Override
-    public UUID getActivePlayerId() { return foco != null ? foco : super.getActivePlayerId(); }
+    public UUID getActivePlayerId() {
+        if (foco != null) return foco;
+        if (resolvendo != null) return resolvendo;
+        UUID ativo = super.getActivePlayerId();
+        if (dandoPrioridade && ativo != null) {
+            UUID vez = getState().getPriorityPlayerId();
+            if (vez != null && vez.equals(parceiro.get(ativo))) return vez;
+        }
+        return ativo;
+    }
 
     @Override
     public boolean isActivePlayer(UUID playerId) {
@@ -134,16 +165,19 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
 
     @Override
     public void fireEvent(GameEvent event) {
-        // antes de as cartas ouvirem o aviso, o parceiro faz a parte dele (só estes avisos: os eventos em lote não têm getPlayerId)
-        if (foco == null && AVISOS.contains(event.getType())) {
-            UUID ativo = event.getPlayerId();
-            if (ativo != null && ativo.equals(super.getActivePlayerId())) parteDoParceiro(event.getType(), parceiro.get(ativo));
+        // olha o tipo antes: os eventos em lote não têm getPlayerId
+        UUID ativo = foco == null && AVISOS.contains(event.getType()) ? event.getPlayerId() : null;
+        if (ativo != null && ativo.equals(super.getActivePlayerId())) {
+            UUID par = parceiro.get(ativo);
+            parteDoParceiro(event.getType(), par);   // antes de as cartas ouvirem o aviso
+            if (event.getType() == GameEvent.EventType.BEGIN_TURN) proliferando = 0;   // se uma volta de turno interrompeu a proliferação
+            avisarOsDois(event, ativo, par);
+            return;
         }
         switch (event.getType()) {
             case LOST_LIFE: case GAINED_LIFE: igualarVida(event.getPlayerId()); break;
             case COUNTER_ADDED: case COUNTER_REMOVED: if (CounterType.POISON.getName().equals(event.getData())) igualarVeneno(event.getTargetId()); break;
             case PROLIFERATED: proliferando--; jaProliferou.clear(); break;
-            case BEGIN_TURN: proliferando = 0; break;   // se uma volta de turno interrompeu a proliferação
             default:
         }
         super.fireEvent(event);
@@ -183,6 +217,99 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
                 break;
             default:
         }
+    }
+
+    /** 805.4d: o aviso sai em nome da âncora e depois do parceiro. O que é de um só ("sua manutenção", "jogador encantado") sai na vez
+     *  dele; o que já saiu na primeira só sai de novo se o texto fala daquele jogador ("cada jogador... aquele jogador"). */
+    private void avisarOsDois(GameEvent aviso, UUID ativo, UUID par) {
+        jaDispararam = new HashSet<>();
+        try {
+            comFoco(ativo, () -> super.fireEvent(aviso));
+            if (!jogando(par)) return;
+            GameEvent outro = new GameEvent(aviso.getType(), aviso.getTargetId(), null, par);
+            vezDoParceiro = true;
+            if (aviso.getType() == GameEvent.EventType.PRECOMBAT_MAIN_PHASE_PRE || aviso.getType() == GameEvent.EventType.POSTCOMBAT_MAIN_PHASE_PRE) {
+                // sem os vigias: um deles conta as fases principais do turno, e contaria dobrado
+                comFoco(par, () -> { getState().getDelayed().checkTriggers(outro, this); getState().getTriggers().checkTriggers(outro, this); });
+            } else comFoco(par, () -> super.fireEvent(outro));
+        } finally { jaDispararam = null; vezDoParceiro = false; }
+    }
+
+    @Override
+    public void addTriggeredAbility(TriggeredAbility ability, GameEvent triggeringEvent) {
+        if (jaDispararam != null) {
+            if (!vezDoParceiro) jaDispararam.add(ability.getId());
+            else if (jaDispararam.contains(ability.getId()) && !falaDaqueleJogador(ability.getRule())) return;
+        }
+        super.addTriggeredAbility(ability, triggeringEvent);
+    }
+
+    private static final Pattern ETAPA = Pattern.compile("at the beginning of [^,]*,", Pattern.CASE_INSENSITIVE);
+    private static final Pattern CADA_JOGADOR = Pattern.compile("each (other )?(player|opponent)'s", Pattern.CASE_INSENSITIVE);
+    private static final Pattern REFERENCIA = Pattern.compile("that (player|opponent)\\b|\\b(they|their|them)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern OUTRO_JOGADOR = Pattern.compile("\\b(player|opponent)s?\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern OUTRAS_COISAS = Pattern.compile("\\b(cards|creatures|permanents|lands|tokens|artifacts)\\b", Pattern.CASE_INSENSITIVE);
+    /** Eladamri's Vineyard e Magus of the Vineyard: a carta diz "that player adds", mas o texto do XMage omite */
+    private static final Pattern OMITIDO = Pattern.compile("each player's first main phase, add ", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * O texto de um gatilho de começo de etapa fala do jogador da etapa? Vale a primeira referência depois da vírgula, se nenhum outro
+     * jogador foi citado antes: em "each opponent loses life equal to the life that player lost", é o oponente. "They" só conta
+     * com "each player's", e se não puder ser das cartas ou criaturas citadas. Conferido com os gatilhos de todas as cartas da 1.4.63.
+     */
+    static boolean falaDaqueleJogador(String regra) {
+        if (OMITIDO.matcher(regra).find()) return true;
+        Matcher e = ETAPA.matcher(regra);
+        String depois = e.find() ? regra.substring(e.end()) : regra;
+        Matcher r = REFERENCIA.matcher(depois);
+        if (!r.find()) return false;
+        String antes = depois.substring(0, r.start());
+        if (OUTRO_JOGADOR.matcher(antes).find()) return false;
+        boolean pronome = !r.group().toLowerCase().startsWith("that");
+        return !pronome || CADA_JOGADOR.matcher(regra).find() && !OUTRAS_COISAS.matcher(antes).find();
+    }
+
+    /** "O jogador ativo" de um gatilho de etapa é o daquela etapa; nos outros efeitos, quem os controla, se for do time ativo. */
+    @Override
+    protected void resolve() {
+        StackObject topo = getState().getStack().peek();
+        UUID ativo = super.getActivePlayerId(), par = ativo == null ? null : parceiro.get(ativo), antes = resolvendo;
+        if (topo != null && par != null) {
+            GameEvent origem = topo.getStackAbility() instanceof TriggeredAbility ? ((TriggeredAbility) topo.getStackAbility()).getTriggerEvent() : null;
+            UUID doEfeito = origem != null && AVISOS.contains(origem.getType()) ? origem.getPlayerId() : topo.getControllerId();
+            resolvendo = par.equals(doEfeito) ? par : ativo;
+        }
+        try { super.resolve(); } finally { resolvendo = antes; }
+    }
+
+    // ---------- prioridade do time (805.5) ----------
+    @Override
+    public void playPriority(UUID activePlayerId, boolean resuming) {
+        dandoPrioridade = true;
+        try { super.playPriority(activePlayerId, resuming); } finally { dandoPrioridade = false; }
+    }
+
+    /** O motor pergunta isto quando um jogador passa, logo antes de seguir para o próximo da lista. É a hora de arrumar quem é o próximo:
+     *  o parceiro, se ainda não passou (o time só passa quando os dois passam), e depois o outro time. */
+    @Override
+    protected boolean allPassed() {
+        if (super.allPassed()) return true;
+        PlayerList lista = getState().getPlayerList();
+        UUID passou = lista.get(), proximo = parceiro.get(passou);
+        if (!podeAgir(proximo)) {
+            proximo = null;
+            for (UUID id : getState().getPlayerList(passou)) if (proximo == null && !id.equals(passou) && podeAgir(id)) proximo = id;
+        }
+        if (proximo != null) {
+            lista.setCurrent(proximo);
+            lista.getPrevious();   // o motor anda um para a frente em seguida
+        }
+        return false;
+    }
+
+    private boolean podeAgir(UUID id) {
+        Player p = id == null ? null : getPlayer(id);
+        return p != null && p.canRespond() && !p.isPassed();
     }
 
     private void comFoco(UUID id, Runnable r) {

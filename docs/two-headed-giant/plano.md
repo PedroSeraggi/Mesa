@@ -63,13 +63,20 @@ Feita em `MesaCabecasJogo`, com 21 cenas em `CabecasVidaTest`. Os 21 de dano de 
 
 **Testes:** os exemplos oficiais da 810 (Flame Rift, Beacon of Immortality, Test of Endurance, Lurking Evil, "vira 10", Repay in Kind, Transcendence, grimório vazio, Platinum Angel), infectar em cada parceiro e 21 de um comandante.
 
-### 3. Gatilhos e prioridade
+### 3. Gatilhos e prioridade (pronta)
+Feita em `MesaCabecasJogo`, com 13 cenas em `CabecasGatilhosTest`. A prioridade do time coube no plugin, sem reescrever o laço do motor: ele pergunta `allPassed()` antes de escolher o próximo, e ali o jogo aponta o parceiro. O caminho B não foi preciso.
+
+Cada aviso de etapa sai em nome dos dois. Um gatilho que já saiu na vez do 1º só sai de novo se o texto fala daquele jogador. Essa regra foi passada por todas as cartas da 1.4.63 com gatilho de etapa desse tipo, umas 400, e os casos duvidosos foram lidos e corrigidos.
+
+Limites conhecidos:
+- Os dois ordenam cada um os seus gatilhos, primeiro os do 1º. A regra deixa o time misturar.
+- Gatilho que escolhe alvo olhando o jogador ativo (os Oath of Druids, Ghouls e parecidos) ainda olha o 1º ao escolher. Fica para a fase 8.
+- O botão do XMage "passar até a etapa final antes do meu turno" não para para o time defensor, porque procura o jogador sentado antes. Ver na fase 6.
+
 - Eventos por jogador com foco e o filtro da 805.4d; gatilhos atrasados e "seu próximo turno" para os dois.
-- Laço de prioridade do time em `playPriority`.
+- Prioridade do time, em `allPassed`.
 
 **Testes:** "sua manutenção" de cada parceiro sai uma vez; "cada manutenção" sai uma; Howling Mine dá uma carta a cada um; A2 age e A1 responde antes dos oponentes; ninguém perde a vez por passar uma vez.
-
-**Ponto de decisão:** se a prioridade não couber aqui, escolher entre ficar com a ordem A1, A2, B1, B2 ou ir para o caminho B.
 
 ### 4. Combate
 - Aproveitar `CombateGigante` e `GrupoGigante`, com ataque dos dois em todo turno do time; avisos de ataque por controlador; restrições e bloqueio conferidos no conjunto.

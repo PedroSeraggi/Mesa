@@ -2,6 +2,7 @@ package mesa.testes;
 
 import mage.abilities.Ability;
 import mage.constants.Outcome;
+import mage.constants.PhaseStep;
 import mage.constants.RangeOfInfluence;
 import mage.counters.Counters;
 import mage.game.Game;
@@ -31,6 +32,11 @@ public class JogadorDeTeste extends TestPlayer {
     private Counters marcadores;
     /** de quem era a vez de responder quando este jogador descartou até o limite da mão */
     String prioridadeNoDescarte;
+    /** quem recebeu a prioridade, em ordem, um por letra (A, B, C, D), no turno e etapa pedidos */
+    static final StringBuilder VEZ = new StringBuilder();
+    static int vezTurno = -1;
+    static PhaseStep vezEtapa;
+    static void anotarVez(int turno, PhaseStep etapa) { VEZ.setLength(0); vezTurno = turno; vezEtapa = etapa; }
     /** ao escolher permanentes ou jogadores (proliferar), pega todos: o roteiro do XMage só consegue um jogador */
     boolean escolheTodos = false;
     /** o motor chegou a declarar este jogador vencedor, mesmo que depois volte atrás */
@@ -78,6 +84,12 @@ public class JogadorDeTeste extends TestPlayer {
     public void won(Game game) {
         super.won(game);
         declaradoVencedor |= hasWon();
+    }
+
+    @Override
+    public boolean priority(Game game) {
+        if (!game.isSimulation() && game.getTurnNum() == vezTurno && game.getTurnStepType() == vezEtapa) VEZ.append(getName().charAt(6));
+        return super.priority(game);
     }
 
     /** A checagem de estado do motor lê a vida logo depois de o jogo escrever: é aí que o valor passa para dentro. */
