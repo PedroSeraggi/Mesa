@@ -7963,6 +7963,10 @@ function desenharMesa(){
     const caber = Math.floor((corpoT.clientHeight - 44) / 2 / 1.4);   // as duas cartas precisam caber na altura do campo
     if (caber > 20 && caber < cw) g.style.setProperty('--pgW', caber + 'px');
   });
+  if (altG) mesa.querySelectorAll('.campo').forEach(c=>{   // campo cheio, que quebrou em mais linhas: só as cartas dele encolhem, para nenhuma ficar cortada
+    const sobra = ()=>[...c.children].reduce((s, g)=>s + g.offsetHeight + 10, 10) > c.clientHeight + 2;
+    for (let w = cw; w > 38 && sobra();){ w -= 4; c.style.setProperty('--carta-w', w + 'px'); }
+  });
   desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
   mesa.querySelectorAll('.tab').forEach((t,i)=>aplicarPlaymat(t, (ordem[i]||{}).nome));
