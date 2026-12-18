@@ -40,10 +40,11 @@ Nome, jar e prefixo próprios: tipo `Commander Two-Headed Mesa`, em `mage-game-m
 
 Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6 nada aparece na tela dos outros.
 
-### 0. Bancada de testes
-- Usar a bancada oficial, o `Mage.Tests` do XMage. Já conferimos que ela compila e roda aqui contra os jars instalados, sem Maven: dois testes multijogador deles passaram, e um jogo nosso entra pelo método `createNewGameAndPlayers`. Falta transformar isso num comando do projeto. O JUnit 4 não está no PC; serviu um substituto mínimo das anotações.
-- Teste que confere, na versão instalada, se os campos usados por reflexão existem.
-- Rodar a bancada no 2v2 atual, para saber o que ele faz hoje.
+### 0. Bancada de testes (pronta)
+- `servidor-xmage-plugin\testes\testar.cmd` compila os plugins e roda tudo com a bancada oficial do XMage. Como usar: [LEIA-ME](../../servidor-xmage-plugin/testes/LEIA-ME.md).
+- Teste que confere, na versão instalada, se os campos usados por reflexão existem: `CamposTest`.
+- Retrato do 2v2 atual em 14 cenas, com o código e com o `.jar`: `GiganteHojeTest` e `GiganteNoJarTest`.
+- Os testes pegam mudança: com o código do PR #37, só falha a cena do "até o fim do turno", como devia.
 
 **Pronto quando:** uma partida de quatro roteiros joga turnos inteiros e acaba, com um só comando.
 
@@ -124,7 +125,7 @@ O [PR #37](https://github.com/PedroSeraggi/Mesa/pull/37) segura efeitos de "até
 | Segurar a limpeza e os gatilhos de etapa final | desnecessário: só existe uma limpeza |
 | `turnoDoTimeContinua` | desnecessário |
 
-Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Ele ainda precisa de uma partida inteira de teste.
+Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na bancada, em partida roteirizada, o efeito durou até o ataque do 2º e as outras cenas continuaram iguais. Falta jogar uma partida inteira com gente.
 
 ## Decisões de vocês
 

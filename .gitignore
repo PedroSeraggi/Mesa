@@ -44,3 +44,6 @@ servidor-site/classes/
 
 # regras oficiais do Magic (texto da Wizards: só no PC; o guia com as nossas palavras é docs/two-headed-giant/regras.md)
 docs/two-headed-giant/oficial/
+
+# testes dos plugins (gerado)
+servidor-xmage-plugin/testes/saida/

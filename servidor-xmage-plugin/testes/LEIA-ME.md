@@ -1,0 +1,61 @@
+# Testes dos plugins da Mesa
+
+Partidas roteirizadas, sem tela, rodando no motor do XMage instalado. Usam a bancada oficial deles, o `Mage.Tests`.
+
+## Rodar
+
+Na raiz do repositório:
+
+```powershell
+servidor-xmage-plugin\testes\testar.cmd
+```
+
+Com um texto no fim, roda só os testes com ele no nome: `testar.cmd Gigante`, `testar.cmd veneno`.
+
+O comando compila os plugins e os testes a partir do código atual e mostra uma linha por teste. Código de saída 0 quer dizer que tudo passou. O log das jogadas fica em `saida\log.txt`. Tudo o que é gerado fica em `saida\`, ignorada pelo git; pode apagar quando quiser.
+
+## O que precisa no PC
+
+1. **JDK 11 ou mais novo** no PATH.
+2. **XMage 1.4.63 instalado.** Procura uma pasta `XMage` ao lado do repositório e depois em `Games\Mesa\XMage`, na pasta do usuário. Em outro lugar, diga na variável `MESA_XMAGE`.
+3. **Código-fonte do XMage**, uns 56 MB, numa pasta `xmage-1.4.63-fonte` ao lado do repositório ou em alguma pasta acima dele. Em outro lugar, use `MESA_XMAGE_FONTE`. Para baixar, na pasta que guarda o repositório:
+
+```powershell
+git clone --depth 1 --filter=blob:none --no-checkout --branch xmage_1.4.63V2 https://github.com/magefree/mage.git xmage-1.4.63-fonte
+```
+```powershell
+git -C xmage-1.4.63-fonte config core.longpaths true
+```
+```powershell
+git -C xmage-1.4.63-fonte sparse-checkout set Mage Mage.Common Mage.Server Mage.Server.Plugins Mage.Tests
+```
+```powershell
+git -C xmage-1.4.63-fonte checkout
+```
+
+O XMage instalado e o código-fonte só são lidos.
+
+## O que tem aqui
+
+| Arquivo em `src/` | Para quê |
+|---|---|
+| `mesa/testes/BancadaTest` | a bancada funciona: uma partida de quatro joga turnos inteiros e acaba |
+| `mesa/testes/CamposTest` | os campos privados que os plugins usam por reflexão ainda existem. Rode antes de trocar a versão do XMage |
+| `mesa/testes/GiganteHojeTest` | retrato do 2v2 Gigante de hoje, com o código do repositório |
+| `mesa/testes/GiganteNoJarTest` | os mesmos testes com o `.jar` do repositório, carregado como o servidor carrega |
+| `mesa/testes/JogadorDeTeste` | o jogador roteirizado, ajustado para times |
+| `org/junit/` | substituto mínimo do JUnit 4, que não vem com o XMage |
+
+Os testes `difereDaRegra_...` registram o que o 2v2 Gigante faz **diferente** da regra oficial. Se um deles falhar depois de uma melhoria de propósito, atualize o teste. O PR #37 muda o `ateOFimDoTurnoAcabaAntesDoAtaque`.
+
+Passou no `GiganteHojeTest` e falhou no `GiganteNoJarTest`? Provavelmente o `.jar` não foi recompilado.
+
+## Escrever um teste
+
+Crie uma classe com nome terminado em `Test` em `src/mesa/testes`. `GiganteHojeTest` é um bom modelo; as cenas do XMage em `Mage.Tests/src/test/java/org/mage/test` mostram o resto.
+
+- A bancada senta cada jogador criado **antes** do anterior. Crie de trás para a frente para a ordem ficar A, B, C, D.
+- Em modo de teste ninguém recebe mão inicial: a mão é só o que `addCard` põe, mais as compras.
+- Terreno e feitiço precisam da pilha vazia. Se o parceiro acabou de conjurar, use `waitStackResolved` antes.
+- Roteiro que sobra sem usar derruba o teste. Criatura obrigada a atacar pede o alvo com `addTarget`, não com `attack`.
+- Código novo que escreva na vida por reflexão deve usar `jogador.getRealPlayer()`: o jogador de teste é uma casca em volta do verdadeiro.
