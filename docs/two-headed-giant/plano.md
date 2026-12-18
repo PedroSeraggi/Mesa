@@ -114,6 +114,7 @@ O modo está na Mesa, mas só aparece se a ponte abrir com `-Dmesa.cabecas=true`
 Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro que usa as mesmas rotas da tela:
 - dois humanos e dois bots, até o turno 16; quatro humanos, do começo ao fim da partida;
 - uma Mesa derrubada no meio: em uns 25 segundos o parceiro passou a jogar sozinho, por quatro turnos do time; ao voltar, em 4 segundos estava na mesa e jogou no turno seguinte;
+- uma queda que passou dos 3 minutos: a pessoa saiu de vez e o parceiro seguiu sozinho, numa partida de 61 turnos sem erro no servidor;
 - desistir dá derrota ao time e vitória ao outro, na tela dos quatro, em menos de meio segundo (o XMage só trataria isso na próxima jogada de quem está com a vez);
 - o 2v2 Gigante de hoje, na mesma ponte, continua com um jogador ativo por vez.
 
