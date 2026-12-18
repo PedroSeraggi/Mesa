@@ -83,7 +83,7 @@ public class MesaCabecasCombate extends Combat {
                 Player p = game.getPlayer(id);
                 de(game).attackingPlayerId = id;
                 if (primeira) de(game).checkAttackRequirements(p, game);
-                if (primeira && id.equals(ancora) || !p.getAvailableAttackers(game).isEmpty()) p.selectAttackers(game, id);
+                if (!primeira || !p.getAvailableAttackers(game).isEmpty()) p.selectAttackers(game, id);   // sem criatura que possa atacar, nem pergunta
                 de(game).attackingPlayerId = ancora;
                 if (parou(game)) return;
             }

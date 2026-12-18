@@ -717,6 +717,8 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Seleção": "Selection",
   "Português": "Portuguese",
   "Encerrar meu turno": "End my turn",
+  "Encerrar a minha parte": "End my part",
+  "Você não joga mais nada neste turno. Seu parceiro continua jogando, e o turno só acaba quando ele também passar.": "You won't play anything else this turn. Your teammate keeps playing, and the turn only ends once they pass too.",
   "Termina o seu turno: pula combate, segunda fase principal e etapa final": "Ends your turn: skips combat, second main phase and end step",
   "Pular este turno": "Skip this turn",
   "Escolha na janela.": "Choose in the window.",

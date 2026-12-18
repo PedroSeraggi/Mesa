@@ -121,10 +121,14 @@ Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro qu
 Como ficou: a ponte usa as salas e a mesa do 2v2 Gigante, marca os dois do time como ativos e deixa o servidor encerrar. Quem percebe a queda é `MesaCabecasConexao`, que chega do jogo ao servidor pelo `GameController`. O `config.xml` deste PC ganha a linha do modo sozinho; no Zera é à mão (ver `compilar-cabecas.cmd`).
 
 Limites conhecidos:
-- Ninguém jogou clicando na tela ainda: só vi a mesa, a sala e o fim de jogo. Arrastar, bloquear e os pedidos raros precisam de gente.
+- Joguei clicando (terreno, mágica com alvo, comandante, atacar, bloquear, encerrar, pular), com um roteiro nos outros três lugares. Arrastar cartas e os pedidos raros ainda precisam de gente.
 - Quem está ausente não descarta até 7 enquanto está fora; descarta ao voltar.
-- O histórico ainda escreve "Turno 16 — Teste2", com um nome só.
-- O botão do XMage "passar até a etapa final antes do meu turno" continua como está dito na fase 3.
+- O botão do XMage "passar até a etapa final antes do meu turno" continua como está dito na fase 3, mas a Mesa não oferece esse botão.
+
+Ajustes de tela, depois de jogar clicando:
+- histórico, faixa e placa falam do time; "Encerrar a minha parte" no lugar de "Encerrar meu turno", porque o parceiro segue jogando;
+- sem criatura que possa atacar, o 1º do time não recebe mais o pedido de atacantes (`MesaCabecasCombate`);
+- três defeitos que também existem no 2v2 Gigante publicado, corrigidos aqui e ainda não levados à `main`: os comandantes caíam na mesa do outro time no visual limpo; o botão "Resolver" ia para baixo da caixa de mensagem quando a mágica tinha alvo; a seta de uma mágica com jogador como alvo apontava para o canto da tela.
 
 Achado na versão publicada, corrigido aqui com uma linha (`mesaJson`): na sala online de 2v2 e 2v2 Gigante, a quarta pessoa recebia "A mesa está cheia". Falta levar à `main`.
 

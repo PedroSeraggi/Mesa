@@ -918,6 +918,9 @@ button.carregando{opacity:.85;cursor:progress!important}
 #mesa.gigante:not(.livre) .gtEles .ladoCmd{top:calc(100% + 4px)}#mesa.gigante:not(.livre) .gtNos .ladoCmd{bottom:calc(100% + 4px)}
 #mesa.gigante:not(.livre) .gtEsq .ladoCmd{right:48px}#mesa.gigante:not(.livre) .gtDir .ladoCmd{left:88px}
 #mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
+#mesa.gigante.gigBaixa{row-gap:84px!important}
+#mesa.gigante.gigBaixa .gtEles .ladoCmd{top:calc(100% + 16px)!important}#mesa.gigante.gigBaixa .gtNos .ladoCmd{bottom:calc(100% + 16px)!important}
+#mesa.gigante.gigBaixa .gtNos.gtEsq .ladoCmd{right:calc(48px + var(--cmd-desl,46px))!important}#mesa.gigante.gigBaixa .gtNos.gtDir .ladoCmd{left:calc(88px + var(--cmd-desl,46px))!important}
 /* 2v2 Gigante: emblemas (O Anel...) ficam AO LADO do comandante, não empilhados por cima dele no meio da mesa */
 #mesa.gigante .ladoCmd{flex-direction:row!important;gap:6px}
 #mesa.gigante .gtEles .ladoCmd{align-items:flex-start!important}#mesa.gigante .gtNos .ladoCmd{align-items:flex-end!important}
@@ -2196,6 +2199,7 @@ html.modoLimpo #btnCfg{border:0;background:none;font-size:18px;color:var(--txt2)
 html.modoLimpo #btnCfg:hover{background:#ffffff0c;color:var(--txt)}
 html.modoLimpo .tab{background:transparent;border:0;border-radius:0;box-shadow:none}
 html.modoLimpo #mesa{gap:0!important}
+html.modoLimpo #mesa.gigante:not(.livre):not(.gigBaixa){row-gap:128px!important}   /* os comandantes e a vida dos times ficam entre as duas linhas: sem isto, cada comandante caía na mesa do outro time */
 html.modoLimpo #mesa:not(.livre) > .tab + .tab{box-shadow:-1px 0 0 #ffffff0d}
 html.modoLimpo .tab[data-eu]{box-shadow:0 -1px 0 #ffffff12!important}
 html.modoLimpo .tab.ativo{box-shadow:inset 0 2px 0 var(--ouro)!important}
@@ -2827,6 +2831,7 @@ const PT_FRASES = [
   [/^Select attackers\.?$/i, 'Escolha os atacantes (clique nas criaturas)'],
   [/^Select blockers\.?$/i, 'Escolha os bloqueadores (clique na sua criatura e depois no atacante)'],
   [/^Select attacker to block\.?$/i, 'Escolha qual atacante bloquear'],
+  [/^Select a player, planeswalker, or battle to attack\.?$/i, 'Escolha quem atacar'],
   [/^Select (?:a )?defender\.?/i, 'Escolha quem atacar'],
   [/^Pay (.+)$/i, 'Pague $1'],
   [/^Announce the value for \{?X\}?.*$/i, 'Escolha o valor de X'],
@@ -6898,14 +6903,15 @@ function passoVidas(){
 let turnoVisto = null;
 function faixaDeTurno(){
   if (!E || !E.jogo) return;
-  const at = (E.jogo.jogadores||[]).find(p=>p.ativo); if (!at) return;
+  const ats = (E.jogo.jogadores||[]).filter(p=>p.ativo), at = ats[0]; if (!at) return;
+  const meuTime = E.cabecas && ats.some(p=>p.eu);
   const k = E.jogo.turno + '|' + at.id;
   if (turnoVisto === k) return;
   const primeira = turnoVisto === null; turnoVisto = k;
   if (primeira || !animLigada('turno')) return;
   const cart = ((E.cartoes||[]).find(x=>x.jogador === at.nome)) || {}, cor = cart.cor || '#E4C874';
   let f = $('#faixaTurno'); if (!f){ f = document.createElement('div'); f.id = 'faixaTurno'; document.body.appendChild(f); }
-  f.innerHTML = `<div class="ft ${at.eu?'voce':''}"><span class="ftCor" style="color:${cor};background:${cor}"></span><div><small>Turno ${esc(String(E.jogo.turno))}</small><br><b>${at.eu ? 'Seu turno' : 'Vez de ' + esc(cart.nome || at.nome)}</b></div></div>`;
+  f.innerHTML = `<div class="ft ${at.eu||meuTime?'voce':''}"><span class="ftCor" style="color:${cor};background:${cor}"></span><div><small>Turno ${esc(String(E.jogo.turno))}</small><br><b>${meuTime ? t('Turno do seu time') : E.cabecas ? t('Turno dos adversários') : at.eu ? 'Seu turno' : 'Vez de ' + esc(cart.nome || at.nome)}</b></div></div>`;
   clearTimeout(faixaDeTurno.t); faixaDeTurno.t = setTimeout(()=>{ f.innerHTML = ''; }, 2000);
 }
 // 1. carta da mesa cresce e inclina seguindo o mouse
@@ -7280,6 +7286,9 @@ function desenharAvisos(){
   }
 }
 
+// Two-Headed Giant: o turno é do time, e o XMage só escreve um nome ("TURN 5 for Ana (60 - ...)")
+function parDoTime(nome){ const p = E.cabecas && E.jogo && E.jogo.jogadores.find(x=>x.nome !== nome && timeDe(x.nome) && timeDe(x.nome) === timeDe(nome)); return p ? p.nome : null; }
+function turnoDoTime(s){ return !E.cabecas ? s : s.replace(/^(TURN \d+ for )(.+?)( \([-\d ]+\))/, (m, a, nome, z)=>{ const p = parDoTime(nome); return a + nome + (p ? ' & ' + p : '') + z; }); }
 function desenharTopo(){
   const j = E.jogo;
   $('#turnoInfo').innerHTML = `Turno <strong>${j.turno}</strong> · vez de <strong>${esc(j.ativo||'-')}</strong>`;
@@ -7920,7 +7929,12 @@ function desenharMesa(){
     if (cfg.duo==='cima'){ mesa.style.gridTemplateColumns = R(1); mesa.style.gridTemplateRows = R(dois?2:1); cw = 100; }
     else { mesa.style.gridTemplateColumns = R(dois?2:1); mesa.style.gridTemplateRows = R(1); cw = 96; }
   } else { mesa.style.gridTemplateColumns=R(1); mesa.style.gridTemplateRows=R(1); cw = 124; }
-  if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
+  const altG = gig && visao==='todos' ? mesa.clientHeight : 0, baixa = altG > 0 && altG < 730;
+  mesa.classList.toggle('gigBaixa', baixa);   // janela baixa: os comandantes ficam lado a lado entre as linhas, e não empilhados
+  if (altG){
+    mesa.style.setProperty('--cmd-desl', 46 * Math.max(1, ...ordem.slice(0, 2).map(p=>(p.comando||[]).length)) + 'px');
+    cw = Math.min(cw, Math.max(46, Math.round(cw * ((altG - 20 - (baixa ? 84 : 128)) / 2 - 57) / 232)));   // as cartas encolhem para as criaturas e os terrenos caberem na altura
+  } else if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
   cw = Math.round(cw * escalaCartas());   // Configurações → Tamanho das cartas
   document.documentElement.style.setProperty('--carta-w', cw+'px');
   let h='';
@@ -8381,7 +8395,8 @@ function desenharSetas(){
   if (topoEl && topoPilha && (topoPilha.alvos||[]).length){
     const a = centroDe(topoEl, wrap);
     for (const id of topoPilha.alvos){
-      const el = wrap.querySelector(`#mesa .carta[data-id="${id}"]`) || wrap.querySelector(`#mesa [data-jog="${id}"] .vida`);
+      let el = wrap.querySelector(`#mesa .carta[data-id="${id}"]`) || wrap.querySelector(`#mesa [data-jog="${id}"] .vida`);
+      if (el && !el.classList.contains('carta') && !visivel(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${id}"] > :first-child`) || wrap.querySelector(`#mesa .cab[data-jog="${id}"]`);   // 2v2 Gigante: a vida fica no escudo do time; aqui importa qual dos dois é o alvo
       if (el && (!el.classList.contains('carta') || visivelNaMesa(el))) h += seta(a, centroDe(el, wrap), true);
     }
   }
@@ -8880,7 +8895,7 @@ function desenharLateral(){
   const linhasLog = (E.log||[]).filter(l=>!/has (joined|reconnected)/.test(l.msg) && !RE_RESP.test(semHtml(l.msg).replace(/^[^:]{1,40}:\s*/, ''))).map(l=>{
     const t0 = semHtml(l.msg), pm = t0.replace(/^[^:]{1,40}:\s*/, '').match(RE_PERG);
     if (pm) return `<div class="oraculoLog">⚖ ${esc(pm[2])} perguntou ao Oráculo: ${esc(pm[3])}</div>`;
-    const t = t0; if (/^TURN \d+/.test(t)) return `<div class="turno" title="${esc(t)}">${esc(tr(t))}</div>`;
+    const t = turnoDoTime(t0); if (/^TURN \d+/.test(t)) return `<div class="turno" title="${esc(t)}">${esc(tr(t))}</div>`;
     const k = tipoLog(t); return `<div class="lnLog" title="${esc(t)}">${k ? `<i class="icLog ${k}">${ICO_LOG[k]}</i>` : ''}<span>${esc(tr(t))}</span></div>`;
   });
   // mais recente em cima: os turnos de trás para frente e, dentro de cada turno, o título primeiro e as linhas da mais nova para a mais velha
@@ -9014,6 +9029,10 @@ function desenharPilha(){
   });
   // na pilha, a carta do topo aumenta no lugar (pelo CSS) em vez de abrir a carta grande ao lado
   box.querySelectorAll('.monte .carta[data-id]').forEach(el=>{ el.onmouseenter = esconderHover; });
+  // com alvos, a pilha fica mais alta e o "Resolver" ia parar embaixo da caixa de mensagem, sem dar para clicar: sobe o que faltar
+  box.style.marginTop = '';
+  const r = box.getBoundingClientRect(), q = $('#prompt').getBoundingClientRect();
+  if (r.right > q.left && r.left < q.right && r.bottom > q.top - 8) box.style.marginTop = (q.top - 8 - r.bottom) + 'px';
 }
 
 function mostrarPreview(id){
@@ -9124,7 +9143,9 @@ function desenharPrompt(){
         sub = 'Clique numa carta jogável (verde) para jogar ou ativar.';
         h += B(p.botao && p.botao!=='Passar' ? p.botao : 'Passar fase','bool',false,'pri btnPassarFase');
         const meuTurno = E.jogo.ativoId === E.eu;
-        h += meuTurno
+        h += meuTurno && E.cabecas
+          ? `<button id="btnEncerrar" title="${esc(t('Você não joga mais nada neste turno. Seu parceiro continua jogando, e o turno só acaba quando ele também passar.'))}">${esc(t('Encerrar a minha parte'))}</button>`
+          : meuTurno
           ? `<button id="btnEncerrar" title="Termina o seu turno: pula combate, segunda fase principal e etapa final">Encerrar meu turno</button>`
           : `<button id="btnEncerrar" title="Não responde a mais nada neste turno de ${esc(E.jogo.ativo||'')}. Ainda para se te atacarem ou se alguém conjurar algo (veja as paradas no ⚙)">Pular este turno</button>`;
       }
