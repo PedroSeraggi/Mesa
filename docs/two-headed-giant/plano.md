@@ -26,7 +26,7 @@ A licença do XMage é MIT: modificar e distribuir é permitido, mantendo o avis
 ## Como o modo novo funcionaria
 
 - **`MesaCabecasJogo`** estende `CommanderFreeForAll`, sem herdar do Gigante. O 1º de cada time é a âncora: `getActivePlayerId` devolve ele e `isActivePlayer` aceita os dois.
-- O turno do 2º é pulado ao responder `PLAY_TURN`.
+- O turno do 2º é pulado ao responder `PLAY_TURN`. Testado em partida roteirizada.
 - **`TurnoTime`** e etapas próprias fazem desvirar, comprar, Sagas e descarte para os dois.
 - Os eventos de etapa saem uma vez por jogador, com um **jogador em foco**, e um filtro segura os que devem sair uma vez só.
 - **`TurnModsTime`** trata turno extra e pulado como do time.
@@ -41,7 +41,7 @@ Nome, jar e prefixo próprios: tipo `Commander Two-Headed Mesa`, em `mage-game-m
 Cada fase termina com os testes dela e os das anteriores passando. Até a fase 6 nada aparece na tela dos outros.
 
 ### 0. Bancada de testes
-- Montar partidas sem tela, com jogadores que seguem um roteiro e mesa montada. O projeto `Mage.Tests` do XMage já tem isso para multijogador; por isso o código-fonte ajuda tanto. Sem ele, escrevemos uma bancada menor.
+- Usar a bancada oficial, o `Mage.Tests` do XMage. Já conferimos que ela compila e roda aqui contra os jars instalados, sem Maven: dois testes multijogador deles passaram, e um jogo nosso entra pelo método `createNewGameAndPlayers`. Falta transformar isso num comando do projeto. O JUnit 4 não está no PC; serviu um substituto mínimo das anotações.
 - Teste que confere, na versão instalada, se os campos usados por reflexão existem.
 - Rodar a bancada no 2v2 atual, para saber o que ele faz hoje.
 
@@ -129,10 +129,10 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. El
 ## Decisões de vocês
 
 1. **Caminho:** começar por A, o plugin? Recomendo que sim.
-2. **Baixar o código-fonte do XMage?** Origem: `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`, de 17/11/2026, um minuto antes da compilação dos jars instalados). Só as pastas do motor, do servidor, dos plugins e dos testes: 6.663 arquivos, cerca de **25 MB**, mais os metadados do git. Com as cartas (`Mage.Sets`), mais 33 mil arquivos e 82 MB. Ficaria fora do repositório. Recomendo sem as cartas, por enquanto.
+2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
 3. **Quem desiste ou cai:** a regra derruba o time; hoje o parceiro continua sozinho. Recomendo a regra para desistência e a casa para queda de conexão.
 4. **Dano de comandante:** 21 por jogador (Comprehensive Rules e o que o XMage faz) ou somado no time (leitura possível da página do formato)? Recomendo por jogador.
 5. **Bots:** o modo novo precisa deles já no primeiro lançamento, ou pode estrear só entre pessoas?
 6. **PR #37:** juntar agora para melhorar o 2v2 atual?
 
-As decisões 1 e 2 destravam a fase 0. A 3 e a 4 só são necessárias nas fases 5 e 2; a 5, antes da 7.
+A decisão 1 destrava a fase 0. A 3 e a 4 só são necessárias nas fases 5 e 2; a 5, antes da 7.

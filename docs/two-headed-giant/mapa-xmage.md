@@ -2,11 +2,11 @@
 
 Onde o motor supõe um jogador ativo, um turno por jogador e uma vida por jogador, e o que fazer em cada ponto.
 
-**Como foi feito.** Leitura do bytecode dos jars instalados (servidor, cliente e plugins) e contagem de quem chama o quê em todas as classes, cartas incluídas. O código-fonte oficial não foi baixado.
+**Como foi feito.** Leitura do bytecode dos jars instalados e contagem de quem chama o quê em todas as classes, cartas incluídas. Depois o código-fonte oficial (tag `xmage_1.4.63V2`) foi baixado em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório, e usado para conferir os pontos centrais.
 
 **Legenda da coluna "Base":**
 - **Lido**: está assim no bytecode da 1.4.63.
-- **Testado**: rodou num experimento descartável com o motor real e jogadores de teste, sem partida completa.
+- **Testado**: rodou num experimento descartável com o motor real e jogadores de teste. Onde diz "em partida", foi numa partida roteirizada na bancada oficial do XMage.
 - **Suposto**: dedução minha, a confirmar na fase indicada no [plano](plano.md).
 
 **Coluna "Onde":** `plugin` = subclasse ou reflexão no nosso jar; `ponte` = `src/Ponte.java` ou a tela; `carta` = precisa de correção carta a carta ou no bytecode.
@@ -56,10 +56,10 @@ A classificação é automática, pelas instruções logo depois da chamada. Ser
 
 | Classe/método | O que supõe hoje | O que o 2HG exige | Onde | Base |
 |---|---|---|---|---|
-| `GameImpl.play` | percorre `playerList`, um turno por jogador | um turno por time | plugin: responder "substituído" ao evento `PLAY_TURN` do 2º do time, o que pula o turno dele sem efeitos. Só uma carta (Time Vault) escuta esse evento | Lido; o pulo é Suposto (fase 1) |
+| `GameImpl.play` | percorre `playerList`, um turno por jogador | um turno por time | plugin: responder "substituído" ao evento `PLAY_TURN` do 2º do time, o que pula o turno dele sem efeitos. Só uma carta (Time Vault) escuta esse evento | **Testado** em partida: cinco turnos alternaram os times |
 | `GameImpl.playTurn` (privado) | `setActivePlayerId(jogador)` e `Turn.play` | time ativo | plugin: manter o 1º do time como âncora e sobrescrever `isActivePlayer` | Lido |
 | `Game.isActivePlayer` | compara com `getActivePlayerId` | vale para os dois | plugin: sobrescrever | **Testado** |
-| `GameImpl.canPlaySorcery` | fase principal, pilha vazia e `isActivePlayer` | os dois podem | vem de graça | **Testado**, também na cópia usada pela IA |
+| `GameImpl.canPlaySorcery` | fase principal, pilha vazia e `isActivePlayer` | os dois podem | vem de graça | **Testado** em partida: os dois baixaram terreno e conjuraram criatura no mesmo turno |
 | `GameState.turn`, `.combat`, `.turnMods` | campos privados, não finais | versões do time | plugin: reflexão, como já se faz com `combat` | **Testado** para `turn`; `combat` já é feito hoje |
 | `Turn.play` | `becomesActivePlayer`, `beginTurn` e controle do turno só para um | para os dois | plugin: `Turn` próprio | Lido |
 | `Turn.playExtraPhases` (privado) | cria `new CombatPhase()` etc. originais | etapas do time também nas fases extras | plugin: o evento `PhaseChangedEvent` sai antes de cada fase, comum ou extra; trocar as etapas ali | Lido; a troca é Suposta (fase 5) |
@@ -82,8 +82,8 @@ As etapas ficam em `Phase.steps` (protected) e `Turn.phases` (private). Os plugi
 | `TargetController` | Como decide | Se o evento sair uma vez por jogador do time |
 |---|---|---|
 | `YOU` | `playerId` é o controlador | certo: cada um dispara na sua vez (**Testado**) |
-| `OPPONENT` | `playerId` é oponente | dispara duas vezes (**Testado**). Certo se o texto fala "aquele jogador"; senão é uma vez só (805.4d) |
-| `ANY`, `EACH_PLAYER` | sempre | dispara duas vezes (**Testado**); mesma ressalva |
+| `OPPONENT`, `NOT_YOU` | `playerId` é oponente, ou não é o controlador | dispara duas vezes (**Testado**). Certo se o texto fala "aquele jogador"; senão é uma vez só (805.4d) |
+| `ANY`, `EACH_PLAYER`, `NEXT` | sempre | dispara duas vezes (**Testado**); mesma ressalva |
 | `ENCHANTED`, `CONTROLLER_ATTACHED_TO` | `isActivePlayer` do encantado | dobraria, porque vale para os dois. Pede um "jogador em foco" enquanto o evento é entregue | 
 
 Proposta: repetir o evento com um **jogador em foco** e, na segunda entrega, deixar passar só o que fala "daquele jogador". Esse filtro é uma heurística e precisa de lista de exceções.
@@ -133,7 +133,7 @@ Proposta: repetir o evento com um **jogador em foco** e, na segunda entrega, dei
 |---|---|---|---|---|
 | `Combat.selectAttackers` | um atacante declara | um ataque só, dos dois | plugin: aproveitar `CombateGigante` sem a regra "só no turno do 2º" | Lido |
 | `Combat.resumeSelectAttackers` | avisos de ataque com um `attackingPlayerId` | cada criatura com o seu controlador | plugin: avisar por jogador. Hoje "sempre que você ataca" do parceiro sai no nome do ativo | Lido; o efeito é Suposto (fase 4) |
-| `checkAttackRestrictions`, `maxAttackers` | por jogador | o conjunto do time é um só | plugin | Suposto (fase 4) |
+| `checkAttackRestrictions` | conta todos os grupos do combate, mas chama e avisa só o `attackingPlayerId` | o conjunto do time é um só | a conta já é do conjunto; o aviso ao parceiro falta | Lido |
 | `CombatGroup.canBlock` | só o `defendingPlayerId` | qualquer um do time defensor | já feito em `GrupoGigante` | Lido |
 | `Combat.selectBlockers(Player, ...)` | cada defensor bloqueia e é checado separado | um bloqueio conjunto | já feito em parte (`comParceiros`); checagem conjunta falta | Lido |
 | `CombatDamageStep` | por grupo, pelo controlador do atacante | atacantes do time, depois defensores | já funciona por grupo | Lido |
@@ -199,7 +199,7 @@ As classes de visão são serializadas entre servidor e cliente: mudar os campos
 
 ## O que falta conferir
 
-- Nada aqui rodou numa partida inteira. O experimento usou o motor real, mas com jogadores de teste e eventos montados à mão.
+- O turno do time rodou em partida roteirizada até o 5º turno, só com o pulo do 2º e `isActivePlayer`. Como previsto, o 2º do time ainda não compra. Vida, estado próprio e gatilhos foram testados fora de partida. Nada rodou com gente nem com bots.
 - A regra de qual gatilho deve sair uma ou duas vezes precisa de leitura carta a carta.
 - O comportamento da IA com dois jogadores ativos não foi exercitado.
 - Reinício da partida (Karn Liberated), Planechase e subpartidas não foram mapeados.
