@@ -2,6 +2,8 @@
 
 Base: [mapa do XMage](mapa-xmage.md) e [guia de regras](regras.md). Nada foi implementado ainda.
 
+Na tela, o "2v2 Gigante" passou a se chamar **Inimigo do Meu Inimigo** em 19/12/2026. Neste documento, no código e no nome interno das salas ele segue como 2v2 Gigante.
+
 ## Recomendação
 
 Fazer o turno compartilhado **no plugin, num modo novo**, ao lado do 2v2 Gigante atual. Alterar o XMage só se uma fase provar que precisa, e começando por um jar pequeno de correções, não por um XMage inteiro modificado.

@@ -3295,7 +3295,7 @@ public class Ponte implements MageClient {
         boolean planar = "planar".equals(tav);   // Caos Planar: Commander normal com o Planechase do próprio XMage
         String nomeTipo = dupla ? (cabecas2v2 ? "Commander Two-Headed Mesa" : salaGigante ? "Commander Gigante Mesa" : "Commander 2v2 Mesa") : momir ? "Momir Basic Free For All" : !tav.isEmpty() && !planar ? "Commander Taverna Mesa" : "Commander Free For All";   // o 2v2 é um tipo próprio (plugin da Mesa no servidor): alterna jogador e bot
         for (GameTypeView g : session.getGameTypes()) if (g.getName().equals(nomeTipo)) tipo = g;
-        if (tipo == null && dupla) throw new IllegalStateException(cabecas2v2 ? "O servidor ainda não tem o Two-Headed Giant de teste instalado." : salaGigante ? "O servidor ainda não tem o 2v2 Gigante instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
+        if (tipo == null && dupla) throw new IllegalStateException(cabecas2v2 ? "O servidor ainda não tem o Two-Headed Giant de teste instalado." : salaGigante ? "O servidor ainda não tem o Inimigo do Meu Inimigo instalado." : "O servidor do grupo ainda não tem o modo 2 contra 2 instalado.");
         if (tipo == null && !tav.isEmpty()) throw new IllegalStateException("O servidor do grupo ainda não tem os modos da Taverna instalados.");
         if (tipo == null) throw new IllegalStateException("Tipo de jogo Commander não encontrado no servidor");
         String deckType = momir ? "Variant Magic - Momir Basic" : Arrays.asList(session.getDeckTypes()).contains("Variant Magic - Commander") ? "Variant Magic - Commander" : "Variant Magic - Freeform Commander";
@@ -4248,6 +4248,7 @@ public class Ponte implements MageClient {
     }
 
     // ---------------- 2 contra 2 (beta): jogadores x bots ----------------
+    // o "2v2 Gigante" se chama "Inimigo do Meu Inimigo" na tela; aqui, no nome das salas e no plugin segue "Gigante", que as Mesas antigas e o servidor reconhecem
     static final String PREFIXO_2V2 = "2v2 · ";
     static final String PREFIXO_TAVERNA = "Taverna · ";
     static final Map<String, String> NOMES_TAVERNA = new LinkedHashMap<>();

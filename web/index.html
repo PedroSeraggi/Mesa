@@ -903,7 +903,7 @@ button.carregando{opacity:.85;cursor:progress!important}
 .joOuro{font-family:'Metamorphous',serif;font-size:19px;color:#2a1606;padding:12px 30px;border:0;border-radius:12px;cursor:var(--cur-clique);background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 24px #e8b84a44}
 .joOuro:active{transform:translateY(4px);box-shadow:0 2px 0 #6a4410}
 #mesa.dupla2v2:not(.livre){row-gap:22px}
-/* 2v2 Gigante */
+/* 2v2 Gigante (na tela: Inimigo do Meu Inimigo) */
 #mesa.gigante:not(.livre){row-gap:128px;column-gap:0}
 #mesa.livre.dupla2v2.gigante .palco{column-gap:0;row-gap:340px}
 #mesa.gigante .tab{position:relative}
@@ -2529,7 +2529,7 @@ html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;verti
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option><option value="taverna:aberracao">Taverna: Laboratório de Aberrações</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">Inimigo do Meu Inimigo online: 4 jogadores</option><option value="gigante">Inimigo do Meu Inimigo: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option><option value="taverna:aberracao">Taverna: Laboratório de Aberrações</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -3215,11 +3215,12 @@ function joSalas(mesas, eu){
   const abertas = mesas.filter(m=>m.estado==='WAITING' && m.livres>0);
   $('#joNSalas').textContent = abertas.length;
   box.innerHTML = mesas.length ? mesas.map(m=>{
-    const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
+    // "Gigante" é o nome antigo do Inimigo do Meu Inimigo: segue no nome interno da sala, para Mesas desatualizadas a reconhecerem
+    const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), cab = /^2v2 · Gigante \(teste\)/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
     const tv = TAVERNA.find(t=>String(m.nome||'').startsWith('Taverna · ' + t.nome + ' · '));
     const nome = String(m.nome||'').replace(/^2v2 · (Gigante( \(teste\))? · )?/, '').replace(/^Taverna · .+? · /, '');
     const quem = (m.lugares||[]).map(l=>!l.nome ? '<i class="livre">?</i>' : `<i style="background:${l.bot?'#3a2a4a':corDe({nome:l.nome})};${l.bot?'color:#d8c8f0':''}" title="${esc(l.nome)}">${esc(l.bot?'B':(l.nome[0]||'?'))}</i>`).join('');
-    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(tv ? tv.arte : gig ? 'Kenrith, the Returned King' : 'The Ur-Dragon')}')"><span class="selo">${tv ? 'TAVERNA · ' + tv.nome.toUpperCase() : /^2v2 · Gigante \(teste\)/.test(m.nome||'') ? 'TWO-HEADED GIANT (TESTE)' : gig ? '2V2 GIGANTE' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
+    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(tv ? tv.arte : cab ? 'Kenrith, the Returned King' : gig ? 'Sworn Companions' : 'The Ur-Dragon')}')"><span class="selo">${tv ? 'TAVERNA · ' + tv.nome.toUpperCase() : cab ? 'TWO-HEADED GIANT (TESTE)' : gig ? 'INIMIGO DO MEU INIMIGO' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
       <div class="corpo"><b>${esc(nome)}</b><small>de ${esc(m.dono)}</small><div class="quem">${quem}<span class="info">${aberta ? `${m.livres} livre${m.livres===1?'':'s'}` : m.estado==='DUELING' ? 'em andamento' : 'cheia'}</span></div>
       ${aberta ? `<button class="joCouro" data-entrar2="${m.id}">Entrar</button>` : m.estado==='DUELING' ? `<button class="joCouro" data-assistir2="${m.id}">Assistir</button>` : ''}</div></div>`;
   }).join('') : '<div class="joVazio">Nenhuma sala aberta agora. Crie uma na aba ao lado e chame os amigos.</div>';
@@ -3239,7 +3240,7 @@ function joSeg(id, ops, k, fmt, desligado){
 }
 const JO_MODOS = [
   {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
-  {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
+  {k:'gigante', nome:'Inimigo do Meu Inimigo', txt:'O inimigo do meu inimigo é meu amigo: cada um tem o seu turno, mas a vida e o ataque são do time.', arte:'Sworn Companions', p:'4 JOGADORES'},
   {k:'cabecas', nome:'Two-Headed Giant (teste)', txt:'O turno é do time: os dois compram, jogam e atacam juntos. Só para testar.', arte:'Kenrith, the Returned King', p:'4 JOGADORES', teste:true},   // só aparece com a ponte em modo de teste
   {k:'taverna', nome:'Taverna', txt:'Regras da casa: Momir, Pressa geral e mais.', arte:'Tavern Brawler', p:'2 A 6'},
 ];
@@ -3264,7 +3265,7 @@ function joDecksEvo(id){
 }
 // Teoria da Evolução: quem entra na sala escolhe a tribo (as dos bots sentados aparecem riscadas)
 const ehSalaEvolucao = nome => /^Taverna · (Teoria|Seleção)/.test(String(nome||''));
-const joGig = () => JO.modo === 'gigante' || JO.modo === 'cabecas';   // o Two-Headed Giant de teste usa a mesma sala do 2v2 Gigante
+const joGig = () => JO.modo === 'gigante' || JO.modo === 'cabecas';   // o Two-Headed Giant de teste usa a mesma sala do Inimigo do Meu Inimigo (o antigo 2v2 Gigante)
 const tavTribo = () => JO.modo === 'taverna' && (JO.tav === 'evolucao' || JO.tav === 'selecao');
 const chaveTribo = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function escolherTribo(lugares){
@@ -3326,7 +3327,7 @@ function joDesenhar(){
   const amigos = JO.lug - 1 - JO.bots;
   $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
   const d = tavTribo() ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
-  $('#joResumo').innerHTML = `<b>${JO.modo === 'cabecas' ? t('Two-Headed Giant (teste)') : gig ? t('2v2 Gigante') : tav ? t('Taverna') + ' · ' + t(tavNome(JO.tav)) : t('Todos contra todos')}</b> · ${t('{x} lugares', {x: JO.lug})} · ${amigos ? t('{x} para amigos', {x: amigos}) : t('sem amigos')}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${t('{x} de vida', {x: JO.vida})}${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+  $('#joResumo').innerHTML = `<b>${JO.modo === 'cabecas' ? t('Two-Headed Giant (teste)') : gig ? t('Inimigo do Meu Inimigo') : tav ? t('Taverna') + ' · ' + t(tavNome(JO.tav)) : t('Todos contra todos')}</b> · ${t('{x} lugares', {x: JO.lug})} · ${amigos ? t('{x} para amigos', {x: amigos}) : t('sem amigos')}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${t('{x} de vida', {x: JO.vida})}${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
 }
 // ---- deck de cada bot: sorteio, um deck seu ou um chefe que já passou pelo Chefe do dia ----
 let chefesPassados = null;
