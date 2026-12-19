@@ -3972,7 +3972,7 @@ $('#btnColar').onclick = ()=>{
 
 // ---------------- editor de deck ----------------
 let ed = null;   // {arquivo, nome, cartas:[{qtd,nome,set,num,comandante}]}
-const BASICOS = /^(Plains|Island|Swamp|Mountain|Forest|Wastes|Snow-Covered (Plains|Island|Swamp|Mountain|Forest))$/;
+const BASICOS = /^(Plains|Island|Swamp|Mountain|Forest|Wastes|Snow-Covered (Plains|Island|Swamp|Mountain|Forest|Wastes))$/;
 function abrirEditor(arquivo, nome, cartas, opc={}){
   carregarFoils().then(()=>{ if (ed && $('#edLista')) desenharEditor(); });
   ed = {arquivo: arquivo || null, nome: nome || '', cartas: (cartas||[]).map(c=>({qtd:c.qtd, nome:c.nome, set:c.set||'', num:c.num||'', comandante:!!c.comandante, side:!!c.side}))};
