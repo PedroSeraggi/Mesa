@@ -121,7 +121,7 @@ Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro qu
 Como ficou: a ponte usa as salas e a mesa do 2v2 Gigante, marca os dois do time como ativos e deixa o servidor encerrar. Quem percebe a queda é `MesaCabecasConexao`, que chega do jogo ao servidor pelo `GameController`. O `config.xml` deste PC ganha a linha do modo sozinho; no Zera é à mão (ver `compilar-cabecas.cmd`).
 
 Limites conhecidos:
-- Joguei clicando e arrastando pelo 2º do time (terreno, criatura, mágica com alvo, soltar fora da hora e no campo do parceiro) e conferi na tela: pilhas, buscar no grimório, X, vários alvos, distribuir dano entre bloqueadores de dois jogadores, ordem no fundo do grimório. Não vi: modos, tipo de criatura, nome de carta, mesa 3D e câmera livre.
+- Joguei clicando e arrastando pelo 2º do time (terreno, criatura, mágica com alvo, soltar fora da hora e no campo do parceiro) e conferi na tela: pilhas, buscar no grimório, X, vários alvos, distribuir dano entre bloqueadores de dois jogadores, ordem no fundo do grimório. Também tipo de criatura, nome de carta, escolha de habilidade, câmera livre e a troca para a mesa 3D (a vida sumia; corrigido). Não vi o pedido de modos. Na 3D com quatro jogadores a mão fica fora da tela até afastar a câmera, em qualquer modo.
 - Na limpeza, quem descarta por quem caiu é o parceiro (a mão é aberta dentro do time, 810.5). Se os dois caíram, espera voltarem.
 - O botão do XMage "passar até a etapa final antes do meu turno" continua como está dito na fase 3, mas a Mesa não oferece esse botão.
 

@@ -7856,6 +7856,8 @@ function desenharMesa(){
   $('#app').classList.toggle('modo3d', usar3d);
   $('#mesa').classList.toggle('m3d', usar3d);
   if (usar3d){
+    $('#mesa').classList.remove('dupla2v2', 'gigante', 'livre');   // vindo de outra visão, sobrava a arrumação do 2v2 e a vida de cada um sumia
+    desenharVidasGigante(false);
     document.documentElement.style.setProperty('--carta-w', Math.round(104 * escalaCartas()) + 'px');
     $('#mesa').style.gridTemplateColumns = ''; $('#mesa').style.gridTemplateRows = '';
     const efeitos3 = capturarEfeitos();
