@@ -70,7 +70,7 @@ Cada aviso de etapa sai em nome dos dois. Um gatilho que já saiu na vez do 1º 
 
 Limites conhecidos:
 - Os dois ordenam cada um os seus gatilhos, primeiro os do 1º. A regra deixa o time misturar.
-- Gatilho que escolhe alvo olhando o jogador ativo (os Oath of Druids, Ghouls e parecidos) ainda olha o 1º ao escolher. Fica para a fase 8.
+- Gatilho que escolhe alvo olhando o jogador da etapa (Oath of Druids, Citadel Siege, Topplegeist): resolvido na fase 8.
 - O botão do XMage "passar até a etapa final antes do meu turno" não para para o time defensor, porque procura o jogador sentado antes. Ver na fase 6.
 
 - Eventos por jogador com foco e o filtro da 805.4d; gatilhos atrasados e "seu próximo turno" para os dois.
@@ -159,7 +159,8 @@ Feita antes dos bots. Cruzei os 11 decks da Mesa deste PC e o deck inicial do Kr
 
 Limites conhecidos:
 - Separei por tipo as 161 classes que leem o jogador ativo direto e li o que cada efeito, gatilho, condição e vigia compara. Cena só para uma de cada caso; as outras foram só lidas.
-- Filtro "que o jogador ativo controla" ainda olha um só do time.
+- Habilidade ativada ou efeito que fala das criaturas "do jogador ativo" (Norritt, Maddening Imp) olha um só do time. Nos gatilhos de etapa vale o jogador certo.
+- Efeito em que os dois perdem metade da vida ao mesmo tempo (Fraying Omnipotence) tira menos do que a regra manda: o segundo calcula sobre o total já reduzido.
 - Deck novo com carta diferente pede nova conferência.
 
 O código das cartas não precisou ser baixado, e o caminho B continua desnecessário.

@@ -115,6 +115,35 @@ public class CabecasForaDoTurnoTest extends PartidaDeCabecas {
         ate(2, PhaseStep.BEGIN_COMBAT);
     }
 
+    // ---------- "aquele jogador", na escolha do alvo ----------
+    @Test
+    public void juramentoEscolhePeloSegundo() {
+        noCampo(playerA, "Oath of Druids", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears");   // só o B tem menos criaturas que um oponente
+        noCampo(playerD, "Hill Giant");
+        removeAllCardsFromLibrary(playerB);
+        addCard(Zone.LIBRARY, playerB, "Runeclaw Bear", 5);
+        setStrictChooseMode(false);
+        ate(1, PhaseStep.PRECOMBAT_MAIN);
+        assertPermanentCount(playerB, "Runeclaw Bear", 1);
+        assertPermanentCount(playerA, 4);
+    }
+
+    @Test
+    public void criaturaQueAqueleJogadorControla() {
+        noCampo(playerB, "Citadel Siege");   // Dragões: no combate de cada oponente, vire uma criatura daquele jogador
+        noCampo(playerC, "Hill Giant");
+        noCampo(playerD, "Grizzly Bears");
+        setChoice(playerB, "Dragons");
+        setStrictChooseMode(false);
+        ve("uma de cada", 2, PhaseStep.DECLARE_ATTACKERS, g -> {
+            Assert.assertTrue("do C", acha(g, playerC, "Hill Giant").isTapped());
+            Assert.assertTrue("do D", acha(g, playerD, "Grizzly Bears").isTapped());
+        });
+        ate(2, PhaseStep.POSTCOMBAT_MAIN);
+        assertTapped("Hill Giant", true);
+        assertTapped("Grizzly Bears", true);
+    }
+
     // ---------- gatilhos ----------
     @Test
     public void gatilhosDuranteOSeuTurnoPeloQueOParceiroFaz() {

@@ -106,7 +106,18 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
 
     /** Os avisos de ataque saem depois, em fila, e muitas cartas perguntam ao combate quem é "o jogador atacante": é o do aviso. */
     private static class Estado extends GameState {
+        /** o jogador da etapa que disparou o gatilho que está indo para a pilha: "criatura que aquele jogador controla" é escolhida agora */
+        private UUID disparando = null;
+
         Estado(final GameState s) { super(s); }
+
+        /** o motor tira o gatilho da espera logo antes de escolher os alvos dele */
+        @Override
+        public void removeTriggeredAbility(TriggeredAbility ability) {
+            super.removeTriggeredAbility(ability);
+            GameEvent origem = ability == null ? null : ability.getTriggerEvent();
+            disparando = origem != null && AVISOS.contains(origem.getType()) ? origem.getPlayerId() : null;
+        }
 
         @Override
         public Estado copy() { return new Estado(this); }
@@ -118,6 +129,14 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
             c.focar(event.getPlayerId(), game);
             try { super.handleEvent(event, game); } finally { c.focar(null, game); }
         }
+    }
+
+    private void fimDoDisparo() { if (state instanceof Estado) ((Estado) state).disparando = null; }
+
+    /** não havia alvo, e o gatilho não foi para a pilha */
+    @Override
+    public GameState restoreState(int bookmark, String context) {
+        try { return super.restoreState(bookmark, context); } finally { fimDoDisparo(); }
     }
 
     protected MesaCabecasJogo(final MesaCabecasJogo game) {
@@ -186,7 +205,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
 
     // ---------- o turno do time ----------
     /** "O jogador ativo", quando o XMage quer um só (805.9: é um deles). Na ordem: quem está em foco; quem controla a carta
-     *  que pergunta (ver MesaCabecasEfeitos); o do efeito que está resolvendo; quem do time está com a prioridade (o jogador humano do XMage se compara com isto para saber se o turno é
+     *  que pergunta (ver MesaCabecasEfeitos); o da etapa do gatilho que vai para a pilha; o do efeito que está resolvendo; quem do time está com a prioridade (o jogador humano do XMage se compara com isto para saber se o turno é
      *  dele, e sem isto o 2º pularia as próprias fases); e a âncora. */
     @Override
     public UUID getActivePlayerId() {
@@ -194,6 +213,8 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         UUID ativo = super.getActivePlayerId(), par = ativo == null ? null : parceiro.get(ativo);
         UUID pergunta = par == null ? null : MesaCabecasEfeitos.quemPergunta(this, ativo, par);
         if (pergunta != null) return pergunta;
+        UUID daEtapa = par == null || !(state instanceof Estado) ? null : ((Estado) state).disparando;
+        if (daEtapa != null && (daEtapa.equals(ativo) || daEtapa.equals(par))) return daEtapa;
         if (resolvendo != null) return resolvendo;
         if (dandoPrioridade && ativo != null) {
             UUID vez = getState().getPriorityPlayerId();
@@ -244,6 +265,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         switch (event.getType()) {
             case LOST_LIFE: case GAINED_LIFE: igualarVida(event.getPlayerId()); break;
             case COUNTER_ADDED: case COUNTER_REMOVED: if (CounterType.POISON.getName().equals(event.getData())) igualarVeneno(event.getTargetId()); break;
+            case TRIGGERED_ABILITY: fimDoDisparo(); break;   // já está na pilha, com os alvos
             case PROLIFERATED: proliferando--; jaProliferou.clear(); break;
             default:
         }
@@ -365,6 +387,7 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     @Override
     public void playPriority(UUID activePlayerId, boolean resuming) {
         dandoPrioridade = true;
+        fimDoDisparo();
         try { super.playPriority(activePlayerId, resuming); } finally { dandoPrioridade = false; }
     }
 
