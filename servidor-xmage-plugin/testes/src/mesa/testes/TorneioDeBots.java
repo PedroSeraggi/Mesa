@@ -33,7 +33,13 @@ public class TorneioDeBots {
                 for (int k = 0; k < 4; k++) m.deck(k, Deck.load(DeckImporter.importDeckFromFile(k % 2 == 0 ? d1 : d2, false), true, false));
                 m.ate(limite, PhaseStep.UPKEEP);
                 boolean ab = m.p[0].hasWon() || m.p[1].hasWon(), cd = m.p[2].hasWon() || m.p[3].hasWon();
-                if (ab == cd) { abertas++; fim = "aberta"; }
+                if (ab == cd) {
+                    abertas++;
+                    fim = "aberta";
+                    for (mage.players.Player x : m.jogo.getPlayers().values()) System.out.println("[torneio]   " + x.getName() + " venceu " + x.hasWon() + " perdeu " + x.hasLost() + " saiu " + x.hasLeft() + " veneno " + x.getCountersCount(mage.counters.CounterType.POISON) + " grimorio " + x.getLibrary().size());
+                    System.out.println("[torneio]   acabou " + m.jogo.hasEnded() + " pausada " + m.jogo.isPaused() + " interrompida " + Thread.currentThread().isInterrupted());
+                    for (String s : m.mensagens) System.out.println("[torneio]   | " + s);
+                }
                 else if (ab == novoPrimeiro) { novos++; fim = "NOVOS"; }
                 else { antigos++; fim = "antigos"; }
             } catch (Throwable e) { fim = "ERRO " + e; e.printStackTrace(System.out); }

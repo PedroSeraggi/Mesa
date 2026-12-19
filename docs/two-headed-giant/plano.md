@@ -138,10 +138,21 @@ Achado na versão publicada, corrigido aqui com uma linha (`mesaJson`): na sala 
 
 **Pronto quando:** dois humanos e dois bots jogam uma partida inteira no servidor local.
 
-### 7. Bots
-- Avaliar time contra time, somando os quatro jogadores; parceiro não é adversário na busca; não atacar nem mirar em quem não deve; tempo por decisão.
+### 7. Bots (pronta)
+Bot próprio, `MesaCabecasBot`, que estende o bot da Mesa sem mudá-lo. Só as salas deste modo o chamam: a ponte usa a vaga "Computer - monte carlo" do `config.xml`, que a Mesa não usava, e cai no bot de sempre se o servidor não o tiver. O jar sai de `compilar-bot-cabecas.cmd`. Conferido num servidor de verdade: sala do modo, bot novo; 2v2 e 2v2 Gigante, o de sempre.
 
-**Testes:** vinte partidas de quatro bots sem travar nem dar erro; bot ajuda e não atrapalha o parceiro em cenas montadas; memória e tempo comparados com o modo atual.
+A IA do XMage é de duelo. O que ela fazia em dupla: matava a criatura do parceiro com gatilho de alvo obrigatório, varria a mesa dele, não via o 2º adversário e atacava contra bloqueadores que ignorava. O novo:
+- soma os quatro na nota da partida, com a vida uma vez só por time;
+- não supõe que o parceiro joga contra ele ao pensar à frente;
+- trata o que é do parceiro como seu nas escolhas;
+- avalia o ataque inteiro contra os bloqueadores dos dois, guarda defesa para não morrer na volta, conta o ataque do parceiro para ganhar, e bloqueia junto com ele.
+
+São 12 cenas em `CabecasBotTest` (com `-Dmesa.botAntigo=true` no `Testar.java` rodam com o bot de sempre, para comparar). `TorneioDeBots` joga partidas inteiras: em 30 partidas, a dupla nova ganhou 20, a de sempre 9 e houve 1 empate por combo infinito, com os mesmos decks nos dois times e revezando quem começa, a 1 segundo por decisão, sem erro.
+
+Limites conhecidos:
+- O bot não sabe sair de um combo infinito (Krenko com Intruder Alarm): o XMage declara empate. O de sempre faz o mesmo.
+- Não combina jogadas com uma pessoa: só vê o que o parceiro já fez.
+- As escolhas feitas enquanto simula ainda são as do XMage, que conta o parceiro como oponente; na partida de verdade, não.
 
 ### 8. Cartas (pronta para os decks deste PC)
 Feita antes dos bots. Cruzei os 11 decks da Mesa deste PC e o deck inicial do Krenko (706 cartas diferentes) com tudo o que no XMage supõe um jogador por turno. Li o texto das que falam de turno, etapa, oponente, vida ou ataque, e montei 28 cenas em `CabecasCartasTest`, quase sempre com a carta na mão do 2º do time.
@@ -178,7 +189,7 @@ O código das cartas não precisou ser baixado, e o caminho B continua desnecess
 | Cartas que leem o jogador ativo direto | uma carta age só no 1º, ou ignora o 2º | fase 8, decks de vocês primeiro |
 | Cartas que tratam todos como oponentes | atingem o parceiro | já acontece hoje no 2v2; corrigir as que aparecerem |
 | 2º do time pulado sozinho na própria fase | perde a vez sem querer | teste próprio nas fases 3 e 6 |
-| Bot joga mal ou demora | partida contra bots chata ou lenta | fase 7; lançar primeiro só entre pessoas é possível |
+| Bot joga mal ou demora | partida contra bots chata ou lenta | bot próprio do modo (fase 7), com os mesmos limites de tempo do bot da Mesa |
 | Nova versão do XMage | reflexão quebra, ou o comportamento muda | teste de compatibilidade da fase 0 antes de atualizar |
 | `config.xml` sem o tipo novo | a mesa não é criada | ponte ajusta no local; passo manual anotado para o Zera |
 | Jogo novo, campo novo fora da cópia | IA e rollback com estado errado | teste que copia o jogo e compara |
@@ -204,7 +215,7 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na
 2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
 3. **Quem desiste ou cai:** decidido em 18/12/2026. Quem desiste derruba o time; quem cai deixa o parceiro jogando sozinho até voltar.
 4. **Dano de comandante:** decidido em 18/12/2026, 21 por jogador, e o time cai junto.
-5. **Bots:** decidido em 18/12/2026, ficam para o final. O modo estreia só entre pessoas.
+5. **Bots:** decidido em 18/12/2026, ficam para o final. O modo estreia só entre pessoas. Feitos em 19/12/2026, só para este modo.
 6. **PR #37:** juntar agora para melhorar o 2v2 atual?
 
-A fase 7 (bots) vem depois da 9.
+A fase 7 (bots) foi feita antes da 9, a pedido.

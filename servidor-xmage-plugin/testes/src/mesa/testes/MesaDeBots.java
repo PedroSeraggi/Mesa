@@ -32,6 +32,8 @@ class MesaDeBots {
     private final List<List<Card>> mao = new ArrayList<>();
     private final List<List<PutToBattlefieldInfo>> campo = new ArrayList<>();
     private final Integer[] vida = new Integer[2];
+    /** o fim do histórico da partida */
+    final List<String> mensagens = new ArrayList<>();
 
     /** novos: um por lugar (ABCD), true = bot novo */
     MesaDeBots(int nivel, int segundos, boolean... novos) {
@@ -79,6 +81,11 @@ class MesaDeBots {
         o.stopOnTurn = turno;
         o.stopAtStep = etapa;
         jogo.setGameOptions(o);
+        jogo.addTableEventListener((mage.game.events.Listener<mage.game.events.TableEvent>) e -> {
+            if (e.getMessage() == null) return;
+            mensagens.add(e.getMessage().replaceAll("<[^>]+>", ""));
+            if (mensagens.size() > 60) mensagens.remove(0);
+        });
         if (cena) {
             for (Player x : jogo.getPlayers().values()) x.updateRange(jogo);
             for (int i = 0; i < 4; i++) jogo.cheat(p[i].getId(), new ArrayList<>(), mao.get(i), campo.get(i), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
