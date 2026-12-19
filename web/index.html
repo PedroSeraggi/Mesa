@@ -1428,7 +1428,7 @@ button.carregando{opacity:.85;cursor:progress!important}
 #mesaWrap{flex:1;min-height:0;position:relative;display:flex}
 #mesa{flex:1;min-height:0;padding:10px;display:grid;gap:10px;overflow:hidden}
 #setas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
-#revelado{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:20;background:var(--painel);border:1px solid var(--ouro);border-radius:10px;padding:12px 16px 14px;box-shadow:0 14px 40px #000d;max-width:80%;animation:surgir .25s ease-out}
+#revelado{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:32;background:var(--painel);border:1px solid var(--ouro);border-radius:10px;padding:12px 16px 14px;box-shadow:0 14px 40px #000d;max-width:80%;animation:surgir .25s ease-out}
 @keyframes surgir{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translateX(-50%)}}
 #revelado .zona+.zona{margin-top:12px;padding-top:10px;border-top:1px solid var(--borda2)}
 #revelado .tit{font-family:var(--ff-titulo);color:var(--ouro);font-size:13px;letter-spacing:.08em;margin-bottom:8px;display:flex;justify-content:space-between;gap:20px;align-items:center}
@@ -1559,6 +1559,7 @@ html.animJog .carta.jog::before{content:'';position:absolute;inset:-2px;border-r
 .cfgAnims .apagada{opacity:.45}
 .cfgAnimsBts{display:flex;gap:8px;margin-top:6px}
 /* pilha viva: aura que respira na cor de quem controla o topo (mais forte com mais itens) */
+#pilhaF.atravessa{pointer-events:none;opacity:.2}
 html.animPilha #pilhaF.auraEu .topoPilha .carta{animation:auraEu 2.6s ease-in-out infinite}
 html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-out infinite}
 @keyframes auraEu{0%,100%{box-shadow:0 0 0 2px #e4c874aa,0 0 calc(8px + 14px*var(--forca,.4)) #e4c87455}50%{box-shadow:0 0 0 2px #ffe08a,0 0 calc(14px + 30px*var(--forca,.4)) #ffcf4abb}}
@@ -9038,6 +9039,9 @@ function desenharPilha(){
   box.style.marginTop = '';
   const r = box.getBoundingClientRect(), q = $('#prompt').getBoundingClientRect();
   if (r.right > q.left && r.left < q.right && r.bottom > q.top - 8) box.style.marginTop = (q.top - 8 - r.bottom) + 'px';
+  // escolhendo alvo no campo: a mágica tapava criaturas (no 2v2, as do parceiro). Se tapa algum alvo, fica transparente e o clique passa
+  const f = box.getBoundingClientRect();
+  box.classList.toggle('atravessa', !escolhendo && [...document.querySelectorAll('#mesa .carta.alvo')].some(el=>{ const a = el.getBoundingClientRect(); return a.right > f.left && a.left < f.right && a.bottom > f.top && a.top < f.bottom; }));
 }
 
 function mostrarPreview(id){

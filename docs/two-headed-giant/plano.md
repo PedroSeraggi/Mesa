@@ -121,8 +121,8 @@ Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro qu
 Como ficou: a ponte usa as salas e a mesa do 2v2 Gigante, marca os dois do time como ativos e deixa o servidor encerrar. Quem percebe a queda é `MesaCabecasConexao`, que chega do jogo ao servidor pelo `GameController`. O `config.xml` deste PC ganha a linha do modo sozinho; no Zera é à mão (ver `compilar-cabecas.cmd`).
 
 Limites conhecidos:
-- Joguei clicando (terreno, mágica com alvo, comandante, atacar, bloquear, encerrar, pular), com um roteiro nos outros três lugares. Arrastar cartas e os pedidos raros ainda precisam de gente.
-- Quem está ausente não descarta até 7 enquanto está fora; descarta ao voltar.
+- Joguei clicando e arrastando pelo 2º do time (terreno, criatura, mágica com alvo, soltar fora da hora e no campo do parceiro) e conferi na tela: pilhas, buscar no grimório, X, vários alvos, distribuir dano entre bloqueadores de dois jogadores, ordem no fundo do grimório. Não vi: modos, tipo de criatura, nome de carta, mesa 3D e câmera livre.
+- Na limpeza, quem descarta por quem caiu é o parceiro (a mão é aberta dentro do time, 810.5). Se os dois caíram, espera voltarem.
 - O botão do XMage "passar até a etapa final antes do meu turno" continua como está dito na fase 3, mas a Mesa não oferece esse botão.
 
 Ajustes de tela, depois de jogar clicando:
@@ -150,9 +150,16 @@ Feita antes dos bots. Cruzei os 11 decks da Mesa deste PC e o deck inicial do Kr
 
 **Já estavam certas, com cena:** Grand Abolisher, Dragonlord Dromoka, Rivaz of the Claw, Bloodletter of Aclazotz, Wedding Ring, Endbringer, Murkfiend Liege, Mana Vault, Glorybringer, Orcish Bowmasters, Alhammarret's Archive, Thought Vessel, Cosmos Elixir, Exquisite Blood, Blood Tribute, Teferi's Protection, Mangara, Archangel of Tithes, Territorial Hellkite, Angel of Indemnity, Goblin Piledriver, Minas Tirith, Twenty-Toed Toad, Emrakul the Promised End, Mana Drain, Karmic Guide. As demais foram só lidas.
 
-Limites conhecidos, fora dos decks:
-- Efeito permanente de "enquanto não for o seu turno" (Glory of Warfare, Mesa Lynx, Warden of the Wall) liga por engano no turno do time, enquanto quem está com a vez é o parceiro. Conferido com Glory of Warfare.
-- Das 161 classes que leem o jogador ativo direto, só a Mangara está nos decks; outras sete cartas usam partes comuns do motor que fazem o mesmo. Testei por fora Muldrotha, Fires of Invention, Force of Negation, Alela e Giant Turtle: certas. O resto não foi conferido.
+**"É o seu turno?" (`MesaCabecasEfeitos`):** a carta compara quem a controla com "o" jogador ativo, e a resposta mudava conforme quem do time estava com a vez. Agora o jogo sabe de quem é a habilidade que o motor está conferindo. Cenas em `CabecasForaDoTurnoTest`:
+- efeito permanente: Glory of Warfare, Warden of the Wall, Bello, Festival of Embers;
+- gatilho no seu turno pelo que o parceiro faz: Ketramose, Attuned Hunter, Wax-Wane Witness;
+- "se não for o seu turno" não dispara no turno do time (Lighthouse Chronologist jogava para sempre);
+- cada um no seu turno: Rites of Flourishing, Weftwalking, Share the Spoils; e quem conjura, não o dono: Defense Grid, Scytheclaw Raptor;
+- "o atacante" é o dono da criatura: Contested Game Ball.
+
+Limites conhecidos:
+- Separei por tipo as 161 classes que leem o jogador ativo direto e li o que cada efeito, gatilho, condição e vigia compara. Cena só para uma de cada caso; as outras foram só lidas.
+- Filtro "que o jogador ativo controla" ainda olha um só do time.
 - Deck novo com carta diferente pede nova conferência.
 
 O código das cartas não precisou ser baixado, e o caminho B continua desnecessário.
