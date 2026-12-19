@@ -22,7 +22,7 @@ servidor-xmage-plugin\testes\jogar-teste.cmd
 
 Copia o servidor do XMage para `saida\jogo`, em outra porta, liga um servidor de amigos local e abre duas Mesas no navegador, `Teste1` e `Teste2`. Com `jogar-teste.cmd 4`, abre quatro. A primeira vez demora mais e ocupa alguns GB, por causa do banco de cartas de cada uma. Nada fala com o Zera nem muda a Mesa instalada.
 
-1. No `Teste1`: Jogar online, Criar sala, modo **Two-Headed Giant (teste)**. Com 2 bots, bastam as duas Mesas.
+1. No `Teste1`: Jogar online, Criar sala, modo **Two-Headed Giant (teste)**. Com 2 bots, bastam as duas Mesas; eles usam o bot que sabe jogar em dupla (`MesaCabecasBot`), só deste modo.
 2. No `Teste2`: entrar na sala. De volta ao `Teste1`: começar.
 
 Na janela do comando: `cair 2` derruba a Mesa 2, `voltar 2` abre de novo (clique em *Voltar para a partida*), `sair` fecha tudo. Os decks usados são uma cópia dos seus.

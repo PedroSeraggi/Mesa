@@ -25,8 +25,11 @@ public class Testar {
         String libs = srv.resolve("lib") + File.separator + "*", plugs = srv.resolve("plugins") + File.separator + "*";
         Path cPlugin = limpar(saida.resolve("classes-plugin")), cTestes = limpar(saida.resolve("classes-testes"));
         compilar(Arrays.asList("--release", "8", "-cp", libs + File.pathSeparator + plugs), cPlugin, javas(plugin.resolve("src/mage/game")));
+        // o bot do Two-Headed Giant estende o bot da Mesa, que vem pronto do jar
+        String botMesa = plugin.resolve("mage-player-ai-mesa-" + VERSAO + ".jar").toString();
+        compilar(Arrays.asList("--release", "8", "-cp", botMesa + File.pathSeparator + libs + File.pathSeparator + plugs), cPlugin, Arrays.asList(plugin.resolve("src/mage/player/ai/MesaCabecasBot.java")));
         // 2. testes (o -sourcepath puxa da bancada do XMage só o que eles usam)
-        compilar(Arrays.asList("-cp", cPlugin + File.pathSeparator + libs + File.pathSeparator + plugs,
+        compilar(Arrays.asList("-cp", cPlugin + File.pathSeparator + botMesa + File.pathSeparator + libs + File.pathSeparator + plugs,
                 "-sourcepath", aqui.resolve("src") + File.pathSeparator + fonte.resolve("src/test/java")), cTestes, javas(aqui.resolve("src/mesa")));
 
         // 3. pasta de execução: decks e config da bancada, e uma cópia do banco de cartas (sem ele, o XMage monta um: demora alguns minutos)
@@ -51,9 +54,9 @@ public class Testar {
             if (n.endsWith("Test")) classes.add(n);
         }
         List<String> cmd = new ArrayList<>(Arrays.asList(ferramenta("java"), "-Xmx2g", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
-                "-Dmesa.plugin=" + plugin, "-Dmesa.filtro=" + String.join(" ", args),
+                "-Dmesa.plugin=" + plugin, "-Dmesa.filtro=" + String.join(" ", args), "-Dmesa.botAntigo=" + Boolean.getBoolean("mesa.botAntigo"),
                 "--add-opens", "java.base/java.lang=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
-                "-cp", cTestes + File.pathSeparator + cPlugin + File.pathSeparator + libs + File.pathSeparator + plugs, "mesa.testes.Roda"));
+                "-cp", cTestes + File.pathSeparator + cPlugin + File.pathSeparator + botMesa + File.pathSeparator + libs + File.pathSeparator + plugs, "mesa.testes.Roda"));
         cmd.addAll(classes);
         Path log = saida.resolve("log.txt");
         Process pr = new ProcessBuilder(cmd).directory(exec.toFile()).redirectErrorStream(true).start();

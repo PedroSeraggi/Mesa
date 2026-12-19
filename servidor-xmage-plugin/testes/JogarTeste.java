@@ -34,12 +34,13 @@ public class JogarTeste {
         Path xm = jogo.resolve("XMage"), srv = xm.resolve("xmage/mage-server");
         espelhar(srvDe.resolve("lib"), srv.resolve("lib"));
         espelhar(srvDe.resolve("plugins"), srv.resolve("plugins"));
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(plugin, "mage-game-*.jar")) { for (Path p : ds) Files.copy(p, srv.resolve("plugins").resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING); }
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(plugin, "{mage-game-*,mage-player-ai-mesacabecas-*}.jar")) { for (Path p : ds) Files.copy(p, srv.resolve("plugins").resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING); }
         for (String d : new String[]{"config", "db", "extensions", "gamesHistory", "saved"}) Files.createDirectories(srv.resolve(d));
         copiarPasta(srvDe.resolve("config"), srv.resolve("config"));
         String cfg = new String(Files.readAllBytes(srv.resolve("config/config.xml")), StandardCharsets.UTF_8)
                 .replaceFirst("port=\"17171\"", "port=\"" + PORTA_SERVIDOR + "\"").replaceFirst("secondaryBindPort=\"[^\"]*\"", "secondaryBindPort=\"" + (PORTA_SERVIDOR + 1) + "\"");
         if (!cfg.contains("Commander Two-Headed Mesa")) cfg = cfg.replace("</gameTypes>", "    <gameType name=\"Commander Two-Headed Mesa\" jar=\"mage-game-mesagigante-1.4.63.jar\" className=\"mage.game.MesaCabecasMatch\" typeName=\"mage.game.MesaCabecasType\"/>\n    </gameTypes>");
+        if (!cfg.contains("MesaCabecasBot")) cfg = cfg.replace("</playerTypes>", "    <playerType name=\"Computer - monte carlo\" jar=\"mage-player-ai-mesacabecas-1.4.63.jar\" className=\"mage.player.ai.MesaCabecasBot\"/>\n    </playerTypes>");
         Files.write(srv.resolve("config/config.xml"), cfg.getBytes(StandardCharsets.UTF_8));
         banco(srvDe.resolve("db"), srv.resolve("db"));
 

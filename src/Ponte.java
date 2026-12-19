@@ -1513,6 +1513,8 @@ public class Ponte implements MageClient {
     // máximo 10 s por decisão. Entra no lugar do "Computer - mad" no config.xml; a IA original continua carregada
     // numa linha antes (o XMage põe todos os plugins no mesmo classloader e o bot da Mesa estende a classe dela).
     static final String JAR_BOT_MESA = "mage-player-ai-mesa-1.4.63.jar";
+    static final String JAR_BOT_CABECAS = "mage-player-ai-mesacabecas-1.4.63.jar";   // estende o bot da Mesa: a linha dele vem depois
+    static final String LINHA_BOT_CABECAS = "<playerType name=\"Computer - monte carlo\" jar=\"" + JAR_BOT_CABECAS + "\" className=\"mage.player.ai.MesaCabecasBot\"/>";
     static final String JAR_CABECAS = "mage-game-mesagigante-1.4.63.jar";
     static final String LINHA_CABECAS = "<gameType name=\"Commander Two-Headed Mesa\" jar=\"" + JAR_CABECAS + "\" className=\"mage.game.MesaCabecasMatch\" typeName=\"mage.game.MesaCabecasType\"/>";
     // O XMage só aceita os nomes de bot que já conhece ("Computer - mad"...), então a linha do "Computer - mad" passa
@@ -1531,6 +1533,7 @@ public class Ponte implements MageClient {
             novo = novo.replaceFirst("<playerType name=\"Computer - mad\" jar=\"[^\"]+\" className=\"[^\"]+\"\\s*/>", java.util.regex.Matcher.quoteReplacement(linha));
             // Two-Headed Giant novo: a atualização traz o jar, mas não o config.xml
             if (Files.exists(dirServidor.resolve("plugins").resolve(JAR_CABECAS)) && !novo.contains("\"Commander Two-Headed Mesa\"")) novo = novo.replaceFirst("(?m)^([ \\t]*)</gameTypes>", java.util.regex.Matcher.quoteReplacement("        " + LINHA_CABECAS + System.lineSeparator()) + "$1</gameTypes>");
+            if (temJar && Files.exists(dirServidor.resolve("plugins").resolve(JAR_BOT_CABECAS)) && !novo.contains(JAR_BOT_CABECAS)) novo = novo.replaceFirst("(?m)^([ \\t]*)</playerTypes>", java.util.regex.Matcher.quoteReplacement("        " + LINHA_BOT_CABECAS + System.lineSeparator()) + "$1</playerTypes>");
             if (!novo.equals(x)) {
                 Files.write(cfg, novo.getBytes(StandardCharsets.UTF_8));
                 System.out.println(temJar ? "Bot da Mesa ativado no XMage deste PC." : "Bot da Mesa desativado (jar não encontrado).");
@@ -3178,7 +3181,7 @@ public class Ponte implements MageClient {
                         if (humanosSentados < 2) throw new IllegalStateException("Esperando o seu parceiro entrar na mesa.");
                         String bp = botPendente2v2;
                         long antesBot = System.currentTimeMillis();
-                        if (!session.joinTable(roomId, tableId, "Bot 2 · " + nomeDeck(bp), PlayerType.COMPUTER_MAD, nivelBot2v2, carregarDeck(bp), ""))
+                        if (!session.joinTable(roomId, tableId, "Bot 2 · " + nomeDeck(bp), tipoDoBot(), nivelBot2v2, carregarDeck(bp), ""))
                             throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(bp) + motivoRecusa(antesBot));
                         botPendente2v2 = null;
                     }
@@ -3281,6 +3284,9 @@ public class Ponte implements MageClient {
     // opções extras da sala (Criar sala → Mais opções); valem também para a revanche
     volatile JsonObject opcoesSala = new JsonObject();
     static int opc(JsonObject o, String k, int padrao) { try { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsInt() : padrao; } catch (Exception e) { return padrao; } }
+    /** O bot que sabe jogar em dupla é só do Two-Headed Giant novo; nos outros modos, e em servidor sem ele, é o de sempre. Vai na vaga
+     *  "monte carlo" do XMage, que só aceita os nomes de bot que já conhece e que a Mesa não usa para mais nada. */
+    PlayerType tipoDoBot() { return cabecas2v2 && Arrays.asList(session.getPlayerTypes()).contains(PlayerType.COMPUTER_MONTE_CARLO) ? PlayerType.COMPUTER_MONTE_CARLO : PlayerType.COMPUTER_MAD; }
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots) { return opcoesCommander(nomeMesa, humanos, bots, false); }
     MatchOptions opcoesCommander(String nomeMesa, int humanos, int bots, boolean dupla) {
         GameTypeView tipo = null;
@@ -3297,7 +3303,7 @@ public class Ponte implements MageClient {
         if (dupla && bots == 0) {   // 2v2 online: 4 pessoas; os times vêm do servidor de amigos ao começar
             for (int i = 0; i < 4; i++) op.getPlayerTypes().add(PlayerType.HUMAN);
         } else if (dupla) {   // 2v2: jogador, bot, jogador, bot. Com alcance 1 cada um só alcança os vizinhos (os bots)
-            for (int i = 0; i < 2; i++) { op.getPlayerTypes().add(PlayerType.HUMAN); op.getPlayerTypes().add(PlayerType.COMPUTER_MAD); }
+            for (int i = 0; i < 2; i++) { op.getPlayerTypes().add(PlayerType.HUMAN); op.getPlayerTypes().add(tipoDoBot()); }
         } else {
             for (int i = 0; i < humanos; i++) op.getPlayerTypes().add(PlayerType.HUMAN);
             for (int i = 0; i < bots; i++) op.getPlayerTypes().add(PlayerType.COMPUTER_MAD);
@@ -3389,7 +3395,7 @@ public class Ponte implements MageClient {
             long antesBot = System.currentTimeMillis();
             DeckCardLists dBot = "momir".equals(tav) ? deckMomir() : carregarDeck(decksBots.get(i));
             if ("arqui".equals(tav) && "bot".equals(vilaoOp) && i == 0) dBot.setName("vilao");
-            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), PlayerType.COMPUTER_MAD, skill, dBot, "")) {
+            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), tipoDoBot(), skill, dBot, "")) {
                 throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(decksBots.get(i)) + motivoRecusa(antesBot));
             }
         }
