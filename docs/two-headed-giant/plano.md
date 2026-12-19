@@ -212,7 +212,7 @@ Juntar o #37 à `main` melhora o modo que se joga hoje e não atrapalha aqui. Na
 ## Decisões de vocês
 
 1. **Caminho:** decidido, o plugin (A).
-2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
+2. **Código-fonte do XMage:** baixado em 18/12/2026, de `github.com/magefree/mage`, tag `xmage_1.4.63V2` (commit `c5a5215`), sem as cartas. Fica na pasta `xmage-1.4.63-fonte`, ao lado do repositório, fora do repositório. As cartas (`Mage.Sets`, mais 33 mil arquivos e 82 MB) só na fase 8, se vocês quiserem.
 3. **Quem desiste ou cai:** decidido em 18/12/2026. Quem desiste derruba o time; quem cai deixa o parceiro jogando sozinho até voltar.
 4. **Dano de comandante:** decidido em 18/12/2026, 21 por jogador, e o time cai junto.
 5. **Bots:** decidido em 18/12/2026, ficam para o final. O modo estreia só entre pessoas. Feitos em 19/12/2026, só para este modo.

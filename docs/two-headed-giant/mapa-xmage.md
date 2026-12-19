@@ -2,7 +2,7 @@
 
 Onde o motor supõe um jogador ativo, um turno por jogador e uma vida por jogador, e o que fazer em cada ponto.
 
-**Como foi feito.** Leitura do bytecode dos jars instalados e contagem de quem chama o quê em todas as classes, cartas incluídas. Depois o código-fonte oficial (tag `xmage_1.4.63V2`) foi baixado em `C:\Users\Lumi\Documents\Projetos\xmage-1.4.63-fonte`, fora do repositório, e usado para conferir os pontos centrais.
+**Como foi feito.** Leitura do bytecode dos jars instalados e contagem de quem chama o quê em todas as classes, cartas incluídas. Depois o código-fonte oficial (tag `xmage_1.4.63V2`) foi baixado na pasta `xmage-1.4.63-fonte`, ao lado do repositório, fora do repositório, e usado para conferir os pontos centrais.
 
 **Legenda da coluna "Base":**
 - **Lido**: está assim no bytecode da 1.4.63.
