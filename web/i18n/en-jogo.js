@@ -308,6 +308,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Verde": "Green",
   "Incolor": "Colorless",
   "Não": "No",
+  "Maior golpe": "Biggest hit",
   "Não disponível no site.": "Not available on the website.",
   "HABILIDADES": "ABILITIES",
   "Responda com uma mágica instantânea ou habilidade, ou clique em \"Resolver\" embaixo da pilha.": "Respond with an instant or ability, or click \"Resolve\" under the stack.",
