@@ -2828,6 +2828,7 @@ const PT_FRASES = [
   [/^Mulligan\??$/i, 'Fazer mulligan?'],
   [/^Select a card to discard\.?$/i, 'Escolha uma carta para descartar'],
   [/^Select (\d+) cards? to discard\.?$/i, 'Escolha $1 carta(s) para descartar'],
+  [/^Select (?:a )?cards? to discard for (.+?)(?: \(selected (\d+) of (\d+).*\))?$/i, ([, quem, n, de])=>`Escolha o que ${quem} descarta${de ? ` (${n} de ${de})` : ''}`],
   [/^Select attackers\.?$/i, 'Escolha os atacantes (clique nas criaturas)'],
   [/^Select blockers\.?$/i, 'Escolha os bloqueadores (clique na sua criatura e depois no atacante)'],
   [/^Select attacker to block\.?$/i, 'Escolha qual atacante bloquear'],

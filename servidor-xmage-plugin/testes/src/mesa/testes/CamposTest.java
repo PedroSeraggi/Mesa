@@ -28,9 +28,23 @@ public class CamposTest {
             {"mage.server.game.GameController", "managerFactory", "mage.server.managers.ManagerFactory"},
             {"mage.server.game.GameController", "userPlayerMap", "java.util.concurrent.ConcurrentMap"},
             {"mage.players.PlayerImpl", "counters", "mage.counters.Counters"},
+            // MesaCabecasEfeitos: de quem é a carta que pergunta de quem é o turno
+            {"mage.game.GameState", "effects", "mage.abilities.effects.ContinuousEffects"},
+            {"mage.game.GameState", "triggers", "mage.abilities.TriggeredAbilities"},
+            {"mage.abilities.effects.ContinuousEffects", "asThoughEffectsMap", "java.util.Map"},
+            {"mage.abilities.effects.ContinuousEffects", "layeredEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "continuousRuleModifyingEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "replacementEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "preventionEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "requirementEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "restrictionEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "restrictionUntapNotMoreThanEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "costModificationEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            {"mage.abilities.effects.ContinuousEffects", "spliceCardEffects", "mage.abilities.effects.ContinuousEffectsList"},
     };
 
-    static final java.util.Set<String> TROCADOS = new java.util.HashSet<>(java.util.Arrays.asList("combat", "turnMods", "life"));
+    static final java.util.Set<String> TROCADOS = new java.util.HashSet<>(java.util.Arrays.asList("combat", "turnMods", "life",
+            "effects", "triggers", "layeredEffects", "continuousRuleModifyingEffects", "replacementEffects", "preventionEffects", "requirementEffects", "restrictionEffects", "restrictionUntapNotMoreThanEffects", "costModificationEffects", "spliceCardEffects"));
 
     @Test
     public void camposExistemEPodemSerTrocados() throws Exception {
@@ -41,6 +55,13 @@ public class CamposTest {
             if (TROCADOS.contains(c[1])) Assert.assertFalse(c[0] + "." + c[1] + " virou final", Modifier.isFinal(f.getModifiers()));
             f.setAccessible(true);
         }
+    }
+
+    /** MesaCabecasEfeitos chama este, que é privado, e os nomes de classe são os das cartas que falam do turno de outro jogador */
+    @Test
+    public void gatilhosECartasDeEfeitos() throws Exception {
+        Assert.assertNotNull(mage.abilities.TriggeredAbilities.class.getDeclaredMethod("checkTrigger", mage.abilities.TriggeredAbility.class, mage.game.events.GameEvent.class, mage.game.Game.class));
+        for (String c : new String[]{"d.DefenseGridCostModificationEffect", "s.ShareTheSpoilsPlayExiledCardEffect", "w.WeftwalkingEffect"}) Assert.assertNotNull(Class.forName("mage.cards." + c));
     }
 
     /** todo getDeclaredField("...") dos plugins precisa estar na lista de cima */

@@ -1,14 +1,20 @@
 package mage.game;
 
+import mage.abilities.TriggeredAbilities;
 import mage.abilities.TriggeredAbility;
 import mage.abilities.common.SagaAbility;
+import mage.abilities.effects.ContinuousEffects;
+import mage.cards.CardsImpl;
 import mage.constants.CommanderCardType;
 import mage.constants.MultiplayerAttackOption;
+import mage.constants.Outcome;
 import mage.constants.PhaseStep;
 import mage.constants.RangeOfInfluence;
 import mage.constants.SubType;
+import mage.constants.Zone;
 import mage.counters.CounterType;
 import mage.counters.Counters;
+import mage.filter.FilterCard;
 import mage.filter.FilterPermanent;
 import mage.filter.predicate.mageobject.AbilityPredicate;
 import mage.game.events.GameEvent;
@@ -18,6 +24,7 @@ import mage.game.stack.StackObject;
 import mage.game.turn.TurnMod;
 import mage.players.Player;
 import mage.players.PlayerList;
+import mage.target.TargetCard;
 import mage.watchers.common.CastSpellLastTurnWatcher;
 import mage.watchers.common.CommanderInfoWatcher;
 
@@ -84,8 +91,14 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
             f = GameState.class.getDeclaredField("turnMods");
             f.setAccessible(true);
             f.set(state, new MesaCabecasTurnos(parceiro));
+            f = GameState.class.getDeclaredField("effects");
+            f.setAccessible(true);
+            f.set(state, new MesaCabecasEfeitos((ContinuousEffects) f.get(state)));
+            f = GameState.class.getDeclaredField("triggers");
+            f.setAccessible(true);
+            f.set(state, new MesaCabecasEfeitos.Gatilhos((TriggeredAbilities) f.get(state)));
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("O XMage mudou onde guarda o combate ou os turnos extras", e);
+            throw new IllegalStateException("O XMage mudou onde guarda o combate, os turnos extras ou os efeitos", e);
         }
     }
 
@@ -172,17 +185,19 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     }
 
     // ---------- o turno do time ----------
-    /** "O jogador ativo", quando o XMage quer um só (805.9: é um deles). Na ordem: quem está em foco; o do efeito que está
-     *  resolvendo; quem do time está com a prioridade (o jogador humano do XMage se compara com isto para saber se o turno é
+    /** "O jogador ativo", quando o XMage quer um só (805.9: é um deles). Na ordem: quem está em foco; quem controla a carta
+     *  que pergunta (ver MesaCabecasEfeitos); o do efeito que está resolvendo; quem do time está com a prioridade (o jogador humano do XMage se compara com isto para saber se o turno é
      *  dele, e sem isto o 2º pularia as próprias fases); e a âncora. */
     @Override
     public UUID getActivePlayerId() {
         if (foco != null) return foco;
+        UUID ativo = super.getActivePlayerId(), par = ativo == null ? null : parceiro.get(ativo);
+        UUID pergunta = par == null ? null : MesaCabecasEfeitos.quemPergunta(this, ativo, par);
+        if (pergunta != null) return pergunta;
         if (resolvendo != null) return resolvendo;
-        UUID ativo = super.getActivePlayerId();
         if (dandoPrioridade && ativo != null) {
             UUID vez = getState().getPriorityPlayerId();
-            if (vez != null && vez.equals(parceiro.get(ativo))) return vez;
+            if (vez != null && vez.equals(par)) return vez;
         }
         return ativo;
     }
@@ -244,6 +259,11 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
             getState().setValue(TIME_ANTERIOR, getState().getValue(TIME_ATUAL));
             getState().setValue(TIME_ATUAL, String.valueOf(super.getActivePlayerId()));
         }
+        if (aviso == GameEvent.EventType.CLEANUP_STEP_PRE) {
+            UUID ativo = super.getActivePlayerId();
+            descartarPor(par, ativo);
+            descartarPor(ativo, par);
+        }
         if (!jogando(par)) return;
         Player p = getPlayer(par);
         switch (aviso) {
@@ -293,6 +313,9 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     @Override
     public void addTriggeredAbility(TriggeredAbility ability, GameEvent triggeringEvent) {
         if (jaDispararam != null) {
+            // "se não for o seu turno": o aviso em nome de um não pode valer para a carta do outro
+            UUID dono = ability.getControllerId(), ativo = super.getActivePlayerId();
+            if (dono != null && (dono.equals(ativo) || dono.equals(parceiro.get(ativo))) && MesaCabecasEfeitos.soForaDoSeuTurno(ability)) return;
             if (!vezDoParceiro) jaDispararam.add(ability.getId());
             else if (jaDispararam.contains(ability.getId()) && !falaDaqueleJogador(ability.getRule())) return;
         }
@@ -378,8 +401,15 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
     }
 
     private void comFoco(UUID id, Runnable r) {
+        UUID antes = foco;
         foco = id;
-        try { r.run(); } finally { foco = null; }
+        try { r.run(); } finally { foco = antes; }
+    }
+
+    /** repete para o outro do time o que o motor acabou de dar só ao jogador ativo */
+    void comOParceiroDoAtivo(Runnable r) {
+        UUID par = parceiro.get(getActivePlayerId());
+        if (jogando(par)) comFoco(par, r);
     }
 
     /** 805.8: quem controla um jogador neste turno controla o time. O motor acabou de passar o controle da âncora. */
@@ -401,6 +431,18 @@ public class MesaCabecasJogo extends CommanderFreeForAll {
         if (p == null || !p.isInGame() || ausente == ausentes.contains(id)) return;
         if (ausente) { ausentes.add(id); p.abort(); } else { ausentes.remove(id); p.abortReset(); }
         informPlayers(p.getLogName() + (ausente ? " caiu. A partida segue, e a vez passa direto por ele até voltar." : " voltou para a partida."));
+    }
+
+    /** Na limpeza, o parceiro escolhe o que descarta quem caiu: a mão é aberta dentro do time (810.5). Se os dois caíram, espera voltarem. */
+    private void descartarPor(UUID caiu, UUID escolhe) {
+        if (!jogando(caiu) || !jogando(escolhe) || !isAusente(caiu) || isAusente(escolhe)) return;
+        Player p = getPlayer(caiu);
+        int sobram = p.getHand().size() - p.getMaxHandSize();
+        if (sobram <= 0) return;
+        TargetCard alvo = new TargetCard(sobram, sobram, Zone.HAND, new FilterCard((sobram == 1 ? "card" : "cards") + " to discard for " + p.getName()));
+        getState().setPriorityPlayerId(escolhe);   // é ele quem responde; o motor volta para a âncora em seguida
+        comFoco(escolhe, () -> getPlayer(escolhe).choose(Outcome.Discard, new CardsImpl(p.getHand()), alvo, null, this));
+        comFoco(caiu, () -> p.discard(new CardsImpl(alvo.getTargets()), false, null, this));
     }
 
     public boolean isAusente(UUID id) { return ausentes.contains(id); }
