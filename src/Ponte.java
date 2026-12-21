@@ -4533,6 +4533,13 @@ public class Ponte implements MageClient {
                     String n = i.getIconType().name();
                     if (n.startsWith("ABILITY_") && !n.equals("ABILITY_CREW") && !n.equals("ABILITY_CLASS_LEVEL")) {
                         String k = n.substring(8).replace('_', ' ').toLowerCase();
+                        // o XMage usa o ícone de hexproof também para Ward (a dica é "Ward {2}"): o Roaming Throne
+                        // aparecia com hexproof sem ter. Vale a palavra-chave da dica quando ela for outra
+                        String dica = i.getHint() == null ? "" : i.getHint().replaceAll("<[^>]+>", "").trim().toLowerCase();
+                        for (String ch : CHAVES) {
+                            String cl = ch.toLowerCase();
+                            if (!cl.equals(k) && (dica.equals(cl) || dica.startsWith(cl + " ") || dica.startsWith(cl + "—") || dica.startsWith(cl + "&"))) { k = cl; break; }
+                        }
                         r.add(Character.toUpperCase(k.charAt(0)) + k.substring(1));
                     }
                 }
