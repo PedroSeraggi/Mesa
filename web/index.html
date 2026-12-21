@@ -919,6 +919,9 @@ button.carregando{opacity:.85;cursor:progress!important}
 #mesa.gigante:not(.livre) .gtEles .ladoCmd{top:calc(100% + 4px)}#mesa.gigante:not(.livre) .gtNos .ladoCmd{bottom:calc(100% + 4px)}
 #mesa.gigante:not(.livre) .gtEsq .ladoCmd{right:48px}#mesa.gigante:not(.livre) .gtDir .ladoCmd{left:88px}
 #mesa.gigante .ladoCmd .emblemaTile{width:calc(var(--carta-w,66px)*1.1)}
+#mesa.gigante.gigBaixa{row-gap:84px!important}
+#mesa.gigante.gigBaixa .gtEles .ladoCmd{top:calc(100% + 16px)!important}#mesa.gigante.gigBaixa .gtNos .ladoCmd{bottom:calc(100% + 16px)!important}
+#mesa.gigante.gigBaixa .gtNos.gtEsq .ladoCmd{right:calc(48px + var(--cmd-desl,46px))!important}#mesa.gigante.gigBaixa .gtNos.gtDir .ladoCmd{left:calc(88px + var(--cmd-desl,46px))!important}
 /* 2v2 Gigante: emblemas (O Anel...) ficam AO LADO do comandante, não empilhados por cima dele no meio da mesa */
 #mesa.gigante .ladoCmd{flex-direction:row!important;gap:6px}
 #mesa.gigante .gtEles .ladoCmd{align-items:flex-start!important}#mesa.gigante .gtNos .ladoCmd{align-items:flex-end!important}
@@ -2197,6 +2200,7 @@ html.modoLimpo #btnCfg{border:0;background:none;font-size:18px;color:var(--txt2)
 html.modoLimpo #btnCfg:hover{background:#ffffff0c;color:var(--txt)}
 html.modoLimpo .tab{background:transparent;border:0;border-radius:0;box-shadow:none}
 html.modoLimpo #mesa{gap:0!important}
+html.modoLimpo #mesa.gigante:not(.livre):not(.gigBaixa){row-gap:128px!important}   /* os comandantes e a vida dos times ficam entre as duas linhas: sem isto, cada comandante caía na mesa do outro time */
 html.modoLimpo #mesa:not(.livre) > .tab + .tab{box-shadow:-1px 0 0 #ffffff0d}
 html.modoLimpo .tab[data-eu]{box-shadow:0 -1px 0 #ffffff12!important}
 html.modoLimpo .tab.ativo{box-shadow:inset 0 2px 0 var(--ouro)!important}
@@ -7961,7 +7965,12 @@ function desenharMesa(){
     if (cfg.duo==='cima'){ mesa.style.gridTemplateColumns = R(1); mesa.style.gridTemplateRows = R(dois?2:1); cw = 100; }
     else { mesa.style.gridTemplateColumns = R(dois?2:1); mesa.style.gridTemplateRows = R(1); cw = 96; }
   } else { mesa.style.gridTemplateColumns=R(1); mesa.style.gridTemplateRows=R(1); cw = 124; }
-  if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
+  const altG = gig && visao==='todos' ? mesa.clientHeight : 0, baixa = altG > 0 && altG < 730;
+  mesa.classList.toggle('gigBaixa', baixa);   // janela baixa: os comandantes ficam lado a lado entre as linhas, e não empilhados
+  if (altG){
+    mesa.style.setProperty('--cmd-desl', 46 * Math.max(1, ...ordem.slice(0, 2).map(p=>(p.comando||[]).length)) + 'px');
+    cw = Math.min(cw, Math.max(46, Math.round(cw * ((altG - 20 - (baixa ? 84 : 128)) / 2 - 57) / 232)));   // as cartas encolhem para as criaturas e os terrenos caberem na altura
+  } else if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
   cw = Math.round(cw * escalaCartas());   // Configurações → Tamanho das cartas
   document.documentElement.style.setProperty('--carta-w', cw+'px');
   let h='';
@@ -7989,6 +7998,10 @@ function desenharMesa(){
     const corpoT = t.querySelector('.corpoTab') || t; corpoT.appendChild(g);
     const caber = Math.floor((corpoT.clientHeight - 44) / 2 / 1.4);   // as duas cartas precisam caber na altura do campo
     if (caber > 20 && caber < cw) g.style.setProperty('--pgW', caber + 'px');
+  });
+  if (altG) mesa.querySelectorAll('.campo').forEach(c=>{   // campo cheio, que quebrou em mais linhas: só as cartas dele encolhem, para nenhuma ficar cortada
+    const sobra = ()=>[...c.children].reduce((s, g)=>s + g.offsetHeight + 10, 10) > c.clientHeight + 2;
+    for (let w = cw; w > 38 && sobra();){ w -= 4; c.style.setProperty('--carta-w', w + 'px'); }
   });
   desenharVidasGigante(gig, ordem);
   playmatsDaPartida();
@@ -8422,7 +8435,8 @@ function desenharSetas(){
   if (topoEl && topoPilha && (topoPilha.alvos||[]).length){
     const a = centroDe(topoEl, wrap);
     for (const id of topoPilha.alvos){
-      const el = wrap.querySelector(`#mesa .carta[data-id="${id}"]`) || wrap.querySelector(`#mesa [data-jog="${id}"] .vida`);
+      let el = wrap.querySelector(`#mesa .carta[data-id="${id}"]`) || wrap.querySelector(`#mesa [data-jog="${id}"] .vida`);
+      if (el && !el.classList.contains('carta') && !visivel(el)) el = wrap.querySelector(`#mesa .cab[data-jog="${id}"] > :first-child`) || wrap.querySelector(`#mesa .cab[data-jog="${id}"]`);   // 2v2 Gigante: a vida fica no escudo do time; aqui importa qual dos dois é o alvo
       if (el && (!el.classList.contains('carta') || visivelNaMesa(el))) h += seta(a, centroDe(el, wrap), true);
     }
   }
@@ -9055,6 +9069,10 @@ function desenharPilha(){
   });
   // na pilha, a carta do topo aumenta no lugar (pelo CSS) em vez de abrir a carta grande ao lado
   box.querySelectorAll('.monte .carta[data-id]').forEach(el=>{ el.onmouseenter = esconderHover; });
+  // com alvos, a pilha fica mais alta e o "Resolver" ia parar embaixo da caixa de mensagem, sem dar para clicar: sobe o que faltar
+  box.style.marginTop = '';
+  const r = box.getBoundingClientRect(), q = $('#prompt').getBoundingClientRect();
+  if (r.right > q.left && r.left < q.right && r.bottom > q.top - 8) box.style.marginTop = (q.top - 8 - r.bottom) + 'px';
 }
 
 function mostrarPreview(id){
