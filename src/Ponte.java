@@ -3567,7 +3567,7 @@ public class Ponte implements MageClient {
 
     static String nomeDeck(String arquivo) {
         if (arquivo.startsWith("@evolucao/evo-")) { String t = arquivo.substring(14).replace(".dck", ""); return t.isEmpty() ? "Evolução" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
-        String n = arquivo.replace(".dck", "").replaceFirst("^@chefe/", "");
+        String n = arquivo.replace(".dck", "").replaceFirst("^@chefe/", "").replaceFirst("^chefes/", "");
         int a = n.indexOf('('), b = n.indexOf(')');
         if (a >= 0 && b > a) return n.substring(a + 1, b);
         return n.length() > 18 ? n.substring(0, 18) : n;
