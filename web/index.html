@@ -904,7 +904,7 @@ button.carregando{opacity:.85;cursor:progress!important}
 .joOuro{font-family:'Metamorphous',serif;font-size:19px;color:#2a1606;padding:12px 30px;border:0;border-radius:12px;cursor:var(--cur-clique);background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 24px #e8b84a44}
 .joOuro:active{transform:translateY(4px);box-shadow:0 2px 0 #6a4410}
 #mesa.dupla2v2:not(.livre){row-gap:22px}
-/* 2v2 Gigante */
+/* 2v2 Gigante (na tela: Inimigo do Meu Inimigo) */
 #mesa.gigante:not(.livre){row-gap:128px;column-gap:0}
 #mesa.livre.dupla2v2.gigante .palco{column-gap:0;row-gap:340px}
 #mesa.gigante .tab{position:relative}
@@ -1429,7 +1429,7 @@ button.carregando{opacity:.85;cursor:progress!important}
 #mesaWrap{flex:1;min-height:0;position:relative;display:flex}
 #mesa{flex:1;min-height:0;padding:10px;display:grid;gap:10px;overflow:hidden}
 #setas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
-#revelado{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:20;background:var(--painel);border:1px solid var(--ouro);border-radius:10px;padding:12px 16px 14px;box-shadow:0 14px 40px #000d;max-width:80%;animation:surgir .25s ease-out}
+#revelado{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:32;background:var(--painel);border:1px solid var(--ouro);border-radius:10px;padding:12px 16px 14px;box-shadow:0 14px 40px #000d;max-width:80%;animation:surgir .25s ease-out}
 @keyframes surgir{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translateX(-50%)}}
 #revelado .zona+.zona{margin-top:12px;padding-top:10px;border-top:1px solid var(--borda2)}
 #revelado .tit{font-family:var(--ff-titulo);color:var(--ouro);font-size:13px;letter-spacing:.08em;margin-bottom:8px;display:flex;justify-content:space-between;gap:20px;align-items:center}
@@ -1560,6 +1560,7 @@ html.animJog .carta.jog::before{content:'';position:absolute;inset:-2px;border-r
 .cfgAnims .apagada{opacity:.45}
 .cfgAnimsBts{display:flex;gap:8px;margin-top:6px}
 /* pilha viva: aura que respira na cor de quem controla o topo (mais forte com mais itens) */
+#pilhaF.atravessa{pointer-events:none;opacity:.2}
 html.animPilha #pilhaF.auraEu .topoPilha .carta{animation:auraEu 2.6s ease-in-out infinite}
 html.animPilha #pilhaF.auraOp .topoPilha .carta{animation:auraOp 2.6s ease-in-out infinite}
 @keyframes auraEu{0%,100%{box-shadow:0 0 0 2px #e4c874aa,0 0 calc(8px + 14px*var(--forca,.4)) #e4c87455}50%{box-shadow:0 0 0 2px #ffe08a,0 0 calc(14px + 30px*var(--forca,.4)) #ffcf4abb}}
@@ -2529,7 +2530,7 @@ html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;verti
         </div>
         <div class="blocoJogar" id="jgBlocoCriar">
           <div class="tituloBloco">Monte a sala</div>
-          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">2v2 Gigante online: 4 jogadores</option><option value="gigante">2v2 Gigante: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option><option value="taverna:aberracao">Taverna: Laboratório de Aberrações</option></select></label>
+          <label>Modo de jogo<select id="jgModoJogo"><option value="todos" selected>Todos contra todos</option><option value="2v2online">2 contra 2 online (beta): 4 jogadores</option><option value="2v2">2 contra 2 (beta): vocês contra 2 bots</option><option value="giganteonline">Inimigo do Meu Inimigo online: 4 jogadores</option><option value="gigante">Inimigo do Meu Inimigo: vocês contra 2 bots</option><option value="taverna:momir">Taverna: Momir</option><option value="taverna:pressa">Taverna: Pressa geral</option><option value="taverna:mana">Taverna: Mana em dobro</option><option value="taverna:volta">Taverna: A Volta dos que Não Foram</option><option value="taverna:evolucao">Taverna: Teoria da Evolução</option><option value="taverna:bolsa">Taverna: Bolsa de ferramentas</option><option value="taverna:planar">Taverna: Caos Planar</option><option value="taverna:arqui">Taverna: Arquinimigo</option><option value="taverna:selecao">Taverna: Seleção Natural</option><option value="taverna:aberracao">Taverna: Laboratório de Aberrações</option></select></label>
           <label>Seu deck<select id="jgDeckCriar"></select></label>
           <label>Nome da sala<input id="jgNome" placeholder="Ex.: Sexta do Commander"></label>
           <label>Lugares<select id="jgLugares"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4" selected>4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option></select></label>
@@ -2869,9 +2870,11 @@ const PT_FRASES = [
   [/^Mulligan\??$/i, 'Fazer mulligan?'],
   [/^Select a card to discard\.?$/i, 'Escolha uma carta para descartar'],
   [/^Select (\d+) cards? to discard\.?$/i, 'Escolha $1 carta(s) para descartar'],
+  [/^Select (?:a )?cards? to discard for (.+?)(?: \(selected (\d+) of (\d+).*\))?$/i, ([, quem, n, de])=>`Escolha o que ${quem} descarta${de ? ` (${n} de ${de})` : ''}`],
   [/^Select attackers\.?$/i, 'Escolha os atacantes (clique nas criaturas)'],
   [/^Select blockers\.?$/i, 'Escolha os bloqueadores (clique na sua criatura e depois no atacante)'],
   [/^Select attacker to block\.?$/i, 'Escolha qual atacante bloquear'],
+  [/^Select a player, planeswalker, or battle to attack\.?$/i, 'Escolha quem atacar'],
   [/^Select (?:a )?defender\.?/i, 'Escolha quem atacar'],
   [/^Pay (.+)$/i, 'Pague $1'],
   [/^Announce the value for \{?X\}?.*$/i, 'Escolha o valor de X'],
@@ -3253,11 +3256,12 @@ function joSalas(mesas, eu){
   const abertas = mesas.filter(m=>m.estado==='WAITING' && m.livres>0);
   $('#joNSalas').textContent = abertas.length;
   box.innerHTML = mesas.length ? mesas.map(m=>{
-    const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
+    // "Gigante" é o nome antigo do Inimigo do Meu Inimigo: segue no nome interno da sala, para Mesas desatualizadas a reconhecerem
+    const aberta = m.estado==='WAITING' && m.livres>0, gig = /^2v2 · Gigante/.test(m.nome||''), cab = /^2v2 · Gigante \(teste\)/.test(m.nome||''), dup = /^2v2 · /.test(m.nome||'');
     const tv = TAVERNA.find(t=>String(m.nome||'').startsWith('Taverna · ' + t.nome + ' · '));
-    const nome = String(m.nome||'').replace(/^2v2 · (Gigante · )?/, '').replace(/^Taverna · .+? · /, '');
+    const nome = String(m.nome||'').replace(/^2v2 · (Gigante( \(teste\))? · )?/, '').replace(/^Taverna · .+? · /, '');
     const quem = (m.lugares||[]).map(l=>!l.nome ? '<i class="livre">?</i>' : `<i style="background:${l.bot?'#3a2a4a':corDe({nome:l.nome})};${l.bot?'color:#d8c8f0':''}" title="${esc(l.nome)}">${esc(l.bot?'B':(l.nome[0]||'?'))}</i>`).join('');
-    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(tv ? tv.arte : gig ? 'Kenrith, the Returned King' : 'The Ur-Dragon')}')"><span class="selo">${tv ? 'TAVERNA · ' + tv.nome.toUpperCase() : gig ? '2V2 GIGANTE' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
+    return `<div class="joSala"><div class="arte" style="background-image:url('${joSf(tv ? tv.arte : cab ? 'Kenrith, the Returned King' : gig ? 'Sworn Companions' : 'The Ur-Dragon')}')"><span class="selo">${tv ? 'TAVERNA · ' + tv.nome.toUpperCase() : cab ? 'TWO-HEADED GIANT (TESTE)' : gig ? 'INIMIGO DO MEU INIMIGO' : dup ? '2 CONTRA 2' : 'TODOS CONTRA TODOS'}</span></div>
       <div class="corpo"><b>${esc(nome)}</b><small>de ${esc(m.dono)}</small><div class="quem">${quem}<span class="info">${aberta ? `${m.livres} livre${m.livres===1?'':'s'}` : m.estado==='DUELING' ? 'em andamento' : 'cheia'}</span></div>
       ${aberta ? `<button class="joCouro" data-entrar2="${m.id}">Entrar</button>` : m.estado==='DUELING' ? `<button class="joCouro" data-assistir2="${m.id}">Assistir</button>` : ''}</div></div>`;
   }).join('') : '<div class="joVazio">Nenhuma sala aberta agora. Crie uma na aba ao lado e chame os amigos.</div>';
@@ -3277,7 +3281,8 @@ function joSeg(id, ops, k, fmt, desligado){
 }
 const JO_MODOS = [
   {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
-  {k:'gigante', nome:'2v2 Gigante', txt:'Times dividem a vida, atacam juntos e defendem um ao outro.', arte:'Kenrith, the Returned King', p:'4 JOGADORES'},
+  {k:'gigante', nome:'Inimigo do Meu Inimigo', txt:'O inimigo do meu inimigo é meu amigo: cada um tem o seu turno, mas a vida e o ataque são do time.', arte:'Sworn Companions', p:'4 JOGADORES'},
+  {k:'cabecas', nome:'Two-Headed Giant (teste)', txt:'O turno é do time: os dois compram, jogam e atacam juntos. Só para testar.', arte:'Kenrith, the Returned King', p:'4 JOGADORES', teste:true},   // só aparece com a ponte em modo de teste
   {k:'taverna', nome:'Taverna', txt:'Regras da casa: Momir, Pressa geral e mais.', arte:'Tavern Brawler', p:'2 A 6'},
 ];
 const TAVERNA = [
@@ -3301,6 +3306,7 @@ function joDecksEvo(id){
 }
 // Teoria da Evolução: quem entra na sala escolhe a tribo (as dos bots sentados aparecem riscadas)
 const ehSalaEvolucao = nome => /^Taverna · (Teoria|Seleção)/.test(String(nome||''));
+const joGig = () => JO.modo === 'gigante' || JO.modo === 'cabecas';   // o Two-Headed Giant de teste usa a mesma sala do Inimigo do Meu Inimigo (o antigo 2v2 Gigante)
 const tavTribo = () => JO.modo === 'taverna' && (JO.tav === 'evolucao' || JO.tav === 'selecao');
 const chaveTribo = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function escolherTribo(lugares){
@@ -3328,9 +3334,9 @@ function joDesenhar(){
   if (!$('#joModos') || !decks) return;
   joDecks('#joDeckE', 'deckE');
   if (tavTribo()) joDecksEvo('#joDeckC'); else if (JO.modo === 'taverna' && JO.tav === 'momir') $('#joDeckC').innerHTML = '<div class="joVazio">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</div>'; else joDecks('#joDeckC', 'deckC');
-  $('#joModos').innerHTML = JO_MODOS.map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.k==='taverna'&&JO.modo==='taverna' ? 'Modo: ' + tavNome(JO.tav) : m.txt}</small></div></div>`).join('');
-  $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ if (el.dataset.k === 'taverna') return abrirTaverna(); JO.modo = el.dataset.k; if (JO.vida === 24) JO.vida = 40; if (JO.modo === 'gigante'){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
-  const gig = JO.modo === 'gigante';
+  $('#joModos').innerHTML = JO_MODOS.filter(m=>!m.teste || (E && E.oferecerCabecas)).map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.k==='taverna'&&JO.modo==='taverna' ? 'Modo: ' + tavNome(JO.tav) : m.txt}</small></div></div>`).join('');
+  $('#joModos').querySelectorAll('.joModo').forEach(el=>el.onclick=()=>{ if (el.dataset.k === 'taverna') return abrirTaverna(); JO.modo = el.dataset.k; if (JO.vida === 24) JO.vida = 40; if (joGig()){ JO.lug = 4; JO.vida = 60; if (JO.bots !== 2) JO.bots = 0; } else if (JO.vida === 60) JO.vida = 40; joDesenhar(); });
+  const gig = joGig();
   joSeg('#joLug', [2,3,4,5,6], 'lug', null, o=>gig && o !== 4);
   const opsBots = gig ? [0,2] : Array.from({length:JO.lug}, (_,i)=>i);
   if (!opsBots.includes(JO.bots)) JO.bots = 0;
@@ -3362,7 +3368,7 @@ function joDesenhar(){
   const amigos = JO.lug - 1 - JO.bots;
   $('#joVis').innerHTML = '<i class="voce">Você</i>' + '<i class="gente">?</i>'.repeat(Math.max(0, amigos)) + '<i class="bot">Bot</i>'.repeat(JO.bots);
   const d = tavTribo() ? (e=>e && {arquivo:e.arquivo, nome:e.tribo})(EVO_DECKS.find(x=>x.arquivo===JO.deckEvo)) : JO.modo === 'taverna' && JO.tav === 'momir' ? null : decks.find(x=>x.arquivo===JO.deckC);
-  $('#joResumo').innerHTML = `<b>${gig ? t('2v2 Gigante') : tav ? t('Taverna') + ' · ' + t(tavNome(JO.tav)) : t('Todos contra todos')}</b> · ${t('{x} lugares', {x: JO.lug})} · ${amigos ? t('{x} para amigos', {x: amigos}) : t('sem amigos')}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${t('{x} de vida', {x: JO.vida})}${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
+  $('#joResumo').innerHTML = `<b>${JO.modo === 'cabecas' ? t('Two-Headed Giant (teste)') : gig ? t('Inimigo do Meu Inimigo') : tav ? t('Taverna') + ' · ' + t(tavNome(JO.tav)) : t('Todos contra todos')}</b> · ${t('{x} lugares', {x: JO.lug})} · ${amigos ? t('{x} para amigos', {x: amigos}) : t('sem amigos')}${JO.bots ? ` · ${JO.bots} bot${JO.bots>1?'s':''}` : ''} · ${t('{x} de vida', {x: JO.vida})}${d ? ` · deck <b>${esc(nomeDeckCurto(d))}</b>` : ''}`;
 }
 // ---- deck de cada bot: sorteio, um deck seu ou um chefe que já passou pelo Chefe do dia ----
 let chefesPassados = null;
@@ -3400,7 +3406,7 @@ function decksDosBots(n){
 }
 $('#joCriarBt').onclick = ()=>{
   // preenche os campos antigos e usa o mesmo botão de criar
-  const gig = JO.modo === 'gigante';
+  const gig = joGig();
   $('#jgModoJogo').value = gig ? (JO.bots ? 'gigante' : 'giganteonline') : JO.modo === 'taverna' ? 'taverna:' + JO.tav : 'todos';
   const evo = tavTribo();
   if (evo && ![...$('#jgDeckCriar').options].some(o=>o.value===JO.deckEvo)) $('#jgDeckCriar').add(new Option(JO.deckEvo, JO.deckEvo));
@@ -3441,7 +3447,7 @@ $('#jgCriar').onclick = async ()=>{
   let res;
   try { res = await post('/api/mesa/criar', {deck: $('#jgDeckCriar').value, lugares: +$('#jgLugares').value,
     bots: [...document.querySelectorAll('.jgBotDeck')].map(s=>s.value), nivel: +$('#jgNivel').value, nome: $('#jgNome').value,
-    opcoes: {modo: $('#jgModoJogo').value, ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
+    opcoes: {modo: $('#jgModoJogo').value, ...(JO.modo === 'cabecas' ? {cabecas: 1} : {}), ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
   } catch(e){ res = {erro: t('A Mesa não respondeu. Tente de novo.')}; }
   esperaSala(false);
   if (res.erro) erroMesa(res.erro);
@@ -6944,14 +6950,15 @@ function passoVidas(){
 let turnoVisto = null;
 function faixaDeTurno(){
   if (!E || !E.jogo) return;
-  const at = (E.jogo.jogadores||[]).find(p=>p.ativo); if (!at) return;
+  const ats = (E.jogo.jogadores||[]).filter(p=>p.ativo), at = ats[0]; if (!at) return;
+  const meuTime = E.cabecas && ats.some(p=>p.eu);
   const k = E.jogo.turno + '|' + at.id;
   if (turnoVisto === k) return;
   const primeira = turnoVisto === null; turnoVisto = k;
   if (primeira || !animLigada('turno')) return;
   const cart = ((E.cartoes||[]).find(x=>x.jogador === at.nome)) || {}, cor = cart.cor || '#E4C874';
   let f = $('#faixaTurno'); if (!f){ f = document.createElement('div'); f.id = 'faixaTurno'; document.body.appendChild(f); }
-  f.innerHTML = `<div class="ft ${at.eu?'voce':''}"><span class="ftCor" style="color:${cor};background:${cor}"></span><div><small>Turno ${esc(String(E.jogo.turno))}</small><br><b>${at.eu ? 'Seu turno' : 'Vez de ' + esc(cart.nome || at.nome)}</b></div></div>`;
+  f.innerHTML = `<div class="ft ${at.eu||meuTime?'voce':''}"><span class="ftCor" style="color:${cor};background:${cor}"></span><div><small>Turno ${esc(String(E.jogo.turno))}</small><br><b>${meuTime ? t('Turno do seu time') : E.cabecas ? t('Turno dos adversários') : at.eu ? 'Seu turno' : 'Vez de ' + esc(cart.nome || at.nome)}</b></div></div>`;
   clearTimeout(faixaDeTurno.t); faixaDeTurno.t = setTimeout(()=>{ f.innerHTML = ''; }, 2000);
 }
 // 1. carta da mesa cresce e inclina seguindo o mouse
@@ -7247,7 +7254,8 @@ function desenharVidasGigante(on, ordem){
   const doMeuTime = ativo && timeDe(ativo.nome) === timeDe(eu.nome);
   const segundo = ativo && (E.jogo.turno || 1) % 2 === 0;   // o plugin começa pelo 1º de um time: turnos ímpares = 1º do time, pares = 2º (o ataque do time)
   const nomeAtivo = ativo ? (ativo.eu ? 'sua vez' : 'vez de ' + ativo.nome) : '';
-  const selo = ativo ? `<div class="vgSelo ${doMeuTime ? 'nosso' : ''}">${segundo ? 'Ataque do time' : 'Turno do time'}<small>${nomeAtivo}${segundo ? (doMeuTime ? ' · os dois atacam juntos' : ' · defendam juntos') : ' · sem ataque neste turno'}</small></div>` : '';
+  const vez = E.cabecas && js.find(p=>p.prioridade);   // turno do time: o que importa é quem está com a vez agora
+  const selo = E.cabecas && ativo ? `<div class="vgSelo ${doMeuTime ? 'nosso' : ''}">${doMeuTime ? t('Turno do seu time') : t('Turno dos adversários')}<small>${!vez ? '' : vez.eu ? t('sua vez de agir') : t('vez de agir: {x}', {x: esc(vez.nome)})}</small></div>` : ativo ? `<div class="vgSelo ${doMeuTime ? 'nosso' : ''}">${segundo ? 'Ataque do time' : 'Turno do time'}<small>${nomeAtivo}${segundo ? (doMeuTime ? ' · os dois atacam juntos' : ' · defendam juntos') : ' · sem ataque neste turno'}</small></div>` : '';
   box.innerHTML = selo + `<div class="vgPilha">${escudo('eles', vidaDe(z, w), 'ELES', z, w)}${escudo('nos', vidaDe(eu, par), 'SEU TIME', eu, par)}</div>`;
   // posição: no meio do espaço entre as duas linhas da mesa
   const tabs = $('#mesa').querySelectorAll('.tab');
@@ -7325,6 +7333,9 @@ function desenharAvisos(){
   }
 }
 
+// Two-Headed Giant: o turno é do time, e o XMage só escreve um nome ("TURN 5 for Ana (60 - ...)")
+function parDoTime(nome){ const p = E.cabecas && E.jogo && E.jogo.jogadores.find(x=>x.nome !== nome && timeDe(x.nome) && timeDe(x.nome) === timeDe(nome)); return p ? p.nome : null; }
+function turnoDoTime(s){ return !E.cabecas ? s : s.replace(/^(TURN \d+ for )(.+?)( \([-\d ]+\))/, (m, a, nome, z)=>{ const p = parDoTime(nome); return a + nome + (p ? ' & ' + p : '') + z; }); }
 function desenharTopo(){
   const j = E.jogo;
   $('#turnoInfo').innerHTML = `Turno <strong>${j.turno}</strong> · vez de <strong>${esc(j.ativo||'-')}</strong>`;
@@ -7890,6 +7901,8 @@ function desenharMesa(){
   $('#app').classList.toggle('modo3d', usar3d);
   $('#mesa').classList.toggle('m3d', usar3d);
   if (usar3d){
+    $('#mesa').classList.remove('dupla2v2', 'gigante', 'livre');   // vindo de outra visão, sobrava a arrumação do 2v2 e a vida de cada um sumia
+    desenharVidasGigante(false);
     document.documentElement.style.setProperty('--carta-w', Math.round(104 * escalaCartas()) + 'px');
     $('#mesa').style.gridTemplateColumns = ''; $('#mesa').style.gridTemplateRows = '';
     const efeitos3 = capturarEfeitos();
@@ -8935,7 +8948,7 @@ function desenharLateral(){
   const linhasLog = (E.log||[]).filter(l=>!/has (joined|reconnected)/.test(l.msg) && !RE_RESP.test(semHtml(l.msg).replace(/^[^:]{1,40}:\s*/, ''))).map(l=>{
     const t0 = semHtml(l.msg), pm = t0.replace(/^[^:]{1,40}:\s*/, '').match(RE_PERG);
     if (pm) return `<div class="oraculoLog">⚖ ${esc(pm[2])} perguntou ao Oráculo: ${esc(pm[3])}</div>`;
-    const t = t0; if (/^TURN \d+/.test(t)) return `<div class="turno" title="${esc(t)}">${esc(tr(t))}</div>`;
+    const t = turnoDoTime(t0); if (/^TURN \d+/.test(t)) return `<div class="turno" title="${esc(t)}">${esc(tr(t))}</div>`;
     const k = tipoLog(t); return `<div class="lnLog" title="${esc(t)}">${k ? `<i class="icLog ${k}">${ICO_LOG[k]}</i>` : ''}<span>${esc(tr(t))}</span></div>`;
   });
   // mais recente em cima: os turnos de trás para frente e, dentro de cada turno, o título primeiro e as linhas da mais nova para a mais velha
@@ -9073,6 +9086,9 @@ function desenharPilha(){
   box.style.marginTop = '';
   const r = box.getBoundingClientRect(), q = $('#prompt').getBoundingClientRect();
   if (r.right > q.left && r.left < q.right && r.bottom > q.top - 8) box.style.marginTop = (q.top - 8 - r.bottom) + 'px';
+  // escolhendo alvo no campo: a mágica tapava criaturas (no 2v2, as do parceiro). Se tapa algum alvo, fica transparente e o clique passa
+  const f = box.getBoundingClientRect();
+  box.classList.toggle('atravessa', !escolhendo && [...document.querySelectorAll('#mesa .carta.alvo')].some(el=>{ const a = el.getBoundingClientRect(); return a.right > f.left && a.left < f.right && a.bottom > f.top && a.top < f.bottom; }));
 }
 
 function mostrarPreview(id){
@@ -9184,7 +9200,9 @@ function desenharPrompt(){
         sub = 'Clique numa carta jogável (verde) para jogar ou ativar.';
         h += B(p.botao && p.botao!=='Passar' ? p.botao : 'Passar fase','bool',false,'pri btnPassarFase');
         const meuTurno = E.jogo.ativoId === E.eu;
-        h += meuTurno
+        h += meuTurno && E.cabecas
+          ? `<button id="btnEncerrar" title="${esc(t('Você não joga mais nada neste turno. Seu parceiro continua jogando, e o turno só acaba quando ele também passar.'))}">${esc(t('Encerrar a minha parte'))}</button>`
+          : meuTurno
           ? `<button id="btnEncerrar" title="Termina o seu turno: pula combate, segunda fase principal e etapa final">Encerrar meu turno</button>`
           : `<button id="btnEncerrar" title="Não responde a mais nada neste turno de ${esc(E.jogo.ativo||'')}. Ainda para se te atacarem ou se alguém conjurar algo (veja as paradas no ⚙)">Pular este turno</button>`;
       }
