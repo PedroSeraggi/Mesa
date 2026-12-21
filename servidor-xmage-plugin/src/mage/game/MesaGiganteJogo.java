@@ -20,6 +20,9 @@ import java.util.*;
  *  - ataque do time: no turno do 1º do time não há ataque; no turno do 2º os dois declaram atacantes;
  *  - defesa do time: quem é atacado e o parceiro dele declaram bloqueadores, e as criaturas do parceiro podem bloquear.
  * O enjoo fica como no Two-Headed Giant sem regra extra: o que o 1º conjurou no turno dele ainda está enjoado no turno do 2º.
+ *  - turno do time: o que dura "até o fim do turno" no turno do 1º vale até o fim do turno do 2º (ver EstadoGigante),
+ *    e os gatilhos "no início da próxima etapa final" do turno do 1º disparam na etapa final do 2º;
+ *    senão o pump/ímpeto/"não pode bloquear" e as fichas exiladas no fim do turno do 1º sumiam antes do ataque do time.
  */
 public class MesaGiganteJogo extends CommanderFreeForAll {
 
@@ -28,6 +31,7 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
 
     public MesaGiganteJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
+        state = new EstadoGigante(state);   // já com os observadores que o GameImpl pôs
     }
 
     protected MesaGiganteJogo(final MesaGiganteJogo game) {
@@ -59,7 +63,8 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
         } catch (Exception e) {
             informPlayers("[Mesa] Não consegui ativar o combate do time: " + e);
         }
-        informPlayers("2v2 Gigante: os dois de cada time atacam juntos no turno do segundo, defendem um ao outro e dividem a vida.");
+        informPlayers("2v2 Gigante: os dois de cada time atacam juntos no turno do segundo, defendem um ao outro e dividem a vida. "
+                + "O que dura até o fim do turno no turno do primeiro vale até o fim do turno do segundo, e o que acontece \"no início da próxima etapa final\" espera a etapa final do segundo.");
     }
 
     public UUID parceiroDe(UUID id) { return parceiro.get(id); }
@@ -154,6 +159,58 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
         UUID p = parceiro.get(id); if (p == null) return false;
         Player pl = game.getPlayer(p);
         return pl != null && !fora(pl);
+    }
+
+    // ---------- turno do time: "até o fim do turno" ----------
+    /** Cada um tem o próprio turno, mas o time ataca junto no turno do 2º. Os efeitos "até o fim do turno" (Giant Growth,
+     *  ímpeto, "não pode bloquear neste turno"...) criados no turno do 1º ficam até a limpeza do turno do 2º, como no
+     *  turno compartilhado do Two-Headed Giant. O dano marcado nas criaturas sai normalmente na limpeza de cada turno. */
+    public static class EstadoGigante extends GameState {
+        public EstadoGigante(final GameState s) { super(s); }
+
+        @Override
+        public EstadoGigante copy() { return new EstadoGigante(this); }
+
+        @Override
+        public void removeEotEffects(Game game) {
+            if (game instanceof MesaGiganteJogo && ((MesaGiganteJogo) game).turnoDoTimeContinua(game)) return;
+            super.removeEotEffects(game);
+        }
+
+        /** Gatilhos atrasados da etapa final ("no início da próxima etapa final": fichas com ímpeto exiladas, criatura
+         *  sacrificada...) também esperam a etapa final do time, a do turno do 2º; senão sumiam antes do ataque. */
+        @Override
+        public void handleEvent(GameEvent event, Game game) {
+            MesaGiganteJogo j = game instanceof MesaGiganteJogo ? (MesaGiganteJogo) game : null;
+            boolean etapaFinal = event.getType() == GameEvent.EventType.END_TURN_STEP_PRE || event.getType() == GameEvent.EventType.END_TURN_STEP;
+            if (j == null || !etapaFinal) { super.handleEvent(event, game); return; }
+            if (j.turnoDoTimeContinua(game)) {
+                // etapa final do 1º: os atrasados que disparariam agora ficam de fora e voltam logo depois
+                List<mage.abilities.DelayedTriggeredAbility> guardados = new ArrayList<>();
+                for (mage.abilities.DelayedTriggeredAbility d : getDelayed()) if (d.checkEventType(event, game)) guardados.add(d);
+                getDelayed().removeAll(guardados);
+                try { super.handleEvent(event, game); } finally { getDelayed().addAll(guardados); }
+                return;
+            }
+            super.handleEvent(event, game);
+            // etapa final do 2º = a do time: o que era "na sua próxima etapa final" do 1º também dispara agora
+            UUID ativo = game.getActivePlayerId();
+            UUID par = ativo == null ? null : j.parceiroDe(ativo);
+            if (par != null && j.ehPrimeiro(par) && j.parceiroAtivo(ativo, game))
+                getDelayed().checkTriggers(new GameEvent(event.getType(), event.getTargetId(), null, par), game);
+        }
+    }
+
+    /** limpeza do turno do 1º do time, e o próximo turno é mesmo o do parceiro (sem turno extra nem turno pulado) */
+    boolean turnoDoTimeContinua(Game game) {
+        UUID ativo = game.getActivePlayerId();
+        if (ativo == null || !ehPrimeiro(ativo) || !parceiroAtivo(ativo, game)) return false;
+        UUID par = parceiro.get(ativo);
+        for (mage.game.turn.TurnMod m : game.getState().getTurnMods()) {
+            if (m.isExtraTurn()) return false;   // turno extra esperando: o próximo turno não é o do parceiro
+            if (m.isSkipTurn() && par.equals(m.getPlayerId())) return false;
+        }
+        return true;
     }
 
     // ---------- combate do time ----------
