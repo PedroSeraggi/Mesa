@@ -8459,8 +8459,8 @@ document.addEventListener('scroll', ()=>desenharSetas(), true);
 
 // ---------------- animação de ataque: levanta, avança, bate e volta ----------------
 // Usa uma cópia da carta numa camada à parte, para a animação não ser cortada quando a mesa se redesenha.
-// o que já foi animado neste turno. Com iniciativa ou golpe duplo na mesa, o XMage tem dois momentos de dano ("First Combat Damage" e "Combat Damage")
-const golpes = {turno:null, primeiro:false, feito:false, n:new Map(), ate:0};   // n: golpes que cada atacante já deu; ate: quando o último golpe termina
+// o que já foi animado neste combate. Com iniciativa ou golpe duplo na mesa, o XMage tem dois momentos de dano ("First Combat Damage" e "Combat Damage")
+const golpes = {turno:null, passo:-1, combate:0, primeiro:false, feito:false, n:new Map(), ate:0};   // n: golpes que cada atacante já deu; ate: quando o último golpe termina
 const donoGolpe = new Map();   // carta -> cópia que está batendo agora: só a última mostra a carta de volta
 const PAUSA_GOLPES = 90;
 const combateVisto = new Map();   // guarda os combates do turno, para animar mesmo se o dano vier sem aviso
@@ -8659,11 +8659,17 @@ function desenharRevelado(){
 function animarAtaques(){
   if (!E || !E.jogo || !animLigada('ataque')) return;
   const j = E.jogo;
+  // turno novo ou combate extra (Combat Celebrant, Aurelia...): dentro do turno as fases só andam para a frente, então voltar é outro combate
+  const passo = PASSOS.findIndex(p=>p[0] === j.passo);
+  if (golpes.turno !== j.turno || (passo >= 0 && passo < golpes.passo)){
+    golpes.turno = j.turno; golpes.combate++; golpes.primeiro = golpes.feito = false; golpes.n.clear(); golpes.ate = 0;
+    combateVisto.delete(j.turno);
+  }
+  if (passo >= 0) golpes.passo = passo;
   // ataque desfeito antes de confirmar (marcou o atacante e cancelou): esquece o combate guardado deste turno,
   // senão o golpe era animado mesmo sem ninguém atacar
   if ((j.combate||[]).some(g=>g.atacantes.length)) combateVisto.set(j.turno, j.combate);
   else if (/Begin Combat|Declare Attackers/i.test(j.passo||'')) combateVisto.delete(j.turno);
-  if (golpes.turno !== j.turno){ golpes.turno = j.turno; golpes.primeiro = golpes.feito = false; golpes.n.clear(); golpes.ate = 0; }
   const ehDano = /Damage/i.test(j.passo||''), ehPrimeiro = /^First /i.test(j.passo||'') && ehDano;
   const passouDoCombate = /End Combat|Postcombat Main|End Turn|Cleanup/i.test(j.passo||'');
   if (!(ehDano || passouDoCombate) || golpes.feito || (ehPrimeiro && golpes.primeiro)) return;
@@ -8690,8 +8696,8 @@ function animarAtaques(){
   if (ehPrimeiro) return;
   // 2ª onda: quem ainda não bateu e, de novo, quem tem golpe duplo. Só começa depois que a 1ª terminar
   golpes.feito = true;
-  const falta = golpes.ate - performance.now(), lista = atacantes.filter(a=>a.duplo || !golpes.n.has(a.id)), turno = j.turno;
-  const onda = ()=>{ if (golpes.turno !== turno) return; let atraso = 0; lista.forEach(a=>{ atraso += 140 * bater(a, atraso); }); };
+  const falta = golpes.ate - performance.now(), lista = atacantes.filter(a=>a.duplo || !golpes.n.has(a.id)), combate = golpes.combate;
+  const onda = ()=>{ if (golpes.combate !== combate) return; let atraso = 0; lista.forEach(a=>{ atraso += 140 * bater(a, atraso); }); };
   if (falta > 0) setTimeout(onda, falta + PAUSA_GOLPES); else onda();
 }
 document.addEventListener('mouseover', ev=>{ if (!ev.target.closest || !ev.target.closest('.carta[data-id], [data-cid]')) esconderHover(); });
