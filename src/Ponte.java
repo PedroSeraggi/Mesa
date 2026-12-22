@@ -3586,6 +3586,41 @@ public class Ponte implements MageClient {
         return n.length() > 18 ? n.substring(0, 18) : n;
     }
 
+    /**
+     * Prepara o texto do deck para o XMage: comandante sempre em "SB: ", cartas de fora do deck saem.
+     * A Mesa grava "Sideboard" + comandante nos .txt (Colar lista e editor); outros sites usam "Sideboard" para as
+     * cartas de fora. É o comandante quando não há outro marcado e são só 1 ou 2 cartas (dupla de parceiros).
+     */
+    static String deckParaXMage(String txt) {
+        StringBuilder limpo = new StringBuilder(), side = new StringBuilder();
+        String secao = "deck";
+        boolean temCmd = false;
+        int qtdSide = 0;
+        for (String bruta : txt.split("\r?\n")) {
+            String linha = bruta.trim();
+            if (linha.startsWith("NAME:") || linha.startsWith(PREFIXO_SIDE)) continue;   // sideboard da Mesa não entra na partida
+            String cab = linha.replaceAll("^/+\\s*", "").replaceAll("\\s*:?\\s*(\\(\\d+\\))?$", "").toLowerCase();
+            if (cab.equals("sideboard")) { secao = "side"; continue; }
+            if (cab.matches("maybeboard|maybe|considering|tokens?")) { secao = "fora"; continue; }
+            if (cab.matches("commanders?|comandantes?")) { secao = "cmd"; continue; }
+            if (cab.matches("deck|main|mainboard|companion")) { secao = "deck"; continue; }
+            boolean carta = !linha.isEmpty() && !linha.startsWith("#") && !linha.startsWith("//");
+            if (linha.startsWith("SB:")) { temCmd = true; limpo.append(linha).append('\n'); }
+            else if (secao.equals("deck")) limpo.append(linha).append('\n');
+            else if (secao.equals("cmd")) {
+                if (carta) { temCmd = true; limpo.append("SB: ").append(linha).append('\n'); }
+                else if (linha.isEmpty() && temCmd) secao = "deck";   // "Commander", a carta, linha vazia e o resto do deck
+            } else if (secao.equals("side") && carta) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s.*").matcher(linha);
+                qtdSide += m.matches() ? Integer.parseInt(m.group(1)) : 1;
+                side.append("SB: ").append(linha).append('\n');
+            }
+        }
+        if (!temCmd && qtdSide > 0 && qtdSide <= 2) { limpo.append(side); temCmd = true; }
+        // com o comandante marcado, linha vazia não separa mais nada (e o XMage reclamaria dela)
+        return temCmd ? limpo.toString().replaceAll("(?m)^\n", "") : limpo.toString();
+    }
+
     DeckCardLists carregarDeck(String arquivo) {
         Path p = arquivoDeck(arquivo);
         // o Java 8 do XMage não abre nomes com acento: copia para um nome simples
@@ -3594,18 +3629,8 @@ public class Ponte implements MageClient {
             tmp = CACHE.resolve("deck_" + Math.abs(arquivo.hashCode()) + (arquivo.endsWith(".txt") ? ".txt" : ".dck"));
             // decks salvos pelo editor do XMage podem ter bytes inválidos na linha NAME
             String txt = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-            StringBuilder limpo = new StringBuilder();
-            boolean foraDoDeck = false;   // .txt de outros sites: "Sideboard"/"Maybeboard" seguido das cartas de fora
-            for (String linha : txt.split("\r?\n")) {
-                if (linha.startsWith("NAME:")) continue;
-                String cab = linha.trim().replaceAll("^/+\\s*", "").replaceAll("\\s*:?\\s*(\\(\\d+\\))?$", "").toLowerCase();
-                if (cab.matches("sideboard|maybeboard|maybe|considering|tokens?")) { foraDoDeck = true; continue; }
-                if (cab.matches("deck|main|mainboard|commander|comandante|companion")) { foraDoDeck = false; if (!cab.equals("commander")) continue; }
-                if (foraDoDeck) continue;
-                if (linha.trim().startsWith(PREFIXO_SIDE)) continue;   // sideboard da Mesa não entra na partida
-                limpo.append(linha).append('\n');
-            }
-            Files.write(tmp, limpo.toString().getBytes(StandardCharsets.UTF_8));
+            String limpo = deckParaXMage(txt);
+            Files.write(tmp, limpo.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new IllegalStateException("Não consegui ler o deck " + arquivo + ": " + e.getMessage());
         }
