@@ -8,9 +8,12 @@
 <script src="efeitos.js"></script>
 <link rel="stylesheet" href="foil.css">
 <script src="foil.js"></script>
+<link rel="stylesheet" href="deck-visao.css">
+<script src="deck-visao.js"></script>
 <script src="sons.js"></script>
 <script src="i18n/en.js"></script>
 <script src="i18n/en-jogo.js"></script>
+<script src="i18n/en-decks.js"></script>
 <script src="i18n/i18n.js"></script>
 <script src="mundo.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2712,7 +2715,7 @@ if (SITE) document.documentElement.classList.add('site');
 const $ = s => document.querySelector(s);
 // Configurações: ficam num arquivo da Mesa (prefs.json, pela ponte) e numa cópia no navegador.
 // O arquivo vale mais: se o navegador apagar os dados (limpeza, outro navegador), nada se perde.
-const PREFS_SO_NAVEGADOR = new Set(['tiposCartas']);   // caches grandes: só no navegador
+const PREFS_SO_NAVEGADOR = new Set(['tiposCartas','funcoesCartas']);   // caches grandes: só no navegador
 const PREFS = (()=>{ try { const x = new XMLHttpRequest(); x.open('GET','/api/prefs',false); x.send();
   if (x.status === 200){ const o = JSON.parse(x.responseText)||{}; for (const k in o){ try{ localStorage.setItem(k, o[k]); }catch(e){} } return o; } } catch(e){} return null; })();
 // primeira vez com o arquivo: leva o que já estava no navegador para ele
@@ -3812,7 +3815,7 @@ async function buscarTipos(nomes){
   for (let i = 0; i < faltam.length; i += 75){
     try {
       const r = await fetch('https://api.scryfall.com/cards/collection', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({identifiers: faltam.slice(i, i+75).map(name=>({name}))})});
+        body: JSON.stringify({identifiers: faltam.slice(i, i+75).map(n=>({name: n.split(' // ')[0]}))})});   // "Wear // Tear": o Scryfall só acha pela primeira metade
       const j = await r.json();
       for (const c of (j.data||[])){
         const t = c.type_line || (c.card_faces||[])[0]?.type_line || '';
@@ -3862,35 +3865,23 @@ async function verDeck(arq){
   }).join('');
   const secaoSide = side.length ? `<div class="grupoDeck grupoSide"><div class="subt">Sideboard <span class="contaGrupo">${side.reduce((n,c)=>n+c.qtd,0)}</span></div>${side.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(linha).join('')}</div>` : '';
   sideDoDeck[arq] = side;
-  const cx = abrirModal(`<div class="detalheDeck">
-    <div class="edFaixa ${cmd.length?'comCmd':''} vFaixa" ${cmd.length?`style="background-image:${fundoCmd(cmd[0])}"`:''}>
-      <h2>${esc(nomeDeckCurto(d))}</h2>
-      ${cmd.length?`<div class="edCmdInfo" data-cid="${cmd[0].id}">${faixaCmdInfo(cmd)}</div>`:''}
-    </div>
-    <div class="vTopo"><div class="edResumo">${resumoDeckHtml(cartas)}</div><div class="dicaMenu">${cartas.reduce((n,c)=>n+c.qtd,0)} cartas · passe o mouse num nome para ver a carta</div></div>
-    <div id="oResultado" class="oResultado oculto"></div>
-    <div class="colunasCartas">${secoes}${secaoSide}</div>
-    <div class="subt">Tokens <span class="contaGrupo" id="tkConta"></span></div>
-    <div class="dicaMenu">Fichas que as cartas deste deck podem criar. Clique numa para escolher a arte: todos na partida veem a arte que você escolher.</div>
-    <div id="tkLista" class="tkLista"><div class="dicaMenu">Procurando os tokens...</div></div>
+  const visao = {arq, d, cartas, cmd, resto, listaHtml: secoes + secaoSide};
+  const cx = abrirModal(`<div class="detalheDeck">${dvHtml(visao)}</div>
     <div class="rodape"><button id="mApagar">Apagar deck</button>
       <span class="oMenu"><button id="mOraculo">⚖ Oráculo ▾</button><div class="oMenuLista oculto"><button data-o="analisar">Analisar o deck</button><button data-o="trocas">Sugerir trocas</button></div></span>
-      <button id="mEditar">Editar deck</button><button class="pri" id="mFechar">Fechar</button></div></div>`);
+      <button id="mEditar">Editar deck</button><button class="pri" id="mFechar">Fechar</button></div>`);
+  cx.classList.add('caixaDeck');
   const om = cx.querySelector('.oMenuLista');
   $('#mOraculo').onclick = ev=>{ ev.stopPropagation(); om.classList.toggle('oculto'); };
   cx.addEventListener('click', ()=>om.classList.add('oculto'));
   om.querySelectorAll('[data-o]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); om.classList.add('oculto');
     if (b.dataset.o==='analisar') analisarDeck(nomeDeckCurto(d), cartas, arq); else sugerirTrocas(arq, nomeDeckCurto(d), cartas); });
   oDeckAtual = arq;
-  carregarTokensDeck(arq, cartas);
+  dvLigar(visao, cx.querySelector('.detalheDeck'));   // abas, gráficos, bracket, mão de teste e tokens (deck-visao.js)
   const g = oraculoGuardado[arq];
   if (g && g.tipo==='analise') mostrarAnalise(nomeDeckCurto(d), g.texto, g.quando);
   else if (g && g.tipo==='trocas') mostrarTrocas(arq, nomeDeckCurto(d), cartas, g.trocas, g.quando);
   else if (g && g.tipo==='pensando') oEspera(g.msg, g.inicio);
-  cx.querySelectorAll('[data-cid]').forEach(el=>{
-    el.onmouseenter = ev=>{ mostrarPreview(el.dataset.cid); posicionarHover(ev); };
-    el.onmouseleave = esconderHover;
-  });
   $('#mFechar').onclick = fecharModal;
   $('#mEditar').onclick = ()=>abrirEditor(arq, nomeDeckCurto(d), cartas.concat(side));
   $('#mApagar').onclick = async ()=>{
@@ -9604,7 +9595,7 @@ function abrirLaboratorio(p){
 }
 function fecharLaboratorio(){ const j = $('#labJan'); if (j) j.remove(); }
 function fecharBolsa(){ const j = $('#bolsaJan'); if (j) j.remove(); }
-function abrirModal(html){ const m=$('#modal'); m.querySelector('.caixa').classList.remove('caixaEditor'); m.querySelector('.caixa').innerHTML=html; m.classList.remove('oculto'); return m.querySelector('.caixa'); }
+function abrirModal(html){ const m=$('#modal'); m.querySelector('.caixa').classList.remove('caixaEditor','caixaDeck'); m.querySelector('.caixa').innerHTML=html; m.classList.remove('oculto'); return m.querySelector('.caixa'); }
 $('#modal').onclick = ev=>{ if(ev.target.id==='modal' && !document.querySelector('#modal .detalheDeck, #modal .oDeck')) fecharModal(); };
 
 function mostrarZona(titulo, cartas){
