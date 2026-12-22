@@ -4472,8 +4472,62 @@ public class Ponte implements MageClient {
         return null;
     }
 
+    /**
+     * Qual permanente está segurando cada carta exilada (Banisher Priest, Oblivion Ring, Grenzo...). O XMage guarda essas
+     * cartas numa zona de exílio com o nome de quem exilou, "Banisher Priest [1a2]", onde 1a2 é o começo do id dele.
+     */
+    static class LigaExilio {
+        String jogoId;
+        final Map<UUID, UUID> dono = new HashMap<>();          // zona de exílio -> permanente
+        final Map<UUID, Integer> semDono = new HashMap<>();    // zona sem ninguém no campo -> turno em que apareceu
+        final Set<UUID> soltas = new HashSet<>();              // quem exilou já saiu do campo: não liga mais, nem se a carta voltar
+
+        /** nome da zona = nome da permanente, com o código opcional e um complemento opcional (" - ..."); devolve o código, "" ou null */
+        static String codigo(String zona, String nome) {
+            if (nome == null || nome.isEmpty() || !zona.startsWith(nome)) return null;
+            java.util.regex.Matcher r = java.util.regex.Pattern.compile("^\\s*(?:\\[([0-9a-f]{3})\\])?\\s*(?:[-–—:(].*)?$").matcher(zona.substring(nome.length()));
+            return r.find() ? (r.group(1) == null ? "" : r.group(1)) : null;
+        }
+
+        /** põe "exilou" (as cartas) em cada permanente de campo que está segurando alguma */
+        void ligar(String jogo, int turno, Collection<ExileView> zonas, Map<UUID, Map<String, Object>> campo) {
+            if (!Objects.equals(jogo, jogoId)) { jogoId = jogo; dono.clear(); semDono.clear(); soltas.clear(); }
+            if (zonas == null) return;
+            for (ExileView z : zonas) {
+                if (z == null || z.isEmpty() || z.getId() == null || z.getName() == null || soltas.contains(z.getId())) continue;
+                UUID quem = dono.get(z.getId());
+                if (quem != null && !campo.containsKey(quem)) { dono.remove(z.getId()); soltas.add(z.getId()); continue; }
+                if (quem == null) {
+                    quem = achar(z, campo);
+                    if (quem == null) {
+                        Integer desde = semDono.putIfAbsent(z.getId(), turno);
+                        if (desde != null && desde != turno) soltas.add(z.getId());
+                        continue;
+                    }
+                    dono.put(z.getId(), quem);
+                }
+                @SuppressWarnings("unchecked") List<Map<String, Object>> l = (List<Map<String, Object>>) campo.get(quem).computeIfAbsent("exilou", k -> new ArrayList<Map<String, Object>>());
+                for (CardView c : z.values()) l.add(carta(c));
+            }
+        }
+
+        UUID achar(ExileView z, Map<UUID, Map<String, Object>> campo) {
+            String zona = z.getName().replaceAll("<[^>]+>", "").trim();
+            UUID melhor = null; int tam = -1; boolean livre = false;
+            for (Map.Entry<UUID, Map<String, Object>> e : campo.entrySet()) {
+                String nome = String.valueOf(e.getValue().get("nome")), cod = codigo(zona, nome);
+                if (cod == null || (!cod.isEmpty() && !e.getKey().toString().startsWith(cod))) continue;
+                boolean l = !dono.containsValue(e.getKey());   // sem código e com cópias iguais: prefere a que ainda não segura nada
+                if (nome.length() > tam || (nome.length() == tam && l && !livre)) { melhor = e.getKey(); tam = nome.length(); livre = l; }
+            }
+            return melhor;
+        }
+    }
+    final LigaExilio ligaExilio = new LigaExilio();
+
     Map<String, Object> mapearJogo(GameView g, boolean comJogaveis) {
         Map<String, Object> m = new LinkedHashMap<>();
+        Map<UUID, Map<String, Object>> campoTodo = new LinkedHashMap<>();   // permanentes de todos, para ligar às cartas que exilaram
         m.put("turno", g.getTurn());
         m.put("fase", g.getPhase() == null ? null : g.getPhase().toString());
         m.put("passo", g.getStep() == null ? null : g.getStep().toString());
@@ -4535,7 +4589,7 @@ public class Ponte implements MageClient {
             j.put("cemiterio", cartas(p.getGraveyard()));
             j.put("exilio", cartas(p.getExile()));
             List<Map<String, Object>> campo = new ArrayList<>();
-            for (PermanentView pv : p.getBattlefield().values()) campo.add(carta(pv));
+            for (PermanentView pv : p.getBattlefield().values()) { Map<String, Object> c = carta(pv); campo.add(c); campoTodo.put(pv.getId(), c); }
             j.put("campo", campo);
             List<Map<String, Object>> cmd = new ArrayList<>();
             for (CommandObjectView co : p.getCommandObjectList()) {
@@ -4561,6 +4615,7 @@ public class Ponte implements MageClient {
             }
             jogadores.add(j);
         }
+        try { ligaExilio.ligar(String.valueOf(gameId), g.getTurn(), g.getExile(), campoTodo); } catch (Exception e) { e.printStackTrace(); }
         m.put("jogadores", jogadores);
         m.put("mao", cartas(g.getMyHand()));
         List<Map<String, Object>> zonas = new ArrayList<>();
