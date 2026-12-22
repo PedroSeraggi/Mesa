@@ -4800,8 +4800,70 @@ public class Ponte implements MageClient {
             m.put("anexos", ids(p.getAttachments()));
             m.put("dono", p.getNameOwner());
             m.put("controlador", p.getNameController());
+            Map<String, Object> mudou = tipoMudou(p);
+            if (mudou != null) m.put("tipoMudou", mudou);
         }
         return m;
+    }
+
+    // tipos impressos das cartas que não vêm em getOriginal (cópias, verso): {supertipos, tipos, subtipos}
+    static final Map<String, List<List<String>>> TIPOS_IMPRESSOS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    // ordem em que as cartas escrevem os tipos: o XMage põe o ganho no fim ("Creature Artifact")
+    static final List<String> ORDEM_TIPOS = Arrays.asList("Kindred", "Tribal", "Enchantment", "Artifact", "Land", "Planeswalker", "Battle", "Creature");
+
+    static List<String> textos(Collection<?> l) {
+        List<String> r = new ArrayList<>();
+        if (l != null) for (Object o : l) r.add(String.valueOf(o));
+        return r;
+    }
+
+    /**
+     * O tipo da permanente agora, quando um efeito o deixou diferente do que está impresso (assimilate da Borg Queen,
+     * veículo tripulado, terreno que virou criatura, Blood Moon...). A imagem mostra só o impresso.
+     * "tipos" e "sub" = lista de [texto, é novo]; "perdeu" = o que está impresso e não vale mais. null = nada mudou.
+     */
+    static Map<String, Object> tipoMudou(PermanentView p) {
+        try {
+            if (p.isFaceDown()) return null;   // o tipo impresso de uma carta virada para baixo é segredo
+            List<List<String>> impresso = null;
+            CardView o = p.getOriginal();
+            boolean todosImpresso = false;
+            if (o != null && p.getName() != null && p.getName().equals(o.getName())) {
+                impresso = Arrays.asList(textos(o.getSuperTypes()), textos(o.getCardTypes()), textos(o.getSubTypes()));
+                todosImpresso = o.getSubTypes().isAllCreatureTypes();
+            } else if (!p.isToken() && p.getName() != null && !p.getName().isEmpty()) {
+                // cópia ou verso: vale o que está impresso na carta que aparece na imagem
+                impresso = TIPOS_IMPRESSOS.computeIfAbsent(p.getName(), n -> {
+                    List<mage.cards.repository.CardInfo> l = mage.cards.repository.CardRepository.instance.findCards(n);
+                    if (l.isEmpty()) return Collections.emptyList();
+                    mage.cards.repository.CardInfo ci = l.get(0);
+                    return Arrays.asList(textos(ci.getSupertypes()), textos(ci.getTypes()), textos(ci.getSubTypes()));
+                });
+            }
+            if (impresso == null || impresso.isEmpty()) return null;
+            List<List<String>> agora = Arrays.asList(textos(p.getSuperTypes()), textos(p.getCardTypes()), textos(p.getSubTypes()));
+            agora.get(1).sort(Comparator.comparingInt(x -> { int i = ORDEM_TIPOS.indexOf(x); return i < 0 ? ORDEM_TIPOS.size() : i; }));
+            List<List<Object>> tipos = new ArrayList<>(), sub = new ArrayList<>();
+            List<String> perdeu = new ArrayList<>();
+            boolean mudou = false;
+            for (int i = 0; i < 3; i++) {
+                for (String s : agora.get(i)) {
+                    boolean novo = !impresso.get(i).contains(s);
+                    mudou |= novo;
+                    (i < 2 ? tipos : sub).add(Arrays.asList(s, novo));
+                }
+                for (String s : impresso.get(i)) if (!agora.get(i).contains(s)) { perdeu.add(s); mudou = true; }
+            }
+            // "é de todos os tipos de criatura" (Maskwood Nexus) não vem na lista; quem já tem changeling não mudou
+            boolean todos = p.getSubTypes().isAllCreatureTypes() && !todosImpresso;
+            if (todos && p.getRules() != null) for (String r : p.getRules()) if (r.replaceAll("<[^>]+>", "").trim().toLowerCase().startsWith("changeling")) todos = false;
+            if (!mudou && !todos) return null;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("tipos", tipos); m.put("sub", sub); m.put("perdeu", perdeu);
+            if (todos) m.put("todos", true);
+            return m;
+        } catch (Exception e) { return null; }
     }
 
     // =====================================================================
