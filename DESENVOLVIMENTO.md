@@ -65,6 +65,14 @@ Para testar os plugins de modo de jogo em partidas roteirizadas, sem tela: `serv
 
 Para gerar o jar: `servidor-xmage-plugin\compilar-bot.cmd` (precisa de JDK e do XMage na pasta ao lado). Copie `mage-player-ai-mesa-1.4.63.jar` para `XMage\xmage\mage-server\plugins\` do pacote do instalador. Não precisa mexer no `config.xml`: ao ligar o XMage local, a ponte aponta a linha do "Computer - mad" para o jar da Mesa (o XMage só aceita os nomes de bot que já conhece, então não dá para criar outra linha; por isso o `compilar-bot.cmd` põe as classes da IA original dentro do mesmo jar). Se o jar sumir, ela volta para a IA original. No Zera, a instalação é opcional e manual: copie o jar para `plugins/` e faça a mesma troca no `config.xml`.
 
+## Cartas que o XMage ainda não tem
+
+As cartas feitas por nós ficam em `cartas/cartas-mesa-1.4.63.jar`. Ao abrir, a Ponte desempacota esse jar em `classes/` (que vem antes do XMage no classpath), completa o banco de cartas e liga o XMage local com o jar na frente. A lista do que foi aberto fica em `classes/cartas-mesa.lista`: se o jar muda ou some, ela tira os arquivos antigos.
+
+O jar só vale para o XMage 1.4.63. Ao trocar a versão do XMage, gere outro jar e mude `VERSAO_XMAGE` em `Ponte.java`; as cartas que já entraram no XMage oficial saem dele.
+
+No site o XMage é outro processo: as classes precisam ir também para `mage-1.4.63.jar` e `mage-sets-1.4.63.jar` do servidor, e ele tem que ser religado sem ninguém jogando.
+
 ## Combinados
 
 - Textos da tela em **português**.

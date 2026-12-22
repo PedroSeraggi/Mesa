@@ -96,6 +96,7 @@ public class Ponte implements MageClient {
             System.out.println("=== Ponte iniciada " + new java.util.Date() + " · Java " + System.getProperty("java.version") + " · memória máx " + (Runtime.getRuntime().maxMemory() >> 20) + " MB");
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> { System.err.println("Erro na thread " + t.getName() + ":"); e.printStackTrace(); });
         } catch (Exception ignored) { }
+        prepararCartas();
         Files.createDirectories(DECKS);
         // primeira vez: traz os decks que já tinham sido exportados para o XMage
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(DECKS)) {
@@ -113,10 +114,66 @@ public class Ponte implements MageClient {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(DECKS, "Draft - *.dck")) { for (Path f : ds) Files.deleteIfExists(f); } catch (Exception ignored) { }
         p.iniciarWeb();
         new Thread(p::lacoAmigos, "amigos").start();
+        new Thread(Ponte::cartasNovasNoBanco, "cartas-novas").start();
         // já liga o XMage deste PC em segundo plano: partidas contra bots e o Chefe do dia rodam aqui, e assim
         // não esperam ~1 minuto ao começar (fica desligado com "botsNoServidor": true no config.json)
         new Thread(() -> { try { if (p.temXmageLocal() && !(p.config().has("botsNoServidor") && p.config().get("botsNoServidor").getAsBoolean())) p.ligarServidorLocal(true); } catch (Throwable t) { System.out.println("XMage local não ligou agora: " + t.getMessage()); } }, "xmage-local").start();
         System.out.println("Mesa no ar: http://localhost:" + PORTA_WEB);
+    }
+
+    // =====================================================================
+    // Cartas que o XMage ainda não tem (cartas/cartas-mesa-<versão>.jar, feito em xmage-cartas): o jar traz classes novas
+    // e algumas do XMage alteradas, então precisa vir ANTES dos jars dele. O servidor local recebe o jar no começo do
+    // classpath; aqui na Ponte só a pasta classes/ vem antes dos jars, então as classes são abertas nela.
+    static final String VERSAO_XMAGE = "1.4.63", JAR_CARTAS = "cartas-mesa-" + VERSAO_XMAGE + ".jar";
+    static final String[] COLECOES_NOVAS = {"mage.sets.StarTrek", "mage.sets.StarTrekCommander"};
+    static Path pastaClasses() throws Exception { return Paths.get(Ponte.class.getProtectionDomain().getCodeSource().getLocation().toURI()); }
+    /** o jar das cartas, ou null se não há (ou se o XMage instalado é de outra versão) */
+    static Path jarCartas() {
+        try {
+            Path j = pastaClasses().getParent().resolve("cartas").resolve(JAR_CARTAS);
+            return Files.exists(j) && System.getProperty("java.class.path").contains("mage-sets-" + VERSAO_XMAGE + ".jar") ? j : null;
+        } catch (Exception e) { return null; }
+    }
+    /** abre o jar das cartas em classes/ quando ele muda, e tira o que a versão anterior tinha posto lá */
+    static void prepararCartas() {
+        try {
+            Path dir = pastaClasses(), marca = dir.resolve("cartas-mesa.lista"), jar = jarCartas();
+            if (!Files.isDirectory(dir)) return;
+            List<String> antes = Files.exists(marca) ? Files.readAllLines(marca, StandardCharsets.UTF_8) : new ArrayList<>();
+            String sha = jar == null ? "" : sha256(jar);
+            if (antes.isEmpty() ? jar == null : antes.get(0).equals(sha)) return;
+            for (int i = 1; i < antes.size(); i++) Files.deleteIfExists(dir.resolve(antes.get(i)));
+            Files.deleteIfExists(marca);
+            if (jar == null) return;
+            List<String> lista = new ArrayList<>(); lista.add(sha);
+            try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(jar.toFile())) {
+                for (java.util.zip.ZipEntry e : Collections.list(z.entries())) if (!e.isDirectory() && !e.getName().startsWith("META-INF/") && !e.getName().contains("..")) lista.add(e.getName());
+                Files.write(marca, ("abrindo\n" + String.join("\n", lista.subList(1, lista.size())) + "\n").getBytes(StandardCharsets.UTF_8));   // se parar no meio, a próxima vez refaz
+                for (String n : lista.subList(1, lista.size())) {
+                    Path d = dir.resolve(n); Files.createDirectories(d.getParent());
+                    try (InputStream in = z.getInputStream(z.getEntry(n))) { Files.copy(in, d, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+                }
+            }
+            Files.write(marca, (String.join("\n", lista) + "\n").getBytes(StandardCharsets.UTF_8));
+            System.out.println("Cartas da Mesa abertas: " + (lista.size() - 1) + " arquivos");
+        } catch (Throwable t) { System.out.println("Não consegui preparar as cartas da Mesa: " + t); }
+    }
+    /** o banco de cartas deste lado (o servidor completa o dele sozinho ao ligar) */
+    static void cartasNovasNoBanco() {
+        if (jarCartas() == null && !Files.exists(Paths.get(System.getProperty("java.class.path").split(File.pathSeparator)[0], "cartas-mesa.lista"))) return;
+        try {
+            mage.cards.repository.CardRepository rep = mage.cards.repository.CardRepository.instance;
+            List<mage.cards.repository.CardInfo> novas = new ArrayList<>();
+            for (String nome : COLECOES_NOVAS) {
+                mage.cards.ExpansionSet set = (mage.cards.ExpansionSet) Class.forName(nome).getMethod("getInstance").invoke(null);
+                for (mage.cards.ExpansionSet.SetCardInfo i : set.getSetCardInfo()) if (rep.findCard(set.getCode(), i.getCardNumber(), false) == null) {
+                    mage.cards.Card c = mage.cards.CardImpl.createCard(i.getCardClass(), new mage.cards.CardSetInfo(i.getName(), set.getCode(), i.getCardNumber(), i.getRarity(), i.getGraphicInfo()));
+                    if (c != null) novas.add(new mage.cards.repository.CardInfo(c));
+                }
+            }
+            if (!novas.isEmpty()) { rep.saveCards(novas, rep.getContentVersionConstant()); System.out.println("Cartas novas no banco: " + novas.size()); }
+        } catch (Throwable t) { System.out.println("Não consegui pôr as cartas novas no banco: " + t); }
     }
 
     // =====================================================================
@@ -1566,6 +1623,8 @@ public class Ponte implements MageClient {
         }
         ProcessBuilder pb = new ProcessBuilder(Files.exists(java) ? java.toString() : "java",
                 "-Xmx" + memoriaServidorMb() + "m", "-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8", "-jar", jar);
+        Path cartas = jarCartas();   // com cartas da Mesa: o jar delas na frente dos do XMage
+        if (cartas != null) { List<String> c = pb.command(); int n = c.size(); c.set(n - 2, "-cp"); c.set(n - 1, cartas + File.pathSeparator + jar); c.add("mage.server.Main"); }
         pb.directory(dir.toFile());
         pb.redirectErrorStream(true);
         pb.redirectOutput(MESA.resolve("servidor-xmage.log").toFile());
