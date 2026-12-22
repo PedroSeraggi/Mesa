@@ -231,6 +231,41 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .habCusto{font-family:var(--ff-titulo);font-size:13px;color:var(--ouro,#e4c874);letter-spacing:.03em}
 .habEf{font-size:16px;line-height:1.35}
 .pcBts #habCancelar{margin-left:auto;background:#ffffff0a;border:1px solid #e4c87440}
+/* X, kicker, multikicker...: painel de quantidade e pagamento */
+.pagCaixa{display:flex;gap:28px;align-items:center;width:100%}
+.pagCarta{width:250px;border-radius:12px;box-shadow:0 12px 34px #000,0 0 0 1px #e4c87444;flex:none}
+.pagTopo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pagTopo .pagVer{display:flex;gap:7px;align-items:center;font-size:12px;padding:7px 13px;border-radius:9px;background:#ffffff0a;border:1px solid #e4c87440}
+.pagTopo .pagVer:hover{border-color:#e4c874aa}
+.pagTopo .pagVer svg{width:15px;height:15px}
+.pagCaixa h2 .sym{width:.95em;height:.95em;vertical-align:-.12em}
+.pagEf{font-size:14.5px;line-height:1.4;color:var(--txt2);margin-top:2px}
+.pagNum{display:flex;align-items:center;justify-content:center;gap:24px;margin:12px 0 8px}
+.pagNum button{width:46px;height:46px;padding:0;border-radius:50%;font:700 25px/1 var(--ff-titulo);display:grid;place-items:center;background:#ffffff0a;border:1px solid #e4c87455;color:var(--ouro,#e4c874)}
+.pagNum button:hover:not(:disabled){background:#e4c87422;border-color:#e4c874}
+.pagNum button:disabled{opacity:.3}
+.pagNum input{min-width:2.6ch;max-width:9ch;text-align:center;font:700 54px/1 var(--ff-titulo);color:#ffe08a;background:none;border:none;border-bottom:1px solid transparent;border-radius:0;box-shadow:none;padding:0;-moz-appearance:textfield;appearance:textfield}
+.pagNum input::selection{background:#e4c87430;color:#ffe08a}
+.pagNum input:focus{outline:none;border-bottom-color:#e4c87466}
+.pagNum input::-webkit-inner-spin-button,.pagNum input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pagChips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.pagChips button{font-size:12.5px;padding:6px 13px;border-radius:999px;background:#ffffff08;border:1px solid #e4c87435}
+.pagChips button b{color:var(--ouro,#e4c874)}
+.pagChips button.sel{border-color:var(--ouro,#e4c874);background:#e4c8741c}
+.pagMana{border:1px solid #e4c87430;background:#0003;border-radius:12px;padding:11px 14px;margin-top:6px;display:flex;flex-direction:column;gap:8px}
+.pagLinha{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.pagLinha.peq{font-size:12.5px;color:var(--txt2)}
+.pagLinha.peq:not(:has(span:not(:empty))){display:none}
+.pagLinha b{color:#ffe08a}
+.pagPips{display:flex;gap:4px}
+.pagPips i{flex:1;height:9px;border-radius:4px;background:#ffffff14}
+.pagPips i.base{background:#8a744a}
+.pagPips i.usa{background:linear-gradient(180deg,#ffe08a,#d0a544);box-shadow:0 0 8px #e4c87455}
+.pagFalta{color:#ffb08a;margin-left:auto}
+.pagDica{font-size:12px;color:var(--txt3);margin-top:8px}
+.pagCaixa .pcBts{justify-content:flex-end}
+.pagCaixa .pcBts .sym{width:1em;height:1em;vertical-align:-.12em}
+@media (max-width:640px){.pagCaixa{gap:14px;align-items:flex-start}.pagCarta{width:96px}.pagNum{gap:14px}.pagNum input{font-size:42px}}
 .perguntaCarta{display:flex;gap:28px;align-items:center;max-width:720px}
 .perguntaCarta img{width:260px;border-radius:12px;box-shadow:0 12px 34px #000,0 0 0 1px #e4c87444;flex:none;transform:rotate(-2deg)}
 .pcLado{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
@@ -2876,6 +2911,9 @@ const PT_FRASES = [
   [/^Select attacker to block\.?$/i, 'Escolha qual atacante bloquear'],
   [/^Select a player, planeswalker, or battle to attack\.?$/i, 'Escolha quem atacar'],
   [/^Select (?:a )?defender\.?/i, 'Escolha quem atacar'],
+  [/^Pay \d+ times? [A-Z][a-z]+[\s—:-]*(.+?)[.\s]*\?$/, 'Quantas vezes pagar $1?'],
+  [/^Pay (Kicker|Buyback|Entwine)[\s—:-]*(.+?)[.\s]*\?$/, 'Pagar $1: $2?'],
+  [/^Pay (.+?) for offspring\s*\?$/i, 'Pagar Offspring: $1?'],
   [/^Pay (.+)$/i, 'Pague $1'],
   [/^Announce the value for \{?X\}?.*$/i, 'Escolha o valor de X'],
   [/^Pick triggered ability.*$/i, 'Escolha a ordem dos gatilhos'],
@@ -9187,6 +9225,7 @@ function desenharPrompt(){
   const B = (txt, t, v, cls='') => `<button class="${cls}" data-t="${t}" data-v='${JSON.stringify(v)}'>${esc(txt)}</button>`;
   switch(p.tipo){
     case 'ask': {
+      if (lerPagamento(p)){ h = `<button class="peq pri" id="btnReabrir">Responder</button>`; break; }
       const mull = /mulligan/i.test(p.sim||'');
       h = B(mull?'Mulligan':(p.sim||'Sim'),'bool',true,mull?'':'pri') + B(mull?'Manter mão':(p.nao||'Não'),'bool',false,mull?'pri':'');
       break;
@@ -9726,9 +9765,168 @@ function abrirDistribuicao(p){
   desenha();
 }
 
+// ---- X, kicker, multikicker, replicate, squad, buyback, entwine, offspring: um painel só ----
+// O XMage pergunta o multikicker uma vez por pagamento ("Pay 1 time ... ?", "Pay 2 times ... ?") até ouvir não.
+// Aqui a pessoa escolhe quantas vezes e a Mesa responde a sequência sozinha.
+let autoPagar = null;     // {id, chave, n, feito}: sequência de pagamentos em andamento
+let extrasPagos = null;   // {id, mana}: o que já foi aceito nesta mágica (entra na conta do próximo kicker ou do X)
+const PAG_NOMES = 'Multikicker|Kicker|Replicate|Squad|Buyback|Entwine';
+function lerPagamento(p){
+  if (!p || (p.tipo !== 'ask' && p.tipo !== 'amount')) return null;
+  const html = String(p.msg || ''), txt = semHtml(html).replace(/\s+/g, ' ').trim(), seg = String((p.opcoes || {}).secondMessage || '');
+  const fonte = (html.match(/object_id=['"]([0-9a-f-]{36})/i) || seg.match(/object_id=['"]([0-9a-f-]{36})/i) || [])[1] || '';
+  const nome = ((p.tipo === 'ask' ? semHtml(seg) : (txt.match(/\(source: (.+)\)$/) || [])[1]) || '').replace(/\s*\[[0-9a-f]{3,4}\]\s*$/i, '').trim();
+  if (p.tipo === 'ask'){
+    let m = txt.match(new RegExp(`^Pay (?:(\\d+) times? )?(${PAG_NOMES})\\b\\s*(?:—|–|-|:)?\\s*(.+?)[.\\s]*\\?$`));
+    if (!m && (m = txt.match(/^Pay (.+?) for offspring\s*\?$/i))) m = [m[0], undefined, 'Offspring', m[1]];
+    if (!m) return null;
+    return {modo: m[1] ? 'vezes' : 'uma', palavra: m[2], custo: m[3], ja: m[1] ? +m[1] - 1 : 0, id: fonte, nome, chave: m[2] + '|' + m[3]};
+  }
+  const x = txt.match(/^Announce the value for ((?:\{X\})+)(?: \((?!source:)([^)]*)\))?/i);
+  if (x) return {modo: 'x', ja: 0, custo: x[2] ? '' : x[1], oque: x[2] || '', id: fonte, nome};
+  return {modo: 'numero', ja: 0, custo: '', titulo: txt.replace(/\s*\(source: .+\)$/, ''), id: fonte, nome};
+}
+/** quanto vale um custo em mana: "{3}{R}" = 4. X e mana de Phyrexia (dá para pagar com vida) contam 0. */
+function valorMana(s){
+  let n = 0;
+  for (const [, x] of String(s || '').split(' // ')[0].matchAll(/\{([^}]+)\}/g))
+    n += /^\d+$/.test(x) ? +x : /^2\/[WUBRG]$/i.test(x) ? 2 : /^[WUBRGCS](\/[WUBRGC])?$/i.test(x) ? 1 : 0;
+  return n;
+}
+/** conta de "quanta mana eu tenho": a reserva mais o que cada fonte desvirada gera. É uma conta por quantidade, não por cor. */
+function manaDisponivel(menosId){
+  const j = eu(); if (!j) return {n: 0, mais: false};
+  let n = Object.values(j.mana || {}).reduce((a, b) => a + (+b || 0), 0), mais = false;
+  const NUM = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10};
+  for (const c of j.campo || []){
+    if (c.virada || c.viradaPraBaixo || c.id === menosId) continue;
+    const enjoada = c.criatura && c.enjoo && !(c.chaves || []).includes('Haste');
+    let livre = 0, presa = 0, vMais = false;   // presa: mana que só serve para certas mágicas
+    for (const r of c.regras || []){
+      const m = semHtml(r).replace(/\s+/g, ' ').match(/^\(?([^:]{1,90}): Add (.+)$/i); if (!m) continue;
+      const custo = m[1], vira = /\{T\}/.test(custo), some = /Sacrifice (\{this\}|this )/i.test(custo) || custo.includes('Sacrifice ' + c.nome);
+      if ((!vira && !some) || (vira && enjoada)) continue;
+      if (custo.replace(/\{[^}]+\}/g, '').replace(/Sacrifice [^,]*/i, some ? '' : 'x').replace(/Pay \d+ life/i, '').replace(/[,\s]/g, '')) continue;   // cobra outra coisa (descartar, virar outra criatura...)
+      const frase = m[2].split('. ')[0];
+      let q = Math.max(0, ...frase.split(/,|\bor\b/).map(x => (x.match(/\{[^}]+\}/g) || []).length));
+      const pal = frase.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b[^.]*\bmana\b/i);
+      if (pal) q = Math.max(q, NUM[pal[1].toLowerCase()]);
+      if (/for each|equal to|\bX mana|an amount of|that much/i.test(m[2])){ q = Math.max(q, 1); vMais = true; }
+      q = Math.max(0, q - valorMana(custo));
+      if (/spend this mana only/i.test(m[2])) presa = Math.max(presa, q); else livre = Math.max(livre, q);
+    }
+    n += livre || presa; if (vMais && (livre || presa)) mais = true;
+  }
+  return {n, mais};
+}
+/** a carta que está pedindo: na pilha (mágica) ou no campo (habilidade com X no custo), e o que ela já custa sem o extra */
+function origemPagamento(g){
+  const j = eu() || {}, pilha = (E.jogo.pilha || []).filter(c => !c.habilidade);
+  const mag = pilha.find(c => c.id === g.id) || pilha.find(c => g.nome && c.nome === g.nome);
+  const perm = !mag && ((j.campo || []).find(c => c.id === g.id) || (j.campo || []).find(c => g.nome && c.nome === g.nome));
+  const c = mag || perm || cacheCartas.get(g.id) || [...cacheCartas.values()].find(x => g.nome && x.nome === g.nome) || null;
+  let custo = '', vira = false;
+  if (perm){
+    const r = (perm.regras || []).map(x => semHtml(x)).find(x => /^[^:]*\{X\}[^:]*:/.test(x));
+    custo = r ? r.split(':')[0] : ''; vira = /\{T\}/.test(custo);
+  } else if (c) custo = c.custo || '';
+  let base = valorMana(custo);
+  if (mag) base += 2 * ((j.taxaCmd || {})[mag.nome] || 0);   // comandante: +2 por vez que já foi conjurado
+  if (extrasPagos && extrasPagos.id === g.id) base += extrasPagos.mana;
+  return {c, base, perm: !!perm, menosId: vira ? perm.id : ''};
+}
+/** o trecho da carta que explica para que serve o extra */
+function efeitoPagamento(g, o){
+  if (!o.c || g.modo === 'numero') return '';
+  const rs = (o.c.regras || []).map(r => semHtml(String(r).replace(/<br\s*\/?>/gi, '\n')).split('\n')).flat().map(r => r.trim()).filter(Boolean);
+  let r = '';
+  if (/kicker/i.test(g.palavra || '')) r = rs.filter(x => !/^(multi)?kicker/i.test(x)).find(x => /\bkicked\b/i.test(x)) || '';
+  else if (g.palavra){ r = rs.find(x => x.toLowerCase().startsWith(g.palavra.toLowerCase())) || ''; const pr = r.match(/\((.+)\)\s*$/); if (pr) r = pr[1]; }
+  else r = (o.perm && rs.find(x => /^[^:]*\{X\}[^:]*:/.test(x)) || '').replace(/^[^:]*:\s*/, '') || rs.find(x => /(^|[^{])\bX\b/.test(x)) || '';
+  r = r.split('{this}').join(o.c.nome || '');
+  return r.length > 230 ? r.slice(0, 227).replace(/\s+\S*$/, '') + '...' : r;
+}
+function abrirPagamento(p, g){
+  const o = origemPagamento(g), c = o.c, LIM = 1000000;
+  const unit = g.modo === 'x' ? (g.custo.match(/\{X\}/gi) || []).length : valorMana(g.custo), comMana = unit > 0;
+  const disp = comMana ? manaDisponivel(o.menosId) : {n: 0, mais: false};
+  const livre = Math.max(0, disp.n - o.base), uma = g.modo === 'uma';
+  // quantas dá para pagar: só sugestão. A conta não vê redução de custo nem cor, então o + continua passando dela
+  const min = g.modo === 'vezes' ? g.ja : uma ? 0 : p.min, max = g.modo === 'vezes' ? LIM : uma ? 1 : p.max;
+  const cabe = comMana ? Math.max(min, Math.min(max, g.ja + Math.floor(livre / unit))) : null;
+  let n = uma ? 1 : comMana ? Math.min(cabe, min + 1) : min;
+  const cs = simbolos(g.custo), titulo = g.modo === 'x' ? esc(g.oque ? t('Escolha o valor de X') + ': ' + g.oque : t('Escolha o valor de X'))
+    : g.modo === 'numero' ? simbolos(tr(g.titulo)) : uma && !comMana ? `${esc(g.palavra)}: ${cs}?` : `${esc(t(uma ? 'Pagar' : 'Quantas vezes pagar'))} ${cs}?`;
+  const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ef = efeitoPagamento(g, o);
+  const cx = abrirModal(`<div class="pagCaixa" data-sem-traducao>${c ? `<img class="pagCarta" src="${imgCarta(c)}" alt="${esc(c.nome)}" onerror="this.remove()">` : ''}
+    <div class="pcLado"><div class="pagTopo"><div class="pcTag">${esc((g.palavra || (g.modo === 'x' ? t('Valor de X') : t('Quantidade'))).toUpperCase())}</div>
+      <button class="pagVer" id="pcVer">${ico('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>')}${esc(t('Ver a mesa'))}</button></div>
+      <h2>${titulo}</h2>${c ? `<div class="pcNome">${esc(c.nome)}</div>` : ''}${ef ? `<div class="pagEf">${simbolos(ef)}</div>` : ''}
+      ${uma ? '' : `<div class="pagNum"><button data-d="-1" aria-label="${esc(t('Menos'))}">−</button>
+        <input id="pagN" type="number" inputmode="numeric" aria-label="${esc(t('Quantidade'))}"><button data-d="1" aria-label="${esc(t('Mais'))}">+</button></div>
+      <div class="pagChips"><button data-n="${min}">${esc(t('Mín'))} <b>${min}</b></button>${comMana && cabe > min ? `<button data-n="${cabe}">${esc(t('O que dá para pagar'))} <b>${cabe}</b></button>`
+        : !comMana && max < LIM ? `<button data-n="${max}">${esc(t('Máx'))} <b>${max}</b></button>` : ''}</div>`}
+      ${comMana ? '<div class="pagMana"></div>' : ''}
+      <div class="pcBts">${uma ? `<button id="pcNao">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}${esc(t('Não pagar'))}</button>` : ''}<button class="pri" id="pcSim"></button></div>
+      ${g.modo === 'x' && comMana ? `<div class="pagDica">${esc(t('Mudou de ideia? Confirme e cancele na hora de pagar a mana.'))}</div>` : ''}</div></div>`);
+  const inp = cx.querySelector('#pagN'), ok = cx.querySelector('#pcSim');
+  const pinta = (deInput) => {
+    if (inp && !deInput) inp.value = n;
+    if (inp){ cx.querySelector('[data-d="-1"]').disabled = n <= min; cx.querySelector('[data-d="1"]').disabled = n >= max; inp.style.width = Math.max(2, String(n).length) + .6 + 'ch'; }
+    cx.querySelectorAll('.pagChips button').forEach(b => b.classList.toggle('sel', +b.dataset.n === n));
+    const vezes = n - g.ja, txtOk = uma ? (comMana ? `${esc(t('Pagar'))} ${cs}` : esc(t('Pagar o custo'))) : g.modo === 'vezes' ? esc(n === 0 ? t('Não pagar') : n === 1 ? t('Pagar 1 vez') : t('Pagar {n} vezes', {n}))
+      : g.modo === 'x' ? esc(t('Confirmar')) + ` X = ${n}` : esc(t('Confirmar')) + ` ${n}`;
+    ok.innerHTML = ico('<path d="M4 12l5 5L20 6"/>') + `<span>${txtOk}</span>`;
+    const box = cx.querySelector('.pagMana'); if (!box) return;
+    const usa = unit * (g.modo === 'vezes' ? Math.max(0, vezes) : n), total = o.base + usa, falta = total - disp.n;
+    const pips = Math.min(40, disp.n), k = i => i < o.base ? 'base' : i < total ? 'usa' : '';
+    box.innerHTML = `<div class="pagLinha"><span>${esc(t('Extra'))}: <b>${usa}</b> ${esc(t('de mana'))}</span><span>${esc(t(disp.mais ? 'Você tem pelo menos {x} de mana' : 'Você tem {x} de mana', {x: disp.n}))}</span></div>
+      ${pips ? `<div class="pagPips">${Array.from({length: pips}, (_, i) => `<i class="${k(i)}"></i>`).join('')}</div>` : ''}
+      <div class="pagLinha peq"><span>${o.base ? esc(t(o.perm ? 'Outros custos: {x}' : 'Custo da carta: {x}', {x: o.base})) : ''}</span>${falta > 0 && !disp.mais ? `<span class="pagFalta">${esc(t('Pela conta, falta mana: {x}', {x: falta}))}</span>` : ''}</div>`;
+  };
+  const muda = v => { n = Math.max(min, Math.min(max, Math.trunc(+v) || 0)); pinta(); };
+  const enviar = sim => {
+    if (g.modo === 'x' || g.modo === 'numero'){ responder('int', n); return; }
+    const alvo = uma ? (sim ? 1 : 0) : n, vezes = alvo - g.ja;
+    if (vezes > 0 && comMana) extrasPagos = {id: g.id, mana: (extrasPagos && extrasPagos.id === g.id ? extrasPagos.mana : 0) + unit * vezes};
+    autoPagar = g.modo === 'vezes' && vezes > 0 ? {id: g.id, chave: g.chave, n: alvo, feito: g.ja + 1} : null;
+    responder('bool', vezes > 0);
+  };
+  cx.querySelectorAll('[data-d]').forEach(b => b.onclick = () => muda(n + +b.dataset.d));
+  cx.querySelectorAll('.pagChips button').forEach(b => b.onclick = () => muda(b.dataset.n));
+  if (inp){
+    inp.oninput = () => { if (inp.value === '') return; n = Math.max(min, Math.min(max, Math.trunc(+inp.value) || 0)); pinta(true); };
+    inp.onblur = () => muda(inp.value === '' ? min : inp.value);
+    inp.onkeydown = ev => {
+      if (ev.key === 'Escape') return;   // fecha o painel, como "Ver a mesa"
+      ev.stopPropagation();
+      if (ev.key === 'Enter'){ ev.preventDefault(); muda(inp.value === '' ? min : inp.value); enviar(true); }
+      else if (ev.key === 'ArrowUp' || ev.key === '+'){ ev.preventDefault(); muda(n + 1); }
+      else if (ev.key === 'ArrowDown' || ev.key === '-'){ ev.preventDefault(); muda(n - 1); }
+    };
+  }
+  ok.onclick = () => enviar(true);
+  const nao = cx.querySelector('#pcNao'); if (nao) nao.onclick = () => enviar(false);
+  cx.querySelector('#pcVer').onclick = () => fecharModal();
+  pinta();
+  if (inp){ inp.focus(); inp.select(); }
+}
+/** responde sozinha o resto do multikicker já escolhido; qualquer pergunta diferente da esperada desliga isso */
+function seguirPagamento(g){
+  const a = autoPagar; if (!a) return false;
+  if (!g || g.modo !== 'vezes' || g.id !== a.id || g.chave !== a.chave || g.ja !== a.feito){ autoPagar = null; return false; }
+  if (a.feito < a.n){ a.feito++; responder('bool', true); } else { autoPagar = null; responder('bool', false); }
+  return true;
+}
+
 function abrirModalSePreciso(){
   const p = E.prompt; if (!p || respondido) { fecharModal(); return; }
   indexarCartas();
+  if (['select','mana','xmana'].includes(p.tipo)) extrasPagos = null;   // já passou dos custos opcionais (ou desistiu da mágica)
+  const pg = lerPagamento(p);
+  if (seguirPagamento(pg)) return;
+  if (pg && p.tipo==='ask'){ abrirPagamento(p, pg); return; }
   // pergunta de sim/não sobre uma carta (cascata, "conjurar sem pagar", "pôr no campo"...): mostra a carta grande
   if (p.tipo==='ask' && !/mulligan/i.test(p.sim||'')){
     const txt = semHtml(p.msg||''), m = txt.match(/\(([^()]{2,60})\)\??\s*$/);
@@ -9836,10 +10034,7 @@ function abrirModalSePreciso(){
     const c = cx.querySelector('[data-c]'); if (c) c.onclick=()=>responder('str', null);
     const busca = $('#mBusca'); if (busca){ busca.focus(); busca.oninput=()=>{ const q=busca.value.toLowerCase(); cx.querySelectorAll('.lista button').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none'); }; }
   } else if (p.tipo==='amount'){
-    const cx = abrirModal(`<h2>${msg}</h2><div style="display:flex;gap:10px;align-items:center"><input id="mNum" type="number" min="${p.min}" max="${p.max}" value="${p.min}" style="width:120px;font-size:18px"><span style="color:var(--txt2)">de ${p.min} a ${p.max}</span></div><div class="rodape"><button data-c>Cancelar</button><button class="pri" data-ok>Confirmar</button></div>`);
-    $('#mNum').focus();
-    cx.querySelector('[data-ok]').onclick=()=>{ const v=Math.max(p.min,Math.min(p.max,+$('#mNum').value||0)); responder('int', v); };
-    cx.querySelector('[data-c]').onclick=()=>responder('bool',false);
+    abrirPagamento(p, lerPagamento(p));
   } else if (p.tipo==='multiamount'){
     abrirDistribuicao(p);
   } else if (p.tipo==='pile'){
