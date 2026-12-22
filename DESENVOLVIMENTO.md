@@ -69,6 +69,8 @@ Para gerar o jar: `servidor-xmage-plugin\compilar-bot.cmd` (precisa de JDK e do 
 
 As cartas feitas por nós ficam em `cartas/cartas-mesa-1.4.63.jar`. Ao abrir, a Ponte desempacota esse jar em `classes/` (que vem antes do XMage no classpath), completa o banco de cartas e liga o XMage local com o jar na frente. A lista do que foi aberto fica em `classes/cartas-mesa.lista`: se o jar muda ou some, ela tira os arquivos antigos.
 
+O jar também traz as cartas de Star Trek que entraram no XMage oficial depois do 1.4.63 (ou que ainda estão em PR de outras pessoas), adaptadas para ele, como The Borg Queen.
+
 O jar só vale para o XMage 1.4.63. Ao trocar a versão do XMage, gere outro jar e mude `VERSAO_XMAGE` em `Ponte.java`; as cartas que já entraram no XMage oficial saem dele.
 
 No site o XMage é outro processo: as classes precisam ir também para `mage-1.4.63.jar` e `mage-sets-1.4.63.jar` do servidor, e ele tem que ser religado sem ninguém jogando.
