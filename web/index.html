@@ -3869,10 +3869,12 @@ async function verDeck(arq){
   const cx = abrirModal(`<div class="detalheDeck">${dvHtml(visao)}</div>
     <div class="rodape"><button id="mApagar">Apagar deck</button>
       <span class="oMenu"><button id="mOraculo">⚖ Oráculo ▾</button><div class="oMenuLista oculto"><button data-o="analisar">Analisar o deck</button><button data-o="trocas">Sugerir trocas</button></div></span>
+      <span class="oMenu"><button id="mExportar">⤓ ${t('Exportar')} ▾</button><div class="oMenuLista oculto"><button data-x="txt">${t('Baixar .txt (lista simples)')}</button><button data-x="dck">${t('Baixar .dck (XMage)')}</button><button data-x="copiar">${t('Copiar a lista')}</button></div></span>
       <button id="mEditar">Editar deck</button><button class="pri" id="mFechar">Fechar</button></div>`);
   cx.classList.add('caixaDeck');
+  dvLigarExportar(arq, cx);   // deck-visao.js
   const om = cx.querySelector('.oMenuLista');
-  $('#mOraculo').onclick = ev=>{ ev.stopPropagation(); om.classList.toggle('oculto'); };
+  $('#mOraculo').onclick = ev=>{ ev.stopPropagation(); $('#mExportar').nextElementSibling.classList.add('oculto'); om.classList.toggle('oculto'); };
   cx.addEventListener('click', ()=>om.classList.add('oculto'));
   om.querySelectorAll('[data-o]').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); om.classList.add('oculto');
     if (b.dataset.o==='analisar') analisarDeck(nomeDeckCurto(d), cartas, arq); else sugerirTrocas(arq, nomeDeckCurto(d), cartas); });

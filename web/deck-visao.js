@@ -389,3 +389,30 @@ function dvLigar(o, raiz){
   dvBuscarCombos(o.cmd, o.resto).then(c=>{ combos = c; }).catch(()=>{ combosFalhou = true; }).then(desenhar);
   dvBuscarDados(o.cartas).catch(()=>{ dadosFalhou = true; }).then(()=>{ dadosProntos = true; desenhar(); if (naTela()) carregarTokensDeck(o.arq, o.cartas); buscarFuncoes(); });
 }
+
+// ---------------- exportar: .txt, .dck ou área de transferência ----------------
+function dvBaixar(nome, texto){
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([texto], {type:'application/octet-stream'}));
+  a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 10000);
+}
+async function dvCopiar(texto){
+  try { await navigator.clipboard.writeText(texto); return true; } catch(e){}
+  // sem permissão (ou site sem https): o jeito antigo, por uma caixa de texto escondida
+  const a = document.createElement('textarea'); a.value = texto; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e){} a.remove(); return ok;
+}
+function dvLigarExportar(arq, cx){
+  const bt = cx.querySelector('#mExportar'), menu = bt.nextElementSibling;
+  bt.onclick = ev=>{ ev.stopPropagation(); const abrir = menu.classList.contains('oculto'); cx.querySelectorAll('.oMenuLista').forEach(m=>m.classList.add('oculto')); menu.classList.toggle('oculto', !abrir); };
+  cx.addEventListener('click', ()=>menu.classList.add('oculto'));
+  menu.querySelectorAll('[data-x]').forEach(b=>b.onclick = async ev=>{
+    ev.stopPropagation(); menu.classList.add('oculto');
+    let r; try { r = await (await fetch('/api/deck/exportar?arquivo=' + encodeURIComponent(arq))).json(); } catch(e){ r = {erro: t('sem resposta')}; }
+    if (!r || r.erro || !r.txt){ avisoLocal(r && r.erro ? t('Não deu para exportar: {a}', {a: r.erro}) : t('Este deck está vazio.')); return; }
+    if (b.dataset.x === 'copiar'){ avisoLocal(await dvCopiar(r.txt) ? t('Lista copiada.') : t('O navegador não deixou copiar. Use Baixar .txt.')); return; }
+    const nome = r.arquivo + '.' + b.dataset.x;
+    dvBaixar(nome, r[b.dataset.x]);
+    avisoLocal(t('Baixando {a}', {a: nome}));
+    if (b.dataset.x === 'dck' && r.faltam.length) avisoLocal(t('O XMage não tem e vai ignorar: {a}', {a: r.faltam.join(', ')}));
+  });
+}

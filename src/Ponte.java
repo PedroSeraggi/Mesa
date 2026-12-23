@@ -623,15 +623,38 @@ public class Ponte implements MageClient {
 
     // =====================================================================
     // Meus decks: lista, detalhes, importar do Grimório, colar lista, apagar
+    /**
+     * Em que seção da lista estamos ("Commander", "Deck", "Sideboard"). A Mesa grava "Sideboard" + comandante nos .txt;
+     * nos outros sites (e no Exportar) vem "Commander" antes, e aí "Sideboard" são mesmo as cartas de fora.
+     */
+    static class SecaoLista {
+        String secao = "deck"; boolean temCmd = false; int nCmd = 0;
+        /** Linha de cabeçalho? Muda de seção. A linha vazia depois do comandante volta para o deck. */
+        boolean cabecalho(String l) {
+            if (l.isEmpty() && secao.equals("cmd") && temCmd) { secao = "deck"; return true; }
+            String c = l.replaceAll("\\s*:?\\s*(\\(\\d+\\))?$", "").toLowerCase();
+            if (c.matches("commanders?|comandantes?")) secao = "cmd";
+            else if (c.matches("deck|main|mainboard")) secao = "deck";
+            else if (c.equals("sideboard")) secao = "side";
+            else return false;
+            return true;
+        }
+        /** Depois de ler cada carta. Comandantes são no máximo 2 (parceiros): lista sem linha vazia nem "Deck" segue como deck. */
+        void carta() { if (secao.equals("cmd")) { temCmd = true; if (++nCmd == 2) secao = "deck"; } }
+        boolean fora() { return secao.equals("side") && temCmd; }
+        boolean comandante() { return secao.equals("cmd") || secao.equals("side") && !temCmd; }
+    }
+
     /** Lê um deck (.dck do XMage ou .txt de texto) e devolve as cartas: [qtd, nome, set, num, éComandante]. */
     static List<Object[]> lerCartas(Path p) throws IOException {
         List<Object[]> r = new ArrayList<>();
-        boolean sideboard = false;
+        SecaoLista secao = new SecaoLista();
         for (String bruta : new String(Files.readAllBytes(p), StandardCharsets.UTF_8).split("\r?\n")) {
             String l = bruta.trim();
-            if (l.isEmpty() || l.startsWith("NAME:") || l.startsWith("//") || l.startsWith("#")) continue;
-            if (l.equalsIgnoreCase("sideboard") || l.equalsIgnoreCase("sideboard:") || l.equalsIgnoreCase("commander") || l.equalsIgnoreCase("commander:")) { sideboard = true; continue; }
-            boolean sb = sideboard;
+            if (secao.cabecalho(l) || l.isEmpty() || l.startsWith("NAME:") || l.startsWith("//") || l.startsWith("#")) continue;
+            if (secao.fora()) continue;   // sideboard de verdade: sai no lerSide
+            boolean sb = secao.comandante();
+            secao.carta();
             if (l.startsWith("SB:")) { sb = true; l = l.substring(3).trim(); }
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s+(?:\\[([^:\\]]*):([^\\]]*)\\]\\s+)?(.+)$").matcher(l);
             if (!m.matches()) continue;
@@ -647,15 +670,60 @@ public class Ponte implements MageClient {
     /** Cartas do sideboard: [qtd, nome, set, num]. */
     static List<Object[]> lerSide(Path p) throws IOException {
         List<Object[]> r = new ArrayList<>();
+        SecaoLista secao = new SecaoLista();
         for (String bruta : new String(Files.readAllBytes(p), StandardCharsets.UTF_8).split("\r?\n")) {
             String l = bruta.trim();
-            if (!l.startsWith(PREFIXO_SIDE)) continue;
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s+(?:\\[([^:\\]]*):([^\\]]*)\\]\\s+)?(.+)$").matcher(l.substring(PREFIXO_SIDE.length()).trim());
+            if (secao.cabecalho(l)) continue;
+            if (l.startsWith(PREFIXO_SIDE)) l = l.substring(PREFIXO_SIDE.length()).trim();
+            else { if (!secao.fora()) { if (l.matches("\\d+x?\\s.+")) secao.carta(); continue; } }
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s+(?:\\[([^:\\]]*):([^\\]]*)\\]\\s+)?(.+)$").matcher(l);
             if (!m.matches()) continue;
             r.add(new Object[]{Integer.parseInt(m.group(1)), m.group(4).trim(), m.group(2) == null ? "" : m.group(2), m.group(3) == null ? "" : m.group(3)});
         }
         return r;
     }
+    /**
+     * Exportar: o mesmo deck como lista simples (.txt, com "Commander", "Deck" e "Sideboard", que os outros sites entendem)
+     * e como .dck do XMage. O XMage descarta sem avisar a linha de .dck sem edição, então quem não tem ganha uma aqui;
+     * as que ele não conhece voltam em "faltam".
+     */
+    static Map<String, Object> exportarDeck(Path p, String nome) throws IOException {
+        Map<String, Integer> cmd = new LinkedHashMap<>(), deck = new LinkedHashMap<>(), side = new LinkedHashMap<>();
+        StringBuilder dck = new StringBuilder("NAME:" + nome + "\n"), dckCmd = new StringBuilder(), dckSide = new StringBuilder();
+        Set<String> faltam = new LinkedHashSet<>();
+        List<Object[]> cartas = new ArrayList<>(lerCartas(p));
+        int nDeck = cartas.size();
+        cartas.addAll(lerSide(p));
+        for (int i = 0; i < cartas.size(); i++) {
+            Object[] c = cartas.get(i);
+            int q = (Integer) c[0];
+            String n = (String) c[1], set = (String) c[2], num = (String) c[3];
+            boolean fora = i >= nDeck, ehCmd = !fora && (Boolean) c[4];
+            List<mage.cards.repository.CardInfo> ci = mage.cards.repository.CardRepository.instance.findCards(n);
+            if (ci.isEmpty()) faltam.add(n);
+            else {
+                n = ci.get(0).getName();   // nome inteiro das cartas divididas ("Wear // Tear")
+                if (set.isEmpty() || num.isEmpty()) { set = ci.get(0).getSetCode(); num = ci.get(0).getCardNumber(); }
+            }
+            (fora ? side : ehCmd ? cmd : deck).merge(n, q, Integer::sum);
+            (fora ? dckSide.append(PREFIXO_SIDE) : ehCmd ? dckCmd.append("SB: ") : dck).append(q).append(" [").append(set).append(':').append(num).append("] ").append(n).append('\n');
+        }
+        StringBuilder txt = new StringBuilder();
+        String[] titulos = {"Commander", "Deck", "Sideboard"};
+        List<Map<String, Integer>> secoes = Arrays.asList(cmd, deck, side);
+        for (int i = 0; i < 3; i++) {
+            if (secoes.get(i).isEmpty()) continue;
+            txt.append(txt.length() > 0 ? "\n" : "").append(titulos[i]).append('\n');
+            secoes.get(i).forEach((n, q) -> txt.append(q).append(' ').append(n).append('\n'));
+        }
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("arquivo", arquivoSeguro(nome));
+        r.put("txt", txt.toString());
+        r.put("dck", dck.append(dckCmd).append(dckSide).toString());
+        r.put("faltam", new ArrayList<>(faltam));
+        return r;
+    }
+
     /** As linhas de sideboard de um deck já salvo (para não perder ao reimportar do Grimório). */
     static String linhasSide(Path p) {
         StringBuilder sb = new StringBuilder();
@@ -779,6 +847,9 @@ public class Ponte implements MageClient {
                     cs.add(x);
                 }
                 json(ex, 200, cs);
+            } else if (acao.equals("exportar")) {
+                String a = query(ex.getRequestURI().getRawQuery()).get("arquivo");
+                json(ex, 200, exportarDeck(arquivoDeck(a), nomeDoArquivo(a)));
             } else if (acao.equals("faltam")) {   // POST {nomes:[...]} -> nomes que o XMage não tem (cartas ainda não programadas)
                 JsonObject b = corpo(ex);
                 List<String> faltam = new ArrayList<>();
@@ -966,11 +1037,13 @@ public class Ponte implements MageClient {
     Map<String, Object> colarLista(String nome, String comandante, String lista) throws IOException {
         StringBuilder main = new StringBuilder(), side = new StringBuilder();
         int total = 0;
-        String cmd = semAcento(comandante.trim());
+        String cmd = semAcento(comandante.trim().replaceFirst("^\\d+x?\\s+", "").split(" // ")[0].trim());   // colado da lista: "1 Frente // Verso"
         boolean achouCmd = false;
+        SecaoLista secao = new SecaoLista();
+        StringBuilder fora = new StringBuilder();
         for (String bruta : lista.split("\r?\n")) {
             String l = bruta.trim();
-            if (l.isEmpty() || l.matches("(?i)^(deck|sideboard|commander|comandante)\\s*:?$")) continue;
+            if (secao.cabecalho(l) || l.isEmpty() || l.matches("(?i)^(deck|sideboard|commander|comandante)\\s*:?$")) continue;
             // export do Archidekt: "1x Nome (set) 123 *F* [Commander{top}] ^Tag,#cor^" -> categoria marca comandante / talvez
             String cat = "";
             java.util.regex.Matcher mc = java.util.regex.Pattern.compile("\\[([^\\]]*)\\]").matcher(l);
@@ -982,6 +1055,9 @@ public class Ponte implements MageClient {
             int q; String n;
             if (m.matches()) { q = Integer.parseInt(m.group(1)); n = m.group(2); } else { q = 1; n = l; }
             n = semAcento(n.split(" // ")[0].trim());
+            if (secao.fora()) { fora.append(PREFIXO_SIDE).append(q).append(' ').append(n).append('\n'); continue; }   // lista com "Commander" e "Sideboard"
+            if (secao.secao.equals("cmd")) catCmd = true;
+            secao.carta();
             total += q;
             if (catCmd && cmd.isEmpty()) cmd = n;
             if (catCmd || (!cmd.isEmpty() && n.equalsIgnoreCase(cmd) && !achouCmd)) {   // categoria Commander: vale também para a dupla de parceiros
@@ -990,7 +1066,7 @@ public class Ponte implements MageClient {
         }
         if (!cmd.isEmpty() && !achouCmd) { side.append("1 ").append(cmd).append('\n'); total++; }
         String arq = arquivoSeguro(nome) + ".txt";
-        Files.write(DECKS.resolve(arq), (main + "\nSideboard\n" + side).getBytes(StandardCharsets.UTF_8));
+        Files.write(DECKS.resolve(arq), (main + "\nSideboard\n" + side + (fora.length() > 0 ? "\n" + fora : "")).getBytes(StandardCharsets.UTF_8));
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("ok", true);
         r.put("arquivo", arq);
@@ -3654,7 +3730,7 @@ public class Ponte implements MageClient {
         StringBuilder limpo = new StringBuilder(), side = new StringBuilder();
         String secao = "deck";
         boolean temCmd = false;
-        int qtdSide = 0;
+        int qtdSide = 0, nCmd = 0;
         for (String bruta : txt.split("\r?\n")) {
             String linha = bruta.trim();
             if (linha.startsWith("NAME:") || linha.startsWith(PREFIXO_SIDE)) continue;   // sideboard da Mesa não entra na partida
@@ -3667,7 +3743,7 @@ public class Ponte implements MageClient {
             if (linha.startsWith("SB:")) { temCmd = true; limpo.append(linha).append('\n'); }
             else if (secao.equals("deck")) limpo.append(linha).append('\n');
             else if (secao.equals("cmd")) {
-                if (carta) { temCmd = true; limpo.append("SB: ").append(linha).append('\n'); }
+                if (carta) { temCmd = true; limpo.append("SB: ").append(linha).append('\n'); if (++nCmd == 2) secao = "deck"; }   // no máximo 2 (parceiros)
                 else if (linha.isEmpty() && temCmd) secao = "deck";   // "Commander", a carta, linha vazia e o resto do deck
             } else if (secao.equals("side") && carta) {
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)x?\\s.*").matcher(linha);

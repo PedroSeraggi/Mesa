@@ -49,5 +49,10 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Mulligan {a}: clique em 1 carta para pôr no fundo do grimório.": "Mulligan {a}: click 1 card to put on the bottom of your library.",
   "Mulligan {a}: clique em {b} cartas para pôr no fundo do grimório.": "Mulligan {a}: click {b} cards to put on the bottom of your library.",
   "Primeiro mulligan: é grátis no Commander, fique com as 7.": "First mulligan: it's free in Commander, keep all 7.", "Mulligan {a} feito.": "Mulligan {a} done.",
-  "{a} cartas no grimório. A zona de comando fica fora do sorteio.": "{a} cards in the library. The command zone is left out of the draw."
+  "{a} cartas no grimório. A zona de comando fica fora do sorteio.": "{a} cards in the library. The command zone is left out of the draw.",
+  // exportar
+  "Exportar": "Export", "Baixar .txt (lista simples)": "Download .txt (plain list)", "Baixar .dck (XMage)": "Download .dck (XMage)", "Copiar a lista": "Copy the list",
+  "sem resposta": "no response", "Não deu para exportar: {a}": "Couldn't export: {a}", "Este deck está vazio.": "This deck is empty.",
+  "Lista copiada.": "List copied.", "O navegador não deixou copiar. Use Baixar .txt.": "The browser blocked copying. Use Download .txt.",
+  "Baixando {a}": "Downloading {a}", "O XMage não tem e vai ignorar: {a}": "XMage doesn't have these and will skip them: {a}"
 });
