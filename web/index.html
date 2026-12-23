@@ -3450,7 +3450,7 @@ $('#jgCriar').onclick = async ()=>{
     opcoes: {modo: $('#jgModoJogo').value, ...(JO.modo === 'cabecas' ? {cabecas: 1} : {}), ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
   } catch(e){ res = {erro: t('A Mesa não respondeu. Tente de novo.')}; }
   esperaSala(false);
-  if (res.erro) erroMesa(res.erro);
+  if (res.erro) erroMesa(res.erro, 'Não deu para criar a sala');
 };
 // erro ao criar/entrar: se o servidor explicou (deck recusado), mostra numa janela que fica até fechar
 function traduzirRecusa(t){
@@ -3464,17 +3464,20 @@ function traduzirRecusa(t){
     .replace(/^(.+?): Banned.*$/gm, '$1: carta banida no Commander')
     .replace(/^(.+?): Invalid color.*$/gim, '$1: fora das cores do comandante')
     .replace(/^(.+?): (?:Invalid )?(?:color identity|Color Identity).*$/gm, '$1: fora das cores do comandante')
-    .replace(/Sideboard: Must contain .*$/gm, 'Comandante: marque o comandante com a estrela no editor')
+    .replace(/^.*Sideboard:? must contain .*$/gim, 'Comandante: marque o comandante com a estrela no editor')
     .replace(/\n{3,}/g, '\n\n').trim();
 }
-function erroMesa(msg){
+// uma linha por elemento: a tradução da tela é feita texto a texto
+const linhasErro = msg => String(msg||'').split('\n').map(l=>l.trim() ? `<div>${esc(l)}</div>` : '<div style="height:.7em"></div>').join('');
+function erroMesa(msg, titulo){
   msg = traduzirRecusa(msg);
   const curto = String(msg||'').split('\n')[0];
   if ($('#jgErro')) $('#jgErro').textContent = curto;
   if (!/\n/.test(msg||'')) { avisoLocal(curto); return; }
-  const cx = abrirModal(`<h3 class="subt" style="margin:0">Não deu para entrar</h3>
-    <div style="white-space:pre-wrap;max-height:60vh;overflow:auto;line-height:1.45">${esc(msg)}</div>
-    <div class="dicaMenu">Corrija o deck no editor (Decks) e tente de novo. Em Commander o deck precisa ter exatamente 100 cartas, com o comandante marcado com a estrela, e todas as cartas nas cores do comandante.</div>
+  // a dica de como montar o deck só serve quando o servidor recusou a lista (não quando ele falhou)
+  const cx = abrirModal(`<h3 class="subt" style="margin:0">${esc(titulo || 'Não deu para entrar')}</h3>
+    <div style="max-height:60vh;overflow:auto;line-height:1.45">${linhasErro(msg)}</div>
+    ${/O servidor disse:/.test(msg) ? `<div class="dicaMenu">Corrija o deck no editor (Decks) e tente de novo. Em Commander o deck precisa ter exatamente 100 cartas, com o comandante marcado com a estrela, e todas as cartas nas cores do comandante.</div>` : ''}
     <div class="linhaBts"><button class="pri" id="emFechar">Entendi</button></div>`);
   $('#emFechar').onclick = ()=>fecharModal(true);
 }
@@ -3598,13 +3601,13 @@ async function desenharSala(){
   const focoChat = !!chatSalaEl && document.activeElement === chatSalaEl.querySelector('input');   // estava digitando no chat
   $('#jgSala').innerHTML = novoHtml;
   if (online2 && r.dono) ligarTrocaTimes(dados);
-  const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
+  const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ erroMesa(res.erro, 'Não deu para começar'); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
   desenharChatSala(); if (focoChat) chatSalaEl.querySelector('input').focus();
   const sd = $('#salaDeck'); if (sd) sd.onchange = async ()=>{
     const novo = sd.value; sd.disabled = true;
     const res = await post('/api/mesa/deck', {deck: novo});
-    if (res.erro){ avisoLocal(res.erro); sd.value = r.meuDeck; sd.disabled = false; return; }
+    if (res.erro){ erroMesa(res.erro, 'Não deu para trocar o deck'); sd.value = r.meuDeck; sd.disabled = false; return; }
     localSet('meuDeck', novo); avisoLocal(t('Deck trocado.'));
     salaHtmlAnterior = ''; desenharSala();
   };
@@ -3702,7 +3705,7 @@ function controlarSala(){
   } else if (timerSala){ clearInterval(timerSala); timerSala = null; }
   if (vista === 'jogar'){
     $('#jgStatus').textContent = (E && (E.fase==='conectando'||E.fase==='iniciando')) ? (E.servidor||'') : '';
-    if (E && E.erro) $('#jgErro').textContent = E.erro;
+    if (E && E.erro) $('#jgErro').innerHTML = linhasErro(traduzirRecusa(E.erro));
   }
 }
 

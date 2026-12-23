@@ -1880,13 +1880,14 @@ public class Ponte implements MageClient {
         if (!deckTrocavel(nm)) throw new IllegalStateException("Neste modo de jogo o deck não pode ser trocado na sala.");
         String antigo = deckAtual;
         session.leaveTable(roomId, tableId);
-        long antes = System.currentTimeMillis();
-        if (session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, d, "")) { deckAtual = novo; entrarChatSala(); mudou(); return; }
-        String motivo = motivoRecusa(antes);
+        // o servidor leva um instante para soltar o lugar; antes disso ele recusa ("You can join a table only one time")
+        for (int i = 0; i < 30 && session.getTable(roomId, tableId).map(t -> t.getSeats().stream().anyMatch(sv -> meuNome.equals(sv.getPlayerName()))).orElse(false); i++) Thread.sleep(100);
+        String motivo = sentar(tableId, meuNome, PlayerType.HUMAN, 1, d);
+        if (motivo == null) { deckAtual = novo; entrarChatSala(); mudou(); return; }
         // não entrou com o deck novo: volta com o anterior
         if (antigo != null && session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(antigo), "")) {
             mudou();
-            throw new IllegalStateException("O deck novo foi recusado; você continua com o anterior." + motivo);
+            throw recusa("O deck novo foi recusado; você continua com o anterior.", "Não consegui trocar o deck; você continua com o anterior.", motivo);
         }
         tableId = null;
         synchronized (trava) { fase = "lobby"; }
@@ -1919,9 +1920,8 @@ public class Ponte implements MageClient {
             long vazios = tv.get().getSeats().stream().filter(sv -> sv.getPlayerName() == null || sv.getPlayerName().isEmpty()).count();
             if (vazios > 1) throw new IllegalStateException("Não deu para começar: todos os lugares precisam estar ocupados.");
             if (vazios == 0) throw new IllegalStateException("Alguém sentou no seu lugar e a mesa ficou cheia. Cancele a mesa e crie outra.");
-            long antes = System.currentTimeMillis();
-            if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(deckDonoPendente), ""))
-                throw new IllegalStateException("Seu deck foi recusado. Escolha outro deck na sala." + motivoRecusa(antes));
+            String m = sentar(tableId, meuNome, PlayerType.HUMAN, 1, carregarDeck(deckDonoPendente));
+            if (m != null) throw recusa("Seu deck foi recusado. Escolha outro deck na sala.", "Não consegui sentar você na mesa.", m);
         }
         deckAtual = deckDonoPendente;
         deckDonoPendente = null;
@@ -2806,8 +2806,8 @@ public class Ponte implements MageClient {
         TableView t = session.createTable(roomId, op);
         if (t == null) throw new IllegalStateException("O servidor recusou criar a partida do draft");
         tableId = t.getTableId(); donoDaMesa = true;
-        long antes = System.currentTimeMillis();
-        if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, meu, "")) throw new IllegalStateException("Seu deck foi recusado." + motivoRecusa(antes));
+        String m = sentar(tableId, meuNome, PlayerType.HUMAN, 1, meu);
+        if (m != null) { desfazerMesa(); throw recusaMeu(m); }
         deckAtual = meuDeck; oponentesAtuais = new ArrayList<>();
         synchronized (trava) { fase = "sala"; erro = null; jogo = null; prompt = null; resultado = null; log.clear(); avisos.clear(); }
         status("Esperando os outros terminarem o deck...");
@@ -3239,9 +3239,8 @@ public class Ponte implements MageClient {
                                 .filter(sv -> sv.getPlayerName() != null && !sv.getPlayerName().isEmpty() && sv.getPlayerType() == PlayerType.HUMAN).count()).orElse(0L);
                         if (humanosSentados < 2) throw new IllegalStateException("Esperando o seu parceiro entrar na mesa.");
                         String bp = botPendente2v2;
-                        long antesBot = System.currentTimeMillis();
-                        if (!session.joinTable(roomId, tableId, "Bot 2 · " + nomeDeck(bp), tipoDoBot(), nivelBot2v2, carregarDeck(bp), ""))
-                            throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(bp) + motivoRecusa(antesBot));
+                        String m = sentar(tableId, "Bot 2 · " + nomeDeck(bp), tipoDoBot(), nivelBot2v2, carregarDeck(bp));
+                        if (m != null) throw recusaBot(bp, m);
                         botPendente2v2 = null;
                     }
                     if (tableId != null && botPendente2v2 == null && modo2v2) {
@@ -3398,7 +3397,77 @@ public class Ponte implements MageClient {
         return "\n\nO servidor disse:\n" + t;
     }
 
+    // Quando o servidor falha ao abrir o deck (carta que ele não carrega, falta de memória...), a explicação não vem na
+    // mensagem de cima: vem como erro da chamada (showError), antes de o joinTable voltar.
+    volatile boolean sentando = false;
+    volatile String erroAoSentar = null;
+    static final String SEM_MOTIVO = "\n\nO servidor não explicou o motivo. Costuma ser passageiro: espere um pouco e tente de novo, ou escolha outro deck.";
+    static final java.util.regex.Pattern CARTA_NAO_ACHADA = java.util.regex.Pattern.compile("Card not found - (.+) - (\\S+) - (\\S+) in deck");
+
+    /** Senta alguém na mesa. Devolve null se sentou, ou o motivo para mostrar. Falha do servidor (não do deck): tenta mais uma vez. */
+    String sentar(UUID mesa, String nome, PlayerType tipo, int nivel, DeckCardLists deck) {
+        for (int tentativa = 1; ; tentativa++) {
+            long antes = System.currentTimeMillis();
+            erroAoSentar = null; sentando = true;
+            boolean ok;
+            try { ok = session.joinTable(roomId, mesa, nome, tipo, nivel, deck, ""); } finally { sentando = false; }
+            if (ok) return null;
+            String motivo;
+            boolean doDeck = false;   // o problema é do deck: tentar de novo não adianta
+            if (erroAoSentar != null) {
+                java.util.regex.Matcher m = CARTA_NAO_ACHADA.matcher(erroAoSentar);
+                if (m.find()) {
+                    List<mage.cards.repository.CardInfo> ci = mage.cards.repository.CardRepository.instance.findCards(m.group(1));
+                    boolean verso = !ci.isEmpty() && ci.stream().allMatch(mage.cards.repository.CardInfo::isNightCard);
+                    doDeck = verso || ci.isEmpty();
+                    motivo = verso ? "\n\nA carta " + m.group(1) + " é o verso de outra carta e não pode ir na lista do deck. Tire ela no editor de decks."
+                            : "\n\nO servidor não conseguiu carregar a carta " + m.group(1) + " (" + m.group(2) + " " + m.group(3) + "). Tente de novo; se continuar, troque a edição dela no editor de decks.";
+                } else motivo = SEM_MOTIVO;
+            } else {
+                motivo = session.isConnected() ? motivoRecusa(antes) : "";
+                doDeck = !motivo.isEmpty();
+                if (motivo.isEmpty()) motivo = SEM_MOTIVO;
+            }
+            if (!session.isConnected()) return "\n\nA conexão com o servidor caiu. Tente de novo.";
+            if (doDeck) return motivo;
+            System.out.println("Não sentou " + nome + " (tentativa " + tentativa + "): " + (erroAoSentar == null ? "sem explicação" : erroAoSentar));
+            // a resposta pode ter se perdido com o jogador já sentado: aí não senta de novo (o bot ocuparia outro lugar)
+            Optional<TableView> tv = session.getTable(roomId, mesa);
+            if (!tv.isPresent()) return "\n\nA mesa não existe mais no servidor.";   // some com a mesa e o servidor só responde "não", sem motivo
+            if (tv.get().getSeats().stream().anyMatch(sv -> nome.equals(sv.getPlayerName()))) return null;
+            if (tentativa == 2) return motivo;
+            try { Thread.sleep(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return motivo; }
+        }
+    }
+    /** O servidor ou a conexão falhou; o deck não tem culpa e vale tentar de novo. */
+    static class FalhaServidor extends IllegalStateException { FalhaServidor(String m) { super(m); } }
+    /** "Recusado" só quando o problema é mesmo do deck; falha do servidor tem outro título. */
+    static IllegalStateException recusa(String recusado, String falhou, String motivo) {
+        boolean doDeck = motivo.contains("O servidor disse:") || motivo.contains("é o verso de outra carta");
+        return doDeck ? new IllegalStateException(recusado + motivo) : new FalhaServidor(falhou + motivo);
+    }
+    static IllegalStateException recusaBot(String deck, String motivo) {
+        String nome = nomeDeckInteiro(deck);
+        return recusa("Deck do bot recusado: " + nome, "Não consegui colocar o bot na mesa: " + nome, motivo);
+    }
+    static IllegalStateException recusaMeu(String motivo) { return recusa("Seu deck foi recusado.", "Não consegui sentar você na mesa.", motivo); }
+
+    /** A criação falhou no meio: tira a mesa do servidor, senão ela fica vazia na lista de salas de todo mundo. */
+    void desfazerMesa() {
+        try { if (session != null && tableId != null) session.removeTable(roomId, tableId); } catch (Exception ignored) { }
+        tableId = null; donoDaMesa = false; deckDonoPendente = null; botPendente2v2 = null;
+    }
+
+    /** Cria a sala. Se o servidor falhar no meio (mesa que sumiu, conexão que caiu...), refaz a sala do zero uma vez antes de mostrar o erro. */
     void criarMesaAmigos(String meuDeck, int lugares, List<String> decksBots, int skill, String nomeMesa) throws Exception {
+        try { criarMesaUmaVez(meuDeck, lugares, decksBots, skill, nomeMesa); }
+        catch (FalhaServidor e) {
+            System.out.println("Sala não criada, tentando de novo: " + e.getMessage().replaceAll("\\s+", " "));
+            Thread.sleep(1000);
+            criarMesaUmaVez(meuDeck, lugares, decksBots, skill, nomeMesa);
+        }
+    }
+    private void criarMesaUmaVez(String meuDeck, int lugares, List<String> decksBots, int skill, String nomeMesa) throws Exception {
         usarPcLocal = false;   // sala com amigos: sempre no servidor do grupo
         sairDoJogoAtual();
         sairDaSala();
@@ -3446,17 +3515,15 @@ public class Ponte implements MageClient {
         // reservado (mesaJson). 2v2 e Taverna com deck especial: senta já, como antes.
         deckDonoPendente = !dupla && (tav.isEmpty() || TAVERNA_DECK_NORMAL.contains(tav)) ? meuDeck : null;
         if (deckDonoPendente == null) {
-            long antesJoin = System.currentTimeMillis();
-            if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, meu, "")) throw new IllegalStateException("Seu deck foi recusado." + motivoRecusa(antesJoin));
+            String m = sentar(tableId, meuNome, PlayerType.HUMAN, 1, meu);
+            if (m != null) { desfazerMesa(); throw recusaMeu(m); }
         }
         botPendente2v2 = dupla && bots == 2 ? decksBots.get(1) : null; nivelBot2v2 = skill;
         for (int i = 0; i < (dupla && bots == 2 ? 1 : bots); i++) {
-            long antesBot = System.currentTimeMillis();
             DeckCardLists dBot = "momir".equals(tav) ? deckMomir() : carregarDeck(decksBots.get(i));
             if ("arqui".equals(tav) && "bot".equals(vilaoOp) && i == 0) dBot.setName("vilao");
-            if (!session.joinTable(roomId, tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), tipoDoBot(), skill, dBot, "")) {
-                throw new IllegalStateException("Deck do bot recusado: " + nomeDeck(decksBots.get(i)) + motivoRecusa(antesBot));
-            }
+            String m = sentar(tableId, "Bot " + (i + 1) + " · " + nomeDeck(decksBots.get(i)), tipoDoBot(), skill, dBot);
+            if (m != null) { desfazerMesa(); throw recusaBot(decksBots.get(i), m); }
         }
         deckAtual = meuDeck;
         oponentesAtuais = new ArrayList<>(decksBots);
@@ -3493,11 +3560,10 @@ public class Ponte implements MageClient {
             if (tvE.isPresent() && ((Number) mesaJson(tvE.get()).get("livres")).intValue() == 0)
                 throw new IllegalStateException("A mesa está cheia: o último lugar é do dono, que senta quando começar a partida.");
         } catch (IllegalStateException e) { tableId = null; throw e; } catch (Exception ignored) { }
-        long antesJoin = System.currentTimeMillis();
-        if (!session.joinTable(roomId, mesa, meuNome, PlayerType.HUMAN, 1, meu, "")) {
+        String motivo = sentar(mesa, meuNome, PlayerType.HUMAN, 1, meu);
+        if (motivo != null) {
             tableId = null;
-            String motivo = motivoRecusa(antesJoin);
-            throw new IllegalStateException((motivo.isEmpty() ? "Não consegui entrar: a mesa pode estar cheia ou o deck foi recusado." : "Seu deck foi recusado ao entrar na mesa.") + motivo);
+            throw recusa("Seu deck foi recusado ao entrar na mesa.", "Não consegui entrar na mesa.", motivo);
         }
         deckAtual = meuDeck;
         oponentesAtuais = new ArrayList<>();
@@ -3621,28 +3687,29 @@ public class Ponte implements MageClient {
         TableView t = session.createTable(roomId, op);
         if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
         tableId = t.getTableId();
-        long antesJoinBots = System.currentTimeMillis();
-        if (!session.joinTable(roomId, tableId, meuNome, PlayerType.HUMAN, 1, meu, "")) {
-            throw new IllegalStateException("Seu deck foi recusado pelo servidor (" + nomeDeck(meuDeck) + ")." + motivoRecusa(antesJoinBots));
-        }
+        String motivo = sentar(tableId, meuNome, PlayerType.HUMAN, 1, meu);
+        if (motivo != null) { desfazerMesa(); throw recusaMeu(motivo); }
         for (int i = 0; i < decks.size(); i++) {
             String nome = nomeDeck(oponentes.get(i));
             boolean daCampanha = oponentes.get(i).startsWith("@chefe/") && chefeCiclo == null && !natalAtivo;   // campanha: o nome do deck do bot, sem "IA n"
             String nomeBot = natalAtivo && i == 0 ? "Chefe · Papai Noel" : chefeCiclo != null && i == 0 ? "Chefe · " + chefeNome : daCampanha ? oponentes.get(i).substring(7).replace(".dck", "") : "IA " + (i + 1) + " · " + nome;
-            if (!session.joinTable(roomId, tableId, nomeBot, PlayerType.COMPUTER_MAD, skill, decks.get(i), "")) {
-                throw new IllegalStateException("Deck da IA recusado: " + oponentes.get(i));
-            }
+            motivo = sentar(tableId, nomeBot, PlayerType.COMPUTER_MAD, skill, decks.get(i));
+            if (motivo != null) { desfazerMesa(); throw recusaBot(oponentes.get(i), motivo); }
         }
         status("Embaralhando...");
         if (!session.startMatch(roomId, tableId)) throw new IllegalStateException("Não consegui iniciar a partida");
     }
 
+    /** Nome inteiro do deck, para mensagens (o nomeDeck é a versão curta, que cabe no lugar do bot na mesa). */
+    static String nomeDeckInteiro(String arquivo) {
+        return arquivo.startsWith("@evolucao/") ? nomeDeck(arquivo) : nomeDoArquivo(arquivo.replaceFirst("^@chefe/", ""));
+    }
     static String nomeDeck(String arquivo) {
         if (arquivo.startsWith("@evolucao/evo-")) { String t = arquivo.substring(14).replace(".dck", ""); return t.isEmpty() ? "Evolução" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
-        String n = arquivo.replace(".dck", "").replaceFirst("^@chefe/", "").replaceFirst("^chefes/", "");
+        String n = arquivo.replaceAll("\\.(dck|txt)$", "").replaceFirst("^@chefe/", "").replaceFirst("^chefes/", "");
         int a = n.indexOf('('), b = n.indexOf(')');
         if (a >= 0 && b > a) return n.substring(a + 1, b);
-        return n.length() > 18 ? n.substring(0, 18) : n;
+        return n.length() > 18 ? n.substring(0, 18).trim() : n;
     }
 
     /**
@@ -3848,7 +3915,7 @@ public class Ponte implements MageClient {
     volatile boolean conectandoAgora = false;
     volatile String ultimoErroConexao = null;
     @Override public void showMessage(String message) { if (conectandoAgora) { ultimoErroConexao = message; return; } aviso(message); }
-    @Override public void showError(String message) { if (conectandoAgora) { ultimoErroConexao = message; return; } aviso("Erro: " + message); }
+    @Override public void showError(String message) { if (sentando) { erroAoSentar = message == null ? "" : message; return; } if (conectandoAgora) { ultimoErroConexao = message; return; } aviso("Erro: " + message); }
 
     /** Texto de um erro para a tela: erro sem mensagem (ex.: NullPointerException) não aparece como "null". */
     static String mensagem(Throwable t) {
@@ -3985,6 +4052,7 @@ public class Ponte implements MageClient {
             case SHOW_USERMESSAGE: {
                 @SuppressWarnings("unchecked") List<String> m = (List<String>) d;
                 ultimaMsgServidor = String.join("\n", m); ultimaMsgQuando = System.currentTimeMillis();
+                if (!m.isEmpty() && "Join Table".equals(m.get(0))) break;   // recusa ao sentar: já vai explicada na janela do erro (sentar)
                 aviso(String.join(": ", m));
                 break;
             }
