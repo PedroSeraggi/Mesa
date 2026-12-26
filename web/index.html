@@ -95,46 +95,154 @@ img.sym{height:1em;vertical-align:-.12em;margin:0 1px}
 .colParadas button{align-self:flex-start;margin-top:6px}
 /* ===== Mesa 3D (beta) ===== */
 #visoes .beta{font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:var(--ouro);color:#1a1008;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px}
-#app.modo3d #mao{display:none}
-#mesa.m3d{display:block;position:relative;padding:0;overflow:hidden;perspective:1500px;perspective-origin:50% 32%;cursor:var(--cur-normal);background:radial-gradient(ellipse at 50% 30%,#1c140c,#070504 75%)}
+/* a mão fica por cima da beira da mesa, em leque; só a carta sob o mouse sobe e cresce */
+#app.modo3d #prompt{order:3}
+html:not(.modoLimpo) #app.modo3d #prompt{position:relative;z-index:31;background:var(--painel)}   /* visual clássico: as cartas descem por trás da barra de baixo */
+#app.modo3d #mao{order:2;margin-top:calc(-1*(var(--alt)*.3 + 10px));background:none;border:0;pointer-events:none}
+#app.modo3d #mao .maoCartas{transform:translateY(calc(var(--alt)*.34))}
+#app.modo3d #mao:hover:not(.aberta) .maoCartas{transform:translateY(calc(var(--alt)*.34))}
+#app.modo3d #mao.aberta .maoCartas{transform:translateY(0)}
+#app.modo3d #mao .carta{box-shadow:0 8px 20px #000c}
+#app.modo3d #mao .carta.jog{box-shadow:0 0 0 2px var(--ok),0 0 16px #7FA06399,0 8px 20px #000c}
+#app.modo3d #mao .maoCartas .carta:hover{transform:translateY(calc(var(--alt)*-.34)) scale(var(--mao-zoom,1.5));z-index:9}
+#app.modo3d #mao.aberta .maoCartas .carta:hover{transform:translateY(-6px) scale(var(--mao-zoom,1.5))}
+#app.modo3d #mao .abaMao{pointer-events:auto}
+#app.modo3d #maoInfo{left:16px;top:auto;bottom:12px;text-shadow:0 1px 4px #000}
+#mesa.m3d{display:block;position:relative;padding:0;overflow:hidden;perspective:1900px;perspective-origin:50% 50%;cursor:var(--cur-normal);background:radial-gradient(ellipse at 50% 38%,#1f1710,#080605 72%)}
 #mesa.m3d.girando{cursor:var(--cur-clique)}
-.m3d .cam3d{position:absolute;left:50%;top:30%;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
-.m3d .mesa3d{position:absolute;width:2400px;height:2400px;left:-1200px;top:-1200px;border-radius:50%;transform-style:preserve-3d;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%,#2f6a3a 0%,#245830 48%,#1b4425 72%,#16381f 76%,transparent 76.2%),radial-gradient(circle,#6b4423 0%,#5a381b 78%,#3c2410 80%,transparent 80.3%);box-shadow:0 40px 120px #000}
-.m3d .mesa3d::before{content:'';position:absolute;inset:4%;border-radius:50%;border:3px solid #b8903c88;box-shadow:inset 0 0 140px #000b}
-.m3d .mesa3d::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffd48a2e 0%,#ffd48a10 30%,transparent 55%),repeating-radial-gradient(circle at 50% 50%,transparent 0 6px,#00000008 6px 7px)}
-.m3d .zona3d{will-change:transform;position:absolute;left:50%;top:50%;transform-style:preserve-3d;display:flex;gap:12px;align-items:stretch;pointer-events:none}
-.m3d .zona3d>*{pointer-events:auto}
-.m3d .zona3d .tab{width:var(--zw);height:var(--zh);display:flex;flex-direction:column;overflow:hidden;background:#0f2a16cc;border:2px solid #d6b25a66;border-radius:14px;overflow:visible}
-.m3d .zona3d .tab.ativo{border-color:#ffe39a;box-shadow:0 0 0 3px #e8c87088,0 0 60px #ffd06a55}
-.m3d .zona3d .campo{overflow:visible}
-.m3d .lado3d{width:108px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;border-radius:10px;background:#00000022;transform-style:preserve-3d}
-.m3d .lado3d>div{transform-style:preserve-3d}
-.m3d .rot3d{font-family:var(--ff-titulo);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff55;margin-top:4px}
-.m3d .caixa3d{position:relative;width:80px;height:112px;transform-style:preserve-3d;cursor:pointer}
-.m3d .caixa3d .f{position:absolute;border:1px solid #00000066}
-.m3d .caixa3d .topo{inset:0;border-radius:5px;transform:translateZ(var(--a));background:linear-gradient(135deg,#4a2e18,#21140a) center/cover;border:2px solid #b8903c;display:grid;place-items:center;font-family:var(--ff-titulo);color:var(--ouro2,#e8c870);font-size:20px;text-shadow:0 2px 4px #000;box-shadow:inset 0 0 18px #000a}
-.m3d .caixa3d .lad{background:repeating-linear-gradient(90deg,#d9cfb8 0 1px,#b9ad94 1px 2px)}
-.m3d .caixa3d .n{left:0;top:0;width:100%;height:var(--a);transform-origin:top;transform:rotateX(90deg)}
-.m3d .caixa3d .s{left:0;bottom:0;width:100%;height:var(--a);transform-origin:bottom;transform:rotateX(-90deg)}
-.m3d .caixa3d .o{left:0;top:0;width:var(--a);height:100%;transform-origin:left;transform:rotateY(-90deg)}
-.m3d .caixa3d .l{right:0;top:0;width:var(--a);height:100%;transform-origin:right;transform:rotateY(90deg)}
-.m3d .caixa3d .s,.m3d .caixa3d .n{background:repeating-linear-gradient(0deg,#d9cfb8 0 1px,#a89c84 1px 2px)}
-.m3d .caixa3d .sombra{position:absolute;inset:4px;border-radius:6px;background:#000;filter:blur(8px);opacity:.6;transform:translate(8px,10px)}
-.m3d .caixa3d:hover .topo{border-color:#e8c870;box-shadow:0 0 18px #e8c87088,inset 0 0 18px #000a}
-.m3d .caixa3d.exilio{transform:rotate(90deg);margin:-12px 0}
-.m3d .caixa3d.exilio .topo{filter:grayscale(.85) brightness(.9)}
-.m3d .moeda3d{position:relative;width:80px;height:80px;transform-style:preserve-3d;cursor:pointer;margin-top:auto;margin-bottom:6px}
-.m3d .moeda3d .d{position:absolute;inset:0;border-radius:50%;background:#7a5a1c}
-.m3d .moeda3d .face{position:absolute;inset:0;border-radius:50%;transform:translateZ(9px);background:radial-gradient(circle at 35% 30%,#fff3c0,#e8c870 25%,#c0982f 60%,#8a6a2e);border:3px solid #6b4f18;display:grid;place-items:center;font-family:var(--ff-titulo);font-weight:700;font-size:10px;color:#3a2808;text-align:center;line-height:1.1}
-.m3d .moeda3d:hover .face{filter:brightness(1.15)}
-.m3d .moeda3d.gira{animation:giraMoeda3 .8s ease-out}
-.m3d .moeda3d.apagada{opacity:.45;filter:grayscale(.6)}
-@keyframes giraMoeda3{0%{transform:translateZ(0) rotateY(0)}40%{transform:translateZ(90px) rotateY(400deg)}100%{transform:translateZ(0) rotateY(720deg)}}
-.m3d .mao3d{position:absolute;left:50%;top:calc(100% + 16px);height:160px;display:flex;justify-content:center;align-items:flex-end;transform-style:preserve-3d;transform:translateX(-50%) rotateX(-62deg);transform-origin:50% 100%;pointer-events:none}
-.m3d .mao3d .carta{--w:104px;margin:0 -12px;transform-origin:50% 100%;pointer-events:auto;box-shadow:0 6px 14px #000c}
-.m3d .mao3d .carta:hover{transform:translateY(-46px) scale(1.18)!important;z-index:5;box-shadow:0 16px 30px #000,0 0 0 2px #e8c870}
-.m3d .mao3d.costas .carta{--w:84px;width:84px;height:117px;margin:0 -16px;background:linear-gradient(135deg,#4a2e18,#21140a);border:2px solid #b8903c;border-radius:7px;display:grid;place-items:center;color:#e8c870;font-size:18px;pointer-events:none}
+.m3d .cam3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.m3d .zonas3,.m3d .pes3{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+/* tampo: noite estrelada com beirada de madeira */
+.m3d .tampo3{position:absolute;border-radius:var(--rt);transform:translate(-50%,-50%)}
+.m3d .tampo3>*{position:absolute;border-radius:inherit}
+.m3d .tampo3 .aba{inset:-86px;border-radius:calc(var(--rt) + 86px);background:linear-gradient(160deg,#3a2a1a,#1e140c);box-shadow:0 60px 160px 30px #000,inset 0 6px 14px #ffe2ae33,inset 0 -14px 30px #000a}
+.m3d .tampo3 .pano{inset:0;box-shadow:inset 0 0 0 5px #0008,inset 0 14px 60px #000c,inset 0 0 240px #0008;
+  background:radial-gradient(#cfe0ff 1.6px,transparent 2.4px) 0 0/190px 170px,radial-gradient(#8fb0ff 1.4px,transparent 2px) 90px 60px/230px 210px,radial-gradient(ellipse at 50% 45%,#24376b 0,#141f42 55%,#0a1026 100%)}
+.m3d .tampo3 .fio{inset:34px;border:3px solid #d7b45a66;border-radius:calc(var(--rt) - 34px)}
+.m3d .tampo3 .emb{left:50%;top:50%;width:660px;height:660px;transform:translate(-50%,-50%);opacity:.5}
+.m3d .tampo3 .luz{inset:0;background:radial-gradient(ellipse at 50% 46%,#ffe2a030 0,#ffe2a010 38%,transparent 62%)}
+/* área de cada jogador */
+.m3d .zona3d{position:absolute;transform-style:preserve-3d}
+#mesa.m3d .tab.t3{position:absolute;inset:0;display:block;overflow:visible;isolation:auto;transform-style:preserve-3d;background:none;border:0;border-radius:26px;box-shadow:none!important;animation:none}
+#mesa.m3d .tab.t3::before,#mesa.m3d .tab.t3::after{display:none!important}
+#mesa.m3d .tab.t3.tabAlvo{outline:7px solid #ffcf4a;outline-offset:0;animation:alvoTab 1.1s ease-in-out infinite}
+#mesa.m3d .t3>.corpoTab{position:absolute;inset:0;display:block;border-radius:26px;transition:box-shadow .5s;box-shadow:inset 0 0 90px #0009,0 0 0 2px #0006}
+#mesa.m3d .t3:not(.comPlaymat)>.corpoTab{background:linear-gradient(#0a08069e,#0a08069e),var(--art3,none) center 28%/cover,#0a0d0a66}
+#mesa.m3d .t3.comPlaymat>.corpoTab,#mesa.m3d .t3.comPlaymat>.corpoTab.pmPadrao{background:linear-gradient(#0b070580,#0b070580),var(--pm);background-size:auto,cover;background-position:center}
+html.semFundoMesa #mesa.m3d .t3>.corpoTab{background:#0a0d0a66!important}
+#mesa.m3d .t3>.corpoTab.pmAnim{overflow:hidden}
+#mesa.m3d .t3.ativo>.corpoTab{box-shadow:inset 0 0 70px #0004,0 0 0 5px var(--cor),0 0 90px 12px color-mix(in srgb,var(--cor) 60%,transparent)}
+#mesa.m3d .t3.vilaoTab.ativo>.corpoTab{--cor:#ff4a5a}
+#mesa.m3d .t3.soltarAqui>.corpoTab{box-shadow:inset 0 0 0 5px var(--ouro),0 0 70px #C0982F99}
+#mesa.m3d .t3>.campo3{position:absolute;inset:0;transform:translateZ(1px)}
+#mesa.m3d .t3 .campo{position:absolute;display:block;padding:0;overflow:visible;flex:none}
+#mesa.m3d .t3 .campo:has(>.campoLivre){display:flex}
+.m3d .it3{position:absolute}
+.m3d .it3:hover{z-index:900!important}
+.m3d .it3>.slot{padding-top:0;padding-bottom:0}
+.m3d .it3>.slot.comAnexos{padding-bottom:calc(var(--carta-w)*1.397*.2*var(--n))}
+.m3d .it3>.slot.comAnexos.vir{padding-left:calc(var(--carta-w)*.2)}
+.m3d .it3.junta .carta{box-shadow:5px 5px 0 -1px #2a2118,5px 5px 0 0 #000,10px 10px 0 -1px #2a2118,10px 10px 0 0 #000,0 12px 20px #000b}
+.m3d .carta .bd{font-size:calc(var(--w)*.115);border-radius:8px}
+.m3d .carta .bd.qtd{font-size:calc(var(--w)*.19);line-height:1.25;padding:0 calc(var(--w)*.07);right:-6%;top:-5%}
+.m3d .carta .pt{font-size:calc(var(--w)*.15);padding:1% 5%}
+.m3d .carta .zzz span{font-size:calc(var(--w)*.105)}
+.m3d .zona3d .carta:hover{box-shadow:0 0 0 4px var(--ouro),0 14px 30px #000c}
+.m3d .zona3d .carta.jog{box-shadow:0 0 0 5px var(--ok),0 0 30px #7FA06399}
+.m3d .zona3d .carta.alvo{box-shadow:0 0 0 6px var(--ouro),0 0 36px #E4C874cc;animation:pulso3 1.2s infinite}
+@keyframes pulso3{50%{box-shadow:0 0 0 6px var(--ouro),0 0 8px #E4C87444}}
+.m3d .zona3d .carta.escolhido,.m3d .zona3d .carta.blk{box-shadow:0 0 0 6px var(--azul),0 0 34px #6f9fc4aa}
+.m3d .zona3d .carta.atk{box-shadow:0 0 0 6px var(--perigo),0 0 34px #B85742aa}
+/* comandante e emblemas na zona de comando */
+.m3d .cmd3{position:absolute}
+.m3d .cmd3 .carta:not(.jog):not(.alvo):not(.escolhido){box-shadow:0 0 0 4px var(--ouro),0 0 30px #e8c87066,0 6px 14px #000b}
+#mesa.m3d .cmd3 .emblemaTile{width:calc(var(--carta-w)*1);font-size:20px}
+.m3d .cmd3 .emblemaTile b{font-size:17px}.m3d .cmd3 .emblemaTile span{font-size:13px}
+.m3d .cmd3 .emblemaTile .embDica{width:520px;padding:22px 26px;border-radius:16px;z-index:950}
+.m3d .cmd3 .emblemaTile .embDica b{font-size:28px}.m3d .cmd3 .emblemaTile .embDica p{font-size:25px}
+.m3d .cmd3:hover{z-index:950}
+.m3d .cmd3 .taxaCmd{font-size:19px;white-space:nowrap}
+.m3d .rot3{position:absolute;transform:translate(-50%,0);font:600 21px var(--ff-titulo);letter-spacing:.05em;text-transform:uppercase;color:#fffc;text-shadow:0 2px 6px #000;white-space:nowrap;pointer-events:none}
+.m3d .rot3.min{font-size:16px;letter-spacing:.02em}
+#mesa.m3d .vazio3{position:absolute;border-radius:8px;border:2px dashed #fff3;background:#0003;box-shadow:none}
+/* pilhas de verdade: grimório, cemitério, exílio e montes de fichas */
+.m3d .altos3{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+#mesa.m3d .px3{position:absolute;width:var(--carta-w);height:calc(var(--carta-w)*88/63);transform-style:preserve-3d;cursor:pointer;pointer-events:auto;box-shadow:none;background:none;border:0;border-radius:0}
+#mesa.m3d .px3.vir{transform:rotate(90deg)}
+.px3>.s3{position:absolute;inset:3% -2% -5% 3%;border-radius:6%;background:#000;filter:blur(9px);opacity:.65}
+.px3>.f3{position:absolute;background:repeating-linear-gradient(0deg,#e8dfcb 0 1.4px,#a2937a 1.4px 2.8px)}
+.px3>.fn,.px3>.fb{left:1%;width:98%;height:var(--a)}
+.px3>.fn{top:0;transform-origin:50% 0;transform:rotateX(90deg)}
+.px3>.fb{bottom:0;transform-origin:50% 100%;transform:rotateX(-90deg)}
+.px3>.fo,.px3>.fl{top:1%;height:98%;width:var(--a);background:repeating-linear-gradient(90deg,#d8cdb6 0 1.4px,#8d7f68 1.4px 2.8px)}
+.px3>.fo{left:0;transform-origin:0 50%;transform:rotateY(-90deg)}
+.px3>.fl{right:0;transform-origin:100% 50%;transform:rotateY(90deg)}
+.px3>.t3z{position:absolute;inset:0;transform:translateZ(var(--a))}
+.m3d .px3>.face3{border-radius:5%;background:#1a1410 center/cover;box-shadow:0 0 0 1.5px #000c}
+.m3d .px3:hover>.face3{box-shadow:0 0 0 4px var(--ouro)}
+.m3d .px3.pilhaCem .topoCem{border-radius:5%}
+.m3d .px3.exi3>.face3{filter:grayscale(.8) brightness(.85)}
+.m3d .px3>.num3{position:absolute;left:50%;bottom:4%;transform:translate(-50%,0) translateZ(calc(var(--a) + 5px));font:700 calc(var(--carta-w)*.2)/1.3 var(--ff-titulo);padding:0 8%;color:#f6e7bf;background:#140d07e6;border-radius:99px}
+.m3d .px3>.sub3{position:absolute;left:0;right:0;bottom:13%;transform:translateZ(calc(var(--a) + 7px));display:flex;flex-direction:column;gap:2px;align-items:center;pointer-events:none}
+.px3>.sub3 i{font:600 calc(var(--carta-w)*.112)/1.45 var(--ff-titulo);padding:0 6%;border-radius:99px;background:#140d07ee;color:#f1e3c0;white-space:nowrap;box-shadow:0 2px 5px #000a}
+.px3>.sub3 i.mais{background:#9ddb8c;color:#0c1f0c}
+/* na beira de fora da área, para não tapar as cartas que também podem ser alvo */
+.m3d .faixaAlvoJog{position:absolute;left:50%;top:0;transform:translate(-50%,-50%) translateZ(70px);z-index:960;font-size:34px;padding:14px 34px;border-radius:99px;white-space:nowrap;box-shadow:0 14px 40px #000c;pointer-events:auto}
+/* a pilha fica no canto de cima, fora do tampo: no meio ela tapava o grimório e a moeda */
+#mesa.m3d ~ #pilhaF{top:62px;right:14px;transform:none}
+/* placas em pé: o cabeçalho de sempre (nome, vida, mana, dano de comandante) virado para a câmera */
+.m3d .pe3{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.m3d .gr3{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;gap:24px;transform-style:preserve-3d}
+.m3d .pe3.rival .gr3{transform:translateX(-50%)}
+#mesa.m3d .cab.placa3{zoom:2.05;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px 13px 4px 4px;border:0;border-radius:99px;background:linear-gradient(#1c140df5,#0f0a06f5);box-shadow:0 0 0 1px #d7b45a55,0 7px 13px #000b;white-space:nowrap;transform-style:preserve-3d;cursor:pointer}
+#mesa.m3d .cab.placa3.vez{box-shadow:0 0 0 2px var(--cor),0 0 22px color-mix(in srgb,var(--cor) 65%,transparent),0 7px 13px #000b}
+#mesa.m3d .cab.placa3.alvoJog{box-shadow:0 0 0 3px #ffcf4a,0 0 26px #ffcf4a}
+.m3d .placa3 .avatar{width:42px;height:42px;font-size:17px;box-shadow:0 0 0 2px var(--cor)}
+.m3d .placa3 .nomeBloco{flex:0 0 auto}
+.m3d .placa3 .nomeJ{font-size:15px;max-width:var(--nj)}
+#mesa.m3d .pe3:not(.rival) .cab.placa3{zoom:1.85}
+.m3d .placa3 .tags{gap:3px}
+.m3d .placa3 .tag{font-size:9.5px;padding:1px 6px}
+.m3d .placa3 .vida{font-size:28px;min-width:0}
+.m3d .placa3 .linha2{flex-wrap:nowrap;gap:6px}
+#mesa.m3d .placa3 .stats .st:not(:first-child){display:none}
+#mesa.m3d .placa3 .st{border:0;background:none;flex-direction:row;gap:3px;align-items:baseline;min-width:0;padding:0;font-size:11px;color:var(--txt2)}
+.m3d .placa3 .cmd:empty{display:none}
+.m3d .placa3 :has(.dcLista){transform-style:preserve-3d;overflow:visible}
+.m3d .placa3 .dcLista{transform:translateZ(300px);cursor:default;left:-60px;right:auto}
+#mesa.m3d .placa3 .pool.meu::after{top:auto;bottom:100%;margin:0 0 3px}
+.m3d .pe3:has(.dcLista){z-index:5}
+.m3d .maoR3{position:relative;height:109px;flex:none}
+.m3d .maoR3 i{position:absolute;bottom:0;width:78px;height:109px;transform-origin:50% 160%}
+.m3d .maoR3 i>.sleeve{border-radius:5px;box-shadow:0 0 0 1px #000,0 5px 10px #000a}
+/* moeda da vez */
+#moeda3d{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;z-index:2}
+#moeda3d .corpo{position:absolute;left:-112px;top:-112px;width:224px;height:224px;transform-style:preserve-3d;cursor:pointer}
+#moeda3d .som{position:absolute;left:-104px;top:-100px;width:224px;height:224px;border-radius:50%;background:#000;filter:blur(12px);opacity:.7;pointer-events:none}
+#moeda3d .d{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#d9a93c 0 2deg,#7d5715 2deg 4deg)}
+#moeda3d .fc{position:absolute;inset:0;transform:translateZ(20px)}
+#moeda3d .fc.tras{transform:translateZ(-1px) rotateX(180deg)}
+#moeda3d svg{display:block;width:100%;height:100%}
+#moeda3d .corpo:hover .fc{filter:brightness(1.12)}
+#moeda3d .lustro{position:absolute;inset:4%;border-radius:50%;overflow:hidden;transform:translateZ(21px);pointer-events:none}
+#moeda3d .lustro::before{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,#fff9 50%,transparent 58%);transform:translateX(-90%);animation:lustro3 6s ease-in-out infinite}
+@keyframes lustro3{0%,72%{transform:translateX(-90%)}92%,100%{transform:translateX(90%)}}
+#moeda3d .halo{position:absolute;left:-190px;top:-190px;width:380px;height:380px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 34%,color-mix(in srgb,var(--cor) 70%,transparent) 46%,transparent 68%);opacity:.75;animation:respira3 2.6s ease-in-out infinite}
+@keyframes respira3{50%{opacity:.35;transform:scale(1.06)}}
+#moeda3d .onda{position:absolute;left:-112px;top:-112px;width:224px;height:224px;border-radius:50%;border:8px solid var(--cor);pointer-events:none}
+#moeda3d .lvl{position:absolute;left:0;top:0;pointer-events:none}
+#moeda3d .etiq{position:absolute;left:0;bottom:0;transform:translateX(-50%);font:600 25px/1.3 var(--ff-titulo);letter-spacing:.04em;padding:3px 18px;border-radius:99px;white-space:nowrap;background:#140d07ee;color:var(--txt);box-shadow:0 0 0 2px var(--cor),0 8px 18px #000b}
+#moeda3d .etiq.pas{background:linear-gradient(#f0d78c,#c79c3a);color:#1a1008}
+/* monte aberto: todas as fichas daquele tipo, uma por uma */
+#monte3{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(900px,calc(100% - 60px));max-height:min(620px,78%);z-index:45;display:flex;flex-direction:column;background:#120c08f7;border-radius:16px;box-shadow:0 0 0 1px #d7b45a55,0 30px 90px #000}
+#monte3 header{display:flex;align-items:baseline;gap:12px;padding:14px 20px 6px}
+#monte3 h2{margin:0;font:600 20px var(--ff-titulo);color:var(--ouro)}
+#monte3 header span{flex:1;color:var(--txt2);font-size:15px}
+#monte3 .corpoM{overflow:auto;padding:0 20px 20px}
+#monte3 h3{margin:12px 0 9px;font:600 12.5px var(--ff-titulo);letter-spacing:.08em;color:var(--txt2)}
+#monte3 .grM{display:grid;grid-template-columns:repeat(auto-fill,86px);gap:14px 12px}
+#monte3 .carta{--w:86px}
+#monte3 .carta.v3{filter:brightness(.62)}
 /* ===== Rogerinho ===== */
 #btnRoger{margin-left:auto;margin-right:10px;flex:none;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--ouro);background:#140d07ee;color:var(--txt);font-family:var(--ff-titulo);font-size:13px;box-shadow:0 6px 18px #000a}
 #btnRoger:hover{box-shadow:0 0 0 2px #C0982F66,0 6px 18px #000a}
@@ -418,7 +526,7 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 .pilhaCem .topoCem{position:absolute;inset:0;border-radius:6%;background:center/cover;filter:saturate(.75) brightness(.85)}
 .pilhaCem:hover .topoCem{filter:none}
 .ladoPilhas b{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);min-width:20px;text-align:center;padding:0 6px;border-radius:9px;font-family:var(--ff-titulo);font-size:11px;color:#fff4e0;background:#120d09ee;border:1px solid var(--borda2);z-index:2}
-#mesa.gigante .ladoPilhas,.m3d .ladoPilhas{display:none}
+#mesa.gigante .ladoPilhas{display:none}
 .faceVoando{position:absolute;inset:0;border-radius:6%;background:center/cover;transform:rotateY(180deg);backface-visibility:hidden}
 .cartaVoando > .sleeve{backface-visibility:hidden}
 .cartaVoando{transform-style:preserve-3d;}
@@ -1452,8 +1560,9 @@ button.carregando{opacity:.85;cursor:progress!important}
 #menuCarta{position:fixed;z-index:200;background:var(--painel2);border:1px solid var(--ouro);border-radius:8px;padding:4px;box-shadow:0 10px 30px #000c;display:flex;flex-direction:column;min-width:220px}
 #menuCarta button{text-align:left;border:none;background:transparent;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center}
 #menuCarta button:hover{background:var(--painel)}
-.m3d .dica3d{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--txt3);pointer-events:none}
-.m3d .botoes3d{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;z-index:5}
+.m3d .dica3d{position:absolute;left:12px;top:42px;max-width:190px;font-size:12px;line-height:1.35;color:var(--txt2);pointer-events:none;opacity:0;transition:opacity .2s}
+.m3d:has(.botoes3d:hover) .dica3d{opacity:1}
+.m3d .botoes3d{position:absolute;left:12px;top:10px;display:flex;gap:6px;z-index:5}
 #mesa.livre{display:block;position:relative;cursor:var(--cur-normal);padding:0;background:radial-gradient(#ffffff08 1px,transparent 1px) 0 0/22px 22px}
 #mesa.livre:active{cursor:var(--cur-clique)}
 #mesa.livre .palco{position:absolute;left:0;top:0;transform-origin:0 0;display:grid;grid-template-columns:repeat(2,1750px);grid-auto-rows:minmax(760px,auto);gap:40px;padding:20px}
@@ -2340,7 +2449,7 @@ html.semFundoMesa .tab.comPlaymat .corpoTab,html.semFundoMesa .tab.comPlaymat .c
 html.semFundoMesa .corpoTab > .pmFx{display:none!important}
 
 /* modo limpo: grimório e cemitério já aparecem nas pilhas ao lado; no cabeçalho ficam só mão e exílio
-   (no 2v2 Gigante e no 3D as pilhas não aparecem, então lá os números continuam) */
+   (no 2v2 Gigante as pilhas não aparecem, então lá os números continuam; no 3D quem cuida é a placa) */
 html.modoLimpo #mesa:not(.gigante):not(.m3d) .stats .st:nth-child(2),
 html.modoLimpo #mesa:not(.gigante):not(.m3d) .stats .st[data-zona="cemiterio"]{display:none}
 
@@ -2455,7 +2564,7 @@ html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;verti
     <button data-v="foco" title="Mostra a mesa de quem está jogando agora">Foco na vez</button>
     <button data-v="eu">Só eu</button>
     <button data-v="livre" title="Arraste o fundo para mover a câmera e use a rodinha do mouse para zoom">Câmera livre</button>
-    <button data-v="3d" id="btnV3d" title="Mesa redonda em 3D (beta): segure o botão direito para girar, rodinha = zoom. Só até 4 jogadores.">Mesa 3D <span class="beta">beta</span></button>
+    <button data-v="3d" id="btnV3d" title="Mesa em 3D (beta): segure o botão direito para girar, rodinha = zoom. Só até 4 jogadores.">Mesa 3D <span class="beta">beta</span></button>
   </div>
   <span style="position:relative"><button class="peq" id="btnCfg" title="Configurações da partida: visão, paradas, som, atalhos">⚙</button><div id="menuCfg" class="oculto"></div></span>
   <button class="peq" id="btnLang" title="Imagens das cartas em português quando existirem">Cartas: PT</button>
@@ -5167,7 +5276,7 @@ function ligarCorPincel(id){
 const SEL_SOM = '.btnMenu, button, .opCursor, .deckCard, .mesaItem, .odCmd, .galeriaBanner .opB, .edCartaRes, .chipPerfil, [data-ir]';
 document.addEventListener('pointerover', ev=>{
   // passar de uma carta da mão para outra: som de folhear
-  const cm = ev.target.closest && ev.target.closest('#mao .carta, .mao3d .carta');
+  const cm = ev.target.closest && ev.target.closest('#mao .carta');
   if (cm){ if (!(ev.relatedTarget && cm.contains(ev.relatedTarget))) Sons.tocar('maoCarta'); return; }
   const el = ev.target.closest && ev.target.closest(SEL_SOM); if (!el || el.disabled) return;
   if (ev.relatedTarget && el.contains(ev.relatedTarget)) return;   // ainda dentro do mesmo botão
@@ -6788,8 +6897,10 @@ function flipPos(el){
   if (el.__flipFim && el.getAnimations().some(a=>a.playState === 'running')) r = el.__flipFim;
   const caixa = zona === 'mao' ? el.closest('.maoCartas') : zona === 'mesa' ? el.closest('.tab') : null, rc = caixa ? caixa.getBoundingClientRect() : {left:0, top:0};
   const nm = el.querySelector('.txt .n span'), im = el.querySelector('img.arte');
+  // na Mesa 3D a carta aparece menor e inclinada: k3 leva o tamanho dela para o da tela (a cópia que voa fica do tamanho certo)
+  const k3 = zona === 'mesa' && usar3dAgora() ? Math.sqrt(r.width*r.height / Math.max(1, el.offsetWidth*el.offsetHeight*Math.cos(cam3.tilt*Math.PI/180))) : 1;
   return {x:r.left + r.width/2, y:r.top + r.height/2, rx:r.left + r.width/2 - rc.left, ry:r.top + r.height/2 - rc.top, w:r.width, zona,
-    ow:el.offsetWidth, oh:el.offsetHeight, vir:!!el.closest('.slot.vir') && !el.classList.contains('exilada'), el,
+    ow:el.offsetWidth*k3, oh:el.offsetHeight*k3, vir:!!el.closest('.slot.vir') && !el.classList.contains('exilada'), el,
     face:(nm ? nm.textContent : '') + '|' + (im ? im.getAttribute('src') : '')};
 }
 // cor da carta para as animações: uma cor, dourado (M) para multicolorida, incolor (C) para o resto
@@ -6827,6 +6938,7 @@ function flipAnimar(){
   if (flipPrimeiro){ flipPrimeiro = false; flipGuardar(); return; }   // primeira tela da partida: nada a animar
   const usaMov = animLigada('movimento'), usaVir = animLigada('virar'), usaTransf = animLigada('transformar');
   const vistos = new Set(); let virou = false, compras = 0, nMana = 0;
+  const cam3el = document.querySelector('#mesa .cam3d'), cam3s = cam3el ? cam3el.__s : 0;
   calcularPoolNovo();
   // de onde saem as fichas novas: a mágica ou habilidade que acabou de sair da pilha
   const daPilha = [...ant.entries()].find(([id, a])=>a.zona === 'pilha' && !document.querySelector(`#pilhaF .carta[data-id="${id}"]`));
@@ -6858,6 +6970,7 @@ function flipAnimar(){
     }
     const mesmaZona = a.zona === zona && zona !== 'pilha';
     let dx = mesmaZona ? a.rx - p.rx : a.x - p.x, dy = mesmaZona ? a.ry - p.ry : a.y - p.y, s = mesmaZona ? 1 : a.w / r.width;
+    if (cam3s && zona === 'mesa'){ dx /= cam3s; dy /= cam3s; }
     if (!usaMov || (muitas && mesmaZona)){ dx = 0; dy = 0; s = 1; }
     // pequenos ajustes de encaixe (poucos pixels) não animam: só mudança de lugar de verdade
     const mudouVir = a.vir !== vir && usaVir, moveu = Math.abs(dx) > 12 || Math.abs(dy) > 12 || Math.abs(s - 1) > .05;
@@ -6962,7 +7075,8 @@ function manaSobe(el, r, i){
 }
 // 6. ficha nova sai da carta que a criou (a mágica ou habilidade que acabou de resolver) e desliza até o lugar dela
 function fichaSaindo(el, r, fim, o, i){
-  const dx = o.x - (r.left + r.width/2), dy = o.y - (r.top + r.height/2);
+  const c3 = document.querySelector('#mesa .cam3d'), k3 = c3 && c3.__s || 1;
+  const dx = (o.x - (r.left + r.width/2))/k3, dy = (o.y - (r.top + r.height/2))/k3;
   el.style.zIndex = '50';
   const an = el.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`, opacity:0, filter:'brightness(2.5)'},
     {transform:`translate(${dx*.5}px,${dy*.5 - 50}px) scale(.9)`, opacity:1, filter:'brightness(1.6)', offset:.45},
@@ -7097,7 +7211,7 @@ function embaralharPilha(nome){
 }
 // verso de carta solto, com a sleeve do jogador, no lugar de um elemento
 function versoVoando(nome, r){
-  const d = document.createElement('div'), sl = sleeveDe(nome);
+  const d = document.createElement('div'), sl = usar3dAgora() ? sleeve3(nome) : sleeveDe(nome);
   d.className = 'cartaVoando';
   d.innerHTML = `<div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div>`;
   Object.assign(d.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
@@ -7228,7 +7342,7 @@ function desenhar(){
   if (E.prompt && E.prompt.seq !== ultimoSeq){ ultimoSeq = E.prompt.seq; respondido = !!E.prompt.respondido; abrirModalSePreciso(); }
   else if (E.prompt && E.prompt.respondido) respondido = true;
   flipCapturar();
-  desenharTopo(); desenharMesa(); desenharMao(); desenharPrompt(); desenharLateral();
+  desenharTopo(); desenharMesa(); desenharMao(); desenharPrompt(); desenharLateral(); if (usar3dAgora()) etiqueta3();
   try { flipAnimar(); } catch(e){ console.error(e); }
   try { pilhaViva(); } catch(e){ console.error(e); }
   try { verificarRecusas(); } catch(e){ console.error(e); }
@@ -7607,60 +7721,286 @@ function jogadoresVisiveis(){
   return [...ops, meu].filter(Boolean);
 }
 
-// ===== Mesa 3D (beta): reaproveita o tabuleiro de cada jogador sobre uma mesa redonda =====
-let cam3 = JSON.parse(localGet('cam3d')||'null') || {tilt:50, giro:0, zoom:0}, foco3 = null;
-function salvarCam3(){ localSet('cam3d', JSON.stringify(cam3)); }
-function zoomBase3(){ const m = $('#mesa'); return Math.max(.3, Math.min(m.clientWidth/2100, m.clientHeight/1350)); }
-function aplicarCam3(anim){
-  const c = document.querySelector('#mesa .cam3d'); if (!c) return;
-  if (!cam3.zoom) cam3.zoom = zoomBase3();
-  c.style.transition = anim ? 'transform .45s ease' : 'none';
-  c.style.transform = `scale(${cam3.zoom}) rotateX(${cam3.tilt}deg) rotateZ(${cam3.giro}deg)`;
-}
-function caixa3(q, titulo, topoImg, extra='', dados=''){
-  const a = Math.max(4, Math.round(q*0.42));
-  return `<div class="caixa3d ${extra}" title="${titulo}: ${q}" style="--a:${a}px" ${dados}><div class="sombra"></div><div class="f lad n"></div><div class="f lad s"></div><div class="f lad o"></div><div class="f lad l"></div>
-    <div class="f topo" ${topoImg?`style="background-image:url('${topoImg}')"`:''}>${topoImg?'':q}</div></div>`;
-}
-function mesa3dHtml(){   // devolve o HTML de cada área (uma por jogador)
+// ===== Mesa 3D (beta): uma mesa inclinada, com a área de cada jogador, placas em pé, montes de fichas e a moeda da vez =====
+// Tudo é HTML com transformações 3D. As cartas são as mesmas de sempre (cartaHtml/slotHtml), então setas, golpes, alvos,
+// arrastar e as animações continuam achando cada uma pelo data-id.
+const TILT3 = 39, PERSP3 = 1900, RAZ3 = 88/63;
+let cam3 = Object.assign({tilt:TILT3, giro:0, zoom:1}, JSON.parse(localGet('cam3d2')||'null')||{}), foco3 = null, girando3 = null;
+let lug3 = null, base3 = {s:.45, oy:0, k:''}, ativo3 = 0;
+function salvarCam3(){ localSet('cam3d2', JSON.stringify(cam3)); }
+const usar3dAgora = ()=> visao === '3d' && !!E && !!E.jogo && E.jogo.jogadores.length <= 4;
+// a mão no 3D tem tamanho fixo (não muda com o número de cartas), senão a mesa mudaria de tamanho a cada compra
+const larguraMao3 = ()=> Math.round(Math.max(96, Math.min(150, $('#mesa').clientWidth*.092)) * escalaCartas());
+function ordem3(){
   const js = E.jogo.jogadores, iEu = Math.max(0, js.findIndex(p=>p.eu));
   let ordem = js.map((_,k)=>js[(iEu+k) % js.length]);       // eu primeiro, depois a ordem da mesa
-  const vil3 = js.find(p=>p.vilao);
-  if (vil3 && !vil3.eu && ordem.length >= 3){ ordem = ordem.filter(p=>p !== vil3); ordem.splice(Math.ceil(ordem.length / 2), 0, vil3); }   // Arquinimigo: o vilão de frente para você
-  // lugar fixo de cada jogador (largura W, altura H, distância R do centro): calculado para os vizinhos nunca se encostarem
-  const n = ordem.length, W = n<=2 ? 1180 : n===3 ? 900 : 760, H = n<=2 ? 700 : n===3 ? 540 : 470, R = n<=2 ? 520 : n===3 ? 690 : 720;
-  return ordem.map((p,i)=>{
-    const ang = i*360/n, topoCem = p.cemiterio.length ? imgCarta(p.cemiterio[p.cemiterio.length-1]) : '', topoExi = p.exilio.length ? imgCarta(p.exilio[p.exilio.length-1]) : '';
-    const mao = p.eu ? `<div class="mao3d">${(E.jogo.mao||[]).map((c,k,a)=>{ const m=(a.length-1)/2; return `<div style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg);transform-origin:50% 100%">${cartaHtml(c)}</div>`; }).join('')}</div>`
-      : `<div class="mao3d costas">${Array.from({length:Math.min(p.mao||0, 12)},(_,k,)=>{ const m=(Math.min(p.mao,12)-1)/2; return `<div class="carta" style="transform:translateY(${Math.abs(k-m)*4}px) rotate(${(k-m)*4}deg)">✦</div>`; }).join('')}</div>`;
-    return `<div class="zona3d" data-z3="${i}" style="--zw:${W}px;--zh:${H}px;transform:translate(-50%,-50%) rotate(${ang}deg) translateY(${R}px)">
-      ${p.vilao ? tabuleiro(p, '').replace('<div class="tab ', '<div class="tab vilaoTab ') : tabuleiro(p, '')}
-      <div class="lado3d">
-        <div class="rot3d">Grimório</div><div>${caixa3(p.grimorio||0, 'Grimório')}</div>
-        <div class="rot3d">Cemitério</div><div>${caixa3(p.cemiterio.length, 'Cemitério', topoCem, '', `data-zona="cemiterio" data-dono="${p.id}"`)}</div>
-        ${p.exilio.length ? `<div class="rot3d">Exílio</div><div>${caixa3(p.exilio.length, 'Exílio', topoExi, 'exilio', `data-zona="exilio" data-dono="${p.id}"`)}</div>` : ''}
-        ${p.eu ? `<div class="moeda3d" id="moeda3d" title="Passar">${Array.from({length:9},(_,k)=>`<div class="d" style="transform:translateZ(${k}px)"></div>`).join('')}<div class="face">PASSAR</div></div>` : ''}
-      </div>
-      ${mao}
-    </div>`; });
+  const vil = js.find(p=>p.vilao);
+  if (vil && !vil.eu && ordem.length >= 3){ ordem = ordem.filter(p=>p !== vil); ordem.splice(Math.ceil(ordem.length / 2), 0, vil); }   // Arquinimigo: o vilão de frente para você
+  return ordem;
 }
-const ESQUELETO3D = `<div class="cam3d"><div class="mesa3d"></div></div>
-    <div class="dica3d">Mesa 3D (beta) · botão direito segurado: girar e inclinar · rodinha: zoom · botão esquerdo: pegar e arrastar as cartas · clique no nome de um jogador para olhar a área dele</div>
+// lugares: você embaixo, os rivais lado a lado à sua frente. x,y = centro; m = onde a moeda pousa. Mais larga quando a tela é mais larga
+function lugares3(n){
+  const el = $('#mesa'), k = Math.round(Math.max(.82, Math.min(1.3, el.clientWidth / Math.max(1, el.clientHeight) / 1.53))*50)/50, dois = n <= 2;
+  const tot = (dois ? 2300 : 2620)*k, r = n - 1, lw = r ? (tot - (r - 1)*36)/r : 0, vao = Math.max(0, Math.min(170, (1.2 - k)*450));   // mesa estreita: mais espaço no meio, para a moeda não ficar atrás da sua placa
+  const z = [{x:0, y:dois ? 540 : 560, w:tot, h:dois ? 660 : 640, inv:false}];
+  for (let i = 0; i < r; i++) z.push({x:-tot/2 + lw/2 + i*(lw + 36), y:dois ? -540 : -500, w:lw, h:dois ? 660 : 740, inv:true});
+  z.forEach((o,i)=>{ o.y += i ? -vao/2 : vao/2; o.m = i ? [dois ? o.x : Math.max(o.x, Math.min(o.x + o.w/2 - 125, -tot/2 + 925)), o.y + o.h/2 + 166] : [o.w/2 - 210, o.y - o.h/2 - 172]; });
+  return {z, w:tot + 200, h:1980 + vao, chave:n + '|' + k};
+}
+// ---- montes: nível 0 = só cartas iguais (como nas outras visões); 1 = fichas de mesmo nome; 2 = também os terrenos de mesmo nome ----
+function grupos3(listas, nivel){
+  const cb = infoCombate(), esc_ = escolhidos(), alvos = alvosAtivos(), jog = new Set(E.jogo.jogaveis||[]);
+  const naPilha = new Set((E.jogo.pilha||[]).flatMap(c=>c.alvos||[])), hosts = new Set(E.jogo.jogadores.flatMap(p=>(p.campo||[]).map(c=>c.presoEm).filter(Boolean)));
+  const igual = c=>[c.nome, c.virada?1:0, c.poder, c.resist, c.dano||0, JSON.stringify(c.marcadores||[]), (c.chaves||[]).join(','), jog.has(c.id)?1:0, alvos.has(c.id)?1:0, c.enjoo && c.criatura?1:0, c.viradaPraBaixo?1:0].join('|');
+  return listas.map(lista=>{
+    const g = new Map(), r = [];
+    for (const c of lista){
+      const preso = hosts.has(c.id) || (c.exilou||[]).length, solta = preso || cb.atk.has(c.id) || cb.blk.has(c.id) || esc_.has(c.id) || naPilha.has(c.id);
+      const junta = !solta && (c.ficha || (!c.criatura && !c.pw));
+      const k = !junta ? c.id : nivel >= 1 && c.ficha ? `f|${c.nome}|${c.criatura?1:0}` : nivel >= 2 && c.terreno && !c.ficha ? 't|' + c.nome : igual(c);
+      if (!g.has(k)){ const x = {l:[]}; g.set(k, x); r.push(x); }
+      g.get(k).l.push(c);
+    }
+    return r.map(x=>{
+      const l = x.l, n = l.length; if (n === 1) return {l, c:l[0], n, homog:true, viradas:0, ...medida3(l[0], true)};
+      const k0 = igual(l[0]), homog = l.every(c=>igual(c) === k0), viradas = l.filter(c=>c.virada).length;
+      // quem aparece por cima: a que dá para usar ou escolher agora, depois uma em pé
+      const rep = l.find(c=>alvos.has(c.id) || jog.has(c.id)) || l.find(c=>!c.virada) || l[0];
+      const pts = new Set(l.map(c=>c.poder + '/' + c.resist)), c = Object.assign({}, rep, {_qtd:n, _grupo:l.map(q=>q.id).join(','), virada:viradas === n});
+      if (!homog){ c.marcadores = []; c.enjoo = l.every(q=>q.enjoo); if (pts.size > 1){ c.poder = undefined; c.lealdade = undefined; } }
+      return {l, c, n, homog, viradas, pts, ...medida3(c, false)};
+    });
+  }).filter(g=>g.length);
+}
+// tamanho de cada item, em larguras de carta (u) e em alturas (h): conta virada e equipamentos em escada
+function medida3(c, sozinha){
+  const a = sozinha ? anexosDoSlot(c).length : 0;
+  return a ? {u:(c.virada ? 1.4 : 1) + .16*a, h:1 + .2*a} : {u:c.virada ? 1.42 : 1, h:1};
+}
+// maior tamanho de carta com que tudo cabe na área; se nem no mínimo couber, as cartas se encavalam. Nunca sai da área
+function encaixa3(gs, fw, fh, esc_){
+  const linhas = (cw, ov)=>{
+    const rs = [];
+    for (const g of gs){
+      let r = null, ant = null;
+      for (const it of g){
+        if (r && ant && !!ant.c.terreno !== !!it.c.terreno && !ant.c.criatura && !it.c.criatura) r.x += cw*.5;   // artefatos e terrenos na mesma linha: um respiro entre eles
+        ant = it;
+        const u = it.u*cw;
+        if (!r || r.x + u > fw){ r = {x:0, l:[], fim:0, h:1}; rs.push(r); }
+        r.l.push([it, r.x]); r.fim = r.x + u; r.h = Math.max(r.h, it.h); r.x += ov ? u*(1 - ov) : u + cw*.12;
+      }
+    }
+    return rs;
+  };
+  const cabe = (cw, ov)=>{ const rs = linhas(cw, ov); return rs.reduce((s,r)=>s + r.h, 0)*cw*RAZ3*1.07 <= fh && rs.every(r=>r.fim <= fw + 1) ? rs : null; };
+  const max = Math.round(190*esc_), min = Math.round(104*esc_);
+  for (let cw = max; cw >= min; cw -= 2){ const rs = cabe(cw, 0); if (rs) return {cw, ov:0, rs}; }
+  for (let ov = .1; ov <= .76; ov += .06){ const rs = cabe(min, ov); if (rs) return {cw:min, ov, rs}; }
+  for (let cw = min; cw > 20; cw -= 4){ const rs = cabe(cw, .76); if (rs) return {cw, ov:.76, rs}; }
+  return {cw:20, ov:.76, rs:linhas(20, .76)};
+}
+function arruma3(listas, fw, fh){
+  const esc_ = escalaCartas(); let r = null;
+  for (let nv = 0; nv <= 2; nv++){
+    const g = grupos3(listas, nv), jeitos = [g]; if (!g.length) return {cw:Math.round(150*esc_), ov:0, rs:[], nv:0};
+    if (g.length === 3) jeitos.push([g[0], [...g[1], ...g[2]]]);
+    for (const x of jeitos){ const q = encaixa3(x, fw, fh, esc_); q.nv = nv; q.nota = q.cw*(1 - q.ov*.6) - nv*6; if (!r || q.nota > r.nota) r = q; }
+    if (r.cw >= 160*esc_ && !r.ov) break;
+  }
+  return r;
+}
+const FACES3 = '<div class="s3"></div><div class="f3 fn"></div><div class="f3 fb"></div><div class="f3 fo"></div><div class="f3 fl"></div>';
+function pilha3(cls, dados, topo, q, cx, cy, w, titulo, cr){
+  const pos = `left:${(cx - w/2).toFixed(1)}px;top:${(cy - w*RAZ3/2).toFixed(1)}px;--carta-w:${w.toFixed(1)}px`, a = Math.max(5, Math.min(64, q*.95)).toFixed(1);
+  const rot = `<div class="${cr}" style="left:${cx.toFixed(1)}px;top:${(cy + w*RAZ3/2 + 12).toFixed(1)}px">${titulo}</div>`;
+  if (!q) return [`<div class="vazio3 ${cls}" ${dados} style="${pos};width:${w.toFixed(1)}px;height:${(w*RAZ3).toFixed(1)}px"></div>${rot}`, ''];
+  return [rot, `<div class="px3 ${cls}" ${dados} title="${titulo}: ${q}" style="${pos};--a:${a}px">${FACES3}${topo}<div class="num3">${q}</div></div>`];
+}
+const frase3 = (f, n)=> window.t ? window.t(f, {n}) : f.replace('{n}', n);   // frases com número, já na língua escolhida
+const nomeMonte3 = (p, c)=> p.id + '|' + c.nome + '|' + (c.criatura?1:0);
+const sleeve3 = nome=> ehBotNome(nome) ? '' : sleeveDe(nome);   // bots usam o verso de Magic; quem escolheu uma sleeve continua com ela
+function zona3Html(p, o, i){
+  const P = tabuleiro(p, '', true), pad = 22, px = n=>n.toFixed(1) + 'px', cor = cor3(p);
+  let fx = pad, fy = pad, fw = o.w - pad*2, fh = o.h - pad*2, chao = '', altos = '', cr = 'rot3', cels, cmds = [];
+  // zona de comando, grimório, cemitério e exílio
+  const nC = P.cmds.length, nE = P.embl.length;
+  if (o.w >= 1100){
+    const cheia = nC + nE > 1, cp = Math.min(150, ((fh - 10)/2 - 44)/RAZ3), cl = cp + 34, x0 = o.w - pad - cl*2 + cl/2 + 6, y0 = fy + cp*RAZ3/2 + 2, dy = cp*RAZ3 + 50;
+    if (!cheia){ cels = [[x0+cl,y0,cp],[x0,y0+dy,cp],[x0+cl,y0+dy,cp]]; cmds = [[x0,y0,cp]]; }
+    else {   // dois comandantes ou emblemas: a coluna da esquerda é toda deles
+      const c3 = Math.min(cp, (fh/3 - 44)/RAZ3), d3 = fh/3; cels = [0,1,2].map(k=>[x0+cl, fy + d3*k + c3*RAZ3/2 + 2, c3]);
+      const eE = .8, livre = fh - 40, cm = Math.min(cp, livre/(nC*RAZ3*1.06 + nE*eE || 1)); let y = fy + 2;
+      for (let k = 0; k < nC; k++){ cmds.push([x0, y + cm*RAZ3/2, cm]); y += cm*RAZ3*1.06; }
+      for (let k = 0; k < nE; k++){ cmds.push([x0, y + cm*eE/2, cm]); y += cm*eE; }
+    }
+    fw -= cl*2 + 14;
+  } else {   // área estreita: tudo numa fileira no fundo, longe do centro da mesa
+    const nCel = Math.max(1, nC) + nE + 3, passo = fw/nCel, cp = Math.min(104, passo - 22), al = Math.min(104, fw/4 - 24)*RAZ3 + 40, y = o.inv ? fy + (al - 40)/2 : fy + fh - al + (al - 40)/2 + 6;
+    const xs = Array.from({length:nCel}, (_,k)=>[fx + passo*(k + .5), y, cp]);
+    cmds = xs.slice(0, nCel - 3); cels = xs.slice(nCel - 3); fh -= al + 8; if (o.inv) fy += al + 8; if (passo < 175) cr = 'rot3 min';
+  }
+  [...P.cmds, ...P.embl].forEach((h,k)=>{ const [x,y,w] = cmds[k] || cmds[cmds.length-1], alt = k < nC ? w*RAZ3 : w*.75; chao += `<div class="cmd3" style="left:${px(x-w/2)};top:${px(y-alt/2)};--carta-w:${px(w)}">${h}</div>`; });
+  if (!nC && !nE && cmds[0]){ const [x,y,w] = cmds[0]; chao += `<div class="vazio3" style="left:${px(x-w/2)};top:${px(y-w*RAZ3/2)};width:${px(w)};height:${px(w*RAZ3)}"></div>`; }
+  if (cmds[0]){ const u = cmds[o.w >= 1100 ? cmds.length-1 : 0]; chao += `<div class="${cr}" style="left:${px(u[0])};top:${px(u[1] + u[2]*RAZ3/2 + 12)}">Comandante</div>`; }
+  const cem = p.cemiterio||[], exi = p.exilio||[], sl = sleeve3(p.nome), face = c=>`<div class="t3z face3" style="background-image:url('${imgCarta(c)}')"></div>`;
+  [pilha3('pilhaGrim', `data-grim="${p.id}"`, `<div class="t3z"><div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div></div>`, p.grimorio||0, ...cels[0], 'Grimório', cr),
+   pilha3('pilhaCem', `data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}"`, cem.length ? face(cem[cem.length-1]).replace('face3', 'face3 topoCem') : '', cem.length, ...cels[1], 'Cemitério', cr),
+   pilha3('exi3', `data-zona="exilio" data-dono="${p.id}"`, exi.length ? face(exi[exi.length-1]) : '', exi.length, ...cels[2], 'Exílio', cr)].forEach(([a,b])=>{ chao += a; altos += b; });
+  // campo
+  let campo = '', cw = Math.round(120*escalaCartas());
+  if (P.posJ) campo = campoLivreHtml(p, [...P.cri, ...P.out, ...P.ter], P.posJ);
+  else {
+    const r = arruma3([P.cri, [...P.out, ...P.anex], P.ter], fw, fh); cw = r.cw;
+    const rs = o.inv ? r.rs.slice().reverse() : r.rs, alt = q=>q.h*cw*RAZ3*1.07, soma = rs.reduce((s,q)=>s + alt(q), 0), sobra = Math.max(0, fh - soma), sp = Math.min(46, sobra/(rs.length + 1));
+    let y = (sobra - sp*(rs.length - 1))/2, z = 1;
+    for (const ln of rs){
+      const x0 = (fw - ln.fim)/2;
+      for (const [it, x] of ln.l){
+        const c = it.c, X = x0 + x;
+        if (it.n >= 4 && c.ficha){
+          const mk = it.l.filter(q=>(q.marcadores||[]).length).length, pw = it.l.map(q=>+q.poder).filter(v=>!isNaN(v)), en = it.homog ? 0 : it.l.filter(q=>q.enjoo && q.criatura).length;
+          const maisF = pw.length && it.l.find(q=>+q.poder === Math.max(...pw)), menosF = pw.length && it.l.find(q=>+q.poder === Math.min(...pw));
+          const sub = (it.pts && it.pts.size > 1 && maisF ? `<i>${esc(menosF.poder)}/${esc(menosF.resist)}–${esc(maisF.poder)}/${esc(maisF.resist)}</i>` : '') + (it.viradas && it.viradas < it.n ? `<i>${frase3(it.viradas > 1 ? '{n} viradas' : '{n} virada', it.viradas)}</i>` : '')
+            + (!it.homog && mk ? `<i class="mais">${frase3(it.l.every(q=>(q.marcadores||[]).every(m=>m[0] === '+1/+1')) ? '{n} com +1/+1' : '{n} com marcador', mk)}</i>` : '') + (en && en < it.n ? `<i>${frase3(en > 1 ? '{n} enjoadas' : '{n} enjoada', en)}</i>` : '');
+          altos += `<div class="px3 monte3 ${c.virada ? 'vir' : ''}" data-monte="${esc(nomeMonte3(p, c))}" ${it.homog ? 'data-homog="1"' : ''} style="left:${px(fx + X + (c.virada ? cw*.21 : 0))};top:${px(fy + y)};--carta-w:${cw}px;--a:${px(Math.min(60, 6 + it.n*1.5))}">${FACES3}<div class="t3z">${cartaHtml(c)}</div>${sub ? `<div class="sub3">${sub}</div>` : ''}</div>`;
+        } else campo += `<div class="it3 ${it.n > 1 ? 'junta' : ''}" ${it.n > 1 && c.ficha ? `data-monte="${esc(nomeMonte3(p, c))}" ${it.homog ? 'data-homog="1"' : ''}` : ''} style="left:${px(X)};top:${px(y)};z-index:${z++}">${it.n > 1 ? `<div class="slot ${c.virada?'vir':''}">${cartaHtml(c)}</div>` : slotHtml(c)}</div>`;
+      }
+      y += alt(ln) + sp;
+    }
+  }
+  const art = cmdDe3(p);
+  return `<div class="zona3d" data-z3="${i}" style="left:${px(o.x-o.w/2)};top:${px(o.y-o.h/2)};width:${px(o.w)};height:${px(o.h)}">
+    <div class="tab t3 ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${P.alvo?'tabAlvo':''} ${p.vilao?'vilaoTab':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" data-jid="${p.id}" style="--cor:${cor};--carta-w:${cw}px${art ? `;--art3:url('${imgCarta(art,'art')}')` : ''}">
+      <div class="corpoTab"></div><div class="campo3"><div class="campo" style="left:${px(fx)};top:${px(fy)};width:${px(fw)};height:${px(fh)}">${campo}</div>${chao}</div>
+      <div class="altos3">${altos}</div>${o.inv ? P.alvoJ.replace('<div ', `<div style="top:${fy > 100 ? px((fy - 8)/2 + 4) : '7%'}" `) : P.alvoJ}</div></div>`;
+}
+// o comandante de cada um, para o fundo e a moeda, mesmo quando ele está em campo, morreu ou você entrou no meio da partida
+const arteCmd3 = new Map();
+function cmdDe3(p){
+  const c = (p.comando||[]).find(ehComandante) || arteCmd3.get(p.id) || (p.campo||[]).find(x=>nomesComandantes.get(x.nome) === p.nome) || (((E.cartoes||[]).find(x=>x.jogador === p.nome)||{}).cmds||[])[0];
+  if (c) arteCmd3.set(p.id, c); return c;
+}
+function cor3(p){ const c = ((E && E.cartoes) || []).find(x=>x.jogador===p.nome); return (c && c.cor) || corDe(p); }
+function placa3Html(p, o, i){
+  const n = p.eu ? 0 : Math.min(12, p.mao||0), leque = Math.max(90, Math.min(308, o.w - 700)), passo = Math.min(30, (leque - 78)/Math.max(1, n - 1)), sl = sleeve3(p.nome);
+  const nomeMax = i ? Math.max(60, Math.min(165, (o.w - 24 - leque)/2.05 - 204)) : 230;   // área estreita: nome mais curto, para a placa não invadir a do vizinho
+  const mao = n ? `<div class="maoR3" style="width:${(passo*(n-1) + 78).toFixed(0)}px" title="${frase3('{n} na mão', p.mao)}">${Array.from({length:n}, (_,k)=>`<i style="left:${(k*passo).toFixed(1)}px;transform:rotate(${((k-(n-1)/2)*Math.min(5, 34/n)).toFixed(1)}deg)"><div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div></i>`).join('')}</div>` : '';
+  const cab = tabuleiro(p, '', true).cab.replace('<div class="cab ', `<div data-z="${i}" style="--cor:${cor3(p)};--nj:${nomeMax.toFixed(0)}px" class="cab placa3 ${p.ativo?'vez':''} `);
+  return `<div class="pe3 ${i?'rival':''}" style="transform:translate3d(${(i ? o.x : o.x - o.w/2 + 10).toFixed(1)}px,${(o.y - o.h/2 - 34).toFixed(1)}px,3px) var(--bill)"><div class="gr3">${cab}${mao}</div></div>`;
+}
+const ESQUELETO3D = `<div class="cam3d"><div class="tampo3"><div class="aba"></div><div class="pano"></div><div class="fio"></div><div class="emb"><svg viewBox="-330 -330 660 660" fill="none" stroke="#e8c870" stroke-width="3"><circle r="300"/><circle r="284" stroke-width="1.5"/><circle r="120"/>${Array.from({length:8}, (_, i)=>`<path transform="rotate(${i*45})" d="M0,-${i%2?210:276} L${i%2?18:30},-112 L-${i%2?18:30},-112Z" fill="#e8c87022"/>`).join('')}${Array.from({length:5}, (_, i)=>`<circle cx="0" cy="-74" r="20" transform="rotate(${i*72})" fill="#e8c87022"/>`).join('')}</svg></div><div class="luz"></div></div>
+      <div class="zonas3"></div><div class="pes3"></div><div id="moeda3d"><div class="halo"></div><div class="som"></div><div class="corpo"></div><div class="lvl"></div></div></div>
+    <div class="dica3d">Botão direito segurado: girar e inclinar · rodinha: zoom · clique no nome de um jogador para olhar a área dele</div>
     <div class="botoes3d"><button class="peq" id="cam3Centro">Centralizar</button><button class="peq" id="cam3Cima">De cima</button></div>`;
-// só troca a área do jogador que mudou: redesenhar a mesa 3D inteira a cada atualização derrubava o FPS
-function atualizarMesa3d(){
-  const mesa = $('#mesa'), zonas = mesa3dHtml();
-  let m3 = mesa.querySelector('.mesa3d');
-  if (!m3){ mesa.innerHTML = ESQUELETO3D; m3 = mesa.querySelector('.mesa3d'); }
-  while (m3.children.length > zonas.length) m3.lastElementChild.remove();
-  zonas.forEach((h,i)=>{
-    const atual = m3.children[i];
-    if (atual && atual.__h === h) return;
+// só troca o que mudou (a área ou a placa de um jogador): redesenhar a mesa 3D inteira a cada atualização derrubava o FPS
+function trocar3(caixa, htmls){
+  while (caixa.children.length > htmls.length) caixa.lastElementChild.remove();
+  htmls.forEach((h,i)=>{
+    const atual = caixa.children[i]; if (atual && atual.__h === h) return;
     const t = document.createElement('div'); t.innerHTML = h; const nova = t.firstElementChild; nova.__h = h;
-    if (atual) atual.replaceWith(nova); else m3.appendChild(nova);
-    encaixar3d(nova);
+    if (atual) atual.replaceWith(nova); else caixa.appendChild(nova);
   });
 }
+function atualizarMesa3d(){
+  const mesa = $('#mesa'), js = ordem3(); lug3 = lugares3(js.length);
+  if (!mesa.querySelector('.cam3d')){ mesa.innerHTML = ESQUELETO3D; moeda3.vez = null; foco3 = null; base3.k = ''; }
+  mesa.querySelector('.tampo3').style.cssText = `width:${lug3.w.toFixed(0)}px;height:${lug3.h}px;--rt:260px`;
+  trocar3(mesa.querySelector('.zonas3'), js.map((p,i)=>zona3Html(p, lug3.z[i], i)));
+  trocar3(mesa.querySelector('.pes3'), js.map((p,i)=>placa3Html(p, lug3.z[i], i)));
+  const iA = Math.max(0, js.findIndex(p=>p.ativo)), mudou = iA !== ativo3; ativo3 = iA;
+  enquadrar3(); aplicarCam3(mudou);
+  atualizarMoeda3(js);
+}
+// ---- câmera ----
+// tamanho e altura da mesa na tela: tudo visível, sem ficar embaixo da mão. Faz a conta da perspectiva e procura o maior tamanho que cabe
+function enquadrar3(){
+  const m = $('#mesa'), W = m.clientWidth, H = m.clientHeight, chave = [W, H, lug3.chave, Math.round(cam3.tilt), E.jogo.jogadores.some(p=>p.eu), larguraMao3()].join('|');
+  if (base3.k === chave || girando3 || !W || !H) return;
+  const t = cam3.tilt*Math.PI/180, sen = Math.sin(t), cos = Math.cos(t), pts = [], temMao = E.jogo.jogadores.some(p=>p.eu);
+  for (const o of lug3.z) for (const sx of [-1,1]) for (const sy of [-1,1]) pts.push([o.x + sx*(o.w/2 + 14), o.y + sy*(o.h/2 + 10)]);
+  const baixo = temMao ? larguraMao3()*RAZ3*.66 + 14 : 16, topo = s=>8 + 140*s*.95;
+  const mede = (s, oy)=>{ let x = 0, a = 1e9, b = -1e9; for (const [px, py] of pts){ const f = PERSP3/Math.max(120, PERSP3 - s*py*sen), y = (oy + s*py*cos)*f; x = Math.max(x, Math.abs(s*px*f)); a = Math.min(a, y); b = Math.max(b, y); } return [x, a, b]; };
+  const centro = s=>{ let oy = 0; for (let q = 0; q < 14; q++){ const v = mede(s, oy); oy += ((topo(s) - baixo)/2 - (v[1] + v[2])/2)*.8; } return oy; };
+  let lo = .08, hi = 1.8;
+  for (let k = 0; k < 24; k++){ const s = (lo + hi)/2, v = mede(s, centro(s)); if (v[0] <= W/2 - 10 && v[2] - v[1] <= H - topo(s) - baixo) lo = s; else hi = s; }
+  base3 = {s:lo, oy:centro(lo), k:chave};
+}
+function aplicarCam3(anim){
+  const c = document.querySelector('#mesa .cam3d'); if (!c || !lug3) return;
+  const m = $('#mesa'), f = foco3 !== null && lug3.z[foco3]; let s = base3.s*cam3.zoom, oy = base3.oy, cx = 0, cy = 0, g = cam3.giro;
+  if (f){ s = Math.min(m.clientWidth*.94/f.w, m.clientHeight*.62/f.h)*cam3.zoom; cx = f.x; cy = f.y; oy = -m.clientHeight*.05; }
+  else g -= Math.max(-5, Math.min(5, lug3.z[ativo3] ? lug3.z[ativo3].x/190 : 0));   // a mesa se vira um pouco para quem está jogando
+  const tr = `translate3d(0,${oy.toFixed(1)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${cam3.tilt.toFixed(1)}deg) rotateZ(${g.toFixed(2)}deg) translate3d(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px,0)`;
+  if (c.__tr === tr) return; c.__tr = tr; c.__s = s;
+  const calma = typeof cfgApp !== 'undefined' && cfgApp.reduzir;
+  c.style.transition = anim && !calma ? 'transform .8s cubic-bezier(.4,.1,.2,1)' : 'none'; c.style.transform = tr;
+  c.style.setProperty('--bill', `rotateZ(${(-g).toFixed(2)}deg) rotateX(${(-cam3.tilt).toFixed(1)}deg)`); c.style.setProperty('--gi', `${(-g).toFixed(2)}deg`); c.style.setProperty('--ti', `${(-cam3.tilt).toFixed(1)}deg`);
+  if (anim && !calma){ clearTimeout(aplicarCam3.t); aplicarCam3.t = setTimeout(desenharSetas, 840); } else if ((E.jogo.combate||[]).length || (E.jogo.pilha||[]).length) desenharSetas();
+}
+// ---- moeda da vez: mostra o comandante de quem está jogando e voa até ele quando o turno passa ----
+const moeda3 = {vez:null, voo:null, n:0};
+function faceMoeda3(p){
+  const u = 'm3' + (++moeda3.n), cor = cor3(p), cima = p.eu ? 'SUA VEZ' : 'VEZ DE', baixo = p.eu ? 'PASSAR' : nomeCurto(p.nome).toUpperCase(), tam = t=>Math.min(23, 190/Math.max(6, t.length)).toFixed(1);
+  const c = cmdDe3(p), arte = c ? imgCarta(c, 'art') : '';
+  let contas = '', raios = ''; for (let i = 0; i < 48; i++) contas += `<circle cx="0" cy="-103" r="2.6" transform="rotate(${i*7.5})"/>`;
+  for (let i = 0; i < 16; i++) raios += `<path d="M-${i%2?4:6.5},-32 L0,-${i%2?47:58} L${i%2?4:6.5},-32Z" transform="rotate(${i*22.5})"/>`;
+  return `<svg viewBox="-112 -112 224 224"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bd"/><stop offset=".42" stop-color="#d9a93c"/><stop offset=".56" stop-color="#fff1bd"/><stop offset="1" stop-color="#7d5715"/></linearGradient>
+    <clipPath id="${u}c"><circle r="63"/></clipPath><path id="${u}a" d="M-79,0 A79,79 0 0 1 79,0"/><path id="${u}b" d="M-95,0 A95,95 0 0 0 95,0"/></defs>
+    <circle r="111" fill="#7d5715"/><circle r="108" fill="url(#${u})"/><g fill="#7d5715" opacity=".75">${contas}</g><circle r="97" fill="none" stroke="#7d5715" stroke-width="2.5"/>
+    <circle r="66" fill="#d9a93c"/><g fill="#7d5715">${raios}<circle r="27"/></g>${arte ? `<image href="${esc(arte)}" x="-90" y="-66" width="180" height="132" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u}c)"/>` : ''}
+    <circle r="64" fill="none" stroke="${cor}" stroke-width="5"/><circle r="68.5" fill="none" stroke="#7d5715" stroke-width="3"/>
+    <g font-family="Cinzel,serif" font-weight="700" text-anchor="middle" fill="#2c1c08" letter-spacing="2"><text font-size="${tam(cima)}"><textPath href="#${u}a" startOffset="50%">${esc(cima)}</textPath></text><text font-size="${tam(baixo)}"><textPath href="#${u}b" startOffset="50%">${esc(baixo)}</textPath></text></g></svg>`;
+}
+// só na hora de agir (ou de fechar os atacantes/bloqueadores): num alvo ou numa pergunta, o mesmo botão seria "Cancelar" ou "Não"
+const botaoPassar3 = ()=> E && E.prompt && E.prompt.tipo === 'select' ? document.querySelector('#prompt .botoes button[data-t="bool"][data-v="false"]') : null;
+function etiqueta3(){   // chamada também depois de desenhar o prompt: só aí se sabe se dá para passar
+  const lvl = document.querySelector('#moeda3d .lvl'), p = lug3 && E && E.jogo && ordem3()[moeda3.vez]; if (!lvl || !p || moeda3.voo) return;
+  const b = !respondido && botaoPassar3(), nome = nomeCurto(p.nome), outro = b && !b.classList.contains('btnPassarFase') || (b && E.prompt.botao && E.prompt.botao !== 'Passar') ? b.textContent.trim() : '';
+  const h = `<div class="etiq ${b ? 'pas' : ''}">${outro ? esc(outro) : p.eu ? (b ? 'Clique para passar' : 'Sua vez') : 'Vez de ' + esc(nome) + (b ? ' · passar' : '')}</div>`;
+  if (lvl.__h !== h){ lvl.innerHTML = h; lvl.__h = h; }
+}
+function atualizarMoeda3(js){
+  const el = $('#moeda3d'), quem = js.findIndex(p=>p.ativo); el.style.display = quem < 0 && moeda3.vez === null ? 'none' : ''; if (quem < 0) return;   // antes do primeiro turno a moeda não é de ninguém
+  const i = quem, p = js[i], corpo = el.querySelector('.corpo'), tr = q=>`translate3d(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px,2px) rotateZ(var(--gi))`;
+  const c = cmdDe3(p), chave = [i, p.nome, p.eu, cor3(p), c && c.nome, lug3.chave].join('|');
+  if (el.__k === chave) return;
+  const antes = moeda3.vez, de = antes !== null && lug3.z[antes] ? lug3.z[antes].m : null, ate = lug3.z[i].m; el.__k = chave; moeda3.vez = i;
+  const nova = faceMoeda3(p), corpoHtml = (a, b)=>Array.from({length:9}, (_,k)=>`<div class="d" style="transform:translateZ(${(k*2.3).toFixed(1)}px)"></div>`).join('') + `<div class="fc">${a}</div><div class="fc tras">${b}</div><div class="lustro"></div>`;
+  const pousar = ()=>{ moeda3.voo = null; corpo.innerHTML = corpoHtml(nova, nova); etiqueta3(); };
+  const lvl = el.querySelector('.lvl'); lvl.style.transform = 'translate3d(0,-120px,30px) rotateX(var(--ti))';
+  if (moeda3.voo){ moeda3.voo.forEach(a=>{ a.onfinish = null; a.cancel(); }); moeda3.voo = null; }
+  el.style.setProperty('--cor', cor3(p)); el.style.transform = tr(ate);
+  if (!de || antes === i || (typeof cfgApp !== 'undefined' && cfgApp.reduzir) || document.hidden){ pousar(); return; }
+  // voo: sobe em arco girando (meia volta a mais, para cair com a face do próximo jogador), quica e solta uma onda
+  const velha = corpo.querySelector('.fc'), dist = Math.hypot(ate[0]-de[0], ate[1]-de[1]), dur = Math.min(1250, 720 + dist*.22), alto = Math.min(460, 170 + dist*.2), k = [];
+  corpo.innerHTML = corpoHtml(velha ? velha.innerHTML : nova, nova); lvl.innerHTML = ''; lvl.__h = '';
+  for (let q = 0; q <= 20; q++){ const t = q/20, h = t < .82 ? Math.sin(t/.82*Math.PI)*alto : Math.sin((t - .82)/.18*Math.PI)*alto*.09; k.push({transform:`translateZ(${h.toFixed(1)}px) rotateX(${(Math.min(1, t/.82)*900).toFixed(1)}deg)`, offset:t}); }
+  const a = el.animate([{transform:tr(de)}, {transform:tr(ate)}], {duration:dur, easing:'cubic-bezier(.45,.05,.4,1)'}), b = corpo.animate(k, {duration:dur});
+  moeda3.voo = [a, b]; Sons.tocar('moeda');
+  const fim = ()=>{ if (!moeda3.voo || moeda3.voo[0] !== a) return; b.cancel(); pousar();
+    const o = document.createElement('div'); o.className = 'onda'; el.insertBefore(o, el.firstChild);
+    o.animate([{transform:'scale(.95)', opacity:.9}, {transform:'scale(2.3)', opacity:0}], {duration:700, easing:'ease-out'}); setTimeout(()=>o.remove(), 700); };
+  a.onfinish = fim; setTimeout(fim, dur + 300);   // garantia, se a animação não terminar
+}
+// ---- monte aberto: clique num monte de fichas misturadas mostra todas, para escolher uma por uma ----
+let monteAberto = null, montePasso = '';
+function fecharMonte3(){ monteAberto = null; const b = $('#monte3'); if (b) b.remove(); }
+function abrirMonte3(chave){ monteAberto = chave; montePasso = E.jogo.turno + '|' + E.jogo.passo; esconderHover(); desenharMonte3(); }
+function desenharMonte3(){
+  if (!monteAberto) return;
+  const [pid, nome, cri] = monteAberto.split('|'), p = usar3dAgora() && E.jogo.jogadores.find(x=>x.id === pid), cb = p && infoCombate();
+  const l = p ? (p.campo||[]).filter(c=>c.ficha && c.nome === nome && (c.criatura?'1':'0') === cri && !c.presoEm).map(c=>arteToken(p, c)) : [];
+  if (!l.length || montePasso !== E.jogo.turno + '|' + E.jogo.passo){ fecharMonte3(); return; }   // a fase mudou: sai da frente
+  let b = $('#monte3'); if (!b){ b = document.createElement('div'); b.id = 'monte3'; $('#mesaWrap').appendChild(b); }
+  const al = alvosAtivos(); b.style.display = al.size && !l.some(c=>al.has(c.id)) ? 'none' : '';   // escolhendo quem atacar ou outro alvo: some até você escolher
+  const ord = a=>a.sort((x,y)=>(+y.poder||0) - (+x.poder||0)), rol = b.querySelector('.corpoM'), topo = rol ? rol.scrollTop : 0;
+  const gr = (tit, a)=> a.length ? `<h3>${tit}: ${a.length}</h3><div class="grM">${ord(a).map(c=>cartaHtml(c, c.virada ? {cls:'v3'} : {})).join('')}</div>` : '', luta = c=>cb.atk.has(c.id) || cb.blk.has(c.id);
+  b.innerHTML = `<header><h2>${esc(nome)}</h2><span>${l.length} · ${esc(p.nome)}</span><button class="peq">Fechar</button></header><div class="corpoM">${gr('Em combate', l.filter(luta))}${gr('Prontas', l.filter(c=>!luta(c) && !c.virada))}${gr('Viradas', l.filter(c=>!luta(c) && c.virada))}</div>`;
+  b.querySelector('.corpoM').scrollTop = topo; b.querySelector('button').onclick = ev=>{ ev.stopPropagation(); fecharMonte3(); };
+  b.querySelectorAll('img[loading="lazy"]').forEach(i=>{ i.loading = 'eager'; }); ligarCartas(b);
+}
+addEventListener('keydown', ev=>{ if (ev.key === 'Escape' && monteAberto) fecharMonte3(); });
 // sem aceleração gráfica o Chrome desenha tudo pelo processador e a Mesa 3D fica lentíssima
 let semGpu = null;
 function checarGpu(){
@@ -7679,53 +8019,53 @@ function ligarMesa3d(){
     d.querySelector('button').onclick = ()=>d.remove();
     $('#mesa').appendChild(d);
   }
-  aplicarCam3(false);
   const mesa = $('#mesa');
   // imagens com carregamento "preguiçoso" não carregam dentro do 3D: carrega todas já
   mesa.querySelectorAll('img[loading="lazy"]').forEach(i=>{ i.loading = 'eager'; });
-  mesa.querySelectorAll('.mao3d .carta[data-id]').forEach(el=>{ el.onpointerdown = ev=>{ ev.stopPropagation(); comecarArraste(ev, el); }; });
   mesa.querySelectorAll('.faixaAlvoJog').forEach(el=>el.onclick = ev=>{ ev.stopPropagation(); responder('uuid', el.dataset.jog); });
-  const moeda = $('#moeda3d');
-  if (moeda) moeda.onclick = ev=>{
-    ev.stopPropagation();
-    const b = document.querySelector('#prompt .botoes button[data-t="bool"][data-v="false"]');
-    if (!b){ avisoLocal('Agora não há nada para passar.'); return; }
-    moeda.classList.remove('gira'); void moeda.offsetWidth; moeda.classList.add('gira'); Sons.tocar('moeda');
-    setTimeout(()=>b.click(), 350);
+  // monte de fichas iguais: o clique usa a de cima, como sempre (também para atacar e bloquear). Fichas em estados diferentes, ou clique no "×N": abre o monte
+  const lutando = !!E.prompt && E.prompt.tipo === 'select' && /select (attackers|blockers)/i.test(semHtml(E.prompt.msg||''));
+  mesa.querySelectorAll('[data-monte]').forEach(el=>{
+    const c = el.querySelector('.carta'), q = el.querySelector('.bd.qtd'), abrir = ev=>{ ev.stopPropagation(); abrirMonte3(el.dataset.monte); }, usa = c && (c.classList.contains('jog') || c.classList.contains('alvo') || (lutando && el.closest('.t3[data-eu]')));
+    if (q) q.onclick = abrir; if (c && !(el.dataset.homog && usa)) c.onclick = abrir;
+  });
+  mesa.querySelector('#moeda3d .corpo').onclick = ev=>{
+    ev.stopPropagation(); const b = botaoPassar3();
+    if (!b || respondido || moeda3.voo){ if (!moeda3.voo) avisoLocal('Agora não há nada para passar.'); return; }
+    const corpo = ev.currentTarget; corpo.animate([{transform:'translateZ(0)'}, {transform:'translateZ(-10px) scale(.96)'}, {transform:'translateZ(0)'}], {duration:180}); Sons.tocar('clique');
+    b.click();
   };
   // olhar a área de um jogador: clique no nome (se não estiver escolhendo alvo)
-  mesa.querySelectorAll('.zona3d .cab').forEach(el=>el.onclick = (ev)=>{
-    if (alvosAtivos().has(el.dataset.jog)) { ev.stopPropagation(); responder('uuid', el.dataset.jog); return; }
-    const z = +el.closest('.zona3d').dataset.z3, n = mesa.querySelectorAll('.zona3d').length;
-    if (foco3 === z){ foco3 = null; cam3 = {tilt:50, giro:0, zoom:zoomBase3()}; }
-    else { foco3 = z; cam3 = {tilt:40, giro:-z*360/n, zoom:zoomBase3()*1.5}; }
-    salvarCam3(); aplicarCam3(true);
+  mesa.querySelectorAll('.placa3').forEach(el=>el.onclick = ev=>{
+    ev.stopPropagation(); if (alvosAtivos().has(el.dataset.jog)){ responder('uuid', el.dataset.jog); return; }
+    const z = +el.dataset.z; foco3 = foco3 === z ? null : z; cam3.zoom = 1; cam3.giro = 0; salvarCam3(); aplicarCam3(true);
   });
-  $('#cam3Centro').onclick = ev=>{ ev.stopPropagation(); foco3 = null; cam3 = {tilt:50, giro:0, zoom:zoomBase3()}; salvarCam3(); aplicarCam3(true); };
-  $('#cam3Cima').onclick = ev=>{ ev.stopPropagation(); cam3.tilt = 0; salvarCam3(); aplicarCam3(true); };
+  $('#cam3Centro').onclick = ev=>{ ev.stopPropagation(); foco3 = null; cam3 = {tilt:TILT3, giro:0, zoom:1}; salvarCam3(); enquadrar3(); aplicarCam3(true); };
+  $('#cam3Cima').onclick = ev=>{ ev.stopPropagation(); foco3 = null; cam3 = {tilt:0, giro:0, zoom:1}; salvarCam3(); enquadrar3(); aplicarCam3(true); };
+  desenharMonte3();
 }
 (function controlesCam3(){
   const mesa = $('#mesa');
-  let arr = null;
   mesa.addEventListener('pointerdown', ev=>{
+    if (visao !== '3d') return;
+    if (ev.button === 0 && monteAberto && !ev.target.closest('[data-monte]')) fecharMonte3();
     // botão esquerdo é só das cartas; a câmera gira com o direito segurado
-    if (visao!=='3d' || ev.button!==2) return;
-    if (ev.target.closest('.carta, button, [data-zona], .mn, .moeda3d, .caixa3d')) return;
-    arr = {x:ev.clientX, y:ev.clientY, t:cam3.tilt, g:cam3.giro, moveu:false}; mesa.classList.add('girando');
+    if (ev.button === 2) { girando3 = {x:ev.clientX, y:ev.clientY, t:cam3.tilt, g:cam3.giro}; mesa.classList.add('girando'); }
   });
   addEventListener('pointermove', ev=>{
-    if (!arr) return;
-    const dx = ev.clientX-arr.x, dy = ev.clientY-arr.y; if (Math.abs(dx)+Math.abs(dy) > 4) arr.moveu = true;
-    cam3.giro = arr.g + dx*0.25; cam3.tilt = Math.max(0, Math.min(68, arr.t - dy*0.2)); aplicarCam3(false);
+    const a = girando3; if (!a || (!a.moveu && Math.hypot(ev.clientX - a.x, ev.clientY - a.y) < 5)) return; a.moveu = true;
+    cam3.giro = a.g - (ev.clientX - a.x)*.25; cam3.tilt = Math.max(0, Math.min(62, a.t - (ev.clientY - a.y)*.15)); aplicarCam3(false);
   });
-  addEventListener('pointerup', ()=>{ if (arr){ arr = null; mesa.classList.remove('girando'); salvarCam3(); } });
+  let girouEm = 0;   // girou a câmera por cima de uma carta: o menu do botão direito não abre
+  addEventListener('contextmenu', ev=>{ if (performance.now() - girouEm < 400){ ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  const soltar = ()=>{ if (!girando3) return; if (girando3.moveu) girouEm = performance.now(); girando3 = null; mesa.classList.remove('girando'); salvarCam3(); if (lug3 && usar3dAgora()){ enquadrar3(); aplicarCam3(true); } };
+  addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar); addEventListener('blur', soltar);
   mesa.addEventListener('wheel', ev=>{
-    if (visao!=='3d') return; ev.preventDefault();
-    cam3.zoom = Math.max(.25, Math.min(2.4, (cam3.zoom||zoomBase3()) * (ev.deltaY<0 ? 1.1 : 0.9))); aplicarCam3(false); salvarCam3();
+    if (visao !== '3d' || !lug3) return; ev.preventDefault();
+    cam3.zoom = Math.max(.6, Math.min(3, (cam3.zoom||1) * (ev.deltaY < 0 ? 1.08 : .926))); aplicarCam3(false); salvarCam3();
   }, {passive:false});
   mesa.addEventListener('contextmenu', ev=>{ if (visao==='3d') ev.preventDefault(); });
 })();
-
 
 
 // ---------------- momentos épicos (eliminação, golpe grande, varredura, vitória) ----------------
@@ -7733,7 +8073,7 @@ const epLigado = ()=> cfgApp.entradaCmd !== false;
 const epVol = ()=> cfgApp.somFx === false ? 0 : Math.min(1.5, (cfgApp.volFx ?? 50) / 50);
 function epFxBox(){ let b = $('#epFx'); if (!b){ b = document.createElement('div'); b.id = 'epFx'; document.body.appendChild(b); } return b; }
 function epTremer(forca, dur){ const m = $('#mesa'); m.style.setProperty('--tf', forca+'px'); m.style.setProperty('--td', dur+'s'); m.classList.remove('tremeEp'); void m.offsetWidth; m.classList.add('tremeEp'); setTimeout(()=>m.classList.remove('tremeEp'), dur*1000 + 50); }
-function epTab(nome){ const p = ((E.jogo||{}).jogadores||[]).find(j=>j.nome===nome); const cab = p && document.querySelector(`#mesa .cab[data-jog="${p.id}"]`); const t = cab && cab.closest('.tab'); const r = t && t.getBoundingClientRect(); return r && r.width ? r : null; }
+function epTab(nome){ const p = ((E.jogo||{}).jogadores||[]).find(j=>j.nome===nome); const cab = p && document.querySelector(`#mesa .cab[data-jog="${p.id}"]`); const t = cab && (cab.closest('.tab') || document.querySelector(`#mesa .tab[data-jid="${p.id}"]`)); const r = t && t.getBoundingClientRect(); return r && r.width ? r : null; }
 function epRuido(a, seg){ const n = a.sampleRate*seg, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i=0;i<n;i++) d[i] = Math.random()*2-1; const s = a.createBufferSource(); s.buffer = b; return s; }
 function epEstalo(vol, freq, dur){ try { const a = ecAudio(), t = a.currentTime, r = epRuido(a, dur), f = a.createBiquadFilter(); f.type='bandpass'; f.frequency.value = freq; f.Q.value = .7;
   const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur); r.connect(f).connect(g).connect(a.destination); r.start(t); r.stop(t+dur); } catch(e){} }
@@ -7911,7 +8251,7 @@ function telaEntradaCmd(p, c, rapida){
   const tIn = rapida ? .4 : .7, flutua = rapida ? 450 : 1150, queda = 420;
   el.style.setProperty('--cor', cor); el.style.setProperty('--tIn', tIn + 's');
   // destino: o tabuleiro do dono (no 3D ou se não achar, o meio da tela)
-  const cab = document.querySelector(`#mesa .cab[data-jog="${p.id}"]`), tab = cab && cab.closest('.tab');
+  const cab = document.querySelector(`#mesa .cab[data-jog="${p.id}"]`), tab = cab && (cab.closest('.tab') || document.querySelector(`#mesa .tab[data-jid="${p.id}"]`));
   const r = tab ? tab.getBoundingClientRect() : null, ok = r && r.width > 0;
   const cx = innerWidth/2, cy = innerHeight*.4, tx = ok ? r.left + r.width/2 : cx, ty = ok ? r.top + r.height/2 : innerHeight*.6;
   el.style.setProperty('--dx', (tx-cx) + 'px'); el.style.setProperty('--dy', (ty-cy) + 'px');
@@ -7955,13 +8295,12 @@ function desenharMesa(){
   marcarFoils();   // não troca a mesa no meio do arraste: redesenha ao soltar
   const usar3d = visao==='3d' && E.jogo.jogadores.length <= 4;
   if (visao==='3d' && !usar3d){ visao = 'todos'; }        // 5 ou 6 jogadores: volta para a visão normal
-  if (!usar3d && $('#mesa').querySelector('.cam3d')) $('#mesa').innerHTML = '';
+  if (!usar3d && $('#mesa').querySelector('.cam3d')){ $('#mesa').innerHTML = ''; fecharMonte3(); }
   $('#app').classList.toggle('modo3d', usar3d);
   $('#mesa').classList.toggle('m3d', usar3d);
   if (usar3d){
     $('#mesa').classList.remove('dupla2v2', 'gigante', 'livre');   // vindo de outra visão, sobrava a arrumação do 2v2 e a vida de cada um sumia
     desenharVidasGigante(false);
-    document.documentElement.style.setProperty('--carta-w', Math.round(104 * escalaCartas()) + 'px');
     $('#mesa').style.gridTemplateColumns = ''; $('#mesa').style.gridTemplateRows = '';
     const efeitos3 = capturarEfeitos();
     atualizarMesa3d();
@@ -8287,7 +8626,7 @@ function nivelAnel(p){
   const n = (e.regras||[]).filter(r=>/ring-bearer|portador/i.test(semHtml(r))).length;
   return Math.max(1, Math.min(4, n));
 }
-function tabuleiro(p, estilo){
+function tabuleiro(p, estilo, partes){   // partes: só os pedaços, para a Mesa 3D arrumar do jeito dela
   const alvos = alvosAtivos();
   const pool = Object.entries(p.mana||{}).filter(([k,v])=>v>0);
   const simb = {WHITE:'W',BLUE:'U',BLACK:'B',RED:'R',GREEN:'G',COLORLESS:'C'};
@@ -8335,15 +8674,15 @@ function tabuleiro(p, estilo){
     }
     return `<div class="linha ${cls}">${itens.map(c=>slotHtml(c)).join('')}</div>`;
   };
-  let corpo = linha(cri,'cri','fichas','Criaturas e planeswalkers') + linha([...out,...anex],'out',true,'Artefatos e encantamentos') + linha(ter,'terras',true,'Terrenos');
+  let corpo = partes ? '' : linha(cri,'cri','fichas','Criaturas e planeswalkers') + linha([...out,...anex],'out',true,'Artefatos e encantamentos') + linha(ter,'terras',true,'Terrenos');
   if (!campo.length) corpo = `<div class="vazio">Sem permanentes</div>`;
   const posJ = posicoesDe(p);
-  if (posJ) corpo = campoLivreHtml(p, [...cri, ...out, ...ter], posJ);
+  if (posJ && !partes) corpo = campoLivreHtml(p, [...cri, ...out, ...ter], posJ);
   const cmds = (p.comando||[]).filter(ehComandante);
   const embl = (p.comando||[]).filter(c=>!ehComandante(c) && c.emblema && !c.plano);
-  const ladoCmd = (cmds.length || embl.length) ? `<div class="ladoCmd">${cmds.length?`<div class="rotCmdLado">Comandante</div>${cmds.map(c=>{ const n = (p.taxaCmd||{})[c.nome] || 0;
-      return n ? `<div class="cmdComTaxa" title="Conjurado ${n} vez(es): custa ${2*n} a mais">${cartaHtml(c)}<span class="taxaCmd">Taxa +${2*n}</span></div>` : cartaHtml(c); }).join('')}`:''}
-    ${emblemasAgrupados(embl).map(([e, qtd])=>{ cacheCartas.set(e.id, e); const nm = String(e.nome||'').replace(/^emblem\s*/i,''); const anel = /^the ring$/i.test(e.nome||'');
+  const cmdsH = cmds.map(c=>{ const n = (p.taxaCmd||{})[c.nome] || 0;
+      return n ? `<div class="cmdComTaxa" title="Conjurado ${n} vez(es): custa ${2*n} a mais">${cartaHtml(c)}<span class="taxaCmd">Taxa +${2*n}</span></div>` : cartaHtml(c); });
+  const emblH = emblemasAgrupados(embl).map(([e, qtd])=>{ cacheCartas.set(e.id, e); const nm = String(e.nome||'').replace(/^emblem\s*/i,''); const anel = /^the ring$/i.test(e.nome||'');
       const chefe = EMBLEMAS_CHEFE[e.nome], kr = chefe && chefe.nome === 'Papai Noel' && krampusDesperto();
       const regrasCh = kr ? KRAMPUS_REGRAS : chefe && chefe.regras;
       if (chefe) return `<div class="emblemaTile embChefe" data-cid="${e.id}" style="background-image:url('${kr ? 'campanha/artes/krampus.jpg' : chefe.img}')"><span>${chefe.rot || 'Emblema do chefe'}</span><b>${kr ? 'Krampus' : esc(chefe.nome)}</b>
@@ -8352,8 +8691,11 @@ function tabuleiro(p, estilo){
       if (tav) return `<div class="emblemaTile embTav" data-cid="${e.id}" style="background-image:url('${joSf(tav.arte)}')"><span>Taverna</span><b>${esc(tav.nome)}</b>
         <div class="embDica"><b>${esc(tav.nome)}</b>${tav.regras.map(([t,x])=>`<p><i>${t}</i>${x}</p>`).join('')}</div></div>`;
       const regrasE = (e.regras||[]).map(r=>semHtml(r)).filter(Boolean);
-      return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; }).join('')}</div>` : '';
+      return `<div class="emblemaTile ${regrasE.length?'embComDica':''}" data-cid="${e.id}" style="background-image:url('${imgCarta(e,'art')}')">${regrasE.length?`<div class="embDica"><b>${esc(nm)}</b>${regrasE.map(r=>`<p>${esc(r)}</p>`).join('')}</div>`:''}${qtd>1?`<em class="embQtd" title="${qtd} emblemas iguais: o efeito acontece ${qtd} vezes">×${qtd}</em>`:''}${anel && nivelAnel(p)?`<em class="embQtd">nível ${nivelAnel(p)}/4</em>`:''}<span>${anel?'O Anel':'Emblema'}</span><b>${esc(nm)}</b></div>`; });
+  const ladoCmd = (cmds.length || embl.length) ? `<div class="ladoCmd">${cmds.length?`<div class="rotCmdLado">Comandante</div>${cmdsH.join('')}`:''}
+    ${emblH.join('')}</div>` : '';
   const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} ${window.LINGUA==='en'?'Click here to target':'Clique aqui para escolher'} <b>${esc(p.nome)}</b>${window.LINGUA==='en'?'':' como alvo'}</div>` : '';
+  if (partes) return {cab, alvoJ, alvo:alvos.has(p.id), cri, out, ter, anex, posJ, cmds:cmdsH, embl:emblH};
   // grimório (pilha com a sleeve do dono, mais alta quanto mais cartas) e cemitério (a última carta, virada para cima)
   const cemTopo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1], nGrim = p.grimorio || 0, sl = sleeveDe(p.nome);
   const camadas = Math.min(6, Math.ceil(nGrim / 15));
@@ -8390,9 +8732,10 @@ function atrasDe(c){   // [carta, exilada?, quantas ficaram escondidas]
   ex.slice(0, MAX_EXIL).forEach((x,i)=>r.push([x, true, i === MAX_EXIL - 1 ? ex.length - MAX_EXIL : 0]));
   return r;
 }
+// auras e equipamentos (cada um com o que ele mesmo exilou), depois as exiladas por esta carta
+const anexosDoSlot = c=>[...anexosDe(c.id).flatMap(a=>[[a, false, 0], ...atrasDe(a)]), ...atrasDe(c)];
 function slotHtml(c){
-  // auras e equipamentos (cada um com o que ele mesmo exilou), depois as exiladas por esta carta
-  const anexos = [...anexosDe(c.id).flatMap(a=>[[a, false, 0], ...atrasDe(a)]), ...atrasDe(c)];
+  const anexos = anexosDoSlot(c);
   if (!anexos.length) return `<div class="slot ${c.virada?'vir':''}">${cartaHtml(c)}</div>`;
   // a criatura na frente; os equipamentos atrás, em escada para baixo e para a direita
   const atras = anexos.map(([a, exil, mais],i)=>`<div class="anexoAtras" style="--i:${i+1}">${cartaHtml(a, exil ? {cls:'exilada'} : {})}${mais?`<span class="maisExil">+${mais}</span>`:''}</div>`).reverse().join('');
@@ -8791,7 +9134,7 @@ function esconderHover(){ hoverId=null; $('#hover').classList.add('oculto'); }
 document.addEventListener('mousemove', posicionarHover);
 function ligarCartas(raiz){
   raiz.querySelectorAll('.carta[data-id]').forEach(el=>{
-    el.onmouseenter = (ev)=>{ mostrarPreview(el.dataset.id); posicionarHover(ev); };
+    el.onmouseenter = (ev)=>{ if (visao === '3d' && el.closest('#mao')) return; mostrarPreview(el.dataset.id); posicionarHover(ev); };
     el.onmouseleave = esconderHover;
     el.onclick = (ev)=>{ ev.stopPropagation(); clicarCarta(el.dataset.id); };
   });
@@ -8828,7 +9171,7 @@ addEventListener('blur', ()=>{ if (arrastoCarta) cancelarArraste(); });
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden && arrastoCarta) cancelarArraste(); });
 function minhaMesaSob(x, y){
   const t = document.querySelector('#mesa .tab[data-eu]'); if (!t) return null;
-  if (visao==='3d'){ const mm = document.querySelector('#mesa .mao3d:not(.costas)'); if (mm && y > mm.getBoundingClientRect().top + 10) return null; }
+  if (visao==='3d'){ const m = $('#mao').getBoundingClientRect(); if (y > m.bottom - larguraMao3()*RAZ3*.7) return null; }   // em cima da mão: volta para ela
   const r = t.getBoundingClientRect();
   return (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) ? t : null;
 }
@@ -8847,7 +9190,7 @@ function moverArraste(ev){
     a.copia = c; a.ultX = ev.clientX;
     a.el.style.opacity = '.25';
     if (mesaLivre()) ligarGradeHit(document.querySelector('#mesa .tab[data-eu] .campoLivre'));
-    $('#mao').classList.add('aberta');
+    if (visao !== '3d') $('#mao').classList.add('aberta');
   }
   // inclina para o lado do movimento, como quem segura a carta
   const vel = ev.clientX - a.ultX; a.ultX = ev.clientX;
@@ -9000,7 +9343,8 @@ function desenharMao(){
   const mao = ordenarMao(E.jogo.mao||[]);
   const n = mao.length;
   const larg = $('#mao').clientWidth - 280;   // desconta a região dos botões
-  let w = Math.min(165, Math.max(100, larg / Math.max(n,1) + 12)) * escalaCartas();
+  const em3d = usar3dAgora();
+  let w = em3d ? larguraMao3() : Math.min(165, Math.max(100, larg / Math.max(n,1) + 12)) * escalaCartas();
   document.documentElement.style.setProperty('--mao-w', Math.round(w)+'px');
   // sobreposição automática: a mão inteira sempre cabe; quanto mais cartas, mais encavaladas (sem sumir nenhuma)
   let mg = -8;
@@ -9008,7 +9352,7 @@ function desenharMao(){
   if (n > 1){ mg = Math.min(-8, (livre - n*w) / (2*(n-1))); mg = Math.max(mg, -(w - 26) / 2); }
   document.documentElement.style.setProperty('--mao-m', mg.toFixed(1)+'px');
   // carta sob o mouse cresce mais quando a mão está apertada, para dar pra ler
-  document.documentElement.style.setProperty('--mao-zoom', (mg < -30 ? 1.45 : mg < -15 ? 1.25 : 1.06).toFixed(2));
+  document.documentElement.style.setProperty('--mao-zoom', (em3d ? Math.max(1.5, Math.min(1.9, 250 / w)) : mg < -30 ? 1.45 : mg < -15 ? 1.25 : 1.06).toFixed(2));
   const dupla = !!(E.modo2v2 && !E.assistindo);
   const parc = dupla && maoParcInfo ? parceiroMao() : null;
   if (!dupla) abaMao = 'eu';
@@ -9029,7 +9373,7 @@ function desenharMao(){
   $('#mao').innerHTML = `<div id="maoInfo">Sua mão · ${n}</div><div class="maoCartas">${mao.map(c=>cartaHtml(c)).join('')}</div>`;
   // fica aberta quando o jogo pede para escolher uma carta da mão (ex.: descartar)
   const alvosMao = alvosAtivos();
-  $('#mao').classList.toggle('aberta', mao.some(c=>alvosMao.has(c.id)) || !!(arrastoCarta && arrastoCarta.copia));
+  $('#mao').classList.toggle('aberta', mao.some(c=>alvosMao.has(c.id)) || !!(arrastoCarta && arrastoCarta.copia && visao !== '3d'));
   if (arrastoCarta && arrastoCarta.copia){   // a mão foi redesenhada no meio do arraste: mantém a carta "fantasma"
     const v = $('#mao').querySelector(`.carta[data-id="${arrastoCarta.id}"]`); if (v) v.style.opacity = '.25';
   }
@@ -9553,15 +9897,6 @@ function podarPosicoes(){
 }
 function avisarPosicoes(){}   // a arrumação livre é só sua: os outros veem as suas cartas na grade normal
 
-// Mesa 3D: cada tabuleiro tem altura fixa; se as cartas não cabem, elas encolhem (sem invadir o vizinho)
-function encaixar3d(zona){
-  (zona ? zona.querySelectorAll('.tab') : document.querySelectorAll('#mesa .zona3d .tab')).forEach(tab=>{
-    const corpo = tab.querySelector('.corpoTab') || tab;
-    let w = 92; tab.style.setProperty('--carta-w', w + 'px');
-    for (let k = 0; k < 8 && tab.scrollHeight > tab.clientHeight + 2 && w > 48; k++){ w -= 7; tab.style.setProperty('--carta-w', w + 'px'); }
-    tab.classList.toggle('apertado', w < 92);
-  });
-}
 // ---------------- Caos Planar: o plano atual no alto da mesa ----------------
 const SIMB_PW = `<svg viewBox="0 0 64 64"><path d="M32 6c-4 9-4 17 0 26-9-4-17-4-26 0 9 4 17 4 26 0-4 9-4 17 0 26 4-9 4-17 0-26 9 4 17 4 26 0-9-4-17-4-26 0 4-9 4-17 0-26z" fill="#2a1660"/><circle cx="32" cy="32" r="5" fill="#8a5cff"/></svg>`;
 const SIMB_CAOS = `<svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 1-17 7" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><path d="M32 18a14 14 0 1 1-10 4" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#7a1c10"/><path d="M9 12l8 3-3 8" fill="none" stroke="#7a1c10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
