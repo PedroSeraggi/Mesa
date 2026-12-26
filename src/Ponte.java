@@ -584,7 +584,7 @@ public class Ponte implements MageClient {
             m.put("pedido", pedido);
             m.put("reconexao", reconexao);
             m.put("assistindo", assistindo);
-            m.put("modo2v2", modo2v2); m.put("gigante", modo2v2 && gigante2v2); m.put("cabecas", modo2v2 && cabecas2v2); m.put("oferecerCabecas", OFERECER_CABECAS);
+            m.put("modo2v2", modo2v2); m.put("gigante", modo2v2 && gigante2v2); m.put("cabecas", modo2v2 && cabecas2v2); m.put("oferecerCabecas", servidorTemCabecas());
             if (modo2v2 && timesJogo != null) m.put("times", timesJogo);
             if ("lobby".equals(fase)) m.put("partidaSalva", partidaSalvaInfo());
             m.put("cartoes", "jogo".equals(fase) || "fim".equals(fase) ? cartoesPartida : null);
@@ -3592,7 +3592,7 @@ public class Ponte implements MageClient {
         boolean online2v2 = "2v2online".equals(modoSala) || "giganteonline".equals(modoSala);
         boolean dupla = "2v2".equals(modoSala) || online2v2 || gigante;
         salaGigante = gigante;
-        boolean cabecas = gigante && OFERECER_CABECAS && opc(opcoesSala == null ? new JsonObject() : opcoesSala, "cabecas", 0) == 1;
+        boolean cabecas = gigante && opc(opcoesSala == null ? new JsonObject() : opcoesSala, "cabecas", 0) == 1;
         if (online2v2) decksBots = new ArrayList<>();   // 2 contra 2 online: só gente
         else if (dupla && decksBots.size() != 2) throw new IllegalStateException("O 2 contra 2 (beta) precisa de 2 bots.");
         if (dupla) lugares = 4;
@@ -4561,7 +4561,16 @@ public class Ponte implements MageClient {
     volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false, gigante2v2 = false;
     // Two-Headed Giant novo (MesaCabecasJogo), em teste: usa as mesas e a tela do 2v2 Gigante, mas o turno é do time e quem encerra é o servidor
     static final String PREFIXO_CABECAS = PREFIXO_2V2 + "Gigante (teste) · ";
-    static final boolean OFERECER_CABECAS = Boolean.getBoolean("mesa.cabecas");   // só com a opção de teste ligada ao abrir a ponte
+    /** A tela só oferece o modo quando o servidor das salas o tem instalado. Fora dele (sem conexão, ou no XMage deste PC, onde não há sala), não. */
+    boolean servidorTemCabecas() {
+        mage.remote.Session s = session;
+        if (s == null || usarPcLocal) return false;
+        try {
+            if (!s.isConnected()) return false;
+            for (GameTypeView g : s.getGameTypes()) if ("Commander Two-Headed Mesa".equals(g.getName())) return true;
+        } catch (RuntimeException ignored) { }   // caiu no meio da pergunta
+        return false;
+    }
     volatile boolean cabecas2v2 = false;
     volatile String botPendente2v2 = null; volatile int nivelBot2v2 = 7;
     /** Cada time carrega a vida em duas metades (uma por jogador): se qualquer um do time cair, o time inteiro perde

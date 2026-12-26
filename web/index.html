@@ -3193,7 +3193,7 @@ function responder(t, v){
 }
 function conectarEventos(){
   const es = new EventSource('/api/eventos');
-  es.onmessage = ev => { E = JSON.parse(ev.data); aplicarArtes(); desenhar(); };
+  es.onmessage = ev => { const ofereciaCabecas = !!(E && E.oferecerCabecas); E = JSON.parse(ev.data); aplicarArtes(); desenhar(); if (ofereciaCabecas !== !!E.oferecerCabecas) joDesenhar(); };
   es.onerror = () => { es.close(); setTimeout(conectarEventos, 1500); };
 }
 
@@ -3463,7 +3463,7 @@ function joSeg(id, ops, k, fmt, desligado){
 const JO_MODOS = [
   {k:'todos', nome:'Todos contra todos', txt:'Commander clássico: cada um por si, de 2 a 6 jogadores.', arte:'The Ur-Dragon', p:'2 A 6'},
   {k:'gigante', nome:'Inimigo do Meu Inimigo', txt:'O inimigo do meu inimigo é meu amigo: cada um tem o seu turno, mas a vida e o ataque são do time.', arte:'Sworn Companions', p:'4 JOGADORES'},
-  {k:'cabecas', nome:'Two-Headed Giant (teste)', txt:'O turno é do time: os dois compram, jogam e atacam juntos. Só para testar.', arte:'Kenrith, the Returned King', p:'4 JOGADORES', teste:true},   // só aparece com a ponte em modo de teste
+  {k:'cabecas', nome:'Two-Headed Giant (teste)', txt:'O turno é do time: os dois compram, jogam e atacam juntos. Só para testar.', arte:'Kenrith, the Returned King', p:'4 JOGADORES', teste:true},   // só aparece quando o servidor das salas o tem
   {k:'taverna', nome:'Taverna', txt:'Regras da casa: Momir, Pressa geral e mais.', arte:'Tavern Brawler', p:'2 A 6'},
 ];
 const TAVERNA = [
@@ -3513,6 +3513,7 @@ function abrirTaverna(){
 $('#joTavFechar').onclick = ()=>$('#joTav').classList.add('oculto');
 function joDesenhar(){
   if (!$('#joModos') || !decks) return;
+  if (JO.modo === 'cabecas' && !(E && E.oferecerCabecas)){ JO.modo = 'todos'; if (JO.vida === 60) JO.vida = 40; }   // o servidor não tem (ou caiu)
   joDecks('#joDeckE', 'deckE');
   if (tavTribo()) joDecksEvo('#joDeckC'); else if (JO.modo === 'taverna' && JO.tav === 'momir') $('#joDeckC').innerHTML = '<div class="joVazio">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</div>'; else joDecks('#joDeckC', 'deckC');
   $('#joModos').innerHTML = JO_MODOS.filter(m=>!m.teste || (E && E.oferecerCabecas)).map(m=>`<div class="joModo ${JO.modo===m.k?'on':''}" data-k="${m.k}" style="background-image:url('${joSf(m.arte)}')"><span class="pessoas">${m.p}</span><div class="tx"><b>${m.nome}</b><small>${m.k==='taverna'&&JO.modo==='taverna' ? 'Modo: ' + tavNome(JO.tav) : m.txt}</small></div></div>`).join('');
