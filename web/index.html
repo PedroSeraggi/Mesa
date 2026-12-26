@@ -1701,6 +1701,16 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 .tipoPrev small{font-size:11px;color:var(--txt2)}
 .tipoPrev b{color:#ffe08a}
 .tipoPrev s{color:var(--txt2)}
+/* carta exilada por esta (Banisher Priest, Grenzo...): fica embaixo, apagada, até voltar */
+.slot.comAnexos .anexoAtras .carta.exilada{transform:none;filter:grayscale(.8) brightness(.78)}
+.slot.comAnexos .anexoAtras .carta.exilada::after{content:none}   /* quem está virada é a de cima: a exilada fica em pé */
+.slot.comAnexos .anexoAtras .carta.exilada :is(.pt,.badges,.chaves,.seloFicha){display:none}
+.slot.comAnexos .anexoAtras .carta.exilada.jog{filter:none}
+.slot.comAnexos .anexoAtras .carta.exilada:hover{filter:none}
+.maisExil{position:absolute;right:3px;bottom:3px;z-index:3;font:700 11px var(--ff-titulo);color:#f0e2bd;background:#120d09e6;border:1px solid #e4c87466;border-radius:9px;padding:1px 7px;pointer-events:none}
+/* zoom: "Exilando: ..." */
+.exilPrev{border-left:2px solid var(--ouro);padding-left:9px;font-size:13px;line-height:1.35;color:var(--txt2)}
+.exilPrev b{color:var(--txt)}
 .presosPrev{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt2)}
 .presosPrev>div{display:flex;gap:8px;flex-wrap:wrap}
 .presosPrev>div>div{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px}
@@ -6780,7 +6790,7 @@ function flipPos(el){
   const caixa = zona === 'mao' ? el.closest('.maoCartas') : zona === 'mesa' ? el.closest('.tab') : null, rc = caixa ? caixa.getBoundingClientRect() : {left:0, top:0};
   const nm = el.querySelector('.txt .n span'), im = el.querySelector('img.arte');
   return {x:r.left + r.width/2, y:r.top + r.height/2, rx:r.left + r.width/2 - rc.left, ry:r.top + r.height/2 - rc.top, w:r.width, zona,
-    ow:el.offsetWidth, oh:el.offsetHeight, vir:!!el.closest('.slot.vir'), el,
+    ow:el.offsetWidth, oh:el.offsetHeight, vir:!!el.closest('.slot.vir') && !el.classList.contains('exilada'), el,
     face:(nm ? nm.textContent : '') + '|' + (im ? im.getAttribute('src') : '')};
 }
 // cor da carta para as animações: uma cor, dourado (M) para multicolorida, incolor (C) para o resto
@@ -8314,14 +8324,14 @@ function tabuleiro(p, estilo){
       const cb = infoCombate(), esc_ = escolhidos(), g = new Map(), soltas = [];
       lista.forEach(c=>{
         if (!c.ficha || cb.atk.has(c.id) || cb.blk.has(c.id) || esc_.has(c.id)){ soltas.push([c]); return; }
-        const k = [c.nome, c.virada?1:0, c.poder, c.resist, c.dano||0, JSON.stringify(c.marcadores||[]), (c.anexos||[]).length, (c.chaves||[]).join(','), E.jogo.jogaveis.includes(c.id)?1:0, alvos.has(c.id)?1:0, c.enjoo?1:0].join('|');
+        const k = [c.nome, c.virada?1:0, c.poder, c.resist, c.dano||0, JSON.stringify(c.marcadores||[]), (c.anexos||[]).length, (c.exilou||[]).map(x=>x.id).join(), (c.chaves||[]).join(','), E.jogo.jogaveis.includes(c.id)?1:0, alvos.has(c.id)?1:0, c.enjoo?1:0].join('|');
         if (!g.has(k)){ g.set(k, []); soltas.push(g.get(k)); }
         g.get(k).push(c);
       });
       itens = soltas.map(gr=>gr.length > 1 ? Object.assign({}, gr[0], {_qtd:gr.length, _grupo:gr.map(c=>c.id).join(',')}) : gr[0]);
     } else if (agrupar){
       const g = new Map();
-      lista.forEach(c=>{ const k=c.nome+'|'+(c.virada?1:0)+'|'+(c.marcadores||[]).length+'|'+(c.anexos||[]).length; if(!g.has(k)) g.set(k,[]); g.get(k).push(c); });
+      lista.forEach(c=>{ const k=c.nome+'|'+(c.virada?1:0)+'|'+(c.marcadores||[]).length+'|'+(c.anexos||[]).length+'|'+(c.exilou||[]).map(x=>x.id).join(); if(!g.has(k)) g.set(k,[]); g.get(k).push(c); });
       itens = [...g.values()].map(gr=>Object.assign({}, gr.find(c=>c.id && (alvos.has(c.id)||E.jogo.jogaveis.includes(c.id)))||gr[0], {_qtd:gr.length, _grupo:gr.length > 1 ? gr.map(c=>c.id).join(',') : ''}));
     }
     return `<div class="linha ${cls}">${itens.map(c=>slotHtml(c)).join('')}</div>`;
@@ -8366,11 +8376,27 @@ function anexosDe(id){
   for (const p of E.jogo.jogadores) for (const c of (p.campo||[])) if (c.presoEm === id) r.push(c);
   return r;
 }
+const MAX_EXIL = 3;   // quantas exiladas aparecem embaixo; o resto vira "+N"
+/** as cartas que esta exilou e está segurando. As jogáveis (Grenzo) vêm primeiro, para dar para clicar */
+function exiladasPor(c){
+  const jog = new Set((E && E.jogo && E.jogo.jogaveis) || []);
+  return [...(c.exilou||[])].sort((a,b)=>(jog.has(b.id)?1:0) - (jog.has(a.id)?1:0));
+}
+function quemExilou(id){
+  for (const p of E.jogo.jogadores) for (const c of (p.campo||[])) if ((c.exilou||[]).some(x=>x.id === id)) return c;
+  return null;
+}
+function atrasDe(c){   // [carta, exilada?, quantas ficaram escondidas]
+  const ex = exiladasPor(c), r = [];
+  ex.slice(0, MAX_EXIL).forEach((x,i)=>r.push([x, true, i === MAX_EXIL - 1 ? ex.length - MAX_EXIL : 0]));
+  return r;
+}
 function slotHtml(c){
-  const anexos = anexosDe(c.id);
+  // auras e equipamentos (cada um com o que ele mesmo exilou), depois as exiladas por esta carta
+  const anexos = [...anexosDe(c.id).flatMap(a=>[[a, false, 0], ...atrasDe(a)]), ...atrasDe(c)];
   if (!anexos.length) return `<div class="slot ${c.virada?'vir':''}">${cartaHtml(c)}</div>`;
   // a criatura na frente; os equipamentos atrás, em escada para baixo e para a direita
-  const atras = anexos.map((a,i)=>`<div class="anexoAtras" style="--i:${i+1}">${cartaHtml(a)}</div>`).reverse().join('');
+  const atras = anexos.map(([a, exil, mais],i)=>`<div class="anexoAtras" style="--i:${i+1}">${cartaHtml(a, exil ? {cls:'exilada'} : {})}${mais?`<span class="maisExil">+${mais}</span>`:''}</div>`).reverse().join('');
   return `<div class="slot comAnexos ${c.virada?'vir':''}" style="--n:${anexos.length}">${atras}<div class="anexoFrente">${cartaHtml(c)}</div></div>`;
 }
 
@@ -8386,6 +8412,7 @@ function cartaHtml(c, o={}){
   if (c.enjoo && c.criatura) cls.push('enjoo');
   if (c.viradaPraBaixo && !c.nome) cls.push('costas');
   if (o.mini) cls.push('mini');
+  if (o.cls) cls.push(o.cls);
   const w = o.w ? `style="--w:${o.w}"` : '';
   let dentro = '';
   if (!(c.viradaPraBaixo && !c.nome)){
@@ -8416,6 +8443,7 @@ const cacheCartas = new Map();
 function indexarCartas(){
   cacheCartas.clear();
   const j=E.jogo; const add=l=>(l||[]).forEach(c=>cacheCartas.set(c.id,c));
+  j.jogadores.forEach(p=>(p.campo||[]).forEach(c=>add(c.exilou)));
   add(j.mao); add(j.pilha); j.jogadores.forEach(p=>{add(p.campo);add(p.cemiterio);add(p.exilio);add(p.comando);});
   (j.zonas||[]).forEach(z=>add(z.cartas));
   if (E.prompt){ add(E.prompt.cartas); add(E.prompt.pilha1); add(E.prompt.pilha2); }
@@ -8638,7 +8666,7 @@ function dispararEfeitos(lista){
   lista.forEach((e,k)=>{
     let acao = e.acao, alvo = e.el;
     if (!acao){
-      if (document.querySelector(`#mesa .carta[data-id="${e.id}"]`)){ acao = 'acerto'; alvo = null; }  // continua em campo: só o impacto
+      if (document.querySelector(`#mesa .carta[data-id="${e.id}"]:not(.exilada)`)){ acao = 'acerto'; alvo = null; }  // continua em campo: só o impacto
       else acao = E.jogo.jogadores.some(p=>(p.exilio||[]).some(c=>c.id===e.id)) ? 'exilar' : 'destruir';
     }
     const para = {x:e.ret.left+e.ret.width/2, y:e.ret.top+e.ret.height/2};
@@ -9204,11 +9232,14 @@ function mostrarPreview(id){
   const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
   const presoHtml = presoEm ? `<div style="color:var(--txt2);font-size:13px">Presa em: <b style="color:var(--txt)">${esc(presoEm.nome)}</b></div>` : '';
   const tipoHtml = tipoPrevHtml(c) + dicasPrevHtml(c);
+  const nomeEx = x=>x.nome ? esc(x.nome) : esc(t('uma carta virada para baixo')), exs = c.exilou||[], porQuem = E && E.jogo && !exs.length ? quemExilou(c.id) : null;
+  const exilHtml = exs.length ? `<div class="exilPrev">${esc(t('Exilando'))}: <b>${exs.slice(0,8).map(nomeEx).join(', ')}</b>${exs.length > 8 ? ` +${exs.length - 8}` : ''}</div>`
+    : porQuem ? `<div class="exilPrev">${esc(t('Exilada por'))}: <b>${esc(porQuem.nome)}</b></div>` : '';
   const h = $('#hover');
   // deitada só a dividida de verdade ("Fire // Ice", Rooms); carta com Aventura (Midgar, City of Mako) é em pé
   const deitada = c.dividida && (/ \/\/ /.test(c.nome||'') || /\bRoom\b/.test(c.tipo||''));
   h.innerHTML = `<div class="grande ${deitada?'deitada':''}"><div class="txt"><b style="font-size:16px">${esc(c.nome)} ${simbolos(c.custo||'')}</b><div style="color:var(--txt2)">${esc(c.tipo||'')}</div><div>${regrasTxt(c)}</div></div><img src="${src}" onerror="this.remove()"></div>`
-    + (chHtml||estado||tipoHtml||anexHtml||presoHtml ? `<div class="info">${chHtml}${estado?`<div style="color:var(--txt2);font-size:13px">${estado}</div>`:''}${tipoHtml}${presoHtml}${anexHtml}</div>` : '');
+    + (chHtml||estado||tipoHtml||anexHtml||presoHtml||exilHtml ? `<div class="info">${chHtml}${estado?`<div style="color:var(--txt2);font-size:13px">${estado}</div>`:''}${tipoHtml}${presoHtml}${anexHtml}${exilHtml}</div>` : '');
   h.style.width = deitada ? '370px' : '270px';
   h.classList.remove('oculto');
 }
@@ -9614,7 +9645,7 @@ function mostrarEsquema(nome, carta, texto){
 }
 function fxNaCarta(nome, tipo, usados, rotulo){
   // a carta mais nova com esse nome no campo (a ficha que acabou de entrar)
-  const els = [...document.querySelectorAll('.campo .carta[data-id]')].filter(el=>{ const c = cacheCartas.get(el.dataset.id); return c && c.nome === nome && !usados.has(el.dataset.id); });
+  const els = [...document.querySelectorAll('.campo .carta[data-id]:not(.exilada)')].filter(el=>{ const c = cacheCartas.get(el.dataset.id); return c && c.nome === nome && !usados.has(el.dataset.id); });
   const el = els[els.length-1]; if (!el) return;
   usados.add(el.dataset.id);
   const r = el.getBoundingClientRect(); if (!r.width) return;
