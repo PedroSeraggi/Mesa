@@ -3512,7 +3512,7 @@ $('#jgCriar').onclick = async ()=>{
     opcoes: {modo: $('#jgModoJogo').value, ...(JO.modo === 'cabecas' ? {cabecas: 1} : {}), ...($('#jgModoJogo').value === 'taverna:bolsa' && JO.cores !== null ? {cores: JO.cores} : {}), ...($('#jgModoJogo').value === 'taverna:arqui' ? {vilao: JO.vilao || 'eu'} : {}), mulligans: +$('#jgMulligan').value, vida: +$('#jgVida').value, tempo: +$('#jgTempo').value, voltarTurnos: $('#jgVoltar').checked ? 1 : 0}});
   } catch(e){ res = {erro: t('A Mesa não respondeu. Tente de novo.')}; }
   esperaSala(false);
-  if (res.erro) erroMesa(res.erro);
+  if (res.erro) erroMesa(res.erro, 'Não deu para criar a sala');
 };
 // erro ao criar/entrar: se o servidor explicou (deck recusado), mostra numa janela que fica até fechar
 function traduzirRecusa(t){
@@ -3526,17 +3526,20 @@ function traduzirRecusa(t){
     .replace(/^(.+?): Banned.*$/gm, '$1: carta banida no Commander')
     .replace(/^(.+?): Invalid color.*$/gim, '$1: fora das cores do comandante')
     .replace(/^(.+?): (?:Invalid )?(?:color identity|Color Identity).*$/gm, '$1: fora das cores do comandante')
-    .replace(/Sideboard: Must contain .*$/gm, 'Comandante: marque o comandante com a estrela no editor')
+    .replace(/^.*Sideboard:? must contain .*$/gim, 'Comandante: marque o comandante com a estrela no editor')
     .replace(/\n{3,}/g, '\n\n').trim();
 }
-function erroMesa(msg){
+// uma linha por elemento: a tradução da tela é feita texto a texto
+const linhasErro = msg => String(msg||'').split('\n').map(l=>l.trim() ? `<div>${esc(l)}</div>` : '<div style="height:.7em"></div>').join('');
+function erroMesa(msg, titulo){
   msg = traduzirRecusa(msg);
   const curto = String(msg||'').split('\n')[0];
   if ($('#jgErro')) $('#jgErro').textContent = curto;
   if (!/\n/.test(msg||'')) { avisoLocal(curto); return; }
-  const cx = abrirModal(`<h3 class="subt" style="margin:0">Não deu para entrar</h3>
-    <div style="white-space:pre-wrap;max-height:60vh;overflow:auto;line-height:1.45">${esc(msg)}</div>
-    <div class="dicaMenu">Corrija o deck no editor (Decks) e tente de novo. Em Commander o deck precisa ter exatamente 100 cartas, com o comandante marcado com a estrela, e todas as cartas nas cores do comandante.</div>
+  // a dica de como montar o deck só serve quando o servidor recusou a lista (não quando ele falhou)
+  const cx = abrirModal(`<h3 class="subt" style="margin:0">${esc(titulo || 'Não deu para entrar')}</h3>
+    <div style="max-height:60vh;overflow:auto;line-height:1.45">${linhasErro(msg)}</div>
+    ${/O servidor disse:/.test(msg) ? `<div class="dicaMenu">Corrija o deck no editor (Decks) e tente de novo. Em Commander o deck precisa ter exatamente 100 cartas, com o comandante marcado com a estrela, e todas as cartas nas cores do comandante.</div>` : ''}
     <div class="linhaBts"><button class="pri" id="emFechar">Entendi</button></div>`);
   $('#emFechar').onclick = ()=>fecharModal(true);
 }
@@ -3660,13 +3663,13 @@ async function desenharSala(){
   const focoChat = !!chatSalaEl && document.activeElement === chatSalaEl.querySelector('input');   // estava digitando no chat
   $('#jgSala').innerHTML = novoHtml;
   if (online2 && r.dono) ligarTrocaTimes(dados);
-  const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ avisoLocal(res.erro); c.disabled = false; } };
+  const c = $('#salaComecar'); if (c) c.onclick = async ()=>{ c.disabled = true; const res = await post('/api/mesa/comecar', {}); if (res.erro){ erroMesa(res.erro, 'Não deu para começar'); c.disabled = false; } };
   $('#salaSair').onclick = async ()=>{ await post('/api/mesa/sair', {}); };
   desenharChatSala(); if (focoChat) chatSalaEl.querySelector('input').focus();
   const sd = $('#salaDeck'); if (sd) sd.onchange = async ()=>{
     const novo = sd.value; sd.disabled = true;
     const res = await post('/api/mesa/deck', {deck: novo});
-    if (res.erro){ avisoLocal(res.erro); sd.value = r.meuDeck; sd.disabled = false; return; }
+    if (res.erro){ erroMesa(res.erro, 'Não deu para trocar o deck'); sd.value = r.meuDeck; sd.disabled = false; return; }
     localSet('meuDeck', novo); avisoLocal(t('Deck trocado.'));
     salaHtmlAnterior = ''; desenharSala();
   };
@@ -3764,7 +3767,7 @@ function controlarSala(){
   } else if (timerSala){ clearInterval(timerSala); timerSala = null; }
   if (vista === 'jogar'){
     $('#jgStatus').textContent = (E && (E.fase==='conectando'||E.fase==='iniciando')) ? (E.servidor||'') : '';
-    if (E && E.erro) $('#jgErro').textContent = E.erro;
+    if (E && E.erro) $('#jgErro').innerHTML = linhasErro(traduzirRecusa(E.erro));
   }
 }
 
@@ -3822,7 +3825,7 @@ function deckboxHtml(d){
       <div class="dbx-face dbx-frente dbx-couro dbx-costura"><div class="dbx-janela" ${cmd ? `style="background-image:url('${imgCarta(cmd,'art')}')"` : ''}></div><div class="dbx-janelaMoldura"></div><div class="dbx-gemas ${cs.length >= 4 ? 'dbx-muitas' : ''}">${gemas}</div></div>
       <div class="dbx-tampa"><div class="dbx-face dbx-topo dbx-couro dbx-costura"><div class="dbx-marca">M</div></div><div class="dbx-face dbx-forro"></div></div>
     </div>
-  </div><div class="dbx-rotulo"><b>${esc(nomeDeckCurto(d))}</b><small class="${n !== 100 ? 'dbx-aviso' : ''}">${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : (window.LINGUA==='en'?'no commander':'sem comandante')} · ${n} ${window.LINGUA==='en'?'cards':'cartas'}${n !== 100 ? (window.LINGUA==='en'?' (Commander needs 100)':' (Commander pede 100)') : ''}</small></div></div>`;
+  </div><div class="dbx-rotulo"><b>${esc(nomeDeckCurto(d))}</b><small class="${n !== 100 || d.cmdErrado ? 'dbx-aviso' : ''}">${d.cmdErrado ? t('comandante não reconhecido') : cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : (window.LINGUA==='en'?'no commander':'sem comandante')} · ${n} ${window.LINGUA==='en'?'cards':'cartas'}${n !== 100 ? (window.LINGUA==='en'?' (Commander needs 100)':' (Commander pede 100)') : ''}</small></div></div>`;
 }
 let dbxBuscouTipos = false;
 async function desenharDecks(){
@@ -3836,7 +3839,7 @@ async function desenharDecks(){
     const arte = cmd ? `style="background-image:url('${imgCarta(cmd,'art')}')"` : '';
     return `<div class="deckCard" data-arq="${esc(d.arquivo)}"><div class="arteDeck" ${arte}></div><div class="infoDeck">
       <b>${esc(nomeDeckCurto(d))}</b>
-      <small>${cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : '<span class="aviso100">sem comandante</span>'}</small>
+      <small>${d.cmdErrado ? `<span class="aviso100">${t('comandante não reconhecido')}</span>` : cmd ? esc((d.comandantes||[]).map(c=>c.nome).join(' + ')) : '<span class="aviso100">sem comandante</span>'}</small>
       <small class="${d.cartas!==100?'aviso100':''}">${d.cartas||0} ${window.LINGUA==='en'?'cards':'cartas'}${d.cartas!==100?(window.LINGUA==='en'?' (Commander needs 100)':' (Commander pede 100)'):''}</small></div></div>`;
   };
   // busca e ordem (guardada)
@@ -3950,14 +3953,15 @@ async function verDeck(arq){
     await post('/api/deck/apagar', {arquivo: arq}); fecharModal(); desenharDecks();
   };
 }
-// depois de importar: avisa na hora os decks que o XMage vai recusar (não têm 100 cartas ou não têm comandante)
+// depois de importar: avisa na hora os decks que o XMage vai recusar (não têm 100 cartas, não têm comandante ou o nome dele está errado)
 async function conferirImportados(antes){
   let ds = [];
   try { ds = await (await fetch('/api/decks')).json(); } catch(e){ return; }
   const novos = ds.filter(d=>!d.chefe && (!antes || !antes.has(d.arquivo + '|' + (d.quando||0))));
-  const ruins = novos.filter(d=>d.cartas !== 100 || !(d.comandantes||[]).length);
+  const ruins = novos.filter(d=>d.cartas !== 100 || !(d.comandantes||[]).length || d.cmdErrado);
   if (!ruins.length) return;
-  const motivo = d => [d.cartas === 99 ? t('falta 1 carta') : d.cartas < 100 ? t('faltam {x} cartas', {x: 100 - d.cartas}) : d.cartas === 101 ? t('sobra 1 carta') : d.cartas > 100 ? t('sobram {x} cartas', {x: d.cartas - 100}) : '',
+  // com o comandante errado a conta de cartas engana (a linha errada também conta): fala só dele
+  const motivo = d => d.cmdErrado ? t('o jogo não reconheceu o comandante "{x}": tire essa linha e marque o certo com a ★', {x: d.cmdErrado}) : [d.cartas === 99 ? t('falta 1 carta') : d.cartas < 100 ? t('faltam {x} cartas', {x: 100 - d.cartas}) : d.cartas === 101 ? t('sobra 1 carta') : d.cartas > 100 ? t('sobram {x} cartas', {x: d.cartas - 100}) : '',
     !(d.comandantes||[]).length ? t('sem comandante marcado') : ''].filter(Boolean).join(' · ');
   const cx = abrirModal(`<h2>${t('Alguns decks precisam de ajuste')}</h2>
     <div class="dicaMenu">${t('No Commander o deck precisa ter exatamente 100 cartas, contando o comandante. Do jeito que estão, estes decks vão ser recusados ao entrar numa mesa:')}</div>
@@ -4130,18 +4134,20 @@ function desenharEditor(){
   $('#edConta').innerHTML = `<b class="${totalReal===100?'ok100':'nao100'}">${totalReal}</b> / 100${nSide?`<span class="edContaSide" title="Sideboard: fica guardado com o deck, não entra na partida"> + ${nSide} SB</span>`:''}`;
   // identidade de cor do(s) comandante(s)
   const idCmd = new Set(cmds.flatMap(c=>(tiposCartas[c.nome]||{}).ci||[]));
-  const foraCorTodas = cmds.length ? ed.cartas.filter(c=>!c.comandante && ((tiposCartas[c.nome]||{}).ci||[]).some(x=>!idCmd.has(x))) : [];
+  const semCor = cmds.some(c=>naoTemXmage(c.nome) && !((tiposCartas[c.nome]||{}).ci||[]).length);   // comandante não reconhecido: sem as cores dele, tudo pareceria fora
+  const foraCorTodas = cmds.length && !semCor ? ed.cartas.filter(c=>!c.comandante && ((tiposCartas[c.nome]||{}).ci||[]).some(x=>!idCmd.has(x))) : [];
   const foraCor = foraCorTodas.filter(c=>!c.side);
   const repetidas = principal.filter(c=>c.qtd > (BASICOS.test(c.nome) ? Infinity : (MULTIPLAS[c.nome] || 1)));
   const avisos = [];
   if (!cmds.length) avisos.push('Marque o comandante com a ★.');
   if (total !== 100) avisos.push(total < 100 ? `Faltam ${100-total} cartas.` : `Sobram ${total-100} cartas.`);
   if (foraCor.length) avisos.push(`${foraCor.length} carta(s) fora das cores do comandante (em vermelho).`);
-  const semX = principal.filter(c=>naoTemXmage(c.nome));
+  const semX = principal.filter(c=>!c.comandante && naoTemXmage(c.nome)), cmdErrado = cmds.filter(c=>naoTemXmage(c.nome));
   if (semX.length) avisos.unshift(`${semX.length} carta(s) ainda não existem no XMage e não entram na partida (em vermelho, riscadas): ${semX.map(c=>esc(c.nome)).join(', ')}. Troque por outras.`);
+  if (cmdErrado.length) avisos.unshift(t('O jogo não reconheceu o comandante "{x}": o nome está escrito errado ou a carta ainda não existe no XMage. Tire essa linha e marque o comandante certo com a ★.', {x: esc(cmdErrado.map(c=>c.nome).join(' + '))}));
   checarXmage(ed.cartas.map(c=>c.nome), ()=>{ if (ed) desenharEditor(); });
   if (repetidas.length) avisos.push(`Commander só permite 1 cópia: ${repetidas.map(c=>esc(c.nome)).join(', ')}.`);
-  $('#edAvisos').innerHTML = avisos.length ? avisos.map((a,k)=>`<div class="${k===0&&semX.length?'avisoMotor':''}">⚠ ${window.t(a)}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
+  $('#edAvisos').innerHTML = avisos.length ? avisos.map((a,k)=>`<div class="${k===0&&(semX.length||cmdErrado.length)?'avisoMotor':''}">⚠ ${window.t(a)}</div>`).join('') : '<div class="tudoCerto">✓ Deck pronto para jogar</div>';
   const foraSet = new Set(foraCorTodas.map(c=>c.nome));
   const ehNova = c => ed.base && !c.side && (ed.base.get(c.nome)||0) < c.qtd;
   const mcHtml = c => { const mc = (tiposCartas[c.nome]||{}).mc; return mc ? `<span class="edMc">${simbolos(mc)}</span>` : ''; };
