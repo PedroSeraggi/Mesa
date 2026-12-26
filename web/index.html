@@ -1656,6 +1656,12 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 .slot.comAnexos .anexoAtras .carta:hover{filter:none}
 .slot.comAnexos.vir{padding-left:calc(var(--carta-w)*.1)}
 /* zoom: o tipo da carta agora, quando um efeito mudou o que está impresso (dourado = ganhou, riscado = perdeu) */
+/* zoom: o que a carta está contando agora ("Terrenos com nomes diferentes que você controla: 9") */
+.dicasPrev{display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--ouro);padding-left:9px;font-size:13px;line-height:1.35;color:var(--txt)}
+.dicasPrev b{color:#ffe08a}
+.dicasPrev .sim{color:#8fd694}
+.dicasPrev .nao{color:var(--txt2)}
+.dicasPrev small{font-size:11px;color:var(--txt2)}
 .tipoPrev{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--borda2);padding-top:6px;font-size:13px;line-height:1.35;color:var(--txt)}
 .tipoPrev small{font-size:11px;color:var(--txt2)}
 .tipoPrev b{color:#ffe08a}
@@ -2854,7 +2860,7 @@ const CHAVES = {   // ícone desenhado + nome em português
   'Poisonous':[ICO.gota,'Veneno'], 'Toxic':[ICO.gota,'Tóxico'], 'Wither':[ICO.gota,'Murchar']
 };
 // o XMage marca dicas com ICON_GOOD / ICON_BAD (o cliente dele troca por ícones): aqui vira ✓ / ✗
-const semIcones = t => String(t).replace(/ICON_GOOD\s*/g, '✓ ').replace(/ICON_BAD\s*/g, '✗ ');
+const semIcones = t => String(t).replace(/ICON_GOOD\s*/g, '✓ ').replace(/ICON_(BAD|RESTRICT)\s*/g, '✗ ').replace(/ICON_(REQUIRE|DUNGEON_ROOM_CURRENT|DUNGEON_ROOM_NEXT)\s*/g, '› ');
 function regrasTxt(c){ return (c.regras||[]).map(r=>simbolos(semIcones(semHtml(r)))).join('<br>'); }
 // o que a carta escolheu ao entrar ("Chosen type: Elf", "Chosen name: Sol Ring"...), vindo da Ponte em c.escolhas
 const ROTULOS_ESCOLHA = {'chosen type':'Tipo escolhido','chosen creature type':'Tipo escolhido','chosen color':'Cor escolhida',
@@ -4642,7 +4648,7 @@ function textoCarta(c, completo){
   const pt = c.poder!=null ? ` ${c.poder}/${c.resist}` : c.lealdade!=null ? ` lealdade ${c.lealdade}` : '';
   const est = [c.virada?'virada':'', c.viradaPraBaixo?'virada para baixo':'', ...(c.marcadores||[]).map(m=>Array.isArray(m)?`${m[0]}×${m[1]}`:String(m))].filter(Boolean).join(', ');
   let t = `${c.nome}${c.custo?` ${c.custo}`:''} — ${c.tipo||''}${pt}${est?` (${est})`:''}`;
-  if (completo){ const r = (c.regras||[]).map(semHtml).filter(Boolean).join(' / '); if (r) t += `\n   Texto: ${r}`; }
+  if (completo){ const r = (c.regras||[]).concat((c.dicas||[]).map(semIcones)).map(semHtml).filter(Boolean).join(' / '); if (r) t += `\n   Texto: ${r}`; }
   return t;
 }
 function contextoPartida(publico){
@@ -9096,6 +9102,47 @@ function desenharPilha(){
   box.classList.toggle('atravessa', !escolhendo && [...document.querySelectorAll('#mesa .carta.alvo')].some(el=>{ const a = el.getBoundingClientRect(); return a.right > f.left && a.left < f.right && a.bottom > f.top && a.top < f.bottom; }));
 }
 
+// dicas do XMage em português (ele só manda em inglês); o que não está aqui aparece em inglês mesmo, como os tipos das cartas
+const DICAS_PT = {'Differently named lands you control':'Terrenos com nomes diferentes que você controla','Basic land types among lands you control':'Tipos básicos entre os terrenos que você controla',
+  "It's your turn":'É o seu turno',"It's not your turn":'Não é o seu turno',"It's an opponent's turn":'É o turno de um oponente','A creature died this turn':'Uma criatura morreu neste turno',
+  'Creatures that died this turn':'Criaturas que morreram neste turno','Creatures that died under your control this turn':'Criaturas suas que morreram neste turno','You attacked this turn':'Você atacou neste turno',
+  'You gained life this turn':'Você ganhou vida neste turno','An opponent lost life this turn':'Um oponente perdeu vida neste turno','You discarded a card this turn':'Você descartou uma carta neste turno',
+  "You've sacrificed a permanent this turn":'Você sacrificou uma permanente neste turno',"Spells you've cast this turn":'Mágicas que você conjurou neste turno',"Number of spells you've cast this turn":'Mágicas que você conjurou neste turno',
+  'You control a creature with power 4+':'Você controla uma criatura com poder 4 ou mais','You control three or more artifacts':'Você controla três ou mais artefatos','You control a commander':'Você controla um comandante',
+  'Creatures you control with power 4 or greater':'Criaturas suas com poder 4 ou mais','Different powers among creatures you control':'Poderes diferentes entre as suas criaturas','Party size':'Tamanho do grupo',
+  'Different mana values among cards in your graveyard':'Valores de mana diferentes no seu cemitério','Attacking creatures':'Criaturas atacando','Creatures on the battlefield':'Criaturas no campo',
+  'Cards in your sideboard':'Cartas no seu sideboard','Resolution count':'Vezes que já resolveu','Current dungeon: not yet entered':'Masmorra: nenhuma ainda','Current dungeon':'Masmorra atual','Class level':'Nível da classe',
+  'Case is solved.':'Caso resolvido.','Case is unsolved.':'Caso não resolvido.','You are The Monarch':'Você é o monarca','You have the Initiative':'Você tem a iniciativa',"You have the city's blessing":'Você tem a bênção da cidade',"You don't have the city's blessing":'Permanentes para a bênção da cidade'};
+const DICAS_NOME = {Creatures:'Criaturas',Lands:'Terrenos',Artifacts:'Artefatos',Enchantments:'Encantamentos',Permanents:'Permanentes',Planeswalkers:'Planeswalkers',Tokens:'Fichas','Creature tokens':'Fichas de criatura','Artifact tokens':'Fichas de artefato',
+  'Other creatures':'Outras criaturas','Legendary creatures':'Criaturas lendárias','Modified creatures':'Criaturas modificadas','Equipped creatures':'Criaturas equipadas','Tapped creatures':'Criaturas viradas','Creature cards':'Cartas de criatura','Creature card':'Cartas de criatura',
+  'Land cards':'Cartas de terreno','Artifact cards':'Cartas de artefato','Instant and sorcery cards':'Mágicas instantâneas e feitiços','Instants and sorceries':'Mágicas instantâneas e feitiços','Noncreature, nonland cards':'Cartas que não são criatura nem terreno',Cards:'Cartas',Equipment:'Equipamentos',Vehicles:'Veículos'};
+const DICAS_FIM = [[/^(.+) you control$/, '{x} que você controla'], [/^(.+) your opponents control$/, '{x} que seus oponentes controlam'], [/^(.+) in your graveyard$/, '{x} no seu cemitério'], [/^(.+) in all graveyards$/, '{x} em todos os cemitérios'],
+  [/^You control an? (.+)$/i, 'Você controla: {x}'], [/^Devotion to (white|blue|black|red|green)$/, 'Devoção a {x}'],
+  [/^You are The Monarch \(current monarch: (.+)\)$/, 'Você é o monarca (agora: {x})'], [/^You are The Monarch \(no monarch.*$/, 'Você é o monarca (ninguém é ainda)'],
+  [/^You have the Initiative \(current owner: (.+)\)$/, 'Você tem a iniciativa (agora: {x})'], [/^You have the Initiative \(no .*$/, 'Você tem a iniciativa (ninguém tem ainda)']];
+function dicaTxt(s){
+  if (window.LINGUA !== 'pt') return s;
+  if (DICAS_PT[s]) return DICAS_PT[s];
+  const cor = {white:'branco', blue:'azul', black:'preto', red:'vermelho', green:'verde'};
+  for (const [re, pt] of DICAS_FIM){ const m = s.match(re); if (m) return pt.replace('{x}', ()=>DICAS_NOME[m[1]] || cor[m[1]] || m[1]); }
+  return s;
+}
+/** o que a carta está contando ou conferindo agora, calculado pelo motor: "Devoção a azul: 4", "✓ É o seu turno" */
+function dicasPrevHtml(c){
+  const l = c.dicas || []; if (!l.length) return '';
+  const linhas = l.slice(0, 8).map(d=>{
+    const icone = (d.match(/^ICON_(GOOD|BAD|RESTRICT|REQUIRE|DUNGEON_ROOM_CURRENT|DUNGEON_ROOM_NEXT)/) || [''])[0];
+    let s = semHtml(d.slice(icone.length)).trim().split('{this}').join(c.nome || '');
+    s = s.replace(/\s*\(Right click on battlefield.*?\)/i, '');   // instrução da tela do XMage, não vale aqui
+    let fim = '', m = s.match(/^(.*\S)\s*\((?:current|controlled [^:)]*):\s*([^)]*)\)\.?$/) || s.match(/^(.*?):\s*(\S.*)$/);
+    if (/^You (are The Monarch|have the Initiative) \(/.test(s)) m = null;   // "(current monarch: Fulano)" fica inteiro
+    if (m){ s = m[1]; fim = m[2]; }
+    const bom = icone === 'ICON_GOOD', mau = /BAD|RESTRICT/.test(icone);
+    return `<div>${bom?'<span class="sim">✓</span> ':mau?'<span class="nao">✗</span> ':''}${simbolos(dicaTxt(s))}${fim?`: <b>${simbolos(fim)}</b>`:''}</div>`;
+  });
+  if (l.length > 8) linhas.push(`<small>+${l.length - 8}</small>`);
+  return `<div class="dicasPrev" data-sem-traducao>${linhas.join('')}</div>`;
+}
 /** "Agora é Legendary Artifact Creature — Borg", com o que a carta ganhou em destaque e o que perdeu riscado */
 function tipoPrevHtml(c){
   const m = c.tipoMudou; if (!m) return '';
@@ -9118,7 +9165,7 @@ function mostrarPreview(id){
   const presoEm = c.presoEm && cacheCartas.get(c.presoEm);
   const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
   const presoHtml = presoEm ? `<div style="color:var(--txt2);font-size:13px">Presa em: <b style="color:var(--txt)">${esc(presoEm.nome)}</b></div>` : '';
-  const tipoHtml = tipoPrevHtml(c);
+  const tipoHtml = tipoPrevHtml(c) + dicasPrevHtml(c);
   const h = $('#hover');
   // deitada só a dividida de verdade ("Fire // Ice", Rooms); carta com Aventura (Midgar, City of Mako) é em pé
   const deitada = c.dividida && (/ \/\/ /.test(c.nome||'') || /\bRoom\b/.test(c.tipo||''));

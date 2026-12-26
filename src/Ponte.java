@@ -4700,6 +4700,23 @@ public class Ponte implements MageClient {
         return new ArrayList<>(r);
     }
 
+    /** Separa o texto da carta das dicas que o motor calcula na hora. O "Chosen type: Elf" fica de fora: já vai em "escolhas". */
+    static void separarDicas(List<String> linhas, List<String> regras, List<String> dicas) {
+        if (linhas == null) return;
+        boolean dica = false;
+        for (String l : linhas) {
+            if (l == null) continue;
+            int i = l.indexOf("<hintstart/>");
+            if (i >= 0) { dica = true; l = l.substring(i + 12); }
+            if (!dica) { regras.add(l); continue; }
+            for (String p : l.split("(?i)<br\\s*/?>")) {
+                String t = p.replaceAll("<[^>]+>", "").trim();
+                if (t.isEmpty() || t.matches("(?i)^(chosen [a-z ]{1,30}?|named card)\\s*:.*") || dicas.contains(t)) continue;
+                dicas.add(t);
+            }
+        }
+    }
+
     static Map<String, Object> carta(CardView c) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", c.getId().toString());
@@ -4722,7 +4739,11 @@ public class Ponte implements MageClient {
         }
         if (c.isPlaneswalker()) m.put("lealdade", c.getLoyalty());
         if (c.isBattle()) m.put("defesa", c.getDefense());
-        m.put("regras", c.getRules());
+        // o XMage põe as dicas ("Differently named lands you control: 9") no fim das regras, depois de uma marca
+        List<String> regrasCarta = new ArrayList<>(), dicas = new ArrayList<>();
+        separarDicas(c.getRules(), regrasCarta, dicas);
+        m.put("regras", regrasCarta);
+        if (!dicas.isEmpty()) m.put("dicas", dicas);
         if (c instanceof StackAbilityView && ((StackAbilityView) c).getSourceCard() != null) {
             // habilidade na pilha: mostra a carta de onde ela veio
             CardView f = ((StackAbilityView) c).getSourceCard();
