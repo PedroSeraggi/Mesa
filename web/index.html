@@ -1655,6 +1655,11 @@ body:has(#modal:not(.oculto)) #cena .slide{animation-play-state:paused}
 .slot.comAnexos .anexoAtras .carta{filter:brightness(.85)}
 .slot.comAnexos .anexoAtras .carta:hover{filter:none}
 .slot.comAnexos.vir{padding-left:calc(var(--carta-w)*.1)}
+/* zoom: o tipo da carta agora, quando um efeito mudou o que está impresso (dourado = ganhou, riscado = perdeu) */
+.tipoPrev{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--borda2);padding-top:6px;font-size:13px;line-height:1.35;color:var(--txt)}
+.tipoPrev small{font-size:11px;color:var(--txt2)}
+.tipoPrev b{color:#ffe08a}
+.tipoPrev s{color:var(--txt2)}
 .presosPrev{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt2)}
 .presosPrev>div{display:flex;gap:8px;flex-wrap:wrap}
 .presosPrev>div>div{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px}
@@ -9091,6 +9096,14 @@ function desenharPilha(){
   box.classList.toggle('atravessa', !escolhendo && [...document.querySelectorAll('#mesa .carta.alvo')].some(el=>{ const a = el.getBoundingClientRect(); return a.right > f.left && a.left < f.right && a.bottom > f.top && a.top < f.bottom; }));
 }
 
+/** "Agora é Legendary Artifact Creature — Borg", com o que a carta ganhou em destaque e o que perdeu riscado */
+function tipoPrevHtml(c){
+  const m = c.tipoMudou; if (!m) return '';
+  const partes = l => l.map(([s, novo])=>novo ? `<b>${esc(s)}</b>` : esc(s)).join(' ');
+  const sub = [m.sub.length ? partes(m.sub) : '', m.todos ? `<b>${esc(t('todos os tipos de criatura'))}</b>` : ''].filter(Boolean).join(', ');
+  return `<div class="tipoPrev"><small>Tipo agora</small><div data-sem-traducao>${partes(m.tipos)}${sub ? ' — ' + sub : ''}</div>`
+    + (m.perdeu.length ? `<div><small>Perdeu:</small> <s data-sem-traducao>${esc(m.perdeu.join(' '))}</s></div>` : '') + '</div>';
+}
 function mostrarPreview(id){
   const c = cacheCartas.get(id); if(!c) return;
   hoverId = id;
@@ -9105,11 +9118,12 @@ function mostrarPreview(id){
   const presoEm = c.presoEm && cacheCartas.get(c.presoEm);
   const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
   const presoHtml = presoEm ? `<div style="color:var(--txt2);font-size:13px">Presa em: <b style="color:var(--txt)">${esc(presoEm.nome)}</b></div>` : '';
+  const tipoHtml = tipoPrevHtml(c);
   const h = $('#hover');
   // deitada só a dividida de verdade ("Fire // Ice", Rooms); carta com Aventura (Midgar, City of Mako) é em pé
   const deitada = c.dividida && (/ \/\/ /.test(c.nome||'') || /\bRoom\b/.test(c.tipo||''));
   h.innerHTML = `<div class="grande ${deitada?'deitada':''}"><div class="txt"><b style="font-size:16px">${esc(c.nome)} ${simbolos(c.custo||'')}</b><div style="color:var(--txt2)">${esc(c.tipo||'')}</div><div>${regrasTxt(c)}</div></div><img src="${src}" onerror="this.remove()"></div>`
-    + (chHtml||estado||anexHtml||presoHtml ? `<div class="info">${chHtml}${estado?`<div style="color:var(--txt2);font-size:13px">${estado}</div>`:''}${presoHtml}${anexHtml}</div>` : '');
+    + (chHtml||estado||tipoHtml||anexHtml||presoHtml ? `<div class="info">${chHtml}${estado?`<div style="color:var(--txt2);font-size:13px">${estado}</div>`:''}${tipoHtml}${presoHtml}${anexHtml}</div>` : '');
   h.style.width = deitada ? '370px' : '270px';
   h.classList.remove('oculto');
 }
