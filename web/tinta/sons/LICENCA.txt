@@ -1,0 +1,6 @@
+Sons dos efeitos de tinta da Mesa. Compostos para a Mesa, misturando sons gerados por calculo
+com gravacoes de dominio publico (CC0):
+- RPG Sounds e Interface Sounds, Kenney (kenney.nl)
+- 20 Sword Sound Effects, StarNinjas (opengameart.org)
+- Muffled Distant Explosion, NenadSimic (opengameart.org)
+- vidro, galho, raio, impacto, zap e fogo: pacotes CC0 do opengameart.org (rubberduck, Glass break, Fire crackling, Electricity game sound pack)

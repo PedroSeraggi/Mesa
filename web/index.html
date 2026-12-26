@@ -6,6 +6,10 @@
 <title>Mesa</title>
 <link rel="icon" type="image/png" href="icone.png">
 <script src="efeitos.js"></script>
+<script src="tinta/tinta.js" defer></script>
+<script src="tinta/magias.js" defer></script>
+<script src="tinta/sons-tinta.js" defer></script>
+<script src="tinta/jogo.js" defer></script>
 <link rel="stylesheet" href="foil.css">
 <script src="foil.js"></script>
 <link rel="stylesheet" href="deck-visao.css">
@@ -1179,6 +1183,12 @@ button.carregando{opacity:.85;cursor:progress!important}
 @keyframes ecTxtIn{to{opacity:1;transform:none}}
 #entCmd .ecTxt small{display:block;font-family:var(--ff-titulo);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:color-mix(in srgb,var(--cor) 60%,#fff)}
 #entCmd .ecTxt b{display:block;font-family:var(--ff-titulo);font-weight:800;font-size:clamp(20px,2.4vw,34px);color:#fff;text-shadow:0 2px 12px #000,0 0 24px var(--cor);margin-top:4px}
+#entCmd.tinta.cai .veu{animation:ecVeuOut .35s forwards}
+/* efeitos de tinta (tinta/jogo.js): um quadro em três cores na pancada mais forte, e o palco da vitória */
+.quadroTinta{filter:url(#tresTintas)}
+.tintaVit{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#3a2608dd 0%,#0a0603f5 65%);animation:epIn .45s both;transition:opacity .9s}
+.tintaVit.sai,.epVit.sai{opacity:0}.epVit{transition:opacity .9s}
+.tintaVitCarta{position:fixed;left:0;top:0;border-radius:4.5%/3.3%;background:#000 center/cover;box-shadow:0 0 0 2px #ffe8a8,0 20px 50px #000c}
 @media (prefers-reduced-motion:reduce){#mesa.tremeCmd{animation:none}#mesa .carta.pulaCmd{animation:none}}
 /* ---------- momentos épicos: eliminação, golpe grande, varredura, vitória ---------- */
 #mesa.tremeEp{animation:tremeEp var(--td,.45s) cubic-bezier(.36,.07,.19,.97)}
@@ -4608,6 +4618,7 @@ function aplicarCfgApp(){
 // ---- um interruptor para cada animação da partida ----
 // "ataque" e "epicas" usam as chaves antigas (cfgApp.ataque e cfgApp.entradaCmd); as outras ficam em cfgApp.anims
 const ANIM_LISTA = [
+  ['tinta', 'Efeitos de tinta nas mágicas, no combate e no campo (desligado, voltam os efeitos antigos)'],
   ['movimento', 'Cartas deslizando entre a mão, a pilha e o campo'],
   ['virar', 'Virar e desvirar girando'],
   ['pilha', 'Pilha viva: a mágica pousa com faíscas e ganha a aura de quem a controla'],
@@ -4635,6 +4646,8 @@ function animLigada(k){
   if (k === 'epicas') return cfgApp.entradaCmd !== false;
   return (cfgApp.anims || {})[k] !== false;
 }
+// efeitos de tinta (tinta/jogo.js): false = usa os antigos (sem placa de vídeo, desligado nas opções...)
+const tinta = ()=> typeof TintaJogo !== 'undefined' && TintaJogo.pode();
 function mudarAnim(k, on){
   if (k === 'ataque') cfgApp.ataque = on; else if (k === 'epicas') cfgApp.entradaCmd = on;
   else { cfgApp.anims = Object.assign({}, cfgApp.anims); cfgApp.anims[k] = on; }
@@ -4670,7 +4683,7 @@ function desenharConfig(){
   $('#cfgVolVoz').value = cfgApp.volVoz; $('#cfgVolVozTxt').textContent = cfgApp.volVoz + '%';
   $('#cfgVolVoz').oninput = e=>{ cfgApp.volVoz = +e.target.value; $('#cfgVolVozTxt').textContent = cfgApp.volVoz + '%'; localSet('cfgApp', JSON.stringify(cfgApp)); if (window.vozVolume) vozVolume(); };
   $('#cfgVolFx').oninput = e=>{ cfgApp.volFx = +e.target.value; $('#cfgVolFxTxt').textContent = cfgApp.volFx + '%'; salvarCfgApp(); };
-  $('#cfgSomTeste').onclick = ()=>{ Sons.tocar('lancar','R'); setTimeout(()=>Sons.tocar('impacto','R'), 550); };
+  $('#cfgSomTeste').onclick = ()=>{ if (tinta()){ SonsTinta.volume(.7*Math.min(1.7, (cfgApp.volFx ?? 50)/50)); if (cfgApp.somFx !== false) SonsTinta.toca('destruir-R'); return; } Sons.tocar('lancar','R'); setTimeout(()=>Sons.tocar('impacto','R'), 550); };
   $('#cfgReduzir').onchange = e=>{ cfgApp.reduzir = e.target.checked; salvarCfgApp(); desenharCfgAnims(); };
   $('#cfgGradeAuto').checked = !cfgApp.mesaLivre;
   $('#cfgGradeAuto').onchange = e=>{ cfgApp.mesaLivre = !e.target.checked; salvarCfgApp(); if (E && E.jogo) desenharMesa(); avisarPosicoes(); };
@@ -6899,7 +6912,7 @@ function flipPos(el){
   const nm = el.querySelector('.txt .n span'), im = el.querySelector('img.arte');
   // na Mesa 3D a carta aparece menor e inclinada: k3 leva o tamanho dela para o da tela (a cópia que voa fica do tamanho certo)
   const k3 = zona === 'mesa' && usar3dAgora() ? Math.sqrt(r.width*r.height / Math.max(1, el.offsetWidth*el.offsetHeight*Math.cos(cam3.tilt*Math.PI/180))) : 1;
-  return {x:r.left + r.width/2, y:r.top + r.height/2, rx:r.left + r.width/2 - rc.left, ry:r.top + r.height/2 - rc.top, w:r.width, zona,
+  return {x:r.left + r.width/2, y:r.top + r.height/2, rx:r.left + r.width/2 - rc.left, ry:r.top + r.height/2 - rc.top, w:r.width, zona, clip: zona === 'mesa' && visao !== '3d' && visao !== 'livre' && el.closest('.campo') ? el.closest('.campo').getBoundingClientRect() : null, rw:r.width, rh:r.height, cw:el.offsetWidth, ch:el.offsetHeight,
     ow:el.offsetWidth*k3, oh:el.offsetHeight*k3, vir:!!el.closest('.slot.vir') && !el.classList.contains('exilada'), el,
     face:(nm ? nm.textContent : '') + '|' + (im ? im.getAttribute('src') : '')};
 }
@@ -6936,7 +6949,7 @@ function flipAnimar(){
   const ant = flipAnt; flipAnt = null;
   if (!ant || !E || !E.jogo) return;
   if (flipPrimeiro){ flipPrimeiro = false; flipGuardar(); return; }   // primeira tela da partida: nada a animar
-  const usaMov = animLigada('movimento'), usaVir = animLigada('virar'), usaTransf = animLigada('transformar');
+  const usaMov = animLigada('movimento'), usaVir = animLigada('virar'), usaTransf = animLigada('transformar'), comTinta = tinta(), fichasT = [], manaT = [], fecham = [];
   const vistos = new Set(); let virou = false, compras = 0, nMana = 0;
   const cam3el = document.querySelector('#mesa .cam3d'), cam3s = cam3el ? cam3el.__s : 0;
   calcularPoolNovo();
@@ -6946,7 +6959,9 @@ function flipAnimar(){
   const todas = document.querySelectorAll(FLIP_ZONAS);
   // a mesa inteira se rearrumou (trocou de visão, entrou um jogador...): não desliza tudo de uma vez
   let mudaram = 0; todas.forEach(el=>{ const a = ant.get(el.dataset.id); if (a && a.zona === 'mesa'){ const q = flipPos(el); if (Math.hypot(a.rx - q.rx, a.ry - q.ry) > 12) mudaram++; } });
-  const muitas = mudaram > 12;
+  // (com a tinta, um limpa-campo também muda muitas de lugar: essas deslizam depois do efeito)
+  const noCampoJa = new Set((E.jogo.jogadores||[]).flatMap(j=>(j.campo||[]).map(c=>c.id)));
+  const muitas = mudaram > 12 && !(comTinta && [...ant].filter(([id, a])=>a.zona === 'mesa' && !noCampoJa.has(id)).length >= 3);
   todas.forEach(el=>{
     const id = el.dataset.id; if (vistos.has(id)) return; vistos.add(id);
     const r = el.getBoundingClientRect(); if (!r.width) return;
@@ -6958,6 +6973,7 @@ function flipAnimar(){
       if (zona === 'mao'){ if (usaMov) animarCompra(el, compras++); return; }   // compra: sai do grimório, vira no ar e entra na mão
       if (!usaMov) return;
       const cn = cacheCartas.get(id);
+      if (cn && cn.ficha && comTinta && animLigada('fichas')){ fichasT.push({id, cor: daPilha ? corPorId(daPilha[0]) : 'C'}); return; }
       if (cn && cn.ficha && origemFichas && animLigada('fichas')){ fichaSaindo(el, r, fim, origemFichas, nFichas++); return; }
       // carta nova no campo (ficha, carta que veio do grimório...): surge crescendo
       el.animate([{transform:`${fim} scale(.6)`, opacity:0, filter:'brightness(2)'}, {transform:fim, opacity:1, filter:''}],
@@ -6966,8 +6982,10 @@ function flipAnimar(){
     }
     // transformou (outra face, virou cópia, Papai Noel → Krampus): a carta sobe, gira mostrando a face antiga e depois a nova
     if (usaTransf && zona === 'mesa' && a.zona === 'mesa' && a.face !== p.face && !vir && !a.vir && a.face.split('|')[0] && p.face.split('|')[0] && a.face.split('|')[0] !== p.face.split('|')[0]){
-      animarTransformacao(el, a, r); return;
+      if (!comTinta || !TintaJogo.transforma(id, a, r)) animarTransformacao(el, a, r);
+      return;
     }
+    if (zona === 'mao' && a.zona === 'mesa' && comTinta && efeitosIds.has(id)){ el.animate([{opacity:0}, {opacity:0, offset:.7}, {opacity:1}], {duration:1300}); return; }   // a mágica devolveu a carta: a tinta já a tirou da mesa
     const mesmaZona = a.zona === zona && zona !== 'pilha';
     let dx = mesmaZona ? a.rx - p.rx : a.x - p.x, dy = mesmaZona ? a.ry - p.ry : a.y - p.y, s = mesmaZona ? 1 : a.w / r.width;
     if (cam3s && zona === 'mesa'){ dx /= cam3s; dy /= cam3s; }
@@ -6984,19 +7002,24 @@ function flipAnimar(){
     el.style.zIndex = '50';
     const an = el.animate(kf, {duration:dur, easing:'cubic-bezier(.25,.8,.3,1)'});
     an.onfinish = an.oncancel = ()=>{ el.style.zIndex = ''; };
-    if (mudouVir && vir){ virou = true; if (zona === 'mesa' && a.zona === 'mesa' && animLigada('mana') && viraParaMana(id)) manaSobe(el, r, nMana++); }   // entrar virado não é gerar mana
+    if (comTinta && mesmaZona && zona === 'mesa' && !mudouVir) fecham.push([an, el]);
+    if (mudouVir && vir){ const deMana = zona === 'mesa' && a.zona === 'mesa' && animLigada('mana') && viraParaMana(id);
+      if (deMana && comTinta){ const dono = (E.jogo.jogadores.find(j=>(j.campo||[]).some(c=>c.id === id))||{}).id; manaT.push({id, dono, cor:corTerreno(cacheCartas.get(id), dono)}); }
+      else { virou = true; if (deMana) manaSobe(el, r, nMana++); } }   // entrar virado não é gerar mana
     if (mudouVir) el.animate([{filter: a.vir ? 'brightness(.6) saturate(.8)' : 'none'}, {filter: vir ? 'brightness(.6) saturate(.8)' : 'none'}], {duration:dur});
   });
   if (virou && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}   // um som só, mesmo virando vários terrenos
+  if (fichasT.length) TintaJogo.fichas(fichasT);
+  if (manaT.length) TintaJogo.mana(manaT);
   // cartas que saíram da tela: vão voando até o cemitério do dono; 3+ permanentes de uma vez viram o limpa-campo
   const emCampo = new Set(), onde = new Map(), novasNoCem = new Map(), novasNoExi = [];   // nome -> [dono] das cartas que acabaram de chegar a um cemitério
   (E.jogo.jogadores||[]).forEach(j=>{ (j.campo||[]).forEach(c=>emCampo.add(c.id));
     (j.cemiterio||[]).forEach(c=>{ onde.set(c.id, ['cem', j.id]); if (!cemAnt.has(c.id)){ const l = novasNoCem.get(c.nome) || []; l.push({dono:j.id, c}); novasNoCem.set(c.nome, l); } });
     (j.exilio||[]).forEach(c=>{ onde.set(c.id, ['exi', j.id]); if (!exiAnt.has(c.id)) novasNoExi.push({dono:j.id, c}); }); });
-  const sairam = [...ant.entries()].filter(([id, a])=>!vistos.has(id) && !emCampo.has(id) && !efeitosIds.has(id)).map(([id, a])=>Object.assign(a, {id}));
-  efeitosIds = new Set();
-  const doCampo = sairam.filter(a=>a.zona === 'mesa');
-  const limpa = doCampo.length >= 3 && animLigada('limpa');
+  const sairam = [...ant.entries()].filter(([id, a])=>!vistos.has(id) && !emCampo.has(id)).map(([id, a])=>Object.assign({}, a, {id}));
+  const jaTem = efeitosIds; efeitosIds = new Set();   // as que a mágica levou já têm a animação delas
+  const doCampo = sairam.filter(a=>a.zona === 'mesa' && !jaTem.has(a.id));
+  const limpa = !comTinta && doCampo.length >= 3 && animLigada('limpa');
   if (limpa) animarLimpaCampo(doCampo);
   // para onde cada carta foi (e tira das "novas no cemitério/exílio" as que vieram da mão, da pilha ou do campo)
   const destino = new Map();
@@ -7007,8 +7030,11 @@ function flipAnimar(){
     else { const k = novasNoExi.findIndex(x=>x.c.id === a.id); if (k >= 0) novasNoExi.splice(k, 1); }
     destino.set(a.id, d);
   });
+  const daTinta = comTinta ? TintaJogo.saidas(doCampo, destino, daPilha && flipDados.get(daPilha[0]), id=>!!(flipDados.get(id)||{}).ficha) : new Set();
+  const segura = fecham.length ? TintaJogo.segura() : 0;   // quem fica só fecha o buraco depois do golpe
+  if (segura) fecham.forEach(([an, el])=>{ an.effect.updateTiming({delay:segura, fill:'backwards'}); el.style.zIndex = ''; });
   if (usaMov) sairam.forEach((a, i)=>{
-    if (limpa && a.zona === 'mesa') return;
+    if (jaTem.has(a.id) || daTinta.has(a.id) || (limpa && a.zona === 'mesa')) return;
     const d = destino.get(a.id);
     const cem = d && d[0] === 'cem' ? document.querySelector(`#mesa .pilhaCem[data-cem="${d[1]}"]`) : null;
     if (cem && cem.getBoundingClientRect().width) voarAtePilha(a, cem, i * 90);
@@ -7148,7 +7174,7 @@ document.addEventListener('pointermove', ev=>{
 // guarda o que é preciso da atualização anterior
 function flipGuardar(){
   if (!E || !E.jogo) return;
-  const m = new Map(), add = l=>(l||[]).forEach(c=>m.set(c.id, {custo:c.custo}));
+  const m = new Map(), add = l=>(l||[]).forEach(c=>m.set(c.id, {custo:c.custo, ficha:c.ficha, origem:c.origem}));
   cemAnt = new Set(); exiAnt = new Set();
   add(E.jogo.mao); add(E.jogo.pilha); (E.jogo.jogadores||[]).forEach(j=>{ add(j.campo); add(j.comando); contagemAnt.set(j.id, {mao:j.mao, grim:j.grimorio}); (j.cemiterio||[]).forEach(c=>cemAnt.add(c.id)); (j.exilio||[]).forEach(c=>exiAnt.add(c.id)); poolAnt.set(j.id, Object.assign({}, j.mana||{})); });
   flipDados = m;
@@ -7299,21 +7325,22 @@ function pilhaViva(){
   if (!animLigada('pilha')) return;
   const wrap = box.querySelector('.topoPilha'), carta = wrap && wrap.querySelector('.carta'); if (!carta) return;
   // se a carta ainda está voando da mão até a pilha, pousa quando chegar
-  const voo = carta.getAnimations().find(x=>x.playState === 'running');
+  const voo = carta.getAnimations().find(x=>x.playState === 'running' && isFinite(x.effect.getComputedTiming().endTime));   // o brilho da borda não termina nunca: não conta
   const falta = voo ? Math.max(0, voo.effect.getComputedTiming().endTime - voo.currentTime) : 0;
+  const naTinta = tinta() && TintaJogo.naPilha(topo, TintaJogo.corMagia(topo), falta);
   setTimeout(()=>{
     if (!wrap.isConnected) return;
     const corM = corCarta(topo), PAL = typeof Efeitos !== 'undefined' && Efeitos.PALETA ? Efeitos.PALETA[corM] : null;
     const cor = PAL ? PAL.halo : meu ? '#ffe08a' : '#ff6a4a';
-    wrap.animate([{transform:'translateY(-16px) scale(1.08)'}, {transform:'translateY(4px) scale(.96)', offset:.45}, {transform:'translateY(0) scale(1)'}],
+    if (!naTinta) wrap.animate([{transform:'translateY(-16px) scale(1.08)'}, {transform:'translateY(4px) scale(.96)', offset:.45}, {transform:'translateY(0) scale(1)'}],
       {duration:420, easing:'cubic-bezier(.3,1.3,.5,1)', composite:'add'});
-    const o = document.createElement('div'); o.className = 'ondaPilha'; o.style.setProperty('--corOnda', cor); wrap.appendChild(o); setTimeout(()=>o.remove(), 750);
-    if (typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:carta.getBoundingClientRect(), n:26, vel:[1.5,4.5], g:.03, cor:corM});
+    if (!naTinta){ const o = document.createElement('div'); o.className = 'ondaPilha'; o.style.setProperty('--corOnda', cor); wrap.appendChild(o); setTimeout(()=>o.remove(), 750); }
+    if (!naTinta && typeof Efeitos !== 'undefined' && Efeitos.faiscas) Efeitos.faiscas({ret:carta.getBoundingClientRect(), n:26, vel:[1.5,4.5], g:.03, cor:corM});
     box.querySelectorAll('.monte > div:not(.topoPilha)').forEach((d, i)=>d.animate([{transform:'translate(0,0)'}, {transform:`translate(${-10 - i*4}px,${-6 - i*3}px)`, offset:.3}, {transform:'translate(2px,1px)', offset:.7}, {transform:'translate(0,0)'}],
       {duration:600, easing:'ease-out', composite:'add'}));
     const rot = box.querySelector('.rotPilha'); if (rot) rot.animate([{transform:'scale(1)'}, {transform:'scale(1.35)', color:'#fff'}, {transform:'scale(1)'}], {duration:320});
-    if (typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}
-  }, falta);
+    if (!naTinta && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}
+  }, falta || (naTinta ? 260 : 0));
 }
 
 function desenhar(){
@@ -7338,12 +7365,13 @@ function desenhar(){
     desenharXpFim(r);
     $('#fimRevanche').classList.toggle('oculto', !r.revanche);
   } else $('#fim').classList.add('oculto');
-  if (!E.jogo) return;
+  if (!E.jogo){ if (typeof TintaJogo !== 'undefined') TintaJogo.para(); return; }
   if (E.prompt && E.prompt.seq !== ultimoSeq){ ultimoSeq = E.prompt.seq; respondido = !!E.prompt.respondido; abrirModalSePreciso(); }
   else if (E.prompt && E.prompt.respondido) respondido = true;
   flipCapturar();
   desenharTopo(); desenharMesa(); desenharMao(); desenharPrompt(); desenharLateral(); if (usar3dAgora()) etiqueta3();
   try { flipAnimar(); } catch(e){ console.error(e); }
+  try { if (typeof TintaJogo !== 'undefined') TintaJogo.desenhou(); } catch(e){ console.error(e); }
   try { pilhaViva(); } catch(e){ console.error(e); }
   try { verificarRecusas(); } catch(e){ console.error(e); }
   try { contarNumeros(); faixaDeTurno(); $('#app').classList.toggle('modoAlvo', animLigada('alvos') && alvosAtivos().size > 0); } catch(e){ console.error(e); }
@@ -8093,7 +8121,8 @@ function epFanfarra(vol){ try {
 
 // 1. eliminação: o campo racha, escurece e desmorona; faixa com quem eliminou e a carta do golpe
 function epEliminacao(el){
-  const r = epTab(el.nome), box = epFxBox(), v = epVol();
+  const naTinta = typeof TintaJogo !== 'undefined' && TintaJogo.eliminou(el.nome);   // a tinta já fez a mesa dele desabar: aqui fica só a faixa
+  const r = !naTinta && epTab(el.nome), box = epFxBox(), v = naTinta ? 0 : epVol();
   if (r){
     const w = r.width, h = r.height, ox = w*.45, oy = h*.5; let paths = '';
     for (let i=0;i<7;i++){ let x = ox, y = oy, d = `M${x},${y}`, ang = i/7*Math.PI*2 + Math.random()*.4; for (let k=0;k<5;k++){ x += Math.cos(ang)*w*.11; y += Math.sin(ang)*h*.13; ang += (Math.random()-.5)*.9; d += ` L${x.toFixed(0)},${y.toFixed(0)}`; } paths += `<path d="${d}" style="--l:${w};--d:${i*.04}s"/>`; }
@@ -8103,7 +8132,7 @@ function epEliminacao(el){
       box.insertAdjacentHTML('beforeend', cacos); }, 650);
   }
   if (v) epEstalo(.6*Math.min(1,v), 2200, .5);
-  epTremer(5, .4);
+  if (!naTinta) epTremer(5, .4);
   setTimeout(()=>{
     if (v) tocarBum(.8*Math.min(1,v), .85);
     const cart = (E.cartoes||[]).find(x=>x.jogador===el.nome) || {}, nome = cart.nome || el.nome;
@@ -8115,6 +8144,7 @@ function epEliminacao(el){
 }
 // 2. golpe grande: o número voa de quem bateu até quem levou
 function epGolpe(g){
+  if (tinta() && TintaJogo.danoGrande(g)) return;
   const r0 = epTab(g.quem), r1 = epTab(g.vitima); if (!r1) return;
   const box = epFxBox(), v = epVol(), x1 = r1.left + r1.width/2, y1 = r1.top + r1.height/2;
   const x0 = r0 ? r0.left + r0.width/2 : innerWidth/2, y0 = r0 ? r0.top + r0.height/2 : innerHeight*.3;
@@ -8135,6 +8165,10 @@ function epVarredura(m){
   const box = epFxBox(), v = epVol(), W = innerWidth, H = innerHeight; let paths = '';
   for (let i=0;i<4;i++){ let x = 0, y = H*(.2 + i*.2) + (Math.random()-.5)*60, d = `M0,${y.toFixed(0)}`; while (x < W){ x += 60 + Math.random()*80; y += (Math.random()-.5)*70; d += ` L${x.toFixed(0)},${y.toFixed(0)}`; } paths += `<path d="${d}" style="--l:${W*1.3};--d:${(.15+i*.05).toFixed(2)}s"/>`; }
   const quem = m ? (((E.cartoes||[]).find(x=>x.jogador===m.quem)||{}).nome || m.quem) : '';
+  if (typeof TintaJogo !== 'undefined' && TintaJogo.varreu()){   // o limpa-campo de tinta já está na tela: aqui fica só o letreiro
+    if (m){ box.insertAdjacentHTML('beforeend', `<div class="epTitulo"><small>${esc(quem)} conjurou</small><b>${esc(m.carta)}</b></div>`); const t = box.lastElementChild; setTimeout(()=>t.remove(), 2400); }
+    return;
+  }
   box.insertAdjacentHTML('beforeend', `<svg class="epRachaMesa" viewBox="0 0 ${W} ${H}">${paths}</svg><div class="epOnda"></div>${m ? `<div class="epTitulo"><small>${esc(quem)} conjurou</small><b>${esc(m.carta)}</b></div>` : ''}`);
   if (v){ epVento(.45*Math.min(1,v), 1.1); setTimeout(()=>tocarBum(Math.min(1, v), .8), 350); }
   epTremer(9, .7);
@@ -8151,6 +8185,11 @@ function epVitoria(r){
   for (const n of meusNomes){ const c = (E.cartoes||[]).find(x=>x.jogador===n); const cm = c && (c.cmds||[])[0]; if (cm) cmds.push(cm); }
   if (!cmds.length) return;
   const nomeEu = ((E.cartoes||[]).find(x=>x.jogador===meusNomes[0])||{}).nome || 'Você';
+  if (tinta()){
+    const y = TintaJogo.vitoria(cmds.map(c=>imgCarta(c)), 5.4);
+    box.insertAdjacentHTML('beforeend', `<div class="epVit"><div class="epVitTxt" style="top:${(y + 14).toFixed(0)}px"><b>${r.time ? 'VITÓRIA DO TIME' : 'VITÓRIA'}</b><span>${r.time ? 'O seu time venceu' : `${esc(nomeEu)} venceu com ${esc(cmds[0].nome)}`}</span></div></div>`);
+    const t = box.lastElementChild; setTimeout(()=>t.classList.add('sai'), 4500); setTimeout(()=>t.remove(), 5500); return;
+  }
   let h = `<div class="epVitFundo"></div><div class="epVitRaios"></div><div class="epVitCartas">${cmds.map(c=>`<div style="background-image:url('${imgCarta(c)}')"></div>`).join('')}</div>
     <svg class="epVitCoroa" viewBox="0 0 100 60"><path d="M6 52 L12 14 L32 34 L50 4 L68 34 L88 14 L94 52 Z"/><path d="M6 56 H94 V60 H6Z"/><circle cx="50" cy="6" r="4" fill="#fff"/><circle cx="12" cy="14" r="3.5" fill="#fff"/><circle cx="88" cy="14" r="3.5" fill="#fff"/></svg>
     <div class="epVitTxt"><b>${r.time ? 'VITÓRIA DO TIME' : 'VITÓRIA'}</b><span>${r.time ? 'O seu time venceu' : `${esc(nomeEu)} venceu com ${esc(cmds[0].nome)}`}</span></div>`;
@@ -8261,6 +8300,9 @@ function telaEntradaCmd(p, c, rapida){
   el.classList.add('on');
   const vol = cfgApp.somFx === false ? 0 : Math.min(1.5, (cfgApp.volFx ?? 50) / 50);   // 50 (padrão) = o volume da prévia
   try { if (vol) ecSomChegada(.35 * vol); } catch(e){}
+  // com a tinta, a carta sai do meio da tela e despenca no lugar dela na mesa
+  const naTinta = tinta() && TintaJogo.comandante(c.id, corCarta(c), tIn + flutua/1000, ()=>{ const k = el.querySelector('.ecCarta'), b = k && k.getBoundingClientRect(); if (k) k.style.visibility = 'hidden'; el.classList.add('cai'); return b && b.width ? {x:b.left + b.width/2, y:b.top + b.height/2, w:b.width} : null; });
+  if (naTinta){ el.classList.add('tinta'); depois(tIn*1000 + flutua + 500, ()=>el.classList.add('cai')); depois(tIn*1000 + flutua + 1000, ()=>{ el.className = ''; el.innerHTML = ''; }); return; }   // quem dá a largada da queda é a tinta; o tempo aqui é só garantia
   depois(tIn*1000 + flutua, ()=>el.classList.add('cai'));
   depois(tIn*1000 + flutua + queda, ()=>{
     if (vol) tocarBum(.9 * Math.min(1, vol));   // "Muffled Distant Explosion" (CC0)
@@ -8311,7 +8353,7 @@ function desenharMesa(){
     ligarCartas($('#mesa'));
     ligarMesa3d();
     desenharRevelado(); desenharPedido();
-    setTimeout(()=>{ desenharSetas(); animarAtaques(); }, 0);
+    setTimeout(()=>{ desenharSetas(); animarAtaques(); if (typeof TintaJogo !== 'undefined') TintaJogo.sobras(); }, 0);
     $('#mesa').querySelectorAll('[data-zona]').forEach(el=>el.onclick=(ev)=>{
       ev.stopPropagation();
       const p = E.jogo.jogadores.find(x=>x.id===el.dataset.dono), z = el.dataset.zona;
@@ -8428,7 +8470,7 @@ function desenharMesa(){
   desenharRevelado();
   desenharPedido();
   aplicarPosLivre();
-  setTimeout(()=>{ desenharSetas(); animarAtaques(); }, 0);
+  setTimeout(()=>{ desenharSetas(); animarAtaques(); if (typeof TintaJogo !== 'undefined') TintaJogo.sobras(); }, 0);
   mesa.querySelectorAll('[data-jog]').forEach(el=>el.onclick=(ev)=>{
     const id = el.dataset.jog;
     if (alvosAtivos().has(id)) { ev.stopPropagation(); responder('uuid', id); return; }
@@ -8997,22 +9039,36 @@ function capturarEfeitos(){
         // só se foi anulada mesmo: mirar uma mágica para mudar o alvo dela (Deflecting Swat), copiar etc. não quebra nada
         if (agora.has(id) || !foiAnulada(ant.find(x=>x.id===id))) continue;
         const elA = document.querySelector(`#pilhaF .monte .carta[data-id="${id}"]`) || topo;
-        lista.push({id, magia:it.id, nomeMagia:it.nome, el:elA, ret:elA.getBoundingClientRect(), de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
+        lista.push({id, item:it, pos:flipPos(elA), magia:it.id, nomeMagia:it.nome, el:elA, ret:elA.getBoundingClientRect(), de:{x:centro.x-260, y:centro.y-60}, cor:corDaMagia(it.custo), acao:'anular'}); continue; }
       if (!animLigada('magias')) continue;
-      const el = document.querySelector(`#mesa .carta[data-id="${id}"]`); if (!el) continue;
-      lista.push({id, magia:it.id, nomeMagia:it.nome, el, ret:el.getBoundingClientRect(), de:centro, cor:corDaMagia(it.custo)});
+      const el = document.querySelector(`#mesa .carta[data-id="${id}"]`) || cartaNaMesa(id); if (!el) continue;
+      lista.push({id, item:it, pos:flipPos(el), magiaPos:it === ant[0] ? flipPos(topo) : null, magia:it.id, nomeMagia:it.nome, el, ret:el.getBoundingClientRect(), de:centro, cor:corDaMagia(it.custo)});
     }
   }
   return lista;
 }
+// o que aconteceu com a carta em que miraram: continua em campo, morreu, ou saiu inteira (exilada, voltou para a mão ou para o grimório)
+function destinoDoAlvo(e){
+  if (cartaNaMesa(e.id)) return 'acerto';
+  const tem = z=>E.jogo.jogadores.some(p=>(p[z]||[]).some(c=>c.id === e.id)), nome = (e.pos.face || '').split('|')[0];
+  if (tem('exilio')) return 'exilar';
+  if (tem('cemiterio') || tem('comando') || (flipDados.get(e.id)||{}).ficha) return 'destruir';
+  return E.jogo.jogadores.some(p=>(p.cemiterio||[]).some(c=>c.nome === nome && !cemAnt.has(c.id))) ? 'destruir' : 'exilar';
+}
+// a carta na mesa; num monte de iguais (Goblin x14) é a de cima, que representa todas
+function cartaNaMesa(id){
+  return document.querySelector(`#mesa .carta[data-id="${id}"]:not(.exilada)`) || [...document.querySelectorAll('#mesa .carta[data-grupo]')].find(el=>el.dataset.grupo.split(',').includes(id)) || null;
+}
 function dispararEfeitos(lista){
   // magia cancelada (voltou para a mão: desistiu de conjurar) não anima nada
   // (o XMage pode mudar o id ao voltar para a mão, então confere também pelo nome)
-  const naMao = new Set((E.jogo.mao||[]).flatMap(c=>[c.id, 'n:'+c.nome]));
+  const naMao = new Set((E.jogo.mao||[]).flatMap(c=>maoIdsAnt.has(c.id) ? [c.id] : [c.id, 'n:'+c.nome]));   // outra cópia que já estava na mão não conta
   lista = lista.filter(e=>!naMao.has(e.magia) && !naMao.has('n:'+e.nomeMagia));
   efeitosIds = new Set(lista.map(e=>e.id));   // essas já têm animação própria: o limpa-campo não repete
+  const comTinta = tinta(), primeiras = new Set();
   lista.forEach((e,k)=>{
     let acao = e.acao, alvo = e.el;
+    if (comTinta && TintaJogo.magia(e, acao || destinoDoAlvo(e), k, !primeiras.has(e.magia))){ if (!primeiras.has(e.magia) && e.magiaPos) efeitosIds.add(e.magia); primeiras.add(e.magia); return; }
     if (!acao){
       if (document.querySelector(`#mesa .carta[data-id="${e.id}"]:not(.exilada)`)){ acao = 'acerto'; alvo = null; }  // continua em campo: só o impacto
       else acao = E.jogo.jogadores.some(p=>(p.exilio||[]).some(c=>c.id===e.id)) ? 'exilar' : 'destruir';
@@ -9097,8 +9153,14 @@ function animarAtaques(){
   const wrap = $('#mesaWrap');
   const atacantes = grupos.flatMap(g=>g.atacantes.map(id=>{ const ch = (cacheCartas.get(id)||{}).chaves || [], duplo = ch.includes('Double strike');
     return {g, id, duplo, antes: duplo || ch.includes('First strike'), atropela: ch.includes('Trample')}; }));
+  const comTinta = tinta() && animLigada('golpe');
+  if (comTinta) TintaJogo.mortosAtacando(atacantes.map(a=>a.id)).forEach(([id, bloqueadores])=>atacantes.push({g:{atacantes:[id], bloqueadores, bloqueado:true, defensorId:null}, id, duplo:false, antes:false, atropela:false}));   // atacou, morreu no dano e já saiu da lista do combate
   // os elementos são procurados na hora do golpe: entre um e outro a mesa pode ter sido redesenhada, ou a carta ter morrido
-  const bater = (a, espera)=>{
+  const bater = (a, espera, juntos)=>{   // juntos: os dois golpes do double strike numa animação só
+    if (comTinta){
+      const segundo = golpes.n.has(a.id); if (!TintaJogo.bater(a, espera, wrap, {segundo, juntos})) return 0;
+      golpes.n.set(a.id, (golpes.n.get(a.id) || 0) + (juntos ? 2 : 1)); golpes.ate = Math.max(golpes.ate, performance.now() + espera + (juntos ? 1550 : durGolpe(segundo))); return 1;
+    }
     const atkEl = wrap.querySelector(`#mesa .carta[data-id="${a.id}"]`);
     const alvos = atkEl && visivelNaMesa(atkEl) ? alvoDoGolpe(a.g, wrap, a.atropela) : [], segundo = golpes.n.has(a.id);
     alvos.forEach((alvoEl, i)=>golpe(atkEl, alvoEl, espera + i*140, segundo));
@@ -9110,14 +9172,14 @@ function animarAtaques(){
   // 1ª onda: iniciativa e golpe duplo (também quando o aviso do primeiro momento não chegou e a mesa pulou direto para o dano)
   if (!golpes.primeiro){
     golpes.primeiro = true; let atraso = 0;
-    atacantes.filter(a=>a.antes).forEach(a=>{ atraso += 140 * bater(a, atraso); });
+    atacantes.filter(a=>a.antes).forEach(a=>{ atraso += 140 * bater(a, atraso, comTinta && a.duplo && !ehPrimeiro); });
   }
   if (ehPrimeiro) return;
   // 2ª onda: quem ainda não bateu e, de novo, quem tem golpe duplo. Só começa depois que a 1ª terminar
   golpes.feito = true;
-  const falta = golpes.ate - performance.now(), lista = atacantes.filter(a=>a.duplo || !golpes.n.has(a.id)), combate = golpes.combate;
+  const falta = golpes.ate - performance.now(), lista = atacantes.filter(a=>(a.duplo && (golpes.n.get(a.id) || 0) < 2) || !golpes.n.has(a.id)), combate = golpes.combate;
   const onda = ()=>{ if (golpes.combate !== combate) return; let atraso = 0; lista.forEach(a=>{ atraso += 140 * bater(a, atraso); }); };
-  if (falta > 0) setTimeout(onda, falta + PAUSA_GOLPES); else onda();
+  if (falta > 0){ golpes.espera = true; setTimeout(()=>{ golpes.espera = false; onda(); if (typeof TintaJogo !== 'undefined') TintaJogo.sobras(); }, falta + PAUSA_GOLPES); } else onda();
 }
 document.addEventListener('mouseover', ev=>{ if (!ev.target.closest || !ev.target.closest('.carta[data-id], [data-cid]')) esconderHover(); });
 

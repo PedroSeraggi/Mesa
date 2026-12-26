@@ -957,6 +957,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "o topo": "the top",
   "o fundo": "the bottom",
   "Alguém": "Someone",
+  "Efeitos de tinta nas mágicas, no combate e no campo (desligado, voltam os efeitos antigos)": "Ink effects for spells, combat and the battlefield (turn off to go back to the old effects)",
   "Virar e desvirar girando": "Tapping and untapping with a spin",
   // ---- painel de amigos ----
   "Buscar amigo": "Search friend",

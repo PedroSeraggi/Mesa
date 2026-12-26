@@ -12,6 +12,7 @@ navegador (web/index.html)  <-- HTTP/SSE :8792 -->  Ponte (src/Ponte.java)  <-- 
 - **`web/`** — a tela inteira (HTML/CSS/JS puro, sem build):
   - `index.html` — menu, decks, perfil, configurações e a partida.
   - `efeitos.js` (animações de magia), `sons.js` (sons), `mundo.js` (cursores/desenho/ping compartilhados).
+  - `tinta/`: os efeitos de tinta e os sons deles. `tinta.js` desenha (WebGL 2), `magias.js` tem uma receita por efeito, `sons-tinta.js` toca os sons e `jogo.js` liga tudo às cartas da partida. Sem placa de vídeo, ou com a opção desligada, a tela usa o `efeitos.js`.
   - `cursores/`, `fundos/`, `musica/`, `sons/` — arquivos estáticos.
 - **`instalador/`** — roteiro do Inno Setup (`mesa-instalador.iss`), o `Abrir Mesa.vbs` e o passo a passo para jogadores.
 - **`mesa_app.pyw`** — atalho de desenvolvimento (Python) que liga a ponte e abre a tela.
