@@ -48,6 +48,7 @@ public class MesaJornadaJogo extends CommanderFreeForAll {
     public MesaJornadaJogo(String config, Mulligan mulligan) {
         super(MultiplayerAttackOption.MULTIPLE, RangeOfInfluence.ALL, mulligan, 20, 0);
         this.config = config;
+        MesaCombate.por(this);
     }
     protected MesaJornadaJogo(final MesaJornadaJogo g) { super(g); this.config = g.config; this.heroi = g.heroi; this.inimigo = g.inimigo; }
     @Override public MesaJornadaJogo copy() { return new MesaJornadaJogo(this); }

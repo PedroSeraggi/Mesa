@@ -38,6 +38,7 @@ public class MesaChefeJogo extends CommanderFreeForAll {
 
     public MesaChefeJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize) {
         super(attackOption, range, mulligan, startLife, startHandSize);
+        MesaCombate.por(this);
     }
 
     protected MesaChefeJogo(final MesaChefeJogo game) {
