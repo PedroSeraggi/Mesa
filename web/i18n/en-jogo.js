@@ -1342,7 +1342,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Conexão perdida": "Connection lost",
   "Voltando para a partida...": "Returning to the game...",
   "Tentativa {x}. Seu lugar na mesa fica guardado por uns 3 minutos.": "Attempt {x}. Your seat is kept for about 3 minutes.",
-  "⚔ Você tem uma partida em andamento (começou há {x} min).": "⚔ You have a game in progress (started {x} min ago).",
+  "Você tem uma partida em andamento (começou há {x} min).": "You have a game in progress (started {x} min ago).",
   "Voltar para a partida": "Back to the game",
   "Com 2 mesas (Eu + vez)": "With 2 boards (Me + turn)",
   "Centralizar a câmera": "Center the camera",

@@ -6,7 +6,7 @@ MODULOS.push(C=>{
 
   // ================================================================ recusas e espera
   // uma linha vira aviso; a lista de problemas de um deck abre numa folha
-  function erroMesa(msg, titulo='Não deu para entrar'){ const l = String(H.traduzirRecusa(msg) || 'Algo não deu certo. Tente de novo.').split('\n').map(x=>x.trim()).filter(Boolean); if (l.length < 2 && l[0].length < 120) return avisa(l[0]); folha(titulo, `<div class="conf"><h2>${titulo}</h2><div class="erroL">${l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>${/O servidor disse:/.test(msg) ? '<p class="sub">O deck precisa ter 100 cartas, com o comandante marcado e todas as cartas nas cores dele.</p>' : ''}<p class="acoes"><button class="bt ouro" data-x="fecha">Entendi</button></p></div>`, 'media'); }
+  const erroMesa = (...a)=>C.erroMesa(...a);   // fica em amigo.js
   C.acoes.fecha = ()=>fechaTudo();
   let tEsp = 0; function espera(t){ const e = $('#espera'); clearInterval(tEsp); if (!t){ e.hidden = true; return; } const poe = ()=>{ e.innerHTML = `<b>${t}</b><small>${esc((H.E && H.E.servidor) || 'Preparando…')}</small>`; }; poe(); e.hidden = false; tEsp = setInterval(poe, 400); }
   // um deck que o servidor recusaria nem sai daqui
@@ -70,7 +70,7 @@ MODULOS.push(C=>{
     missoes:()=>{ const l = F().missoes || []; return `<h2>Missões de hoje</h2>${l.map(m=>{ const p = Math.min(1, (+m.progresso || 0)/Math.max(1,+m.meta || 1)); return `<div class="missao ${m.feita ? 'feita' : ''}"><b>${esc(m.texto)}</b><div class="linha"><span>${m.feita ? 'feita' : window.t('{a} de {b}', {a:+m.progresso || 0, b:+m.meta || 1})}</span><small>+${+m.xp} XP</small></div><div class="barr"><i style="width:${m.feita ? 100 : p*100}%"></i></div></div>`; }).join('') || '<p class="sub">As missões aparecem quando a Mesa fala com o servidor.</p>'}${l.length ? '<p class="sub">Trocam à meia-noite.</p>' : ''}`; }};
   function ligaGaveta(k){ if (k !== 'amigos') return; const f = $('#gaveta .addA'), i = f.querySelector('input'); i.addEventListener('input', ()=>{ buscaA = i.value; $('#gaveta .listaA').innerHTML = listaA(); }); f.addEventListener('submit', e=>{ e.preventDefault(); const v = i.value.trim(); if (!v) return; H.acaoAmigo('pedir', v); buscaA = i.value = ''; }); buscaA = ''; H.atualizaAmigos(); }
   const redesenhaG = ()=>{ const g = $('#gaveta'); if (!g.classList.contains('on')) return; if (g.dataset.k === 'amigos'){ const l = g.querySelector('.listaA'); if (l){ const h = listaA(); if (l.dataset.h !== h){ l.dataset.h = h; l.innerHTML = h; } } } };
-  C.acoes.copiaC = ()=>navigator.clipboard.writeText(F().codigo).then(()=>avisa('Código copiado.'), ()=>avisa('O navegador não deixou copiar.')); C.acoes.amigo = async ([a,c])=>{ await H.acaoAmigo(a,c); redesenhaG(); }; C.acoes.verAmigo = c=>{ fechaTudo(); H.verPerfilAmigo(c); }; C.acoes.entraA = s=>{ fechaTudo(); if (s.draft) H.abrirDraft(s.mesa); else entra({...s, id:s.mesa}); }; C.acoes.assisteA = s=>{ fechaTudo(); H.assistir(s); }; C.acoes.trocaA = c=>{ fechaTudo(); H.proporTroca(c); };
+  C.acoes.copiaC = ()=>navigator.clipboard.writeText(F().codigo).then(()=>avisa('Código copiado.'), ()=>avisa('O navegador não deixou copiar.')); C.acoes.amigo = async ([a,c])=>{ await H.acaoAmigo(a,c); redesenhaG(); }; C.acoes.entraA = s=>{ fechaTudo(); if (s.draft) H.abrirDraft(s.mesa); else entra({...s, id:s.mesa}); }; C.acoes.assisteA = s=>{ fechaTudo(); H.assistir(s); }; C.acoes.trocaA = c=>{ fechaTudo(); H.proporTroca(c); };
   C.acoes.tiraA = ([c,n])=>folha('Remover amigo', `<div class="conf"><h2>Remover ${esc(n)} dos amigos?</h2><p class="acoes"><button class="bt ouro" data-x="fecha">Manter</button><button class="bt" data-x="tiraAJa" data-xv="${J(c)}">Remover</button></p></div>`, 'curta'); C.acoes.tiraAJa = c=>{ fechaTudo(); H.acaoAmigo('remover', c); };
   // os contadores do canto
   function pintaCanto(){ const f = F(), m = (f.missoes || []).filter(x=>!x.feita).length, a = (f.amigos || []).filter(x=>x.online).length+(f.pedidos || []).length, bm = $('#bMissoes i'), ba = $('#bAmigos i'); bm.hidden = !m; bm.textContent = m || ''; ba.hidden = !a; ba.textContent = a || ''; const eu = $('#eu .foto'); if (eu) eu.outerHTML = T.pontinho().replace('fotoP','foto fotoP'); const o = $('#bOuro b'); if (o && !C.contando) o.textContent = B.ouro.toLocaleString(window.LOCAL); }
@@ -92,5 +92,5 @@ MODULOS.push(C=>{
     if (f === 'lobby' && E.erro && antes && antes !== 'lobby' && !C.lutando && !C.naMesa) erroMesa(E.erro, 'A partida não começou'); });
   X.quando('pede', q=>{ if (q === 'online' && H.visivel && !naSala()) pedeOnline(); });
 
-  return {erroMesa, espera, pronto, jogaBots, jogaCartaz, jogaOnline, htmlSalas, leSalas, botaoSala, criaSala, pintaCanto, GAVETAS, ligaGaveta, lento};
+  return {espera, pronto, jogaBots, jogaCartaz, jogaOnline, htmlSalas, leSalas, botaoSala, criaSala, pintaCanto, GAVETAS, ligaGaveta, lento};
 });

@@ -15,6 +15,9 @@
     html.cn #avisoVersao{position:fixed;right:24px;bottom:24px;z-index:49;width:min(420px,calc(100vw - 48px));margin:0}html.cn:not(.cnVe) #avisoVersao{display:none}
     html.cn #avisoVersao,html.cn #attCard{background:#140d08f5;border:1px solid #8a642c;border-radius:4px;box-shadow:0 0 0 4px #140d08f5,0 14px 40px #000d}html.cn #avisoVersao b,html.cn #attCard b{color:#f0c96a}
     html.cnVe #attCard{right:24px;bottom:24px}
+    html.cn #convitesTroca{right:24px;bottom:26px}html.cn .conviteBox,html.cnVe #reconBanner{font:18px/1.35 'EB Garamond',Georgia,serif;background:#140d08f5;border:1px solid #8a642c;border-radius:4px;box-shadow:0 0 0 4px #140d08f5,0 14px 40px #000d;color:#e9dcc0}html.cn .conviteBox b{color:#f0c96a;font-weight:600}
+    html.cn .conviteBox button,html.cnVe #reconBanner button{font:600 16px/1 Cinzel,Georgia,serif;border:0;border-radius:0;box-shadow:none;text-shadow:none;padding:13px 32px 15px;white-space:nowrap;color:#f0dfb8;background:url(client/pincel/botao2.webp) center/100% 100% no-repeat}html.cn .conviteBox button.pri,html.cnVe #reconBanner button.pri{color:#1c0f04;background-image:url(client/pincel/botao.webp)}html.cn .conviteBox button:hover{filter:brightness(1.15)}
+    @media (max-width:760px){html.cn #convitesTroca,html.cn #convitesAmigos,html.cnVe #reconBanner{left:12px;right:12px;transform:none;max-width:none}html.cn .conviteBox,html.cnVe #reconBanner{flex-wrap:wrap;justify-content:center;max-width:none}html.cn .conviteBox>div:not([class]){flex:1 1 60%}html.cnVe #reconBanner{top:auto;bottom:12px}}
     html.cn #app{transition:filter .5s}html.cnVenceu #app{filter:brightness(.42)}html.cnPerdeu #app{filter:grayscale(1) brightness(.30)}`;
   document.head.append(css); html.classList.add('cn','cnVe');
   // os convites moravam dentro do menu antigo, que agora fica escondido
@@ -41,7 +44,7 @@
     // a lista de decks mudou no client: as partes antigas que ainda a usam recebem a nova
     decks(l){ decks = l; if (typeof pfDecksCache !== 'undefined') pfDecksCache = l; },
     async perfilNovo(){ return carregarPerfil(); },
-    async atualizaAmigos(){ await window.atualizarAmigos(); return amigos; }, acaoAmigo, verPerfilAmigo, abrirTroca, proporTroca,
+    async atualizaAmigos(){ await window.atualizarAmigos(); return amigos; }, acaoAmigo, verPerfilAmigo, proporTroca, trocaFechou(){ trocaAberta = null; window.atualizarAmigos(); },
     async sairDaMesa(){ if (SITE){ location.href = '/auth/sair'; return; } try { await post('/api/desligar', {}); } catch(e){} solta(); fr.remove(); $('#fechada').classList.remove('oculto'); setTimeout(()=>window.close(), 400); },
     // o que cada jogador da partida usa: playmat, sleeve, moldura, entrada e efeito de vitória
     visual: n=>playmatsJogo[n] || {},
@@ -64,6 +67,9 @@
   const desenhar0 = window.desenhar; window.desenhar = function(){ try { return desenhar0(); } finally { if (E) diz('estado', E); } };
   ['telaEntradaSala','verificarVitoriaEpica','desenharXpFim','desenharResumo','controlarSala','desenharMissoes'].forEach(n=>{ if (typeof window[n] === 'function') window[n] = ()=>{}; });
   const amigos0 = window.atualizarAmigos; window.atualizarAmigos = async function(){ await amigos0(); if (amigos) diz('poeFoto', amigos); };
+  // a troca agora é uma tela do client; a janela antiga só abre se ele não estiver de pé
+  const troca0 = window.abrirTroca; window.abrirTroca = id=>{ if (cli && cli.troca && html.classList.contains('cnVe') && cli.troca(id)) trocaAberta = id; else troca0(id); };
+  const erro0 = window.erroMesa; window.erroMesa = (m,t)=>{ if (cli && cli.erroMesa && html.classList.contains('cnVe') && !$('#frameDraft')) cli.erroMesa(m,t); else erro0(m,t); };
   const premios0 = window.avisarPremiosNivel; window.avisarPremiosNivel = l=>{ if (!(cli && cli.premios && cli.premios(l))) premios0(l); };
   // a página antiga manda para o menu ou para a tela de jogar em alguns momentos: quem decide a tela agora é o client
   const irPara0 = window.irPara; window.irPara = v=>{ if (v === 'jogar' || v === 'entrar' || v === 'criar' || v === 'online') return diz('pede', 'online'); irPara0('menu'); };
