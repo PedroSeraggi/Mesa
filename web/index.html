@@ -5960,20 +5960,20 @@ $('#pfArqPlaymat').onchange = async ev=>{
   desenharPlaymatPerfil();
 };
 // ---------------- Sleeves: o verso das cartas de cada jogador (grimório, compras, cartas voando) ----------------
-// Desenhadas em CSS (sem imagens): fundo + losango central na cor da borda. Os outros jogadores veem a sua.
+// Cada uma é uma imagem de 315x440 em web/sleeves (a cor no fim aparece enquanto ela carrega). Os outros jogadores veem a sua.
 const SLEEVES = {
   '':        {nome:'Clássica', bg:"url('https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg') center/cover", borda:'', semLosango:true},
-  couro:     {nome:'Couro da taverna', bg:'radial-gradient(ellipse at 50% 40%,#7a4a22,#3a200c 75%)', borda:'#d8a84a'},
-  noite:     {nome:'Céu estrelado', bg:'radial-gradient(#fff 1px,transparent 1.6px) 0 0/15px 15px,radial-gradient(#9fc3ff 1px,transparent 1.6px) 7px 8px/15px 15px,linear-gradient(160deg,#0f2250,#050a1a)', borda:'#9fc3ff'},
-  brasas:    {nome:'Brasas', bg:'radial-gradient(circle at 50% 115%,#ffb23a,#e0480e 30%,#7a1606 60%,#220402 85%)', borda:'#ffc070'},
-  floresta:  {nome:'Floresta', bg:'repeating-linear-gradient(62deg,#235a2a 0 7px,#1a4420 7px 14px),#1a4420', borda:'#a8e07a'},
-  gelo:      {nome:'Gelo eterno', bg:'linear-gradient(135deg,#f2fbff,#9fd4f0 45%,#4a8ab8 75%,#2a5a88)', borda:'#ffffff'},
-  arcano:    {nome:'Arcano', bg:'conic-gradient(from 30deg,#2a0f55,#6a2ab8,#24083f,#5a1fa0,#2a0f55)', borda:'#d8b4ff'},
-  ouro:      {nome:'Ouro', bg:'linear-gradient(135deg,#fff0b8,#d4a032 40%,#8a5e14 55%,#e8c464 80%,#a87a20)', borda:'#5a3c08'},
-  obsidiana: {nome:'Obsidiana', bg:'linear-gradient(160deg,#34343c,#0c0c10 60%,#1c1c24)', borda:'#8a8aa0'},
-  sangue:    {nome:'Sangue', bg:'radial-gradient(circle at 35% 30%,#a02020,#4a0808 60%,#1a0202)', borda:'#ff8a7a'},
-  mar:       {nome:'Mar profundo', bg:'repeating-radial-gradient(circle at 50% 120%,#1a6a8a 0 10px,#0e4a68 10px 20px),#0e4a68', borda:'#8ae0ff'},
-  osso:      {nome:'Osso', bg:'linear-gradient(170deg,#efe6cf,#c9b993 60%,#9a8a66)', borda:'#4a3c24'},
+  couro:     {nome:'Couro da taverna', bg:"url('sleeves/couro.webp') center/100% 100%,#3a200c", borda:'', semLosango:true},
+  noite:     {nome:'Céu estrelado', bg:"url('sleeves/noite.webp') center/100% 100%,#0a1636", borda:'', semLosango:true},
+  brasas:    {nome:'Brasas', bg:"url('sleeves/brasas.webp') center/100% 100%,#2a1008", borda:'', semLosango:true},
+  floresta:  {nome:'Floresta', bg:"url('sleeves/floresta.webp') center/100% 100%,#1a4420", borda:'', semLosango:true},
+  gelo:      {nome:'Gelo eterno', bg:"url('sleeves/gelo.webp') center/100% 100%,#4a8ab8", borda:'', semLosango:true},
+  arcano:    {nome:'Arcano', bg:"url('sleeves/arcano.webp') center/100% 100%,#2a0f55", borda:'', semLosango:true},
+  ouro:      {nome:'Ouro', bg:"url('sleeves/ouro.webp') center/100% 100%,#8a5e14", borda:'', semLosango:true},
+  obsidiana: {nome:'Obsidiana', bg:"url('sleeves/obsidiana.webp') center/100% 100%,#141418", borda:'', semLosango:true},
+  sangue:    {nome:'Sangue', bg:"url('sleeves/sangue.webp') center/100% 100%,#4a0808", borda:'', semLosango:true},
+  mar:       {nome:'Mar profundo', bg:"url('sleeves/mar.webp') center/100% 100%,#0e4a68", borda:'', semLosango:true},
+  osso:      {nome:'Osso', bg:"url('sleeves/osso.webp') center/100% 100%,#c9b993", borda:'', semLosango:true},
   // as que se mexem (sleeves-abismo.js): a imagem é a versão parada, o canvas vai por cima
   selo:      {nome:'Selo da Mesa', bg:"url('sleeves/selo.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:selo', de:'nível 20'},
   fenda:     {nome:'Fenda', bg:"url('sleeves/fenda.webp') center/100% 100%", borda:'', semLosango:true, viva:true},
