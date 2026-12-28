@@ -84,12 +84,12 @@ window.VIVO = (()=>{
   // ================================================================ o estado da partida, que a página de fora repassa a cada mudança
   V.estado = E=>{ const antes = V.fase; V.E = E; V.fase = E.fase; if (E.fase === 'jogo' && E.jogo){ if (antes !== 'jogo' || V.jogoDe !== E.eu){ V.cmds = {}; V.euNome = null; V.jogoDe = E.eu; } const m = H.comandantes(), eu = (E.jogo.jogadores || []).find(j=>j.eu); for (const n in m) if (m[n].length) V.cmds[n] = m[n]; if (eu && !E.assistindo) V.euNome = eu.nome; V.jogam = (E.jogo.jogadores || []).map(j=>j.nome); } emite('estado', {E, antes}); };
   // a atualização automática espera: recarregar no meio disso perderia o que a pessoa está fazendo
-  V.ocupado = ()=>['editor','draft','exata'].includes((window.CLIENT || {est:{}}).est.sub) || !!document.querySelector('#abrir,#recado,.cenaF') || !!(window.CLIENT && (CLIENT.lutando || CLIENT.passando));
-  V.pede = oque=>emite('pede', oque); V.premios = l=>{ emite('premios', l); return true; };
+  V.ocupado = ()=>['editor','draft','exata','negocia'].includes((window.CLIENT || {est:{}}).est.sub) || !!document.querySelector('#abrir,#recado,.cenaF') || !!(window.CLIENT && (CLIENT.lutando || CLIENT.passando));
+  V.pede = oque=>emite('pede', oque); V.premios = l=>{ emite('premios', l); return true; }; V.erroMesa = (m,t)=>V.C.erroMesa(m,t); V.troca = id=>!!(V.C && V.C.troca && !V.C.lutando && V.C.troca(id));
 
   // ================================================================ começa: busca o que a primeira tela precisa e carrega as telas
-  const TELAS = ['cartas','pacote','loja','vitrine','bancada','campanha','inicio','fim','analise','outras','video/maleta','bazar','partida','natal','client'];
-  const poe = u=>new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = `client/${u}.js?v=46`; s.async = false; s.onload = ok; s.onerror = ()=>no(new Error('não carregou '+u)); document.body.append(s); });
+  const TELAS = ['cartas','pacote','loja','vitrine','bancada','campanha','inicio','fim','analise','outras','video/maleta','bazar','partida','natal','amigo','client'];
+  const poe = u=>new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = `client/${u}.js?v=47`; s.async = false; s.onload = ok; s.onerror = ()=>no(new Error('não carregou '+u)); document.body.append(s); });
   (async()=>{ D.CARTAZES.length = 0; CARTAS.DECKS = {}; D.AMIGOS.length = 0; D.SALAS.length = 0; D.DECKS.length = 0;
     const lento = ms=>new Promise(k=>setTimeout(k, ms));
     await Promise.all([V.leDecks(), V.lePerfil(), V.leSaldo(), V.leCamp(), Promise.race([V.leEventos(), lento(2500)]), Promise.race([V.leAmigos(), lento(2500)]), Promise.race([pega('/api/playmat', undefined, {}).then(r=>{ V.mat = r || {}; emite('playmat'); }), lento(2500)])]);
