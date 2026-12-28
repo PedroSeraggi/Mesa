@@ -26,6 +26,20 @@
         {id: 'vitoria',   quando: s => s.fim && !s.venci, texto: 'Ho, ho... HAHAHA! Carvão para você. Para SEMPRE!', en: "Ho, ho... HAHAHA! Coal for you. FOREVER!"},
       ]
     },
+    // mundo 2, batalha 15; por enquanto só há a voz em inglês, então ela toca nos dois idiomas (o balão segue o idioma)
+    'Sheoldred': {
+      pasta: 'sheoldred', nome: 'Sheoldred', retrato: 'sheoldred/retrato.jpg', cor: '#ff7a3a', soIngles: true, em3d: true,
+      falas: [
+        {id: 'inicio', quando: s => s.turno >= 1, texto: "Mais uma voz para o coro. Chegue mais perto, pequenino. Vamos deixar você perfeito.", en: "Another voice for the choir. Come closer, little one. We will make you perfect."},
+        {id: 'turno3', quando: s => s.turno >= 3, texto: "Está ouvindo? Cada um deles já esteve aí onde você está agora.", en: "Do you hear them? Every one of them once stood where you stand now."},
+        {id: 'perdeu', quando: s => s.chefeMortas > 0, texto: "A carne falha. Nós usamos os pedaços.", en: "Flesh fails. We will use the pieces."},
+        {id: 'ganhando', quando: s => s.minhaVida > 0 && s.minhaVida <= 15, texto: "Você está cansado. Desista. O coro vai carregar você.", en: "You are tired. Let go. The choir will carry you."},
+        {id: 'apanhando', quando: s => ['da Dor', 'do Sacrifício', 'dos Mortos', 'do Esquecimento'].filter(v => s.log.includes(`Voz ${v} se calou`)).length >= 2 && !s.log.includes('a última Voz se calou'), texto: "Não... as vozes... por que elas pararam? CANTEM! Eu mandei CANTAR!", en: "No... the voices... why do they stop? SING! I command you, SING!"},
+        {id: 'furia', urgente: true, quando: s => s.log.includes('a última Voz se calou'), texto: "Chega. Se você não vem para o coro... vai ALIMENTAR o coro!", en: "Enough. If you will not join us... you will FEED us!"},
+        {id: 'derrota', urgente: true, quando: s => s.fim && s.venci, texto: "Que silêncio... Eu tinha esquecido... como era o silêncio...", en: "So quiet... I had forgotten... how quiet it was..."},
+        {id: 'vitoria', urgente: true, quando: s => s.fim && !s.venci, texto: "Pronto. Bem-vindo ao coro.", en: "There. Welcome to the choir."},
+      ]
+    },
     'Exército de Krenko': {
       pasta: 'krenko', nome: 'Krenko', retrato: 'campanha/artes/krenko.jpg', cor: '#ff6a2a',
       falas: [
@@ -61,7 +75,8 @@ body.chefeFalando #chefeHeroi .ft{animation:chefeBalanca .16s ease-in-out infini
   background:#f6ead2;color:#2a1408;box-shadow:0 0 0 3px #8a5a24,0 12px 30px #000c;opacity:0;transform:scale(.6) translateX(-40px);transform-origin:0 70%;
   transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
 #chefeBal::before{content:'';position:absolute;left:-16px;bottom:22px;border:12px solid transparent;border-right:16px solid #f6ead2;border-left:0}
-body.chefeFalando #chefeBal{opacity:1;transform:none}`;
+body.chefeFalando #chefeBal{opacity:1;transform:none}
+body.chefe3d #chefeHeroi{opacity:0;transform:scale(.7);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}body.chefe3d.chefeFalando #chefeHeroi{opacity:1;transform:none}body.chefe3d #chefeBal{max-width:275px;font-size:18px}`;
   document.head.appendChild(css);
   const heroi = document.createElement('div'); heroi.id = 'chefeHeroi'; heroi.innerHTML = '<div class="ft"></div><div class="mold"></div><div class="nm"></div>';
   const bal = document.createElement('div'); bal.id = 'chefeBal'; bal.setAttribute('data-sem-traducao', '');
@@ -71,12 +86,21 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
   // volume das vozes: Configurações > Volume das vozes (0 a 100)
   const volVoz = () => Math.max(0, Math.min(1, ((typeof cfgApp !== 'undefined' && cfgApp.volVoz != null) ? cfgApp.volVoz : 90) / 100));
   window.vozVolume = () => { if (audio) audio.volume = volVoz(); };
+  let cortar = null;   // encerra a fala do momento (falas urgentes não esperam a fila)
   let jogoAtual = null, ditas = new Set(), fila = [], falando = false, base = {}, audio = null, chefeAtual = null, chefeId = null;
 
   // coloca o perfil atrás do playmat e o retrato na borda de baixo do campo do chefe (a mesa é redesenhada a todo momento)
   function posicionar(){
     const mesa = document.getElementById('mesa');
     const cab = chefeId && mesa && mesa.querySelector(`.cab[data-jog="${chefeId}"]`), tab = cab && cab.closest('.tab');
+    // Mesa 3D: não há campo antigo; o retrato vira o avatar da placa e, quando ele fala, aparece com o balão à esquerda dela
+    const placa = cab && !tab && chefeAtual && chefeAtual.em3d && mesa.classList.contains('m3d') && mesa.offsetParent !== null;
+    document.body.classList.toggle('chefe3d', !!placa);
+    if (placa){
+      const av = cab.querySelector('.avatar'), img = `url("${chefeAtual.retrato}")`; if (av && av.style.backgroundImage !== img){ av.style.backgroundImage = img; av.style.backgroundSize = 'cover'; av.style.backgroundPosition = '50% 18%'; av.style.color = 'transparent'; }
+      const r = cab.getBoundingClientRect(), m = mesa.getBoundingClientRect(), x = Math.max(m.left + 110, Math.min(r.left - 425, m.right - 460)), y = Math.max(m.top + 12, r.top + 12);   // a câmera pode tirar a placa da tela heroi.style.setProperty('--esc', 1); heroi.style.left = x + 'px'; heroi.style.top = y + 'px'; heroi.classList.add('on');
+      bal.style.display = ''; bal.style.left = (x + 136) + 'px'; bal.style.top = (y + 6) + 'px'; return;
+    }
     if (!tab || !chefeAtual || mesa.offsetParent === null){ heroi.classList.remove('on'); bal.style.display = 'none'; return; }
     const corpo = tab.querySelector('.corpoTab');
     // chefe com playmat animado próprio (Natal): no lugar do perfil grande, o playmat da fase atual
@@ -113,7 +137,7 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     bal.textContent = ''; document.body.classList.add('chefeFalando');
     const txt = (window.LINGUA === 'en' && f.en) || f.texto;
     let i = 0; const t = setInterval(() => { bal.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(t); }, 30);
-    let acabou = false;
+    let acabou = false; cortar = () => terminar(0);
     const terminar = (espera) => { if (acabou) return; acabou = true; setTimeout(() => {
       document.body.classList.remove('chefeFalando'); setTimeout(() => { falando = false; proxima(); }, 500); }, espera); };
     if (ch.semVoz){ terminar(Math.max(3500, f.texto.length * 70)); setTimeout(() => terminar(0), 20000); return; }
@@ -123,7 +147,8 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
       const tocarVoz = (src, falhou) => { audio = new Audio(src); audio.volume = volVoz();
         audio.onended = () => terminar(700); audio.onerror = falhou; audio.play().catch(() => {}); };
       const semVoz = () => terminar(Math.max(3500, txt.length * 70));
-      if (window.LINGUA === 'en') tocarVoz(`cutscenes/${ch.pasta}/en/${f.id}.mp3`, () => tocarVoz(`cutscenes/${ch.pasta}/${f.id}.mp3`, semVoz));
+      if (ch.soIngles) tocarVoz(`cutscenes/${ch.pasta}/en/${f.id}.mp3`, semVoz);
+      else if (window.LINGUA === 'en') tocarVoz(`cutscenes/${ch.pasta}/en/${f.id}.mp3`, () => tocarVoz(`cutscenes/${ch.pasta}/${f.id}.mp3`, semVoz));
       else tocarVoz(`cutscenes/${ch.pasta}/${f.id}.mp3`, semVoz);
     } catch(e){ terminar(Math.max(3500, f.texto.length * 70)); }
     setTimeout(() => terminar(0), 20000);   // garantia
@@ -197,13 +222,13 @@ body.chefeFalando #chefeBal{opacity:1;transform:none}`;
     }
     chefeAtual = ch; chefeId = gid; posicionar();
     const eu = js.find(j => j.eu) || {};
-    const s = {turno: E_.jogo.turno || 0, minhaVida: eu.vida, chefeVida: chefeJ.vida, chefeCemiterio: (chefeJ.cemiterio || []).length, chefeCemiterioIni: base.cem,
+    const s = {turno: E_.jogo.turno || 0, minhaVida: eu.vida, chefeVida: chefeJ.vida, chefeCemiterio: (chefeJ.cemiterio || []).length, chefeCemiterioIni: base.cem, chefeMortas: (chefeJ.cemiterio || []).filter(c => c.criatura || /Creature/.test(c.tipo || '')).length,
                fim: E_.fase === 'fim' || !!E_.resultado, venci: !!(E_.resultado && E_.resultado.venceu), log: logTxt, fase2: !!f2,
                comeuDoce: !!eu.nome && (E_.log || []).some(l => { const m = String(l.msg || '').replace(/<[^>]*>/g, ''); return m.startsWith(eu.nome + ' sacrificed Food'); })};
     for (const f of ch.falas){
       if (ditas.has(f.id)) continue;
       if ((f.id === 'derrota' || f.id === 'vitoria') !== s.fim) continue;   // as falas de fim só no fim
-      if (f.quando(s)){ ditas.add(f.id); if (!retomou) fila.push([ch, f]); }   // página recarregada no meio da partida: o que já aconteceu não fala de novo
+      if (f.quando(s)){ ditas.add(f.id); if (!retomou){ if (f.urgente){ fila = []; if (falando && cortar){ if (audio) audio.pause(); cortar(); } } fila.push([ch, f]); } }   // página recarregada no meio da partida: o que já aconteceu não fala de novo
     }
     proxima();
   }, 500);

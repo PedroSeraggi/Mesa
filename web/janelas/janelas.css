@@ -1,0 +1,99 @@
+/* As janelas de escolha da partida, no mesmo traço do client novo. Tudo dentro de .jn, para não esbarrar no resto da mesa. */
+.jn{--nq:11,7,5;--txt:#f1e6cf;--txt2:#c9b894;--txt3:#957f5c;--ouro:#e4c874;--ouro2:#d6a03c;--tit:Cinzel,Georgia,serif;--cor:"EB Garamond",Georgia,serif;--p:url(client/pincel/x);
+  position:fixed;inset:0;z-index:50;color:var(--txt);font:400 18px/1.4 var(--cor);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.jn *{box-sizing:border-box}.jn button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:inherit;text-align:left}.jn svg{display:block}
+.jn button:focus-visible{outline:2px solid var(--ouro);outline-offset:4px;border-radius:3px}
+.jnF{position:absolute;inset:0;background:radial-gradient(ellipse 85% 90% at 50% 50%,rgba(var(--nq),.93) 30%,rgba(var(--nq),.78) 100%);animation:jnV .22s ease-out both}
+.jn.leve .jnF{background:radial-gradient(circle at 50% 50%,rgba(var(--nq),.94) 0,rgba(var(--nq),.86) 34vh,rgba(var(--nq),.42) 72vh)}
+.jnC{position:relative;width:min(1240px,94vw);max-height:94vh;display:flex;flex-direction:column;min-height:0}
+.jnH{flex:none;display:flex;align-items:flex-end;gap:32px;justify-content:space-between;margin-bottom:22px;animation:jnE .36s cubic-bezier(.16,.9,.25,1) both}
+.jnH h2,.jnMeio h2{margin:0;font:600 clamp(26px,4vh,38px)/1.12 var(--tit);color:#fff6e0;text-shadow:0 3px 22px #000;text-wrap:balance}
+.jnQ{font-weight:600;color:var(--ouro);font-size:18px}.jnS{margin:4px 0 0;color:var(--txt2);max-width:62ch}
+.jnB{position:relative;flex:none;width:min(320px,34vw)}.jnB input{width:100%;font:400 19px/1 var(--cor);color:#fff6e0;background:none;border:0;outline:0;padding:9px 6px 13px 32px;caret-color:var(--ouro)}
+.jnB input::placeholder{color:var(--txt3)}.jnB svg{position:absolute;left:4px;top:9px;width:19px;color:var(--txt3)}.jnB::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:url(../client/pincel/risco2.webp) center/100% 100%;opacity:.6}.jnB:focus-within::after{opacity:1}
+.jnR{flex:none;display:flex;align-items:center;gap:20px;margin-top:22px;animation:jnE .4s .08s cubic-bezier(.16,.9,.25,1) both}.jnR .esp{flex:1}
+.jn .jb{position:relative;z-index:0;padding:11px 28px 13px;font:600 17px/1.2 var(--tit);color:#fff0cc;white-space:nowrap;transition:color .2s,transform .15s}
+.jb::before,.jb::after{content:'';position:absolute;inset:-3px -6px;z-index:-1;background:url(../client/pincel/botao2.webp) center/100% 100%}
+.jb::after{background-image:url(../client/pincel/botao.webp);clip-path:inset(0 100% 0 0);transition:clip-path .28s cubic-bezier(.2,.8,.2,1)}
+.jn .jb.ouro{padding-right:38px}.jn .jb:hover,.jn .jb.ouro{color:#1c0f04}.jb:hover::after,.jb.ouro::after{clip-path:inset(0)}.jb:active{transform:scale(.97)}
+.jn .je{position:relative;color:var(--ouro);padding:4px 0 10px}.je::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:5px;background:url(../client/pincel/risco2.webp) center/100% 100%;opacity:.5}.jn .je:hover{color:#fff0cc}.je:hover::after{opacity:1}
+@keyframes jnV{from{opacity:0}}@keyframes jnE{from{opacity:0;transform:translateY(12px)}}
+.jn.sai{pointer-events:none}.jn.sai>*{opacity:0;transition:opacity .2s}.jn.sai.roda>*{transition-delay:.16s}
+
+/* ---------- roda de mana */
+.jnRoda{position:relative;width:min(62vh,620px,96vw);height:min(62vh,620px,96vw)}
+.jnRoda canvas{position:absolute;left:-24%;top:-24%;width:148%;height:148%;pointer-events:none}
+.jnArte{position:absolute;left:50%;top:50%;width:37%;height:37%;transform:translate(-50%,-50%);border-radius:50%;background:center/cover #1b120c;box-shadow:0 0 0 3px #0b0705,0 8px 40px #000;animation:jnZ .4s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes jnZ{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.jn .jnM{position:absolute;width:88px;height:88px;margin:-44px;border-radius:50%;display:grid;place-items:center;animation:jnS .34s cubic-bezier(.2,.9,.25,1.25) both;pointer-events:none}
+@keyframes jnS{from{opacity:0;transform:scale(.3)}}
+.jnM img{width:58px;height:58px;filter:drop-shadow(0 3px 5px #000a);transition:transform .2s cubic-bezier(.2,.9,.25,1.3)}.jnM.on img{transform:scale(1.34)}
+.jnMeio,.roda .jnNome,.roda .jnR{z-index:2}.roda .jnMeio{margin-bottom:5vh}.jnRoda~.jnR{position:relative}.jnMeio{text-align:center;margin-bottom:10px;position:relative;animation:jnE .36s both}
+.jnNome{position:relative;height:34px;margin-top:2px;font:600 24px/34px var(--tit);text-align:center;color:#fff6e0;text-shadow:0 2px 12px #000}
+.jnRoda~.jnR{margin-top:10px;justify-content:center}
+
+/* ---------- cartas do baralho */
+.jnG{position:relative;min-height:0;overflow:auto;padding:16px 14px 22px;margin:0 -14px;scrollbar-width:thin;scrollbar-color:#8a6a34 transparent}
+.jnL{display:flex;flex-wrap:wrap;gap:30px 24px;justify-content:center}
+.jnG.muitas .jnL{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:24px 20px}
+.jn .jc{position:relative;width:min(31vh,290px,calc(100%/var(--q) - 24px),calc(56vh/var(--l)*.7159));aspect-ratio:63/88;animation:jnC .42s cubic-bezier(.16,.9,.25,1) both;animation-delay:calc(min(var(--i),14)*32ms)}
+.jn .muitas .jc{width:auto}
+.poucas .jnH,.poucas .jnR{justify-content:center;text-align:center}.poucas .jnR .esp{display:none}.poucas .jnS{margin-inline:auto}
+@keyframes jnC{from{opacity:0;transform:translateY(46px) rotate(calc((var(--i) - 2)*2deg))}}
+.jc>span{position:absolute;inset:0;border-radius:4.6%/3.3%;background:#1b120c center/100% 100%;box-shadow:0 8px 24px #000a;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.jc>span.t1{transform:translate(9px,-7px)}.jc>span.t2{transform:translate(18px,-14px);filter:brightness(.6)}.jc>span.t1{filter:brightness(.8)}
+.jc:hover>span.f{transform:translateY(-9px) scale(1.035);box-shadow:0 18px 40px #000,0 0 34px #e4c87455}
+.jc::after{content:'';position:absolute;left:4%;right:4%;bottom:-17px;height:11px;background:url(../client/pincel/risco.webp) center/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .24s cubic-bezier(.2,.8,.2,1)}
+.jc:hover::after,.jc.on::after{clip-path:inset(0)}
+.jcN{position:absolute;right:-10px;bottom:9%;z-index:2;min-width:62px;padding:5px 14px 7px;font:700 21px/1 var(--tit);color:#1c0f04;text-align:center;background:url(../client/pincel/botao.webp) center/100% 100%}
+.jc.on>span.f{box-shadow:0 0 0 3px var(--ouro),0 0 40px #e4c87488}.jc.on .jcV{opacity:1;transform:none}
+.jcV{position:absolute;left:50%;top:50%;margin:-34px;width:68px;height:68px;z-index:2;opacity:0;transform:scale(.4);transition:.2s;color:#1c0f04;background:url(../client/pincel/botao.webp) center/100% 100%;display:grid;place-items:center}.jcV svg{width:34px}
+.jn .jc.nao{pointer-events:none}.jc.nao>span{filter:grayscale(.75) brightness(.42)}
+.jnD{grid-column:1/-1;flex-basis:100%;display:flex;align-items:center;gap:18px;color:var(--txt2);margin-top:12px}.jnD::after{content:'';flex:1;height:5px;background:url(../client/pincel/linha.webp) left/100% 100%;opacity:.8}
+.jnT{display:flex;gap:6px 24px;flex-wrap:wrap;margin:-8px 0 8px;flex:none}.jn .jt{position:relative;color:var(--txt2);padding:4px 0 9px}.jn .jt:hover,.jn .jt.on{color:#fff6e0}.jt::after{content:'';position:absolute;left:-4px;right:-6px;bottom:1px;height:7px;background:url(../client/pincel/risco.webp) center/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .24s}.jt.on::after{clip-path:inset(0)}.jt small{color:var(--txt3);font-size:15px;margin-left:5px}
+.jnO{color:var(--txt2);text-align:center;padding:50px 0;margin:0;width:100%}
+
+/* ---------- ordem dos gatilhos */
+.jnOc{position:relative;flex:none;display:flex;justify-content:center;padding:28px 0 12px;margin-bottom:12px}
+.jnOc::before{content:'';position:absolute;left:4%;right:4%;top:20px;height:12px;background:url(../client/pincel/risco.webp) center/100% 100%;animation:jnP .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes jnP{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.jo{position:relative;width:min(178px,20vh,calc(86%/var(--n)));aspect-ratio:63/88;margin:12px 9px 0;border-radius:4.6%/3.3%;background:#1b120c center/100% 100%;box-shadow:0 10px 26px #000b;cursor:inherit;touch-action:none;transition:transform .2s,box-shadow .2s;animation:jnC .4s cubic-bezier(.16,.9,.25,1) backwards;animation-delay:calc(var(--i)*45ms)}
+.jo.on{box-shadow:0 14px 34px #000,0 0 32px #e4c87477;transform:translateY(-6px)}
+.jN{display:grid;place-items:center;width:54px;height:40px;font:700 21px/1 var(--tit);color:#1c0f04;background:url(../client/pincel/botao.webp) center/100% 100%;flex:none}.jo .jN{position:absolute;left:50%;top:-34px;margin-left:-27px}
+.jnOl{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#8a6a34 transparent}
+.jl{position:relative;display:flex;align-items:center;gap:20px;padding:9px 6px;touch-action:none;transition:background .2s}
+.jl+.jl::before{content:'';position:absolute;left:0;right:0;top:-2px;height:4px;background:url(../client/pincel/linha.webp) center/100% 100%;opacity:.5}
+.jl.on{background:linear-gradient(90deg,#e4c87418,transparent 80%)}.jl.pega,.jo.pega{opacity:.35}
+.jlA{width:104px;height:66px;flex:none;background:center/cover;-webkit-mask:url(../client/pincel/mancha.webp) center/100% 100%;mask:url(../client/pincel/mancha.webp) center/100% 100%}
+.jlT{flex:1;min-width:0}.jlT b{display:block;font:600 18px/1.25 var(--tit);color:#fff6e0}.jlT span{color:var(--txt2)}
+.jn .jx{width:44px;height:44px;display:grid;place-items:center;color:var(--ouro)}.jn .jx:hover{color:#fff6e0}.jn .jx:disabled{opacity:.22;pointer-events:none}.jx svg{width:24px}
+
+/* ---------- tipo de criatura */
+.jnK{display:flex;flex-wrap:wrap;gap:14px 20px;margin-bottom:10px}
+.jn .jk{position:relative;width:250px;height:142px;animation:jnE .38s cubic-bezier(.16,.9,.25,1) both;animation-delay:calc(var(--i)*45ms)}
+.jk i{position:absolute;inset:0;background:center 28%/cover;-webkit-mask:url(../client/pincel/cartaz.webp) center/102% 102%;mask:url(../client/pincel/cartaz.webp) center/102% 102%;transition:filter .2s}
+.jk i::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b0705 12%,#0b0705c0 40%,#0b070500 78%)}
+.jk span{position:absolute;left:18px;right:12px;bottom:26px;font:600 25px/1.1 var(--tit);color:#fff6e0;text-shadow:0 2px 8px #000}.jk small{display:block;font:400 16px/1.3 var(--cor);color:var(--txt2)}
+.jn .jk.p{width:172px;height:98px}.jk.p span{font-size:19px;bottom:19px;left:15px}
+.jk::after{content:'';position:absolute;left:3%;right:3%;bottom:-3px;height:10px;background:url(../client/pincel/risco.webp) center/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .24s}.jk:hover::after,.jk.on::after{clip-path:inset(0)}.jk:hover i,.jk.on i{filter:brightness(1.2)}
+.jnG h3{margin:14px 0 10px;font:600 19px/1.2 var(--tit);color:var(--ouro)}.jnG h3:first-child{margin-top:0}
+.jnA{display:grid;grid-template-columns:38px 1fr;padding:5px 0 7px}.jnA>b{font:600 22px/32px var(--tit);color:var(--ouro2)}.jnA>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));column-gap:18px}
+.jn .ja{padding:3px 0;color:var(--txt);transition:padding .15s}.jn .ja:hover,.jn .ja.on{color:#1c0f04;background:url(../client/pincel/botao.webp) center/100% 100%;padding-left:14px}
+
+/* ---------- habilidades, sim ou não */
+.jnDu{position:relative;display:grid;grid-template-columns:auto 1fr;gap:54px;align-items:center;width:min(1040px,92vw)}
+.jnDu>img{width:min(330px,42vh);border-radius:4.6%/3.3%;box-shadow:0 18px 60px #000;animation:jnG .5s cubic-bezier(.16,.9,.25,1) both}@keyframes jnG{from{opacity:0;transform:translateX(-34px) rotate(-5deg)}}
+.jnDu .jnR{gap:22px}.jnDu .jb.ouro{font-size:20px;padding:14px 40px 16px}
+.jn .jh{position:relative;display:flex;gap:16px;align-items:center;width:100%;padding:14px 18px 15px 4px;animation:jnE .36s both;animation-delay:calc(var(--i)*50ms)}
+.jh::before{content:'';position:absolute;inset:3px -8px;z-index:-1;background:url(../client/pincel/botao2.webp) center/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .28s cubic-bezier(.2,.8,.2,1)}.jh:hover::before{clip-path:inset(0)}
+.jh+.jh{border:0}.jhC{color:var(--ouro);font-weight:600;display:block}.jh img,.jlT img,.jhC img{width:19px;height:19px;display:inline-block;vertical-align:-3px;margin:0 1px}
+
+/* sem carta de origem: a janela fica no meio, sem buraco à esquerda */
+.jnDu.so{grid-template-columns:1fr;width:min(720px,92vw)}
+.jn .jh>span:last-child{min-width:0}
+
+/* modo limpo: o mesmo desenho, sem brilhos nem fundo pesado */
+.jn.limpo .jc:hover>span.f,.jn.limpo .jo.on{box-shadow:0 14px 30px #000}.jn.limpo .jk i{filter:saturate(.85)}
+.jn.quieta .jc{animation:none!important}
+.jn.parado *,.jn.parado *::before,.jn.parado *::after{animation:none!important;transition:none!important}
+@media (max-width:860px){.jnH{flex-direction:column;align-items:stretch;gap:8px}.jnB{width:100%}.jnDu{grid-template-columns:1fr;gap:20px}.jnDu>img{width:min(190px,30vh);margin:0 auto}.jlA{display:none}}

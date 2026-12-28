@@ -1,0 +1,199 @@
+{
+ "tinta": true,
+ "vozes": [
+  "en"
+ ],
+ "musica": "../abertura/musica.mp3",
+ "volumeMusica": 0.16,
+ "transicao": "preto",
+ "quadros": [
+  {
+   "img": "q1.jpg",
+   "mov": "aprox",
+   "audio": "n1.mp3",
+   "texto": "The tower fell first. Then she did, piece by piece, her limbs reaching for anything that would still obey. Nothing answered. And, for the first time in an age... the choir went silent.",
+   "texto_en": "The tower fell first. Then she did, piece by piece, her limbs reaching for anything that would still obey. Nothing answered. And, for the first time in an age... the choir went silent.",
+   "titulo": "A queda",
+   "foco": [
+    0.545,
+    0.4
+   ],
+   "cor": [
+    0.62,
+    0.03,
+    0.06
+   ],
+   "de": [
+    1,
+    -1
+   ],
+   "giro": 0.06,
+   "se": 14.7,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "The tower fell first."
+     ],
+     [
+      2.42,
+      "Then she did, piece by piece, her limbs reaching for anything that would still obey."
+     ],
+     [
+      8.86,
+      "Nothing answered."
+     ],
+     [
+      10.78,
+      "And, for the first time in an age..."
+     ],
+     [
+      13.2,
+      "the choir went silent."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q2.jpg",
+   "mov": "aprox",
+   "audio": "n2.mp3",
+   "texto": "Among the wreckage lay a crystal, still warm. Inside it, you saw what the dragon had planned. Worlds, one after another, squeezed like fruit until the last drop of mana ran out. Bolas never wanted to rule them. He wants to drink them dry.",
+   "texto_en": "Among the wreckage lay a crystal, still warm. Inside it, you saw what the dragon had planned. Worlds, one after another, squeezed like fruit until the last drop of mana ran out. Bolas never wanted to rule them. He wants to drink them dry.",
+   "titulo": "O cristal",
+   "foco": [
+    0.555,
+    0.42
+   ],
+   "cor": [
+    0.8,
+    0.42,
+    0.06
+   ],
+   "de": [
+    -1,
+    0.7
+   ],
+   "giro": -0.045,
+   "se": 18.4,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "Among the wreckage lay a crystal, still warm."
+     ],
+     [
+      3.82,
+      "Inside it, you saw what the dragon had planned."
+     ],
+     [
+      6.92,
+      "Worlds, one after another, squeezed like fruit until the last drop of mana ran out."
+     ],
+     [
+      14.46,
+      "Bolas never wanted to rule them."
+     ],
+     [
+      17.04,
+      "He wants to drink them dry."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q3.jpg",
+   "mov": "aprox",
+   "audio": "n3.mp3",
+   "texto": "When you took the second seal, the amulet burned again. And the memory came back, sharper than before. A golden eye, larger than a city gate. You had seen it already. Not from afar. From very, very close.",
+   "texto_en": "When you took the second seal, the amulet burned again. And the memory came back, sharper than before. A golden eye, larger than a city gate. You had seen it already. Not from afar. From very, very close.",
+   "titulo": "O guardião",
+   "foco": [
+    0.4,
+    0.45
+   ],
+   "cor": [
+    0.8,
+    0.42,
+    0.06
+   ],
+   "de": [
+    1,
+    0.9
+   ],
+   "giro": 0.04,
+   "se": 22.1,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "When you took the second seal, the amulet burned again."
+     ],
+     [
+      4.2,
+      "And the memory came back, sharper than before."
+     ],
+     [
+      7.5,
+      "A golden eye, larger than a city gate."
+     ],
+     [
+      11.34,
+      "You had seen it already."
+     ],
+     [
+      13.0,
+      "Not from afar."
+     ],
+     [
+      14.4,
+      "From very, very close."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q4.jpg",
+   "mov": "aprox",
+   "audio": "n4.mp3",
+   "texto": "The silence did not last. Far away, beyond the dust, a bell began to toll, and a red moon rose where there had been no sky. The last seal was waiting there. In a land where the sun had forgotten how to rise.",
+   "texto_en": "The silence did not last. Far away, beyond the dust, a bell began to toll, and a red moon rose where there had been no sky. The last seal was waiting there. In a land where the sun had forgotten how to rise.",
+   "titulo": "A lua vermelha",
+   "foco": [
+    0.665,
+    0.26
+   ],
+   "cor": [
+    0.88,
+    0.03,
+    0.03
+   ],
+   "de": [
+    0.1,
+    -1.3
+   ],
+   "giro": -0.03,
+   "se": 25.8,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "The silence did not last."
+     ],
+     [
+      2.58,
+      "Far away, beyond the dust, a bell began to toll, and a red moon rose where there had been no sky."
+     ],
+     [
+      11.74,
+      "The last seal was waiting there."
+     ],
+     [
+      14.7,
+      "In a land where the sun had forgotten how to rise."
+     ]
+    ]
+   }
+  }
+ ]
+}

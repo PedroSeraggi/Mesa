@@ -49,12 +49,50 @@ public class MesaChefeJogo extends CommanderFreeForAll {
         // contra o Krenko o jogador sempre começa: assim o turno 5 é dele (é nele que os Guardas agem)
         boolean temChefe = false; UUID humano = null;
         for (Player p : getPlayers().values()) {
-            if (p.getName() != null && (p.getName().contains("Krenko") || MesaChefeNatal.ehNoel(p))) temChefe = true;
+            if (p.getName() != null && (p.getName().contains("Krenko") || MesaChefeNatal.ehNoel(p) || MesaChefeBalanca.ehBalanca(p) || MesaChefeForja.ehForja(p) || MesaChefeRefeitos.ehRefeitos(p) || MesaChefeSheoldred.ehSheoldred(p) || MesaChefePacto.ehPacto(p))) temChefe = true;
             else if (p.isHuman() && humano == null) humano = p.getId();
         }
         if (temChefe && humano != null && startingPlayerId == null) startingPlayerId = humano;
         super.init(choosingPlayerId);
         for (Player p : getPlayers().values()) {
+            if (MesaChefeForja.ehForja(p)) {   // mundo 2, batalha 6
+                MageObject fonte = null;
+                for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+                if (fonte == null) fonte = p.getLibrary().getFromTop(this);
+                if (fonte == null) continue;
+                getState().setValue("forja:ativa", "sim");
+                addEmblem(new MesaChefeForja.ForjaEmblema(), fonte, p.getId());
+                informPlayers("A Forja: a criatura mais forte que morrer vai para a bigorna. Quem apostar mais vida fica com ela, em metal.");
+                continue;
+            }
+            if (MesaChefePacto.ehPacto(p)) {   // mundo 2, batalha 9
+                MageObject fonte = null;
+                for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+                if (fonte == null) fonte = p.getLibrary().getFromTop(this);
+                if (fonte == null) continue;
+                addEmblem(new MesaChefePacto.PactoEmblema(), fonte, p.getId());
+                informPlayers("O Pacto: no começo do seu turno, o Abismo oferece dois presentes. Você fica com um, e o outro vai para o chefe.");
+                continue;
+            }
+            if (MesaChefeRefeitos.ehRefeitos(p)) {   // mundo 2, batalha 12
+                MageObject fonte = null;
+                for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+                if (fonte == null) fonte = p.getLibrary().getFromTop(this);
+                if (fonte == null) continue;
+                addEmblem(new MesaChefeRefeitos.RefeitosEmblema(), fonte, p.getId());
+                informPlayers("Os Refeitos: antes do combate, refaça uma criatura e ela ganha +2/+2. A chance cai a cada vez; se falhar, ela morre e volta do outro lado.");
+                continue;
+            }
+            if (MesaChefeSheoldred.ehSheoldred(p)) {   // mundo 2, batalha 15
+                MageObject fonte = null;
+                for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
+                if (fonte == null) fonte = p.getLibrary().getFromTop(this);
+                if (fonte == null) continue;
+                p.initLife(MesaChefeSheoldred.VIDA);
+                addEmblem(new MesaChefeSheoldred.SheoldredEmblema(), fonte, p.getId());
+                informPlayers("Sheoldred: cale as quatro Vozes. Enquanto uma viver, a Sheoldred não perde vida.");
+                continue;
+            }
             if (MesaChefeNatal.ehNoel(p)) {   // evento de Natal: emblema do Papai Noel (o deck de esquemas saiu: a luta ficava difícil demais)
                 MageObject fonte = null;
                 for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
@@ -64,11 +102,13 @@ public class MesaChefeJogo extends CommanderFreeForAll {
                 informPlayers("Papai Noel chegou com a Lista de bons e malcriados.");
                 continue;
             }
-            if (p.getName() == null || !p.getName().contains("Krenko")) continue;
+            boolean balanca = MesaChefeBalanca.ehBalanca(p);
+            if (!balanca && (p.getName() == null || !p.getName().contains("Krenko"))) continue;
             MageObject fonte = null;
             for (UUID id : p.getCommandersIds()) { fonte = getCard(id); if (fonte != null) break; }
             if (fonte == null) fonte = p.getLibrary().getFromTop(this);
             if (fonte == null) { informPlayers("[Mesa] Chefe sem carta de origem para o emblema"); continue; }
+            if (balanca) { addEmblem(new MesaChefeBalanca.BalancaEmblema(), fonte, p.getId()); informPlayers("A Balança: vocês lutam numa pedra que flutua. Pesar mais dá carta; pesar demais vira a mesa."); continue; }   // mundo 2, batalha 3
             addEmblem(new KrenkoEmblema(), fonte, p.getId());
             informPlayers("Krenko recebe o Emblema do Chefe: Horda, Guardas e Fúria.");
         }
@@ -83,7 +123,15 @@ public class MesaChefeJogo extends CommanderFreeForAll {
     @Override
     public void fireEvent(mage.game.events.GameEvent event) {
         MesaChefeNatal.observar(this, event);   // a Lista do Papai Noel observa a partida
+        MesaChefeForja.observar(this, event);
         super.fireEvent(event);
+    }
+
+    /** quase toda mudança de zona vem em grupo, por aqui, e não por fireEvent */
+    @Override
+    public void addSimultaneousEvent(mage.game.events.GameEvent event) {
+        MesaChefeForja.observar(this, event);   // a Forja anota quem morre
+        super.addSimultaneousEvent(event);
     }
 
     @Override

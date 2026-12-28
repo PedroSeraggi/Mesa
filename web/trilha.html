@@ -43,7 +43,7 @@ h1{font-family:var(--ff);color:var(--ouro);margin:0;font-size:28px;letter-spacin
 .cartaoMarco .vis{height:84px;display:grid;place-items:center;margin-bottom:6px}
 .cartaoMarco b{display:block;font-family:var(--ff);font-size:13px;color:#fff;line-height:1.15}
 .cartaoMarco small{display:block;font-size:12px;color:#c9b89a;line-height:1.2;margin-top:3px}
-.m10{--cm:#c98a4a}.m20{--cm:#d0d8e0}.m30{--cm:#ffd060}.m40{--cm:#ff7a3a}.m50{--cm:#c890ff}
+.m10{--cm:#c98a4a}.m20{--cm:#d0d8e0}.m30{--cm:#ffd060}.m40{--cm:#ff7a3a}.m50{--cm:#c890ff}.m60{--cm:#dcc99e}.m70{--cm:#e8242c}.m80{--cm:#a45cff}.m90{--cm:#ffc862}.m100{--cm:#c27bff}.pack.ab{background-image:linear-gradient(180deg,#0008,transparent 30%,transparent 55%,#000d),url('abismo/capa.jpg');background-position:50% 30%;box-shadow:0 0 0 2px #a45cff,0 6px 12px #000a}.selo20{width:54px;height:76px;border-radius:5px;background:url('sleeves/selo.webp') center/100% 100%;box-shadow:0 4px 10px #000}.matAb{width:96px;height:58px;border-radius:6px;background:radial-gradient(circle,#0a0316 24%,#a564f2 30%,#22103a 40%,#05020a);box-shadow:0 4px 10px #000}
 .nv.marco .num{font-size:20px;color:var(--ouro)}
 /* mini playmat, costas de carta, cartas à escolha */
 .miniMat{width:96px;height:58px;border-radius:6px;background:radial-gradient(ellipse at 50% 120%,#ff8a3a55,transparent 60%),linear-gradient(160deg,#3a1a0c,#120806);box-shadow:inset 0 0 0 1px #c98a4a,0 4px 10px #000;position:relative;overflow:hidden}
@@ -98,7 +98,7 @@ h1{font-family:var(--ff);color:var(--ouro);margin:0;font-size:28px;letter-spacin
 #msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1a0e08ee;border:1px solid #c9a24a;color:#f0e0c0;padding:9px 18px;border-radius:10px;font-size:16px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
 </style></head><body>
 <div class="topo"><div id="meuAv"></div><div><h1>Recompensas de nível</h1><div class="barra" id="barra"></div></div><button class="fechar" id="fechar">Voltar</button></div>
-<div class="sub">Cada nível dá Ouro; de 3 em 3 níveis, um booster. Nos níveis 10, 20, 30, 40 e 50, prêmios que não se compram. Clique num prêmio grande para ver os detalhes.</div>
+<div class="sub">Cada nível dá Ouro; de 3 em 3 níveis, um booster, que do 51 em diante é do Abismo. A cada 10 níveis, prêmios que não se compram. Clique num prêmio grande para ver os detalhes.</div>
 <div class="escolhas" id="escolhas"></div>
 <div id="trilha"><div class="linha" id="linha"></div></div>
 <div id="det"></div>
@@ -106,6 +106,8 @@ h1{font-family:var(--ff);color:var(--ouro);margin:0;font-size:28px;letter-spacin
 <div id="esc"><div class="cab"><button class="fechar" id="escVoltar" style="margin:0">Voltar</button><h2 id="escTit"></h2><input id="escBusca" placeholder="Pesquisar carta..."></div><div class="grade" id="escGrade"></div><button class="conf" id="escOk"></button></div>
 <div id="msg"></div>
 <script src="molduras.js"></script>
+<script src="tentaculos.js"></script>
+<script src="molduras-abismo.js"></script>
 <script>
 const MOEDA = '<svg class="moeda" viewBox="0 0 24 24"><defs><radialGradient id="mg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#f0c44a"/><stop offset="1" stop-color="#9a6a18"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#mg)" stroke="#7a5414" stroke-width="1.2"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#b8862a" stroke-width="1"/><path d="M8 16V8.4l4 4.6 4-4.6V16" fill="none" stroke="#7a5414" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const art = n => `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=art_crop`;
@@ -119,20 +121,24 @@ const miniMat = `<div class="miniMat">${[10,25,40,55,70,85].map((x,i)=>`<i style
 const MARCOS = {
   10: {t:'Playmat "Brasas de Akros"', s:'animado + moldura de Bronze', vis:()=>miniMat,
        d:'Um playmat exclusivo e animado: pedra vulcânica com rachaduras de lava, brasas subindo e um selo de runas. Ganha também a moldura de <b>Bronze</b> e 300 de Ouro.'},
-  20: {t:'Costas de carta', s:'personalizadas + moldura de Prata', vis:()=>'<div class="costas"><span>M</span></div>',
-       d:'Libera trocar as costas das suas cartas: a versão preta e dourada da Mesa ou <b>qualquer imagem que você quiser</b>. Ganha também a moldura de <b>Prata</b>.'},
+  20: {t:'Sleeve Selo da Mesa', s:'e a moldura Prata', vis:()=>'<div class="selo20"></div>', d:'Um verso preto e dourado para as suas cartas, só de quem chegou aqui. Junto vem a moldura Prata.'},
   30: {t:'Rara à sua escolha', s:'+ moldura de Ouro', vis:()=>`<div class="escolha"><div style="background-image:url('${art('Goblin Chieftain')}')"></div><div style="background-image:url('${art('Krenko, Mob Boss')}')"></div><div style="background-image:url('${art('Serra Angel')}')"></div></div>`,
        d:'Escolha <b>qualquer rara</b> do mundo e ela vai para a sua coleção. Ganha também a moldura de <b>Ouro</b>: anel duplo gravado, com um diamante no topo.'},
   40: {t:'Moldura em Chamas', s:'animada + entrada de comandante + booster', vis:()=>molduraHtml('40', fotoHtml(), 70),
        d:'Moldura <b>animada</b> com um anel de fogo vivo, uma nova <b>entrada do comandante</b> em chamas douradas e mais um booster.'},
   50: {t:'Lenda da Mesa', s:'mítica à escolha + título + moldura Lendária', vis:()=>molduraHtml('50', fotoHtml(), 70),
        d:'O grande prêmio: <b>qualquer mítica</b> à sua escolha, o título <span class="tituloLenda">LENDA DA MESA</span> embaixo do seu nome e a moldura <b>Lendária</b>: anel de energia viva, estrelas girando e orbes de luz em órbita.'},
+  60: {t:'Playmat O Abismo', s:'e a moldura Osso', vis:()=>'<div class="matAb"></div>', d:'Um playmat animado: o selo do Abismo aceso no meio e tentáculos se mexendo nos cantos. Junto vêm a moldura Osso e 500 de ouro.'},
+  70: {t:'Rara do Abismo à escolha', s:'e a moldura Sangue', vis:()=>molduraHtml('70', fotoHtml(), 70), d:'Escolha qualquer rara do Abismo e ela vai para a sua coleção. Junto vem a moldura Sangue, que escorre e pinga.'},
+  80: {t:'Portal do Abismo', s:'entrada de comandante e moldura Vazio', vis:()=>molduraHtml('80', fotoHtml(), 70), d:'O seu comandante chega por um portal roxo, trazido pelos tentáculos. Junto vêm 3 boosters do Abismo e a moldura Vazio.'},
+  90: {t:'Mítica do Abismo à escolha', s:'e a moldura Eclipse', vis:()=>molduraHtml('90', fotoHtml(), 70), d:'Escolha qualquer mítica do Abismo e ela vai para a sua coleção. Junto vem a moldura Eclipse, com a coroa do sol acesa.'},
+  100: {t:'Lenda do Abismo', s:'mítica, 5 boosters e moldura Abissal', vis:()=>molduraHtml('100', fotoHtml(), 66), d:'O fim da descida: outra mítica do Abismo à escolha, 5 boosters do Abismo, o título Lenda do Abismo e a moldura Abissal, com tentáculos vivos e um olho que pisca.'},
 };
 function premio(n){
   if (MARCOS[n]){ const m = MARCOS[n]; return `<div class="premio"><div class="cartaoMarco m${n}" data-n="${n}"><div class="vis">${m.vis()}</div><b>${m.t}</b><small>${m.s}</small></div></div>`; }
   if (n === 1) return `<div class="premio">${MOEDA}<span class="val">500</span></div>`;
-  if (n % 3 === 0) return `<div class="premio"><div class="pack"></div><span class="val">Booster</span></div>`;
-  return `<div class="premio">${MOEDA}<span class="val">150</span></div>`;
+  if (n % 3 === 0) return `<div class="premio"><div class="pack ${n > 50 ? 'ab' : ''}"></div><span class="val">Booster</span></div>`;
+  return `<div class="premio">${MOEDA}<span class="val">${n > 50 ? 250 : 150}</span></div>`;
 }
 function desenhar(){
   const ni = D.nivel, atual = ni.nivel;
@@ -140,28 +146,31 @@ function desenhar(){
   document.getElementById('meuAv').innerHTML = molduraHtml(D.moldura, meu, 72);
   document.getElementById('barra').innerHTML = `<b>Nível ${atual}</b><small>${fmt(ni.noNivel)} / ${fmt(ni.paraSubir)} XP para o nível ${atual+1}</small><div class="prog"><i style="width:${Math.min(100, ni.noNivel/ni.paraSubir*100).toFixed(1)}%"></i></div>${D.titulo ? `<div class="tituloLenda" style="font-size:12px;margin-top:6px">${D.titulo.toUpperCase()}</div>` : ''}`;
   const L = document.getElementById('linha');
-  L.innerHTML = '<div class="eixo"><i id="eixoFeito"></i></div>' + Array.from({length:50}, (_, i)=>{ const n = i + 1;
+  L.innerHTML = '<div class="eixo"><i id="eixoFeito"></i></div>' + Array.from({length:100}, (_, i)=>{ const n = i + 1;
     return `<div class="nv${MARCOS[n]?' marco':''}${n<=D.nivelPremiado && n<atual?' feito':n===atual?' atual':''}">${premio(n)}<div class="pino"></div><div class="num">${n}</div></div>`; }).join('');
-  const nos = [...L.querySelectorAll('.nv')], alvo = nos[Math.min(50, atual)-1];
+  const nos = [...L.querySelectorAll('.nv')], alvo = nos[Math.min(100, atual)-1];
   document.getElementById('eixoFeito').style.width = (alvo.offsetLeft + alvo.offsetWidth/2) + 'px';
   const tr = document.getElementById('trilha'); tr.scrollLeft = alvo.offsetLeft - 260;
   document.querySelectorAll('.cartaoMarco').forEach(c => c.onclick = () => { const m = MARCOS[c.dataset.n], d = document.getElementById('det');
     const n = +c.dataset.n, tem = D.nivelPremiado >= n;
-    d.innerHTML = `<div style="flex:none">${m.vis()}</div><div><h3>Nível ${n}: ${m.t}${tem ? ' <small style="color:#7ad08a;font-size:14px">desbloqueado</small>' : ''}</h3><p>${m.d}</p></div>`; d.classList.add('on'); d.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+    d.innerHTML = `<div style="flex:none">${m.vis()}</div><div><h3>Nível ${n}: ${window.t ? window.t(m.t) : m.t}${tem ? ' <small style="color:#7ad08a;font-size:14px">desbloqueado</small>' : ''}</h3><p>${m.d}</p></div>`; d.classList.add('on'); d.scrollIntoView({behavior:'smooth', block:'nearest'}); });
   // escolhas pendentes
-  document.getElementById('escolhas').innerHTML = (D.escolhaRara > 0 ? `<button id="eRara">Escolher sua rara${D.escolhaRara > 1 ? ` (${D.escolhaRara})` : ''}</button>` : '') + (D.escolhaMitica > 0 ? `<button class="mit" id="eMit">Escolher sua mítica${D.escolhaMitica > 1 ? ` (${D.escolhaMitica})` : ''}</button>` : '');
+  document.getElementById('escolhas').innerHTML = (D.escolhaRara > 0 ? `<button id="eRara">Escolher sua rara${D.escolhaRara > 1 ? ` (${D.escolhaRara})` : ''}</button>` : '') + (D.escolhaMitica > 0 ? `<button class="mit" id="eMit">Escolher sua mítica${D.escolhaMitica > 1 ? ` (${D.escolhaMitica})` : ''}</button>` : '')
+    + (D.escolhaRaraAbismo > 0 ? '<button id="eRaraA">Escolher sua rara do Abismo</button>' : '') + (D.escolhaMiticaAbismo > 0 ? `<button class="mit" id="eMitA">Escolher sua mítica do Abismo${D.escolhaMiticaAbismo > 1 ? ` (${D.escolhaMiticaAbismo})` : ''}</button>` : '');
+  const eRA = document.getElementById('eRaraA'), eMA = document.getElementById('eMitA');
+  if (eRA) eRA.onclick = () => abrirEscolha('rara', 'mundo2'); if (eMA) eMA.onclick = () => abrirEscolha('mitica', 'mundo2');
   const eR = document.getElementById('eRara'), eM = document.getElementById('eMit');
   if (eR) eR.onclick = () => abrirEscolha('rara'); if (eM) eM.onclick = () => abrirEscolha('mitica');
   // molduras: clicar equipa
   const des = new Set(D.desbloqueios || []);
-  document.getElementById('molduras').innerHTML = ['', '10', '20', '30', '40', '50'].map(k => {
+  document.getElementById('molduras').innerHTML = ['', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'].map(k => {
     const ok = !k || des.has('moldura:' + k), eq = (D.moldura || '') === k;
     return `<div class="it${ok?'':' bloq'}${eq?' equip':''}" data-k="${k}">${molduraHtml(k, meu, 110)}<b>${MOLDURAS[k]}</b><small>${k ? `nível ${k}` : 'todos'}</small><span class="eq">${eq ? 'EQUIPADA' : ok ? '' : 'BLOQUEADA'}</span></div>`; }).join('');
   document.querySelectorAll('.molduras .it').forEach(it => it.onclick = () => { if (it.classList.contains('bloq') || it.classList.contains('equip')) return; pai({acao:'moldura', moldura: it.dataset.k}); });
 }
 // escolha da rara/mítica
-let escFaixa = '', escSel = null, escLista = [];
-function abrirEscolha(faixa){ escFaixa = faixa; escSel = null; pai({acao:'cartas', faixa}); document.getElementById('escTit').textContent = faixa === 'rara' ? 'Escolha uma rara' : 'Escolha uma mítica'; document.getElementById('esc').classList.add('on'); document.getElementById('escGrade').innerHTML = '<div style="color:#a8957d">Carregando…</div>'; }
+let escFaixa = '', escMundo = '', escSel = null, escLista = [];
+function abrirEscolha(faixa, mundo = ''){ escFaixa = faixa; escMundo = mundo; escSel = null; escLista = []; document.getElementById('escBusca').value = ''; document.getElementById('escOk').style.display = 'none'; pai({acao:'cartas', faixa, mundo}); document.getElementById('escTit').textContent = faixa === 'rara' ? 'Escolha uma rara' : 'Escolha uma mítica'; document.getElementById('esc').classList.add('on'); document.getElementById('escGrade').innerHTML = '<div style="color:#a8957d">Carregando…</div>'; }
 function desenharEscolha(){
   const q = document.getElementById('escBusca').value.trim().toLowerCase();
   document.getElementById('escGrade').innerHTML = escLista.filter(c => !q || c.nome.toLowerCase().includes(q) || (c.tipo||'').toLowerCase().includes(q)).map((c, i) =>
@@ -170,7 +179,7 @@ function desenharEscolha(){
 }
 document.getElementById('escBusca').oninput = desenharEscolha;
 document.getElementById('escVoltar').onclick = () => document.getElementById('esc').classList.remove('on');
-document.getElementById('escOk').onclick = () => { if (escSel) pai({acao:'escolher', faixa: escFaixa, nome: escSel.nome, set: escSel.set, num: escSel.num}); };
+document.getElementById('escOk').onclick = () => { if (escSel) pai({acao:'escolher', faixa: escFaixa, mundo: escMundo, nome: escSel.nome, set: escSel.set, num: escSel.num}); };
 document.getElementById('fechar').onclick = () => pai({acao:'fechar'});
 // arrastar a trilha
 const tr = document.getElementById('trilha'); let arr = null;

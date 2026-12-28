@@ -41,6 +41,9 @@ public class CamposTest {
             {"mage.abilities.effects.ContinuousEffects", "restrictionUntapNotMoreThanEffects", "mage.abilities.effects.ContinuousEffectsList"},
             {"mage.abilities.effects.ContinuousEffects", "costModificationEffects", "mage.abilities.effects.ContinuousEffectsList"},
             {"mage.abilities.effects.ContinuousEffects", "spliceCardEffects", "mage.abilities.effects.ContinuousEffectsList"},
+            // MesaJornadaJogo (A Jornada, ainda em teste)
+            {"mage.game.permanent.PermanentImpl", "damage", "int"},
+            {"mage.game.permanent.PermanentImpl", "controlledFromStartOfControllerTurn", "boolean"},
     };
 
     static final java.util.Set<String> TROCADOS = new java.util.HashSet<>(java.util.Arrays.asList("combat", "turnMods", "life",

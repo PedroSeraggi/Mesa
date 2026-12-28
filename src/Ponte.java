@@ -186,6 +186,7 @@ public class Ponte implements MageClient {
         srv.createContext("/api/eventos", this::eventos);
         srv.createContext("/api/decks", ex -> json(ex, 200, listarDecksInfo()));
         srv.createContext("/api/deck", this::rotaDeck);
+        srv.createContext("/api/cartasInfo", this::rotaCartasInfo);   // client novo: tipo, custo, cores e raridade de cada carta, do próprio XMage
         srv.createContext("/api/perfil", this::rotaPerfil);
         srv.createContext("/api/ia", this::rotaIa);
         srv.createContext("/api/mundo", this::rotaMundo);
@@ -236,6 +237,15 @@ public class Ponte implements MageClient {
         srv.createContext("/api/chefesPassados", ex -> {
             try { json(ex, 200, GSON.fromJson(postAmigos("chefesPassados", corpoId()), Map.class)); }
             catch (Exception e) { json(ex, 200, Collections.singletonMap("chefes", Collections.emptyList())); }
+        });
+        // mundo 2, batalha 3 (A Balança): por enquanto só para testar, com um deck seu
+        for (String luta : LUTAS.keySet()) srv.createContext("/api/" + luta, ex -> {
+            JsonObject b = corpo(ex); String deck = b.get("deck").getAsString();
+            synchronized (trava) { fase = "conectando"; erro = null; }
+            mudou();
+            new Thread(() -> { try { enfrentarLuta(luta, deck); }
+                catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
+            json(ex, 200, Collections.singletonMap("ok", true));
         });
         srv.createContext("/api/chefe", ex -> {
             try {
@@ -324,12 +334,14 @@ public class Ponte implements MageClient {
                 json(ex, 200, Collections.singletonMap("erro", e instanceof IOException ? "Sem conexão com o servidor do grupo." : mensagem(e)));
             }
         });
+        if (JORNADA) srv.createContext("/api/jornada", this::rotaJornada);
         srv.createContext("/api/campanha", ex -> {   // campanha: deck inicial e progresso (no Zera)
             try {
                 JsonObject c = "POST".equals(ex.getRequestMethod()) ? corpo(ex) : new JsonObject();
                 c.addProperty("id", idMesa());
                 if (c.has("acao") && "jogar".equals(c.get("acao").getAsString())) {   // começa a batalha n
                     int n = c.get("n").getAsInt();
+                    if (ABISMO_LIVRE && c.has("deck")) deckAbismo = c.get("deck").getAsString();
                     synchronized (trava) { fase = "conectando"; erro = null; }
                     mudou();
                     new Thread(() -> { try { jogarCampanha(n); }
@@ -499,6 +511,7 @@ public class Ponte implements MageClient {
                 p.endsWith(".mp3") ? "audio/mpeg" : (p.endsWith(".ogg") || p.endsWith(".opus")) ? "audio/ogg" :
                 p.endsWith(".m4a") ? "audio/mp4" : p.endsWith(".wav") ? "audio/wav" : "application/octet-stream";
         byte[] b = Files.readAllBytes(f);
+        if (JORNADA && p.equals("/index.html")) b = new String(b, StandardCharsets.UTF_8).replace("</body>", "<link rel=\"stylesheet\" href=\"jornada/jornada.css\"><script src=\"jornada/jornada.js\"></script></body>").getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", tipo);
         ex.getResponseHeaders().set("Cache-Control", "no-cache");
         ex.sendResponseHeaders(200, b.length);
@@ -581,6 +594,7 @@ public class Ponte implements MageClient {
             m.put("log", new ArrayList<>(log));
             m.put("avisos", new ArrayList<>(avisos));
             m.put("resultado", resultado);
+            if (JORNADA) m.put("jornada", lutaJornada);
             m.put("pedido", pedido);
             m.put("reconexao", reconexao);
             m.put("assistindo", assistindo);
@@ -1319,6 +1333,19 @@ public class Ponte implements MageClient {
         ultimaCriacao = new LinkedHashMap<>();
         ultimaCriacao.put("tipo", "natal"); ultimaCriacao.put("deck", meuDeck); ultimaCriacao.put("nivel", NIVEL_CHEFE);
     }
+    // ---------------- Mundo 2, batalha 3: A Balança (deck em web/balanca, regra no plugin dos chefes) ----------------
+    static final Map<String, String> LUTAS = new LinkedHashMap<>();   // pasta em web/ -> nome do chefe na mesa
+    static { LUTAS.put("balanca", "A Balança"); LUTAS.put("forja", "A Forja"); LUTAS.put("refeitos", "Os Refeitos"); LUTAS.put("sheoldred", "Sheoldred"); LUTAS.put("pacto", "O Pacto"); }
+    void enfrentarLuta(String luta, String meuDeck) throws Exception {
+        Path dir = CACHE.resolve("chefe"); Files.createDirectories(dir);
+        String arq = LUTAS.get(luta) + ".dck";
+        Files.copy(WEB.resolve(luta).resolve("deck.dck"), dir.resolve(arq), StandardCopyOption.REPLACE_EXISTING);
+        chefeCiclo = null; chefeNome = null; natalAtivo = false;
+        trocasGratis = 1;
+        try { criarPartida(meuDeck, Collections.singletonList("@chefe/" + arq), 7); } finally { trocasGratis = 0; }
+    }
+    /** trocas de mão grátis da próxima partida contra bots */
+    volatile int trocasGratis = 0;
     // ---------------- Deck do dia (você joga com um deck do Zera contra um bot normal) ----------------
     static final int NIVEL_DECK_DIA = 7;
     volatile String deckDiaCiclo = null;
@@ -1366,12 +1393,19 @@ public class Ponte implements MageClient {
         for (String l : dck.split("\\r?\\n")) { if (l.trim().isEmpty()) continue; (l.startsWith("SB:") ? sb : main).append(l).append('\n'); }
         return main.toString() + sb;
     }
+    /** As batalhas do mundo 2 (O Abismo) usam o mesmo caminho das do mundo 1, com 100 somado: 103 = batalha 3 do mundo 2. */
+    static final int ABISMO = 100;
+    /** mesa de teste do mundo 2: joga com um deck seu em vez do deck da campanha */
+    static final boolean ABISMO_LIVRE = Boolean.getBoolean("mesa.abismo.livre");
+    volatile String deckAbismo = null;
     void jogarCampanha(int n) throws Exception {
+        String meuDeck = ABISMO_LIVRE && n > ABISMO ? deckAbismo : null;
         JsonObject c = new JsonObject(); c.addProperty("id", idMesa()); c.addProperty("acao", "batalha"); c.addProperty("n", n);
         JsonObject b = postAmigos("campanha", c);
         if (b.has("erro")) throw new IllegalStateException(b.get("erro").getAsString());
         Path dir = CACHE.resolve("chefe"); Files.createDirectories(dir);
-        Files.write(dir.resolve("campanha-jogador.dck"), comandanteNoFim(b.get("jogador").getAsString()).getBytes(StandardCharsets.UTF_8));
+        if (meuDeck == null && !b.has("jogador")) throw new IllegalStateException("Escolha o seu deck inicial primeiro.");
+        if (meuDeck == null) Files.write(dir.resolve("campanha-jogador.dck"), comandanteNoFim(b.get("jogador").getAsString()).getBytes(StandardCharsets.UTF_8));
         List<String> ops = new ArrayList<>();
         com.google.gson.JsonArray bots = b.getAsJsonArray("bots");
         for (int i = 0; i < bots.size(); i++) {
@@ -1381,7 +1415,10 @@ public class Ponte implements MageClient {
             ops.add("@chefe/" + arq);
         }
         int nivel = b.get("nivel").getAsInt();
-        criarPartida("@chefe/campanha-jogador.dck", ops, nivel, true);   // campanha roda no PC do jogador
+        if (n > ABISMO) { chefeCiclo = null; chefeNome = null; natalAtivo = false; }
+        trocasGratis = b.has("trocas") ? b.get("trocas").getAsInt() : 0;   // no Abismo a primeira troca de mão é grátis para os dois
+        try { criarPartida(meuDeck != null ? meuDeck : "@chefe/campanha-jogador.dck", ops, nivel, meuDeck == null); }   // campanha roda no PC do jogador
+        finally { trocasGratis = 0; }
         campanhaBatalha = n;
         ultimaCriacao = new LinkedHashMap<>();
         ultimaCriacao.put("tipo", "campanha"); ultimaCriacao.put("n", n);
@@ -1475,6 +1512,7 @@ public class Ponte implements MageClient {
     }
 
     void registrarPartida(boolean venceu, int turnos) {
+        if (naJornada) return;   // a Jornada ainda é teste: não conta no perfil nem no ranking
         synchronized (travaPerfil) {
             JsonObject p = new JsonObject();
             p.addProperty("data", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date()));
@@ -2046,7 +2084,7 @@ public class Ponte implements MageClient {
                     String nome = "";
                     List<String> ops = oponentesAtuais;
                     if (ops != null && !ops.isEmpty()) nome = ops.get(0).replaceFirst("^@chefe/", "").replaceFirst("[.]dck$", "") + (ops.size() > 1 ? " e mais " + (ops.size() - 1) : "");
-                    return "na campanha, batalha " + cb + (nome.isEmpty() ? "" : " (" + nome + ")") + turno;
+                    return (cb > ABISMO ? "no Abismo, batalha " + (cb - ABISMO) : "na campanha, batalha " + cb) + (nome.isEmpty() ? "" : " (" + nome + ")") + turno;
                 }
                 if (natalAtivo) return "contra o Papai Noel (evento de Natal)" + turno;
                 if (chefeNome != null) return "contra o Chefe do dia (" + chefeNome + ")" + turno;
@@ -2900,6 +2938,64 @@ public class Ponte implements MageClient {
         mudou();
     }
 
+    // ---------- dados de cada carta para o client novo (do banco do XMage: não depende do Scryfall) ----------
+    final Map<String, Map<String, Object>> cacheCartasInfo = new ConcurrentHashMap<>();
+    /** POST {cartas:[{set,num,nome}]} -> [{k,n,t,mv,mc,ci,r,pm,pt}] na mesma ordem; carta que o XMage não conhece volta só com k e n. */
+    void rotaCartasInfo(HttpExchange ex) throws IOException {
+        List<Map<String, Object>> r = new ArrayList<>();
+        JsonObject b = corpo(ex);
+        if (b.has("cartas")) for (JsonElement e : b.getAsJsonArray("cartas")) {
+            JsonObject c = e.getAsJsonObject();
+            String set = c.has("set") && !c.get("set").isJsonNull() ? c.get("set").getAsString() : "", num = c.has("num") && !c.get("num").isJsonNull() ? c.get("num").getAsString() : "";
+            String nome = c.has("nome") && !c.get("nome").isJsonNull() ? c.get("nome").getAsString() : "";
+            r.add(cacheCartasInfo.computeIfAbsent(set + ":" + num + ":" + nome, k -> infoCarta(set, num, nome)));
+            if (r.size() >= 3000) break;
+        }
+        json(ex, 200, r);
+    }
+    static final java.util.regex.Pattern MANA_FEITA = java.util.regex.Pattern.compile("\\badds? ([^.]*)", java.util.regex.Pattern.CASE_INSENSITIVE);
+    static Map<String, Object> infoCarta(String set, String num, String nome) {
+        Map<String, Object> c = new LinkedHashMap<>();
+        c.put("k", set + ":" + num); c.put("n", nome); c.put("t", "");
+        try {
+            mage.cards.repository.CardRepository rep = mage.cards.repository.CardRepository.instance;
+            mage.cards.repository.CardInfo ci = set.isEmpty() || num.isEmpty() ? null : rep.findCard(set, num);
+            if (ci == null && !nome.isEmpty()) ci = rep.findPreferredCoreExpansionCard(nome.split(" // ")[0]);
+            if (ci == null) return c;
+            c.put("n", ci.getName());
+            StringBuilder t = new StringBuilder();
+            for (SuperType x : ci.getSupertypes()) t.append(x).append(' ');
+            for (CardType x : ci.getTypes()) t.append(x).append(' ');
+            String subs = ci.getSubTypes() == null ? "" : ci.getSubTypes().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" "));
+            c.put("t", t.toString().trim() + (subs.isEmpty() ? "" : " \u2014 " + subs));
+            c.put("mv", ci.getManaValue());
+            c.put("mc", String.join("", ci.getManaCosts(mage.cards.repository.CardInfo.ManaCostSide.ALL)).replace(" ", ""));
+            Rarity rr = ci.getRarity();
+            c.put("r", rr == Rarity.MYTHIC ? "m" : rr == Rarity.RARE || rr == Rarity.SPECIAL ? "r" : rr == Rarity.UNCOMMON ? "u" : "c");
+            if (ci.getTypes().contains(CardType.CREATURE)) c.put("pt", ci.getPower() + "/" + ci.getToughness());
+            String id = "";
+            try {
+                mage.filter.FilterMana fm = mage.util.ManaUtil.getColorIdentity(ci.createCard());
+                id = (fm.isWhite() ? "W" : "") + (fm.isBlue() ? "U" : "") + (fm.isBlack() ? "B" : "") + (fm.isRed() ? "R" : "") + (fm.isGreen() ? "G" : "");
+            } catch (Throwable ignored) { }
+            c.put("ci", id);
+            StringBuilder pm = new StringBuilder();   // as cores de mana que a carta faz
+            if (ci.getSupertypes().contains(SuperType.BASIC)) pm.append(id.isEmpty() ? "C" : id);
+            else for (String regra : ci.getRules()) {
+                java.util.regex.Matcher m = MANA_FEITA.matcher(regra.replaceAll("<[^>]+>", ""));
+                while (m.find()) {
+                    String x = m.group(1);
+                    if (x.contains("mana") && x.contains("color")) pm.append(x.contains("identity") ? "I" : "WUBRG");
+                    for (char k : "WUBRGC".toCharArray()) if (x.indexOf("{" + k + "}") >= 0) pm.append(k);
+                }
+            }
+            StringBuilder um = new StringBuilder();
+            for (char k : "WUBRGCI".toCharArray()) if (pm.indexOf(String.valueOf(k)) >= 0) um.append(k);
+            if (um.length() > 0) c.put("pm", um.toString());
+        } catch (Throwable ignored) { }
+        return c;
+    }
+
     final Map<String, Map<String, Object>> cacheCartaDraft = new ConcurrentHashMap<>();
     Map<String, Object> cartaDraft(SimpleCardView s) {
         Map<String, Object> c = new LinkedHashMap<>();
@@ -3717,6 +3813,7 @@ public class Ponte implements MageClient {
         json(ex, 200, Collections.singletonMap("ok", true));
         new Thread(() -> {
             try {
+                for (int i = 0; i < ops.size(); i++) ops.set(i, deckDeChefePassado(ops.get(i)));
                 criarPartida(meu, ops, skill);
             } catch (Throwable t) {
                 t.printStackTrace();
@@ -3765,6 +3862,7 @@ public class Ponte implements MageClient {
         if (!(oponentes.size() == 1 && oponentes.get(0).equals("@chefe/" + DECK_NATAL))) natalAtivo = false;
         deckDiaCiclo = null;   // jogarDeckDia marca de novo depois de criar
         campanhaBatalha = 0;   // jogarCampanha marca de novo depois de criar
+        naJornada = false;
         modo2v2 = false; vitoriaTime = false; timesJogo = null;
         ultimaCriacao = new LinkedHashMap<>();
         ultimaCriacao.put("tipo", "bots"); ultimaCriacao.put("deck", meuDeck); ultimaCriacao.put("oponentes", new ArrayList<>(oponentes)); ultimaCriacao.put("nivel", skill);
@@ -3795,6 +3893,7 @@ public class Ponte implements MageClient {
         op.setRange(RangeOfInfluence.ALL);
         op.setWinsNeeded(1);
         op.setMatchTimeLimit(MatchTimeLimit.NONE);
+        op.setFreeMulligans(trocasGratis);
         op.setSkillLevel(SkillLevel.CASUAL);
         op.setRollbackTurnsAllowed(true);
         op.setSpectatorsAllowed(true);   // amigos podem assistir também às partidas contra bots e o chefe
@@ -3816,6 +3915,73 @@ public class Ponte implements MageClient {
         }
         status("Embaralhando...");
         if (!session.startMatch(roomId, tableId)) throw new IllegalStateException("Não consegui iniciar a partida");
+    }
+
+    // ---------- A Jornada (em teste: só existe com -Dmesa.jornada=true) ----------
+    static final boolean JORNADA = Boolean.getBoolean("mesa.jornada");
+    volatile boolean naJornada = false;
+    volatile int lutaJornada = 0;   // conta as lutas: a tela sabe se o jogo que chegou já é o da luta nova
+    static Map<String, Object> cartaJornada(mage.cards.repository.CardInfo c) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("k", Jornada.chave(c)); m.put("set", c.getSetCode()); m.put("num", c.getCardNumber()); m.put("nome", c.getName()); m.put("mv", c.getManaValue());
+        m.put("p", c.getPower()); m.put("r", c.getToughness());
+        m.put("tipos", c.getSubTypes().stream().map(String::valueOf).collect(java.util.stream.Collectors.toList()));
+        m.put("regras", c.getRules().stream().map(r -> r.replace("{this}", c.getName())).collect(java.util.stream.Collectors.toList()));
+        return m;
+    }
+    static List<Map<String, Object>> cartasJornada(List<mage.cards.repository.CardInfo> l) { List<Map<String, Object>> r = new ArrayList<>(); for (mage.cards.repository.CardInfo c : l) r.add(cartaJornada(c)); return r; }
+    /** {acao: comecos | bando | evoluir | lutar}; a semente faz o mesmo sorteio sair igual para todos */
+    void rotaJornada(HttpExchange ex) throws IOException {
+        try {
+            JsonObject b = corpo(ex); String acao = b.get("acao").getAsString(); Random r = new Random(b.has("semente") ? b.get("semente").getAsLong() : System.nanoTime());
+            r.nextInt(); Map<String, Object> m = new LinkedHashMap<>();
+            if (acao.equals("comecos")) {
+                List<Object> l = new ArrayList<>();
+                for (Jornada.Time x : Jornada.comecos(r)) { Map<String, Object> q = new LinkedHashMap<>(); q.put("tribo", x.tribo); q.put("cartas", cartasJornada(x.cartas)); l.add(q); }
+                m.put("times", l);
+            } else if (acao.equals("bando")) {
+                Jornada.Bando x = Jornada.bando(b.get("n").getAsInt(), r, b.has("evitar") ? b.get("evitar").getAsString() : "");
+                m.put("nome", x.nome); m.put("vida", x.vida); m.put("mesa", cartasJornada(x.mesa)); m.put("fila", cartasJornada(x.fila));
+            } else if (acao.equals("evoluir")) {
+                String[] k = b.get("k").getAsString().split(":", 2); mage.cards.repository.CardInfo de = mage.cards.repository.CardRepository.instance.findCard(k[0], k[1]);
+                m.put("opcoes", de == null ? new ArrayList<>() : cartasJornada(Jornada.evoluir(de, r)));
+            } else if (acao.equals("lutar")) {
+                synchronized (trava) { fase = "conectando"; erro = null; } mudou();
+                new Thread(() -> { try { criarJornada(b); } catch (Throwable t) { t.printStackTrace(); synchronized (trava) { fase = "lobby"; erro = mensagem(t); } mudou(); } }).start();
+                m.put("ok", true);
+            } else throw new IllegalArgumentException("ação desconhecida: " + acao);
+            json(ex, 200, m);
+        } catch (Throwable t) { t.printStackTrace(); json(ex, 200, Collections.singletonMap("erro", mensagem(t))); }
+    }
+    static DeckCardLists deckJornada(JsonObject b, String... listas) {
+        List<mage.cards.decks.DeckCardInfo> l = new ArrayList<>();
+        for (String n : listas) if (b.has(n)) for (JsonElement e : b.getAsJsonArray(n)) { JsonObject c = e.getAsJsonObject(); l.add(new mage.cards.decks.DeckCardInfo(c.get("nome").getAsString(), c.get("num").getAsString(), c.get("set").getAsString())); }
+        DeckCardLists d = new DeckCardLists(); d.setCards(l); return d;
+    }
+    static String chavesJornada(JsonObject b, String lista) { StringJoiner j = new StringJoiner(","); if (b.has(lista)) for (JsonElement e : b.getAsJsonArray(lista)) { JsonObject c = e.getAsJsonObject(); j.add(c.get("set").getAsString() + ":" + c.get("num").getAsString()); } return j.toString(); }
+    /** {vida, vidaInimigo, nome, time:[{set,num,nome,xp,caiu}], mesa:[...], fila:[...], joias:["rubi"...]}: a luta inteira vai descrita no nome da mesa (ver MesaJornadaJogo) */
+    void criarJornada(JsonObject b) throws Exception {
+        usarPcLocal = true;
+        synchronized (trava) { jogo = null; prompt = null; resultado = null; log.clear(); avisos.clear(); } mudou();
+        naJornada = true; sairDoJogoAtual(); conectar();
+        synchronized (trava) { jogo = null; prompt = null; resultado = null; log.clear(); lutaJornada++; } mudou();
+        chefeCiclo = null; chefeNome = null; natalAtivo = false; deckDiaCiclo = null; campanhaBatalha = 0; modo2v2 = false; vitoriaTime = false; timesJogo = null;
+        String nome = b.get("nome").getAsString(); deckAtual = "A Jornada"; oponentesAtuais = new ArrayList<>(Collections.singletonList(nome));
+        ultimaCriacao = new LinkedHashMap<>(); ultimaCriacao.put("tipo", "jornada");
+        synchronized (trava) { fase = "iniciando"; }
+        GameTypeView tipo = null; for (GameTypeView g : session.getGameTypes()) if (g.getName().equals("Commander Chefe Mesa")) tipo = g;
+        if (tipo == null) throw new IllegalStateException("O XMage deste PC não tem as regras da Mesa");
+        StringJoiner time = new StringJoiner(","); for (JsonElement e : b.getAsJsonArray("time")) { JsonObject c = e.getAsJsonObject(); time.add(c.get("set").getAsString() + ":" + c.get("num").getAsString() + "/" + c.get("xp").getAsInt() + "/" + (c.has("caiu") && c.get("caiu").getAsBoolean() ? 1 : 0)); }
+        StringJoiner joias = new StringJoiner(","); if (b.has("joias")) for (JsonElement e : b.getAsJsonArray("joias")) joias.add(e.getAsString());
+        MatchOptions op = new MatchOptions("Jornada|v=" + b.get("vida").getAsInt() + "|i=" + b.get("vidaInimigo").getAsInt() + "|t=" + time + "|e=" + chavesJornada(b, "mesa") + "|f=" + chavesJornada(b, "fila") + "|j=" + joias, tipo.getName(), true);
+        op.getPlayerTypes().add(PlayerType.HUMAN); op.getPlayerTypes().add(PlayerType.COMPUTER_MAD);
+        op.setDeckType("Constructed - Freeform Unlimited"); op.setLimited(false); op.setAttackOption(MultiplayerAttackOption.MULTIPLE); op.setRange(RangeOfInfluence.ALL);
+        op.setWinsNeeded(1); op.setMatchTimeLimit(MatchTimeLimit.NONE); op.setSkillLevel(SkillLevel.CASUAL); op.setRollbackTurnsAllowed(false); op.setSpectatorsAllowed(false); op.setQuitRatio(100); op.setMinimumRating(0);
+        TableView t = session.createTable(roomId, op); if (t == null) throw new IllegalStateException("O servidor recusou criar a mesa");
+        tableId = t.getTableId();
+        String m = sentar(tableId, meuNome, PlayerType.HUMAN, 1, deckJornada(b, "time")); if (m == null) m = sentar(tableId, nome, PlayerType.COMPUTER_MAD, 2, deckJornada(b, "mesa", "fila"));
+        if (m != null) { desfazerMesa(); throw new IllegalStateException(m); }
+        if (!session.startMatch(roomId, tableId)) throw new IllegalStateException("Não consegui iniciar a luta");
     }
 
     /** Nome inteiro do deck, para mensagens (o nomeDeck é a versão curta, que cabe no lugar do bot na mesa). */
@@ -3940,9 +4106,9 @@ public class Ponte implements MageClient {
         try {
             if (servidorLigadoPorMim != null) servidorLigadoPorMim.destroy();
             if (souAnfitriao() && !SITE) {
-                // garante que nenhum servidor do XMage fique esquecido rodando neste PC
+                // garante que o servidor desta Mesa não fique esquecido rodando (só o desta pasta: outra Mesa aberta no PC continua)
                 System.out.println("Sair: desligando o servidor do XMage...");
-                String script = "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'java.exe' -or $_.Name -eq 'javaw.exe') -and $_.CommandLine -like '*mage-server*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }";
+                String script = "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'java.exe' -or $_.Name -eq 'javaw.exe') -and $_.CommandLine -like '*mage-server*' -and $_.CommandLine.ToLower().Contains('" + XMAGE.toAbsolutePath().normalize().toString().toLowerCase().replace("'", "''") + "') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }";
                 // comando codificado (UTF-16LE em base64): evita problemas de aspas entre Java e PowerShell
                 String cod = Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
                 new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", cod)

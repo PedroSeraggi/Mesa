@@ -140,9 +140,9 @@ public class GiganteHojeTest extends PartidaDeTimes {
         vidas(60, 53);
     }
 
-    /** O PR #37 muda este: com ele, o Leão bate com 5. */
+    /** Desde o PR #37 o "até o fim do turno" vale também no turno do parceiro: o Leão bate com 5. */
     @Test
-    public void difereDaRegra_ateOFimDoTurnoAcabaAntesDoAtaque() {
+    public void ateOFimDoTurnoAindaValeNoAtaqueDoTime() {
         addCard(Zone.BATTLEFIELD, playerA, "Silvercoat Lion");
         addCard(Zone.BATTLEFIELD, playerA, "Forest");
         addCard(Zone.HAND, playerA, "Giant Growth");
@@ -151,7 +151,7 @@ public class GiganteHojeTest extends PartidaDeTimes {
         attack(2, playerA, "Silvercoat Lion", playerC);
         setStopAt(2, PhaseStep.POSTCOMBAT_MAIN);
         execute();
-        vidas(60, 58);
+        vidas(60, 55);
     }
 
     @Test

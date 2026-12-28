@@ -1,0 +1,15 @@
+/* Celular: nada pode ficar fora da tela sem dar para rolar até lá. No computador nada disto vale. */
+@media (max-width:700px){
+  #barra{height:auto;flex-wrap:wrap;gap:0 12px;padding:8px 16px 0}
+  #marca{flex:1;font-size:23px}#canto{gap:6px}#eu .foto{width:36px;height:36px}
+  #abas{order:3;flex:1 0 100%;height:44px;gap:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#abas::-webkit-scrollbar{display:none}#abas button{flex:none}
+  .vista{padding:0 16px 24px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #v-jogar.on{display:flex;flex-direction:column;gap:26px}#v-jogar .esq{flex:none;min-height:calc(100dvh - 150px)}#v-jogar .dir{flex:none;width:100%}
+  #v-loja{padding-right:16px}.lj{display:flex;flex-direction:column;height:auto;gap:22px;padding-top:12px}.lj>*{flex:none}.ljC{align-self:stretch;height:330px;order:-1}.ljC canvas{width:min(100%,300px)}.lj .dir{position:static;width:100%;top:auto}
+  .pf{width:100%}.pfAbas{gap:8px 20px;flex-wrap:wrap}
+}
+@media (max-height:480px) and (min-width:701px) and (max-width:1000px){
+  .vista{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #v-jogar.on{grid-auto-rows:max-content;align-items:start}#v-jogar .esq,#v-jogar .dir{min-height:100%;height:max-content;justify-content:flex-start;padding-top:8px}
+  .lj{height:max-content;min-height:100%}.lj .dir{height:max-content;justify-content:flex-start}.ljC{height:330px}
+}

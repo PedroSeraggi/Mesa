@@ -1,36 +1,257 @@
 {
-  "titulo": "A queda de Krenko",
-  "transicao": "preto",
-  "musica": "../abertura/musica.mp3",
-  "volumeMusica": 0.16,
-  "quadros": [
-    {
-      "img": "q1.jpg",
-      "mov": "esq",
-      "audio": "n1.mp3",
-      "texto": "Krenko caiu. A coroa de lata rolou pelos paralelepípedos, e o chefe que tinha feito milhares de goblins marcharem não passava agora de um corpo pequeno no fundo de um beco. Sem ele, a horda se espalhou como folhas ao vento.",
-      "texto_en": "Krenko has fallen. The tin crown rolled across the cobblestones, and the boss who had made thousands of goblins march was now nothing more than a small body at the end of an alley. Without him, the horde scattered like leaves in the wind."
-    },
-    {
-      "img": "q2.jpg",
-      "mov": "aprox",
-      "audio": "n2.mp3",
-      "texto": "Mas, presa na mão dele, havia uma coisa que nenhum goblin deveria ter. Um selo de ouro antigo, ainda quente, gravado com a cabeça de um dragão de chifres em coroa.",
-      "texto_en": "But, clutched in his hand, there was something no goblin should ever have. An ancient golden seal, still warm, engraved with the head of a dragon with horns like a crown."
-    },
-    {
-      "img": "q3.jpg",
-      "mov": "afasta",
-      "audio": "n3.mp3",
-      "texto": "Quando você tocou o selo, o amuleto queimou no seu peito. E, por um instante, você lembrou. Uma pedra gravada com runas. Estrelas. Uma garra imensa descendo do céu. Não era tudo... mas era o bastante para saber: Krenko nunca trabalhou sozinho.",
-      "texto_en": "When you touched the seal, the amulet burned on your chest. And, for an instant, you remembered. A stone carved with runes. Stars. An immense claw descending from the sky. It wasn't everything... but it was enough to know: Krenko never worked alone."
-    },
-    {
-      "img": "q4.jpg",
-      "mov": "sobe",
-      "audio": "n4.mp3",
-      "texto": "Naquela noite, o céu sobre as Terras de Origem se rasgou. Uma luz roxa, doente, escorreu da ferida, e algo do outro lado sussurrou. O selo apontava para lá. Para um mundo que já estava sendo devorado por dentro.",
-      "texto_en": "That night, the sky over the Lands of Origin tore open. A sickly purple light dripped from the wound, and something on the other side whispered. The seal pointed there. To a world that was already being devoured from within."
-    }
-  ]
+ "tinta": true,
+ "vozes": [
+  "pt",
+  "en"
+ ],
+ "titulo": "A queda de Krenko",
+ "transicao": "preto",
+ "musica": "../abertura/musica.mp3",
+ "volumeMusica": 0.16,
+ "quadros": [
+  {
+   "img": "q1.jpg",
+   "mov": "esq",
+   "audio": "n1.mp3",
+   "texto": "Krenko caiu. A coroa de lata rolou pelos paralelepípedos, e o chefe que tinha feito milhares de goblins marcharem não passava agora de um corpo pequeno no fundo de um beco. Sem ele, a horda se espalhou como folhas ao vento.",
+   "texto_en": "Krenko has fallen. The tin crown rolled across the cobblestones, and the boss who had made thousands of goblins march was now nothing more than a small body at the end of an alley. Without him, the horde scattered like leaves in the wind.",
+   "titulo": "Krenko caiu",
+   "foco": [
+    0.4,
+    0.55
+   ],
+   "cor": [
+    0.72,
+    0.05,
+    0.03
+   ],
+   "de": [
+    -1,
+    -1
+   ],
+   "giro": -0.06,
+   "se": 77.9,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Krenko caiu."
+     ],
+     [
+      2.3,
+      "A coroa de lata rolou pelos paralelepípedos, e o chefe que tinha feito milhares de goblins marcharem não passava agora de um corpo pequeno no fundo de um beco."
+     ],
+     [
+      11.96,
+      "Sem ele, a horda se espalhou como folhas ao vento."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "Krenko has fallen."
+     ],
+     [
+      2.48,
+      "The tin crown rolled across the cobblestones, and the boss who had made thousands of goblins march was now nothing more than a small body at the end of an alley."
+     ],
+     [
+      13.46,
+      "Without him, the horde scattered like leaves in the wind."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q2.jpg",
+   "mov": "aprox",
+   "audio": "n2.mp3",
+   "texto": "Mas, presa na mão dele, havia uma coisa que nenhum goblin deveria ter. Um selo de ouro antigo, ainda quente, gravado com a cabeça de um dragão de chifres em coroa.",
+   "texto_en": "But, clutched in his hand, there was something no goblin should ever have. An ancient golden seal, still warm, engraved with the head of a dragon with horns like a crown.",
+   "titulo": "O selo na mão",
+   "foco": [
+    0.54,
+    0.44
+   ],
+   "cor": [
+    0.92,
+    0.37,
+    0.03
+   ],
+   "de": [
+    1,
+    0.8
+   ],
+   "giro": 0.04,
+   "se": 81.6,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Mas, presa na mão dele, havia uma coisa que nenhum goblin deveria ter."
+     ],
+     [
+      5.42,
+      "Um selo de ouro antigo, ainda quente, gravado com a cabeça de um dragão de chifres em coroa."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "But, clutched in his hand, there was something no goblin should ever have."
+     ],
+     [
+      6.28,
+      "An ancient golden seal, still warm, engraved with the head of a dragon with horns like a crown."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q3.jpg",
+   "mov": "afasta",
+   "audio": "n3.mp3",
+   "texto": "Quando você tocou o selo, o amuleto queimou no seu peito. E, por um instante, você lembrou. Uma pedra gravada com runas. Estrelas. Uma garra imensa descendo do céu. Não era tudo... mas era o bastante para saber: Krenko nunca trabalhou sozinho.",
+   "texto_en": "When you touched the seal, the amulet burned on your chest. And, for an instant, you remembered. A stone carved with runes. Stars. An immense claw descending from the sky. It wasn't everything... but it was enough to know: Krenko never worked alone.",
+   "titulo": "A lembrança",
+   "foco": [
+    0.55,
+    0.58
+   ],
+   "cor": [
+    0.86,
+    0.24,
+    0.03
+   ],
+   "de": [
+    -1,
+    0.7
+   ],
+   "giro": -0.045,
+   "se": 85.3,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Quando você tocou o selo, o amuleto queimou no seu peito."
+     ],
+     [
+      4.26,
+      "E, por um instante, você lembrou."
+     ],
+     [
+      7.21,
+      "Uma pedra gravada com runas."
+     ],
+     [
+      9.96,
+      "Estrelas."
+     ],
+     [
+      11.2,
+      "Uma garra imensa descendo do céu."
+     ],
+     [
+      14.48,
+      "Não era tudo..."
+     ],
+     [
+      15.96,
+      "mas era o bastante para saber: Krenko nunca trabalhou sozinho."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "When you touched the seal, the amulet burned on your chest."
+     ],
+     [
+      4.0,
+      "And, for an instant, you remembered."
+     ],
+     [
+      7.42,
+      "A stone carved with runes."
+     ],
+     [
+      10.06,
+      "Stars."
+     ],
+     [
+      11.38,
+      "An immense claw descending from the sky."
+     ],
+     [
+      14.94,
+      "It wasn't everything..."
+     ],
+     [
+      16.46,
+      "but it was enough to know: Krenko never worked alone."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q4.jpg",
+   "mov": "sobe",
+   "audio": "n4.mp3",
+   "texto": "Naquela noite, o céu sobre as Terras de Origem se rasgou. Uma luz roxa, doente, escorreu da ferida, e algo do outro lado sussurrou. O selo apontava para lá. Para um mundo que já estava sendo devorado por dentro.",
+   "texto_en": "That night, the sky over the Lands of Origin tore open. A sickly purple light dripped from the wound, and something on the other side whispered. The seal pointed there. To a world that was already being devoured from within.",
+   "titulo": "O céu rasgado",
+   "foco": [
+    0.6,
+    0.23
+   ],
+   "cor": [
+    0.36,
+    0.12,
+    0.86
+   ],
+   "de": [
+    0.1,
+    -1.3
+   ],
+   "giro": 0.035,
+   "se": 89.0,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Naquela noite, o céu sobre as Terras de Origem se rasgou."
+     ],
+     [
+      4.78,
+      "Uma luz roxa, doente, escorreu da ferida, e algo do outro lado sussurrou."
+     ],
+     [
+      11.1,
+      "O selo apontava para lá."
+     ],
+     [
+      14.12,
+      "Para um mundo que já estava sendo devorado por dentro."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "That night, the sky over the Lands of Origin tore open."
+     ],
+     [
+      5.24,
+      "A sickly purple light dripped from the wound, and something on the other side whispered."
+     ],
+     [
+      11.66,
+      "The seal pointed there."
+     ],
+     [
+      13.96,
+      "To a world that was already being devoured from within."
+     ]
+    ]
+   }
+  }
+ ]
 }

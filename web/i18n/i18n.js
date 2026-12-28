@@ -7,7 +7,7 @@
   let L = /^pt/i.test(nav) ? 'pt' : 'en';
   try { L = localStorage.getItem('mesaLingua') || L; } catch(e){}
   const D = (window.MESA_TRADUCOES || {})[L] || null;
-  window.LINGUA = L;
+  window.LINGUA = L; window.LOCAL = L === 'en' ? 'en-US' : 'pt-BR';   // LOCAL: números e datas no jeito de cada idioma
   // t('Texto {n}', {n:3}) -> texto traduzido com variáveis
   window.t = function(s, v){
     let r = (D && D[s]) || s;
@@ -15,6 +15,8 @@
     return r;
   };
   window.trocarLingua = function(l){ try { localStorage.setItem('mesaLingua', l); } catch(e){} location.reload(); };
+  // nomes que as pessoas digitam (decks, amigos): os moldes não mexem neles
+  const NOMES = new Set(); window.naoTraduzir = l => l.forEach(n => n && NOMES.add(String(n).replace(/\s+/g, ' ').trim()));
   if (!D) return;
   document.documentElement.lang = L;
   // chaves com {x}: viram um molde (regex) para textos com número ou nome no meio
@@ -25,7 +27,9 @@
   }
   MOLDES.sort((a, b) => b[2] - a[2]);   // o molde mais específico primeiro ("turno {x} · {x} de vida" antes de "{x} de vida")
   function traduz(c){
+    if (NOMES.has(c)) return null;
     if (D[c]) return D[c];
+    if (!/\p{L}/u.test(c)) return null;   // só número
     for (const [re, tr] of MOLDES){ const m = c.match(re); if (m){ let i = 1; return tr.replace(/\{x\}/g, () => { const x = m[i++]; return (x.length < c.length && traduz(x)) || x; }); } }
     return null;
   }
@@ -35,16 +39,20 @@
     return r;
   };
   const ATTR = ['title', 'placeholder', 'aria-label'];
+  const JA = new WeakMap();   // o que já saiu traduzido não passa de novo ("Deck of the day" viraria "of the day deck")
   const PULA = /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/;
   function texto(n){
     const v = n.nodeValue, k = v.trim();
-    if (!k) return;
+    if (!k || JA.get(n) === v) return;
+    const en = n.parentElement && n.parentElement.dataset.en;   // a mesma palavra com outro sentido: o próprio botão diz o inglês dele
+    if (en){ if (k !== en) n.nodeValue = en; return; }
     const c = k.replace(/\s+/g, ' ');
     const tr = traduz(c);
-    if (tr && tr !== k) n.nodeValue = v.replace(k, tr);
+    if (tr && tr !== k){ n.nodeValue = v.replace(k, () => tr); JA.set(n, n.nodeValue); }
   }
   function attrs(el){
-    for (const a of ATTR){ const v = el.getAttribute && el.getAttribute(a); const tr = v && traduz(v); if (tr && tr !== v) el.setAttribute(a, tr); }
+    const ja = JA.get(el) || {};
+    for (const a of ATTR){ const v = el.getAttribute && el.getAttribute(a); if (!v || ja[a] === v) continue; const tr = traduz(v); if (tr && tr !== v){ ja[a] = tr; JA.set(el, ja); el.setAttribute(a, tr); } }
   }
   function percorre(raiz){
     if (raiz.nodeType === 3){ texto(raiz); return; }
@@ -64,7 +72,7 @@
     percorre(document.body);
     new MutationObserver(ms => { for (const m of ms){
       if (m.type === 'childList') m.addedNodes.forEach(percorre);
-      else if (m.type === 'characterData') texto(m.target);
+      else if (m.type === 'characterData'){ if (!(m.target.parentElement && m.target.parentElement.closest('[data-sem-traducao]'))) texto(m.target); }
       else if (m.type === 'attributes') attrs(m.target);
     }}).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATTR });
   }

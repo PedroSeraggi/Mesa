@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script src="../../i18n/en-telas.js"></script><script src="../../i18n/i18n.js"></script>
+<title>O Abismo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="mapa-mundo.css" rel="stylesheet">
+<style>:root{--nq:7 4 6;--fimArte:url(cutscenes/mundo2-vitoria/q1.jpg)}</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="cad" viewBox="0 0 24 24"><path d="M7 10V7.500a5 5 0 0 1 10 0V10" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M4.500 10h15l-.6 10.500h-13.800z" fill="currentColor"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M3 13.200c2.300 1.500 4 3.600 5.300 6.300C11 13 15 7.600 21.500 3.500 16 6 11.600 9.800 8.200 15 6.800 13.700 5.200 13 3 13.200z" fill="currentColor"/></symbol>
+<symbol id="ouro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c9962f"/><circle cx="12" cy="12" r="7.400" fill="#f0cf7c"/><path d="M8 16V8.500l4 4 4-4V16" fill="none" stroke="#7d5413" stroke-width="2"/></symbol></svg>
+<div id="mundo"><img src="abismo/mapa.jpg" alt="" id="mapa"></div>
+<div id="veu"></div><canvas id="ciscos"></canvas>
+<header id="cab"><h1>O Abismo</h1><span class="mundo">Mundo 2</span><nav><button data-acao="cena" data-nome="mundo2-entrada">Rever a entrada</button><button data-acao="cena" data-nome="mundo2-vitoria" data-se="fim" hidden>Rever a vitória</button><button data-acao="mundo1" data-se="campanha">Terras de Origem</button><span class="ouro"><svg><use href="#ouro"/></svg><span id="qOuro">0</span></span><button data-acao="fechar">Fechar</button></nav></header>
+<section id="tx" aria-live="polite"></section>
+<nav id="fundura" aria-label="Batalhas"></nav>
+<script>
+// O Abismo (mundo 2). x, y em pixels da pintura (abismo/mapa.jpg, feita por Commander/mundo2-mapa/mapa.py)
+const MAPA = {larg:1916, alt:4762, especial:3, premio:'e um booster do Abismo na primeira vitória', ciscos:['#e4c874','#0b0607','#0b0607','#c96a2e','#0b0607','#0b0607','#b99ad6','#0b0607','#0b0607'],
+ chegada:'<p>Mundo 2</p><h2>O Abismo</h2>',
+ fim:'<p>O Abismo</p><h2>Mundo 2 concluído</h2><p>O coro silenciou. O segundo selo é seu, e uma lua vermelha nasceu onde não havia céu.</p><p class="conq"><span>O Silêncio do Coro</span><small>Conquista desbloqueada</small></p><p class="prox">O Mundo 3 vem em breve.</p><button class="bt ouro">Voltar ao mapa</button>',
+ trechos:[{n:'A Borda', de:1}, {n:'As Fossas', de:4, x:1090, y:893}, {n:'O Céu Rasgado', de:7, x:1640, y:1765}, {n:'As Ruínas', de:10, x:1120, y:2820}, {n:'A Torre', de:13, x:1180, y:3700}],
+ bat:[
+ {n:1, img:'abismo/b01.webp', x:1130, y:250, d:'Praga de Ratos', c:['Marrow-Gnawer','BLC','79'], lore:'Na borda do mundo partido, os ratos chegam antes de você. Um vira dois, dois viram quatro, e Marrow-Gnawer conta cada um deles. Não espere a praga encher a mesa.'},
+ {n:2, img:'abismo/b02.webp', x:1560, y:430, d:'Jardim Podre', c:['Slimefoot, the Stowaway','CMM','356'], lore:'Quando as colheitas morreram, sobrou o que cresce em cima dos mortos. Slimefoot cuida do jardim com carinho, e cada cogumelo que você pisa solta um último sopro na sua cara.'},
+ {n:3, img:'abismo/b03.webp', x:1180, y:640, d:'A Balança', c:['Yarok, the Desecrated','M20','220'], lore:'No fim da borda há uma balança maior que uma torre, e Yarok espera ao lado dela. Ele não tem pressa. Cedo ou tarde, alguém pesa demais.',
+  regra:'No fim do seu turno, com 5 a 9 de poder a mais que o outro lado, você compra uma carta. Com 10 ou mais, a mesa vira e as suas criaturas voltam para a mão. Vale igual para o chefe.'},
+ {n:4, img:'abismo/b04.webp', x:1600, y:1090, d:'Os Afogados', c:["Captain N'ghathrod",'CLB','640'], lore:'O mar do Abismo secou, mas os navios continuam navegando. A tripulação joga o seu grimório pela borda e chama a bordo as criaturas que encontrar no seu cemitério.'},
+ {n:5, img:'abismo/b05.webp', x:1190, y:1240, d:'Circo de Sangue', c:['Judith, the Scourge Diva','CMM','341'], lore:'Judith ainda abre o circo todas as noites, mesmo sem plateia viva. No espetáculo dela, cada artista que cai leva alguém junto.'},
+ {n:6, img:'abismo/b06.webp', x:1560, y:1470, d:'A Forja', c:['Urabrask the Hidden','NPH','98'], lore:'Os corpos desta fossa não apodrecem: são vendidos. Urabrask bate o martelo, o fogo sobe, e quem dá mais leva o morto para casa.',
+  regra:'No começo do seu turno, você e o chefe apostam vida em segredo pela criatura mais forte que morreu. Quem aposta mais paga e fica com ela, em metal e com +2/+2. Quem perde não paga nada.'},
+ {n:7, img:'abismo/b07.webp', x:1130, y:1960, d:'Ninho das Aranhas', c:['Shelob, Child of Ungoliant','LTR','230'], lore:'Entre as ruínas, os fios são tão grossos que seguram pedaços do céu. Shelob não persegue ninguém. Um toque basta, e o que ela pega vira comida.'},
+ {n:8, img:'abismo/b08.webp', x:1590, y:2160, d:'Ilha Adormecida', c:['Arixmethes, Slumbering Isle','C18','38'], lore:'Uma ilha inteira boia no vazio, com árvores, cabanas e um coração batendo embaixo da terra. Cada mágica do chefe a acorda um pouco. De pé, ela é uma criatura 12/12.'},
+ {n:9, img:'abismo/b09.webp', x:1180, y:2430, d:'O Pacto', c:['Vilis, Broker of Blood','M20','122'], lore:'Vilis não quer brigar. Ele abre as duas mãos, um presente em cada uma, e sorri. O problema nunca é o que você escolhe. É o que você deixa.',
+  regra:'No começo do seu turno, o Abismo oferece dois presentes. Você fica com um, e o outro vai para o chefe. Eles ficam maiores no 4º e no 7º pacto.'},
+ {n:10, img:'abismo/b10.webp', x:1610, y:2870, d:'A Infecção', c:['Ixhel, Scion of Atraxa','ONC','1'], lore:'As vilas daqui não foram queimadas. Foram convertidas. Ixhel traz o veneno em pequenas doses, e quem junta três marcadores começa a entregar as próprias cartas.'},
+ {n:11, img:'abismo/b11.webp', x:1200, y:3090, d:'Os Que Não Morrem', c:['Mikaeus, the Unhallowed','CMM','173'], lore:'Enterrar os mortos aqui nunca funcionou. Mikaeus os chama pelo nome, e cada um volta mais forte do que era. Prepare-se para derrubar tudo duas vezes.'},
+ {n:12, img:'abismo/b12.webp', x:1570, y:3340, d:'Os Refeitos', c:['Brimaz, Blight of Oreskos','MOC','135'], lore:'Brimaz já foi um rei. Hoje ele refaz os próprios soldados, uma peça de cada vez, até algum não aguentar. E oferece a mesma oficina para os seus.',
+  regra:'Antes do seu combate, você pode refazer uma criatura: ela ganha +2/+2. Dá para repetir, mas a chance cai a cada vez. Se falhar, ela morre e volta do lado do chefe. Quando ele falha, ela vem para você.'},
+ {n:13, img:'abismo/b13.webp', x:1640, y:3790, d:'Devoradores do Vazio', c:['Zhulodok, Void Gorger','CMM','704'], lore:'Ao pé da torre, o vazio ganhou corpo e fome. Os gigantes de Zhulodok nunca chegam sozinhos: quando um aparece, outro vem logo atrás.'},
+ {n:14, img:'abismo/b14.webp', x:1530, y:4180, d:'Legião Caída', c:['Kaalia of the Vast','CMD','206'], lore:'Anjos, demônios e dragões que um dia lutaram entre si agora marcham sob a mesma asa. Quando Kaalia ataca, alguma coisa enorme desce junto com ela.'},
+ {n:15, x:1030, y:4270, cy:4165, d:'Sheoldred', c:['Sheoldred, the Apocalypse','DMU','107'], img:'sheoldred/retrato.jpg', lore:'No alto da torre de ossos e ferro, ela já sabe que você chegou. Todas as vozes do coro são dela, e as quatro mais antigas cantam em volta do trono.',
+  regra:'Enquanto uma das quatro Vozes viver, a Sheoldred não perde vida. Ataque as Vozes para calar uma por uma: quem cala uma Voz usa o canto dela. Quando a última cair, a Sheoldred desce para a mesa, e aí você pode matar ela.'}]};
+</script>
+<script src="mapa-mundo.js"></script></body></html>

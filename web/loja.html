@@ -3,14 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Cinzel:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-:root{--ff:'Metamorphous',serif;--fn:'Cinzel',serif;--ouro:#E4C874;
+:root{--arte:url('campanha/artes/krenko.jpg');--foco:42%;--luz:255,176,74;--ff:'Metamorphous',serif;--fn:'Cinzel',serif;--ouro:#E4C874;
  --ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
  --veio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='400' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018 .06' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .18  0 0 0 0 .08  0 0 0 1.25 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;font-family:'EB Garamond',serif}
 #cena{position:fixed;inset:0;pointer-events:none}
-#cena .arte{position:absolute;inset:-40px;background:url('campanha/artes/krenko.jpg') center 30%/cover;filter:blur(18px) brightness(.22) saturate(1.3) sepia(.4)}
-#cena .vela{position:absolute;left:50%;top:-10%;width:140vw;height:110vh;transform:translateX(-50%);background:radial-gradient(ellipse at 42% 45%,#ffaa4a2e,transparent 55%);animation:vela 4s ease-in-out infinite}
+#cena .arte{position:absolute;inset:-40px;background:var(--arte) center 30%/cover;filter:blur(18px) brightness(.22) saturate(1.3) sepia(.4)}
+html.abismo{--arte:url('abismo/capa.jpg');--foco:50%;--luz:168,120,255}
+html.abismo #cena .arte{filter:blur(18px) brightness(.3) saturate(1.25)}
+#cena .vela{position:absolute;left:50%;top:-10%;width:140vw;height:110vh;transform:translateX(-50%);background:radial-gradient(ellipse at 42% 45%,rgba(var(--luz),.18),transparent 55%);animation:vela 4s ease-in-out infinite}
 @keyframes vela{25%{opacity:.85}50%{opacity:1}70%{opacity:.9}}
 #cena .vinheta{position:absolute;inset:0;box-shadow:inset 0 0 260px 90px #000}
 #brasas{position:fixed;inset:0;pointer-events:none;z-index:8}
@@ -32,6 +34,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 .titulo{flex:1;text-align:center}
 .titulo h1{margin:0;font-family:var(--ff);font-size:44px;letter-spacing:.14em;color:transparent;background:linear-gradient(180deg,#fff6d0 0%,#f0c860 40%,#b8822a 60%,#ffe8a0 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #3a1a04) drop-shadow(0 4px 0 #1a0a02) drop-shadow(0 0 22px #e8a03a55)}
 .titulo .orn{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--fn);font-size:12px;letter-spacing:.24em;color:#d0a870}
+.mundos{display:flex;justify-content:center;gap:34px;min-height:26px}
+.mundos button{position:relative;background:none;border:0;padding:4px 2px 6px;cursor:pointer;font-family:var(--fn);font-weight:700;font-size:13px;letter-spacing:.2em;color:#a08a68;transition:color .2s}
+.mundos button:hover,.mundos button:focus-visible{color:#f0dcae;outline:0}
+.mundos button.on{color:#ffe08a}
+.mundos button::after{content:'';position:absolute;left:50%;bottom:0;width:0;height:2px;background:linear-gradient(90deg,transparent,#ffe08a,transparent);transition:.3s}
+.mundos button.on::after{left:0;width:100%}
+.mundos .cad{width:13px;height:13px;margin-right:7px;vertical-align:-2px}#comprar .cad{width:17px;height:17px;margin-right:9px;vertical-align:-3px}html.trancado #cena3d{filter:grayscale(.8) brightness(.5)}
+.mundos sup{margin-left:5px;font-size:11px;letter-spacing:0;color:#ff9a7a}
 .titulo .orn i{width:70px;height:1px;background:linear-gradient(90deg,transparent,#d0a870)}.titulo .orn i:last-child{transform:scaleX(-1)}
 .saldo{display:flex;align-items:center;gap:8px;font-family:var(--fn);font-weight:900;font-size:17px;color:#ffe9a0;padding:7px 18px 9px 9px;border-radius:999px;text-shadow:0 1px 0 #000;
   background:var(--ruido),linear-gradient(180deg,#3a2210,#1a0c06);background-blend-mode:overlay,normal;box-shadow:inset 0 1px 0 #ffd8a033,inset 0 -2px 0 #0008,0 0 0 1px #0a0402,0 4px 0 #0a0402,0 8px 14px #000a}
@@ -40,9 +50,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 /* ---- vitrine principal: booster no pedestal ---- */
 .vitrine{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:20px}
 .raios{position:absolute;left:50%;top:40%;width:760px;height:760px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,#ffd06022 0deg 4deg,transparent 4deg 16deg);-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 62%);mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:giraRaios 60s linear infinite}
+  background:repeating-conic-gradient(from 0deg,rgba(var(--luz),.14) 0deg 4deg,transparent 4deg 16deg);-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 62%);mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:giraRaios 60s linear infinite}
 @keyframes giraRaios{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.halo{position:absolute;left:50%;top:40%;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffb04a40,transparent 65%);pointer-events:none;animation:halo 4s ease-in-out infinite}
+.halo{position:absolute;left:50%;top:40%;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(var(--luz),.26),transparent 65%);pointer-events:none;animation:halo 4s ease-in-out infinite}
 @keyframes halo{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.08)}}
 /* o pacote 3D */
 .cena3d{position:relative;width:250px;height:390px;perspective:1300px;margin-bottom:6px;z-index:2}
@@ -51,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 .pk{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-30deg)) rotateZ(-3deg);transition:transform .25s ease-out}
 .pk .face{position:absolute;inset:0;backface-visibility:hidden;
   clip-path:polygon(0 2.5%,3% 0,6% 2.5%,9% 0,12% 2.5%,15% 0,18% 2.5%,21% 0,24% 2.5%,27% 0,30% 2.5%,33% 0,36% 2.5%,39% 0,42% 2.5%,45% 0,48% 2.5%,51% 0,54% 2.5%,57% 0,60% 2.5%,63% 0,66% 2.5%,69% 0,72% 2.5%,75% 0,78% 2.5%,81% 0,84% 2.5%,87% 0,90% 2.5%,93% 0,96% 2.5%,100% 0,100% 97.5%,97% 100%,94% 97.5%,91% 100%,88% 97.5%,85% 100%,82% 97.5%,79% 100%,76% 97.5%,73% 100%,70% 97.5%,67% 100%,64% 97.5%,61% 100%,58% 97.5%,55% 100%,52% 97.5%,49% 100%,46% 97.5%,43% 100%,40% 97.5%,37% 100%,34% 97.5%,31% 100%,28% 97.5%,25% 100%,22% 97.5%,19% 100%,16% 97.5%,13% 100%,10% 97.5%,7% 100%,4% 97.5%,0 100%)}
-.pk .frente{transform:translateZ(13px);background:linear-gradient(180deg,#050302cc 0%,transparent 24%,transparent 50%,#050302ee 80%,#050302 100%),url('campanha/artes/krenko.jpg') 42% 30%/cover}
+.pk .frente{transform:translateZ(13px);background:linear-gradient(180deg,#050302cc 0%,transparent 24%,transparent 50%,#050302ee 80%,#050302 100%),var(--arte) var(--foco) 30%/cover}
 .pk .frente::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff55 45%,transparent 58%);background-size:300% 100%;animation:reflexo 5.5s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes reflexo{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
 .pk .frente::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 30px #000a;z-index:1}
@@ -73,7 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 .pedestal{position:relative;width:330px;height:64px;margin-top:4px}
 .pedestal .topoP{position:absolute;left:0;right:0;top:0;height:40px;border-radius:50%;
   background:var(--ruido),radial-gradient(ellipse at 50% 40%,#5a5048,#2a2420 70%);background-blend-mode:overlay,normal;box-shadow:inset 0 -6px 10px #0008,0 2px 0 #6a6058}
-.pedestal .runasP{position:absolute;left:16%;right:16%;top:7px;height:26px;border-radius:50%;border:2px solid #ffb04a99;box-shadow:0 0 14px #ffa040,inset 0 0 14px #ffa04088;animation:runaP 3s ease-in-out infinite}
+.pedestal .runasP{position:absolute;left:16%;right:16%;top:7px;height:26px;border-radius:50%;border:2px solid rgba(var(--luz),.6);box-shadow:0 0 14px rgb(var(--luz)),inset 0 0 14px rgba(var(--luz),.53);animation:runaP 3s ease-in-out infinite}
 @keyframes runaP{50%{opacity:.55}}
 .pedestal .corpoP{position:absolute;left:5%;right:5%;top:20px;height:44px;border-radius:0 0 40% 40%/0 0 30% 30%;
   background:var(--ruido),linear-gradient(90deg,#1a1614,#3a3430 30%,#2a2420 70%,#120e0c);background-blend-mode:overlay,normal;box-shadow:0 14px 24px #000c}
@@ -92,7 +102,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 .meus{display:flex;align-items:center;gap:20px;min-height:200px}
 .pilhaPk{position:relative;width:170px;height:190px;flex:none;perspective:900px}
 .mini3d{position:absolute;left:30px;top:8px;width:110px;height:172px;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.9,.3,1.2)}
-.mini3d .f{position:absolute;inset:0;border-radius:3px;background:linear-gradient(180deg,#050302cc,transparent 26%,transparent 52%,#050302ee 82%),url('campanha/artes/krenko.jpg') 42% 30%/cover;
+.mini3d .f{position:absolute;inset:0;border-radius:3px;background:linear-gradient(180deg,#050302cc,transparent 26%,transparent 52%,#050302ee 82%),var(--arte) var(--foco) 30%/cover;
   box-shadow:inset 0 0 0 2px #c9a24a,0 8px 14px #000c;transform:translateZ(5px)}
 .mini3d .f::before{content:'M';position:absolute;top:8px;left:0;right:0;text-align:center;font-family:var(--ff);font-size:26px;color:#ffe08a;text-shadow:0 2px 3px #000}
 .mini3d .f::after{content:'';position:absolute;left:6px;right:6px;bottom:22px;height:16px;border-radius:2px;background:linear-gradient(180deg,#fff0b0,#c89a44)}
@@ -118,7 +128,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 #conf p{margin:0 0 6px;color:#e0d0b0;font-size:17px}
 #conf .resto{color:#a8957d;font-size:14px}
 #conf .bts{display:flex;gap:14px;margin-top:16px}
-.voaPk{position:fixed;z-index:30;pointer-events:none;width:110px;height:172px;border-radius:3px;background:linear-gradient(180deg,#050302cc,transparent 26%,transparent 52%,#050302ee 82%),url('campanha/artes/krenko.jpg') 42% 30%/cover;
+.voaPk{position:fixed;z-index:30;pointer-events:none;width:110px;height:172px;border-radius:3px;background:linear-gradient(180deg,#050302cc,transparent 26%,transparent 52%,#050302ee 82%),var(--arte) var(--foco) 30%/cover;
   box-shadow:inset 0 0 0 2px #c9a24a,0 10px 24px #000c;transition:all .7s cubic-bezier(.5,0,.3,1)}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1a0e08ee;color:#f0e0c0;padding:10px 20px;border-radius:10px;font-size:16px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;box-shadow:0 0 0 1px #c9a24a66,0 8px 20px #000a}
 @media (max-width:1000px){.palco{grid-template-columns:1fr;overflow-y:auto}}
@@ -126,7 +136,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 <div id="cena"><div class="arte"></div><div class="vela"></div><div class="vinheta"></div></div><canvas id="brasas"></canvas>
 <div class="topo">
   <button class="b3d" id="voltar">Voltar</button>
-  <div class="titulo"><h1>A LOJA</h1><div class="orn"><i></i>BOOSTERS · <b style="color:#ffe08a">TERRAS DE ORIGEM</b><i></i></div></div>
+  <div class="titulo"><h1>A LOJA</h1><div class="mundos" id="mundos"></div></div>
   <div class="saldo" id="saldo"></div>
 </div>
 <div class="palco">
@@ -135,14 +145,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
     <div class="cena3d" id="cena3d"><div class="flut"><div class="pk" id="pk">
       <div class="face verso"></div><div class="lado e"></div><div class="lado d"></div>
       <div class="face frente"></div><div class="borda cima"></div><div class="borda baixo"></div>
-      <div class="logo"><b>M</b><span>MESA</span></div><div class="placa">TERRAS DE ORIGEM</div><div class="info">15 CARTAS · BOOSTER</div>
+      <div class="logo"><b>M</b><span>MESA</span></div><div class="placa" id="placa">TERRAS DE ORIGEM</div><div class="info">15 CARTAS · BOOSTER</div>
     </div></div></div>
     <div class="sombraPk"></div>
     <div class="pedestal"><div class="corpoP"></div><div class="topoP"></div><div class="runasP"></div></div>
     <div class="ofertaTxt">
-      <h2>Booster de Terras de Origem</h2>
-      <p>15 cartas do Mundo 1, como num booster de verdade. A rara pode virar mítica em 1 a cada 6 pacotes.</p>
-      <div class="chips"><span style="--c:#d8d0c0">10 comuns</span><span style="--c:#9fd0ff">3 incomuns</span><span style="--c:#ffd060">1 rara ou mítica</span><span style="--c:#c8b090">1 terreno ou comum</span></div>
+      <h2 id="ofNome"></h2>
+      <p id="ofTxt"></p>
+      <div class="chips" id="ofChips"></div>
       <button class="b3d ouro grande" id="comprar"></button>
     </div>
   </div>
@@ -165,17 +175,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#060302;color:#eee;fon
 const MOEDA = '<svg class="moeda" viewBox="0 0 24 24"><defs><radialGradient id="mg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#f0c44a"/><stop offset="1" stop-color="#9a6a18"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#mg)" stroke="#7a5414" stroke-width="1.2"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#b8862a" stroke-width="1"/><path d="M8 16V8.4l4 4.6 4-4.6V16" fill="none" stroke="#7a5414" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const fmt = n => Number(n||0).toLocaleString('pt-BR');
 const pai = m => parent.postMessage(Object.assign({loja2: true}, m), '*');
-let D = null, ocupado = false;
+// os boosters à venda: o do Abismo fica à vista, mas trancado até o mundo 1 terminar (o servidor só manda o preço dele depois disso)
+const MUNDOS = {
+  mundo1: {placa:'TERRAS DE ORIGEM', nome:'Terras de Origem', titulo:'Booster de Terras de Origem', pergunta:'Booster de Terras de Origem por',
+    txt:'15 cartas do Mundo 1, como num booster de verdade. Cada rara pode virar mítica, em 1 a cada 5 vezes.',
+    chips:[['#d8d0c0','6 comuns'],['#9fd0ff','5 incomuns'],['#e8a0ff','1 lendária'],['#ffd060','2 raras ou míticas'],['#c8b090','1 terreno']], preco:d=>d.precoBooster, tem:d=>d.boosters||0},
+  mundo2: {placa:'O ABISMO', nome:'O Abismo', titulo:'Booster do Abismo', pergunta:'Booster do Abismo por',
+    txt:'Phyrexianos, horrores, demônios, slivers e tudo o que cresceu lá embaixo. Nenhuma carta repete as do Mundo 1, e vem uma rara a mais.',
+    chips:[['#d8d0c0','5 comuns'],['#9fd0ff','5 incomuns'],['#e8a0ff','1 lendária'],['#ffd060','3 raras ou míticas'],['#c8b090','1 terreno']], preco:d=>d.precoAbismo, tem:d=>d.boostersAbismo||0}};
+const CADEADO = '<svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/></svg>', trancado = k => !!D && !MUNDOS[k].preco(D);
+let D = null, ocupado = false, M = 'mundo1';
+function escolherMundo(m){ M = m; const x = MUNDOS[m]; document.documentElement.classList.toggle('abismo', m === 'mundo2');
+  document.getElementById('placa').textContent = x.placa; document.getElementById('ofNome').textContent = x.titulo; document.getElementById('ofTxt').textContent = x.txt;
+  document.getElementById('ofChips').innerHTML = x.chips.map(([c, t]) => `<span style="--c:${c}">${t}</span>`).join(''); if (D) desenhar(); }
 document.getElementById('saldo').textContent = '…';
 function aviso(t){ const m = document.getElementById('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(aviso.t); aviso.t = setTimeout(()=>m.style.opacity = 0, 2600); }
 function desenhar(){
   document.getElementById('saldo').innerHTML = `${MOEDA}${fmt(D.ouro)}`;
-  const c = document.getElementById('comprar'); c.innerHTML = `Comprar por ${MOEDA} ${fmt(D.precoBooster)}`; c.disabled = D.ouro < D.precoBooster;
-  const n = D.boosters || 0, vis = Math.max(1, Math.min(5, n));
+  const c = document.getElementById('comprar'); const X = MUNDOS[M], preco = X.preco(D);
+  c.innerHTML = preco ? `Comprar por ${MOEDA} ${fmt(preco)}` : `${CADEADO}<span>Termine o mundo 1 para liberar</span>`; c.disabled = !preco || D.ouro < preco; document.documentElement.classList.toggle('trancado', !preco);
+  const ms = document.getElementById('mundos');
+  ms.innerHTML = Object.keys(MUNDOS).map(k => `<button data-m="${k}" class="${k === M ? 'on' : ''}">${trancado(k) ? CADEADO : ''}<span>${MUNDOS[k].nome}</span>${MUNDOS[k].tem(D) ? `<sup>${MUNDOS[k].tem(D)}</sup>` : ''}</button>`).join('');
+  ms.querySelectorAll('button').forEach(b => b.onclick = () => { if (!ocupado) escolherMundo(b.dataset.m); });
+  const n = X.tem(D), vis = Math.max(1, Math.min(5, n));
   const pilha = document.getElementById('pilha'); pilha.classList.toggle('vazia', !n);
   pilha.innerHTML = Array.from({length: vis}, (_, i) => { const k = i - (vis-1)/2; return `<div class="mini3d" style="transform:translateX(${k*14}px) rotate(${k*6}deg) rotateY(-24deg);z-index:${i}"><div class="f"></div><div class="l"></div></div>`; }).join('')
     + (n ? `<div class="contador">${n}</div>` : '');
-  document.getElementById('meusTxt').textContent = n ? `Você tem ${n} booster${n > 1 ? 's' : ''} fechado${n > 1 ? 's' : ''} esperando.` : 'Nenhum booster fechado. Compre um ou vença batalhas da campanha.';
+  document.getElementById('meusTxt').textContent = n ? `Você tem ${n} booster${n > 1 ? 's' : ''} fechado${n > 1 ? 's' : ''} esperando.` : trancado(M) ? 'Libera quando o Krenko cair, na última batalha das Terras de Origem.' : 'Nenhum booster fechado. Compre um ou vença batalhas da campanha.';
   document.getElementById('abrir').disabled = !n;
   document.getElementById('colTxt').textContent = `${fmt(D.cartasNaColecao)} cartas (${fmt(D.cartasDiferentes)} diferentes) para montar o deck da campanha.`;
 }
@@ -184,14 +210,14 @@ const pk = document.getElementById('pk'), cena = document.getElementById('cena3d
 addEventListener('mousemove', e => { const r = cena.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width/2)) / innerWidth, dy = (e.clientY - (r.top + r.height/2)) / innerHeight;
   pk.style.setProperty('--ry', (-30 + dx * 40) + 'deg'); pk.style.setProperty('--rx', (4 - dy * 18) + 'deg'); });
 // comprar
-document.getElementById('comprar').onclick = () => { const p = D.precoBooster;
-  document.getElementById('confPreco').innerHTML = `Booster de Terras de Origem por ${MOEDA} <b style="color:#ffe08a">${fmt(p)}</b>`;
+document.getElementById('comprar').onclick = () => { const p = MUNDOS[M].preco(D);
+  document.getElementById('confPreco').innerHTML = `${MUNDOS[M].pergunta} ${MOEDA} <b style="color:#ffe08a">${fmt(p)}</b>`;
   document.getElementById('confResto').textContent = `Depois da compra você fica com ${fmt(D.ouro - p)} de Ouro.`;
   document.getElementById('confSim').disabled = false; document.getElementById('conf').classList.add('on'); };
 document.getElementById('confNao').onclick = () => document.getElementById('conf').classList.remove('on');
 document.getElementById('conf').onclick = e => { if (e.target.id === 'conf') document.getElementById('conf').classList.remove('on'); };
-document.getElementById('confSim').onclick = () => { if (ocupado) return; ocupado = true; document.getElementById('confSim').disabled = true; pai({acao:'comprar'}); };
-document.getElementById('abrir').onclick = () => { if (ocupado || !D.boosters) return; ocupado = true; pai({acao:'abrir'}); };
+document.getElementById('confSim').onclick = () => { if (ocupado) return; ocupado = true; document.getElementById('confSim').disabled = true; pai({acao:'comprar', mundo:M}); };
+document.getElementById('abrir').onclick = () => { if (ocupado || !MUNDOS[M].tem(D)) return; ocupado = true; pai({acao:'abrir', mundo:M}); };
 document.getElementById('voltar').onclick = () => pai({acao:'fechar'});
 document.getElementById('bazar').onclick = () => pai({acao:'bazar'});
 document.getElementById('colecao').onclick = () => pai({acao:'colecao'});
@@ -202,8 +228,8 @@ function voarParaPilha(){ const de = cena.getBoundingClientRect(), para = docume
 addEventListener('message', e => { const d = e.data; if (!d || !d.loja2r) return;
   ocupado = false;
   if (d.erro){ aviso(d.erro); document.getElementById('conf').classList.remove('on'); return; }
-  const comprou = D && d.dados.boosters > D.boosters && d.dados.ouro < D.ouro;
-  D = d.dados; document.getElementById('conf').classList.remove('on');
+  const comprou = D && MUNDOS[M].tem(d.dados) > MUNDOS[M].tem(D) && d.dados.ouro < D.ouro, primeira = !D;
+  D = d.dados; if (primeira) escolherMundo(d.mundo === 'mundo2' ? 'mundo2' : 'mundo1'); document.getElementById('conf').classList.remove('on');
   if (comprou){ voarParaPilha(); setTimeout(desenhar, 650); aviso('Booster comprado!'); } else desenhar();
 });
 // brasas
@@ -213,7 +239,7 @@ const nova = q => ({x: Math.random()*innerWidth, y: q ? Math.random()*innerHeigh
 for (let i = 0; i < 44; i++) B.push(nova(true));
 (function loop(){ g.clearRect(0,0,cv.width,cv.height);
   for (const b of B){ b.y -= b.v; b.o += .02; b.x += Math.sin(b.o)*.4; if (b.y < -10) Object.assign(b, nova(false));
-    g.beginPath(); g.fillStyle = `rgba(255,${170+Math.floor(b.r*25)},90,${b.a*Math.min(1,b.y/innerHeight*1.5)})`; g.shadowColor = '#ffa040'; g.shadowBlur = 8; g.arc(b.x,b.y,b.r,0,7); g.fill(); }
+    g.beginPath(); g.fillStyle = `rgba(${M === 'mundo2' ? '190,130,255' : `255,${170+Math.floor(b.r*25)},90`},${b.a*Math.min(1,b.y/innerHeight*1.5)})`; g.shadowColor = M === 'mundo2' ? '#9a5aff' : '#ffa040'; g.shadowBlur = 8; g.arc(b.x,b.y,b.r,0,7); g.fill(); }
   requestAnimationFrame(loop); })();
 pai({acao:'pronta'});
 </script></body></html>

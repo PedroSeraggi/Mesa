@@ -1,0 +1,59 @@
+/* O que o client ganhou ao falar com o servidor: a passagem para a mesa, a sala de espera, amigos, missões e avisos de deck. */
+
+/* ---------- a mesa de jogo é a página de fora: o client fica transparente por cima dela */
+html.naMesa,html.naMesa body{background:transparent!important}
+html.naMesa :is(#palco,#semGL,#client,#fimP,#veu,#gaveta,#folha,#bazar,#aviso){display:none!important}
+
+#espera{position:fixed;z-index:82;left:50%;top:50%;transform:translate(-50%,-50%);min-width:min(420px,86vw);padding:26px 44px 28px;text-align:center;background:linear-gradient(180deg,#160f09f7,#0f0a06f7)}
+#espera[hidden]{display:none}
+#espera b{display:block;font:600 24px/1.200 var(--tit);color:#fff6e0}
+#espera small{display:block;margin-top:8px;font-size:16px;color:var(--txt2);animation:pisca 1.800s ease-in-out infinite}
+#nomes .dica{position:absolute;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 8px #000,0 0 4px #000;animation:nome .4s both}
+
+/* ---------- decks que ainda não podem jogar */
+.falta{color:var(--perigo)!important}
+#titulo p.falta{font-size:max(15px,calc(18*var(--u)));margin-top:8px;text-shadow:0 1px 8px #000}
+.dk.naoVale{opacity:.72}.dk.naoVale:hover,.dk.naoVale.on{opacity:1}
+.erroL{max-height:46vh;overflow:auto;margin:6px 0 10px;padding-right:10px}.erroL p{padding:7px 0;color:var(--txt)!important}.erroL p+p{border-top:1px solid #ffffff12}
+.semCamp{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+
+/* ---------- fotos e campos */
+#eu .foto{display:grid;place-items:center;background-size:cover;background-position:center;font:600 19px/1 var(--tit);color:#fff6e0}
+.fotoP{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;font:600 38px/1 var(--tit);color:#fff6e0}
+.cx{flex:1;min-width:0;width:100%;background:#0a0604;border:0;box-shadow:inset 0 0 0 1px #6b4f25;color:var(--txt);font:17px/1.2 var(--cor);padding:11px 13px;outline:0;border-radius:2px}
+.cx:focus{box-shadow:inset 0 0 0 1px var(--ouro)}
+.opsV .trava{opacity:.42;filter:grayscale(.8);cursor:default}
+
+/* ---------- salas */
+.sala b small{display:block;font:400 max(13px,calc(15*var(--u)))/1.2 var(--cor);color:var(--txt3);overflow:hidden;text-overflow:ellipsis}
+#v-jogar .opcoes .sala{flex:none}
+.salasCab .linha{gap:18px}
+.espera .rot{color:var(--ouro)}.espera h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.espera .lugs{margin-bottom:14px}.espera .lug{height:min(300px,34vh)}.espera .lugs.n6 .lug,.times .lug{height:min(190px,22vh)}
+button.lug{cursor:pointer;width:100%}button.lug:hover i{filter:brightness(1.2)}.lug.sel{box-shadow:0 0 0 2px var(--ouro)}
+.times h3{font:600 17px/1.2 var(--tit);color:var(--txt2);margin:4px 0 0}.times .lugs{margin:8px 0 12px}
+.baixoS{display:grid;grid-template-columns:minmax(300px,1fr) 1.15fr;gap:40px;align-items:end}
+.codS{display:flex;align-items:baseline;gap:12px;margin:8px 0 6px}.codS b{font:600 20px/1.2 var(--tit);letter-spacing:.04em;color:var(--ouro);user-select:text}
+.chatS{display:flex;flex-direction:column;gap:8px;min-width:0}.chatL{height:min(118px,14vh);overflow:auto;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.chatL p{color:var(--txt)!important;padding:1px 0}.chatL b{font-weight:600;color:var(--ouro)}.chatL .sis{color:var(--txt3)!important}
+.chatS form,.addA{display:flex;gap:10px;align-items:center}.chatS input{flex:1;min-width:0;background:#0a0604;border:0;box-shadow:inset 0 0 0 1px #6b4f25;color:var(--txt);font:16px/1.2 var(--cor);padding:9px 12px;outline:0;border-radius:2px}.chatS input:focus{box-shadow:inset 0 0 0 1px var(--ouro)}
+.bt:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- amigos e missões */
+#gaveta{overflow:auto;width:min(480px,94vw);scrollbar-width:thin;scrollbar-color:#6b4f25 transparent}
+#gaveta::before{position:fixed;left:auto;right:0;width:inherit}
+#gaveta.on{z-index:44}
+.meuC{display:flex;align-items:baseline;gap:10px;margin:-8px 0 14px;color:var(--txt2)}.meuC b{font-weight:600;letter-spacing:.05em;color:var(--txt);user-select:text}
+.addA{margin-bottom:12px}.addA .bt{flex:none;padding:10px 18px 12px}
+.listaA h3{font:600 17px/1.2 var(--tit);color:var(--txt2);margin:18px 0 4px}
+.gente .av{display:grid;place-items:center;background-size:cover;background-position:center;font:600 19px/1 var(--tit);color:#fff6e0;position:relative}
+.gente .av.lig::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--bom);box-shadow:0 0 0 2px #15100a}
+.gente .nomeG{flex:1;min-width:0;line-height:1.250}.gente .nomeG b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gente .nomeG:hover b{color:var(--ouro)}.gente .nomeG em{font:600 13px/1 var(--tit);font-style:normal;color:var(--ouro);margin-left:4px}
+.gente .nomeG small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btsG{display:flex;align-items:center;gap:12px;flex:none}.gente .bt{padding:8px 15px 10px;font-size:15px}
+.tiraG{opacity:0;transition:opacity .15s}.tiraG svg{width:16px;height:16px}.gente:hover .tiraG,.tiraG:focus-visible{opacity:1}
+.missao.feita{opacity:.6}.missao.feita .linha span{color:var(--bom)}
+@media (max-width:900px){.baixoS{grid-template-columns:1fr;gap:12px}}
+.tqV{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.orL>label{display:grid;grid-template-columns:20px 1fr 26px 1fr;gap:8px;align-items:center;cursor:pointer}.orL input{width:20px;height:20px;accent-color:#d6a03c;flex:none}
+.orX ul{margin:6px 0 12px;padding-left:22px}.orX li{margin:3px 0}.orX .sym{width:16px;height:16px;vertical-align:-2px}
+.cf aside .cfS{display:block;margin-top:34px;width:max-content}

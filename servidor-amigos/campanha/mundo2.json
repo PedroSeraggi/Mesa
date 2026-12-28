@@ -1,0 +1,221 @@
+{
+ "mundo": 2,
+ "nome": "O Abismo",
+ "batalhas": [
+  {
+   "numero": 1,
+   "bots": [
+    {
+     "arquivo": "bot01.dck",
+     "nome": "Praga de Ratos",
+     "comandante": {
+      "nome": "Marrow-Gnawer",
+      "set": "BLC",
+      "num": "79"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 2,
+   "bots": [
+    {
+     "arquivo": "bot02.dck",
+     "nome": "Jardim Podre",
+     "comandante": {
+      "nome": "Slimefoot, the Stowaway",
+      "set": "CMM",
+      "num": "356"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 3,
+   "bots": [
+    {
+     "arquivo": "bot03.dck",
+     "nome": "A Balança",
+     "comandante": {
+      "nome": "Yarok, the Desecrated",
+      "set": "M20",
+      "num": "220"
+     }
+    }
+   ],
+   "luta": "balanca"
+  },
+  {
+   "numero": 4,
+   "bots": [
+    {
+     "arquivo": "bot04.dck",
+     "nome": "Os Afogados",
+     "comandante": {
+      "nome": "Captain N'ghathrod",
+      "set": "CLB",
+      "num": "640"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 5,
+   "bots": [
+    {
+     "arquivo": "bot05.dck",
+     "nome": "Circo de Sangue",
+     "comandante": {
+      "nome": "Judith, the Scourge Diva",
+      "set": "CMM",
+      "num": "341"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 6,
+   "bots": [
+    {
+     "arquivo": "bot06.dck",
+     "nome": "A Forja",
+     "comandante": {
+      "nome": "Urabrask the Hidden",
+      "set": "NPH",
+      "num": "98"
+     }
+    }
+   ],
+   "luta": "forja"
+  },
+  {
+   "numero": 7,
+   "bots": [
+    {
+     "arquivo": "bot07.dck",
+     "nome": "Ninho das Aranhas",
+     "comandante": {
+      "nome": "Shelob, Child of Ungoliant",
+      "set": "LTR",
+      "num": "230"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 8,
+   "bots": [
+    {
+     "arquivo": "bot08.dck",
+     "nome": "Ilha Adormecida",
+     "comandante": {
+      "nome": "Arixmethes, Slumbering Isle",
+      "set": "C18",
+      "num": "38"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 9,
+   "bots": [
+    {
+     "arquivo": "bot09.dck",
+     "nome": "O Pacto",
+     "comandante": {
+      "nome": "Vilis, Broker of Blood",
+      "set": "M20",
+      "num": "122"
+     }
+    }
+   ],
+   "luta": "pacto"
+  },
+  {
+   "numero": 10,
+   "bots": [
+    {
+     "arquivo": "bot10.dck",
+     "nome": "A Infecção",
+     "comandante": {
+      "nome": "Ixhel, Scion of Atraxa",
+      "set": "ONC",
+      "num": "1"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 11,
+   "bots": [
+    {
+     "arquivo": "bot11.dck",
+     "nome": "Os Que Não Morrem",
+     "comandante": {
+      "nome": "Mikaeus, the Unhallowed",
+      "set": "CMM",
+      "num": "173"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 12,
+   "bots": [
+    {
+     "arquivo": "bot12.dck",
+     "nome": "Os Refeitos",
+     "comandante": {
+      "nome": "Brimaz, Blight of Oreskos",
+      "set": "MOC",
+      "num": "135"
+     }
+    }
+   ],
+   "luta": "refeitos"
+  },
+  {
+   "numero": 13,
+   "bots": [
+    {
+     "arquivo": "bot13.dck",
+     "nome": "Devoradores do Vazio",
+     "comandante": {
+      "nome": "Zhulodok, Void Gorger",
+      "set": "CMM",
+      "num": "704"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 14,
+   "bots": [
+    {
+     "arquivo": "bot14.dck",
+     "nome": "Legião Caída",
+     "comandante": {
+      "nome": "Kaalia of the Vast",
+      "set": "CMD",
+      "num": "206"
+     }
+    }
+   ]
+  },
+  {
+   "numero": 15,
+   "bots": [
+    {
+     "arquivo": "bot15.dck",
+     "nome": "Sheoldred",
+     "comandante": {
+      "nome": "Sheoldred, the Apocalypse",
+      "set": "DMU",
+      "num": "107"
+     }
+    }
+   ],
+   "luta": "sheoldred"
+  }
+ ]
+}

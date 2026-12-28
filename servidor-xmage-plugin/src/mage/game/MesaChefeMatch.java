@@ -17,6 +17,11 @@ public class MesaChefeMatch extends MatchImpl {
         Mulligan mulligan = options.getMulliganType().getMulligan(options.getFreeMulligans());
         if (options.isCustomStartLifeEnabled()) vida = options.getCustomStartLife();
         int mao = options.isCustomStartHandSizeEnabled() ? options.getCustomStartHandSize() : 7;
+        if (options.getName() != null && options.getName().startsWith(MesaJornadaJogo.PREFIXO)) {   // A Jornada: a luta inteira vem descrita no nome da mesa
+            MesaJornadaJogo j = new MesaJornadaJogo(options.getName(), mulligan);
+            j.setStartMessage(this.createGameStartMessage()); initGame(j); games.add(j);
+            return;
+        }
         MesaChefeJogo game = new MesaChefeJogo(options.getAttackOption(), options.getRange(), mulligan, vida, mao);
         game.setStartMessage(this.createGameStartMessage());
         initGame(game);

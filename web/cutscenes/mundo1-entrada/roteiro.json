@@ -1,36 +1,273 @@
 {
-  "titulo": "Terras de Origem",
-  "transicao": "preto",
-  "musica": "../abertura/musica.mp3",
-  "volumeMusica": 0.16,
-  "quadros": [
-    {
-      "img": "q1.jpg",
-      "mov": "dir",
-      "audio": "n1.mp3",
-      "texto": "As Terras de Origem. Florestas mais antigas que qualquer reino, cidades de pedra branca onde os sinos tocam ao entardecer. Por gerações, humanos, elfos e anões dividiram estas colinas em paz. Ninguém ali lembrava mais o que era a guerra.",
-      "texto_en": "The Lands of Origin. Forests older than any kingdom, cities of white stone where the bells ring at dusk. For generations, humans, elves and dwarves shared these hills in peace. No one there remembered what war was anymore."
-    },
-    {
-      "img": "q2.jpg",
-      "mov": "aprox",
-      "audio": "n2.mp3",
-      "texto": "Mas, nas últimas luas, as vilas começaram a queimar. Primeiro as mais distantes, depois as das estradas, depois as dos vales. Goblins. Aos milhares. E, pela primeira vez na história, eles marchavam organizados... como um exército que obedece a alguém.",
-      "texto_en": "But in the last moons, the villages began to burn. First the farthest ones, then those along the roads, then those in the valleys. Goblins. By the thousands. And, for the first time in history, they marched in order... like an army that obeys someone."
-    },
-    {
-      "img": "q3.jpg",
-      "mov": "aprox",
-      "audio": "n3.mp3",
-      "texto": "Você não sabe quem é. Não sabe de onde veio, nem por que acordou naquela grama fria. Mas, quando fecha a mão, o amuleto no seu peito responde. E a magia vem até você como se sempre tivesse sido sua.",
-      "texto_en": "You don't know who you are. You don't know where you came from, or why you woke up in that cold grass. But when you close your hand, the amulet on your chest answers. And the magic comes to you as if it had always been yours."
-    },
-    {
-      "img": "q4.jpg",
-      "mov": "sobe",
-      "audio": "n4.mp3",
-      "texto": "Nos portões de Akros, um jovem soldado cruza os braços e te encara de cima a baixo. Kytheon nunca deixou um estranho passar sem provar o próprio valor. Se quiser atravessar estas terras... vai ter que começar por ele.",
-      "texto_en": "At the gates of Akros, a young soldier crosses his arms and looks you up and down. Kytheon has never let a stranger pass without proving their worth. If you want to cross these lands... you will have to start with him."
-    }
-  ]
+ "tinta": true,
+ "vozes": [
+  "pt",
+  "en"
+ ],
+ "titulo": "Terras de Origem",
+ "transicao": "preto",
+ "musica": "../abertura/musica.mp3",
+ "volumeMusica": 0.16,
+ "quadros": [
+  {
+   "img": "q1.jpg",
+   "mov": "dir",
+   "audio": "n1.mp3",
+   "texto": "As Terras de Origem. Florestas mais antigas que qualquer reino, cidades de pedra branca onde os sinos tocam ao entardecer. Por gerações, humanos, elfos e anões dividiram estas colinas em paz. Ninguém ali lembrava mais o que era a guerra.",
+   "texto_en": "The Lands of Origin. Forests older than any kingdom, cities of white stone where the bells ring at dusk. For generations, humans, elves and dwarves shared these hills in peace. No one there remembered what war was anymore.",
+   "titulo": "As Terras de Origem",
+   "foco": [
+    0.435,
+    0.33
+   ],
+   "cor": [
+    0.4,
+    0.44,
+    0.05
+   ],
+   "de": [
+    1,
+    0.8
+   ],
+   "giro": 0.04,
+   "se": 77.9,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "As Terras de Origem."
+     ],
+     [
+      2.54,
+      "Florestas mais antigas que qualquer reino, cidades de pedra branca onde os sinos tocam ao entardecer."
+     ],
+     [
+      9.34,
+      "Por gerações, humanos, elfos e anões dividiram estas colinas em paz."
+     ],
+     [
+      14.66,
+      "Ninguém ali lembrava mais o que era a guerra."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "The Lands of Origin."
+     ],
+     [
+      2.56,
+      "Forests older than any kingdom, cities of white stone where the bells ring at dusk."
+     ],
+     [
+      9.7,
+      "For generations, humans, elves and dwarves shared these hills in peace."
+     ],
+     [
+      15.9,
+      "No one there remembered what war was anymore."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q2.jpg",
+   "mov": "aprox",
+   "audio": "n2.mp3",
+   "texto": "Mas, nas últimas luas, as vilas começaram a queimar. Primeiro as mais distantes, depois as das estradas, depois as dos vales. Goblins. Aos milhares. E, pela primeira vez na história, eles marchavam organizados... como um exército que obedece a alguém.",
+   "texto_en": "But in the last moons, the villages began to burn. First the farthest ones, then those along the roads, then those in the valleys. Goblins. By the thousands. And, for the first time in history, they marched in order... like an army that obeys someone.",
+   "titulo": "As vilas queimando",
+   "foco": [
+    0.445,
+    0.46
+   ],
+   "cor": [
+    0.88,
+    0.15,
+    0.03
+   ],
+   "de": [
+    -1,
+    0.8
+   ],
+   "giro": -0.05,
+   "se": 81.6,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Mas, nas últimas luas, as vilas começaram a queimar."
+     ],
+     [
+      4.64,
+      "Primeiro as mais distantes, depois as das estradas, depois as dos vales."
+     ],
+     [
+      10.44,
+      "Goblins."
+     ],
+     [
+      11.72,
+      "Aos milhares."
+     ],
+     [
+      13.22,
+      "E, pela primeira vez na história, eles marchavam organizados..."
+     ],
+     [
+      16.4,
+      "como um exército que obedece a alguém."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "But in the last moons, the villages began to burn."
+     ],
+     [
+      4.1,
+      "First the farthest ones, then those along the roads, then those in the valleys."
+     ],
+     [
+      10.34,
+      "Goblins."
+     ],
+     [
+      11.42,
+      "By the thousands."
+     ],
+     [
+      13.24,
+      "And, for the first time in history, they marched in order..."
+     ],
+     [
+      17.86,
+      "like an army that obeys someone."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q3.jpg",
+   "mov": "aprox",
+   "audio": "n3.mp3",
+   "texto": "Você não sabe quem é. Não sabe de onde veio, nem por que acordou naquela grama fria. Mas, quando fecha a mão, o amuleto no seu peito responde. E a magia vem até você como se sempre tivesse sido sua.",
+   "texto_en": "You don't know who you are. You don't know where you came from, or why you woke up in that cold grass. But when you close your hand, the amulet on your chest answers. And the magic comes to you as if it had always been yours.",
+   "titulo": "O amuleto",
+   "foco": [
+    0.495,
+    0.63
+   ],
+   "cor": [
+    0.92,
+    0.37,
+    0.03
+   ],
+   "de": [
+    0.1,
+    1.3
+   ],
+   "giro": 0.035,
+   "se": 85.3,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Você não sabe quem é."
+     ],
+     [
+      2.26,
+      "Não sabe de onde veio, nem por que acordou naquela grama fria."
+     ],
+     [
+      6.54,
+      "Mas, quando fecha a mão, o amuleto no seu peito responde."
+     ],
+     [
+      10.92,
+      "E a magia vem até você como se sempre tivesse sido sua."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "You don't know who you are."
+     ],
+     [
+      2.22,
+      "You don't know where you came from, or why you woke up in that cold grass."
+     ],
+     [
+      7.8,
+      "But when you close your hand, the amulet on your chest answers."
+     ],
+     [
+      12.8,
+      "And the magic comes to you as if it had always been yours."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q4.jpg",
+   "mov": "sobe",
+   "audio": "n4.mp3",
+   "texto": "Nos portões de Akros, um jovem soldado cruza os braços e te encara de cima a baixo. Kytheon nunca deixou um estranho passar sem provar o próprio valor. Se quiser atravessar estas terras... vai ter que começar por ele.",
+   "texto_en": "At the gates of Akros, a young soldier crosses his arms and looks you up and down. Kytheon has never let a stranger pass without proving their worth. If you want to cross these lands... you will have to start with him.",
+   "titulo": "O soldado no portão",
+   "foco": [
+    0.485,
+    0.25
+   ],
+   "cor": [
+    0.6,
+    0.17,
+    0.045
+   ],
+   "de": [
+    1,
+    -0.9
+   ],
+   "giro": -0.045,
+   "se": 89.0,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Nos portões de Akros, um jovem soldado cruza os braços e te encara de cima a baixo."
+     ],
+     [
+      6.24,
+      "Kytheon nunca deixou um estranho passar sem provar o próprio valor."
+     ],
+     [
+      10.04,
+      "Se quiser atravessar estas terras..."
+     ],
+     [
+      12.18,
+      "vai ter que começar por ele."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "At the gates of Akros, a young soldier crosses his arms and looks you up and down."
+     ],
+     [
+      5.94,
+      "Kytheon has never let a stranger pass without proving their worth."
+     ],
+     [
+      10.44,
+      "If you want to cross these lands..."
+     ],
+     [
+      12.62,
+      "you will have to start with him."
+     ]
+    ]
+   }
+  }
+ ]
 }

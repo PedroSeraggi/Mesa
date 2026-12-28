@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mesa</title>
+<script>if (!/[?&](antigo|luta)=/.test(location.search)) document.documentElement.classList.add("cn","cnEspera")</script><style>html.cnEspera::before{content:"";position:fixed;inset:0;background:#0a0604;z-index:9700}</style>
 <link rel="icon" type="image/png" href="icone.png">
 <script src="efeitos.js"></script>
 <script src="tinta/tinta.js" defer></script>
@@ -470,19 +471,6 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
   background:linear-gradient(180deg,#ffe9a8,#e8b84a 55%,#b8862a);box-shadow:0 6px 0 #6a4410,0 0 30px #e8b84a55;transition:transform .2s,box-shadow .2s,filter .2s}
 #tituloMundo .tmBt:hover{filter:brightness(1.08);box-shadow:0 6px 0 #6a4410,0 0 50px #e8b84a99}
 #tituloMundo .tmBt:active{transform:translateY(4px);box-shadow:0 2px 0 #6a4410,0 0 30px #e8b84a55}
-.mundoFim{text-align:center;max-width:520px;margin:0 auto}
-.mundoFim .mfArte{position:relative;height:190px;border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:inset 0 0 0 1px #c9a24a55,0 10px 30px #000a}
-.mundoFim .mfKrenko{position:absolute;inset:0;background:url('cutscenes/mundo1-vitoria/q1.jpg') center/cover;filter:saturate(.8) brightness(.8)}
-.mundoFim .mfSelo{position:absolute;right:16px;bottom:14px;width:64px;height:64px;display:grid;place-items:center;font-family:var(--ff-titulo);font-size:28px;color:#ffe0d0;
-  background:radial-gradient(circle at 38% 32%,#d0402a,#8a1a10 60%,#5a0a06);border-radius:47% 53% 50% 50%/52% 48% 52% 48%;box-shadow:0 0 0 4px #a0281a,0 6px 14px #000c;transform:rotate(-12deg)}
-.mundoFim .mfCap{font-family:var(--ff-titulo);font-size:12px;letter-spacing:.3em;color:var(--ouro)}
-.mundoFim h2{margin:4px 0 8px;font-family:var(--ff-titulo);font-size:30px;color:#fff}
-.mundoFim p{color:#d9c8b0;font-size:16px;margin:0 0 16px}
-.mundoFim .mfConq{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 16px;padding:10px 16px;border-radius:12px;background:#0006;width:fit-content;text-align:left}
-.mundoFim .mfConq small{display:block;color:var(--ouro);font-size:12px;letter-spacing:.08em}
-.mundoFim .mfProx{display:flex;flex-direction:column;gap:2px;margin:0 auto 18px;padding:12px;border-radius:12px;width:fit-content;min-width:260px;
-  background:linear-gradient(160deg,#2a0e3a,#120618);box-shadow:inset 0 0 0 1px #8a4ab066,0 0 24px #8a4ab033}
-.mundoFim .mfProx b{font-family:var(--ff-titulo);color:#e0c8ff;font-size:17px}.mundoFim .mfProx span{color:#b090d0;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
 .mldSobre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
 .pfNivelLinha.clicavel{cursor:pointer;border-radius:10px;padding:4px 6px;margin-left:-6px;transition:background .2s}
 .pfNivelLinha.clicavel:hover{background:#ffffff10}
@@ -2037,6 +2025,8 @@ html.fundoParado #cena .slide.ativo{animation:none}
 .lbReservado{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:2;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;background:#000a;border:1px solid #e0a04099;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .salaEspera{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:10px}
 .avatar.comFotoJ{border:2px solid var(--ouro);color:transparent}
+.avatar.comMld{position:relative;border:0;box-shadow:none!important;margin:3px 12px}.mldJogo{position:absolute;left:50%;top:50%;width:50px;height:50px;transform:translate(-50%,-50%);pointer-events:none}.m3d .placa3 .mldJogo{transform:translate(-50%,-50%) scale(1.2)}
+.slOp.bloqueado{opacity:.45;cursor:default}
 .salaEspera .lugaresGrandes{display:grid;grid-template-columns:repeat(2,minmax(220px,300px));gap:14px}
 .lugarG.comArte{position:relative;overflow:hidden;min-height:190px;justify-content:flex-end;background:#2a1b0e center 22%/cover no-repeat;border-color:var(--borda2);padding:14px 12px 12px}
 .lugarG.comArte::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0c0805f7 0%,#0c0805c4 42%,#0c080540 100%)}
@@ -2561,8 +2551,23 @@ html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;verti
 <script src="molduras.js"></script>
 <script src="playmats/brasas.js"></script>
 <script src="playmats/neve.js"></script>
+<script src="tentaculos.js"></script>
+<script src="molduras-abismo.js"></script>
+<script src="playmats/abismo.js"></script>
+<script src="sleeves-abismo.js"></script>
+<script src="playmats/cores.js"></script>
+<script src="entradas.js"></script>
+<script src="entradas-cores.js"></script>
+<script src="sleeves-cores.js"></script>
 <script src="chefe-falas.js" defer></script>
 <script src="natal.js" defer></script>
+<script src="balanca.js" defer></script>
+<script src="forja.js" defer></script>
+<script src="refeitos.js" defer></script>
+<script src="sheoldred.js" defer></script>
+<script src="pacto.js" defer></script>
+<script src="mundo1.js" defer></script>
+<script src="abismo.js" defer></script>
 <div id="topo">
   <div id="logo">Me<b>sa</b></div>
   <div id="turnoInfo"></div>
@@ -3896,7 +3901,7 @@ function controlarSala(){
 function ehCartaNoel(c){ return c && c.nome === 'Lathril, Blade of the Elves' && E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||'')); }
 // fichas próprias do evento de Natal (o XMage não tem imagem para elas)
 const FICHAS_NATAL = {'Carvão': 'carvao', 'Caixa Misteriosa': 'caixa', 'Rena': 'rena', 'Diabrete': 'diabrete'};
-function fichaNatal(c){ const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}${window.LINGUA==='en'?'-en':''}.jpg` : ''; }
+function fichaNatal(c){ const vz = window.imgVoz && imgVoz(c); if (vz) return vz; const f = c && FICHAS_NATAL[c.nome]; return f && (c.ficha || /token/i.test(c.tipo || '') || ehNatalJogo()) ? `natal/fichas/${f}${window.LINGUA==='en'?'-en':''}.jpg` : ''; }
 function ehNatalJogo(){ return !!(E && E.jogo && (E.jogo.jogadores||[]).some(p=>/Papai Noel/.test(p.nome||''))); }
 function imgCarta(c, v){ const fn = fichaNatal(c); if (fn) return fn; const av = c && c.foil && typeof arteVersao === 'function' && arteVersao(String(c.foil).replace('*',''), c.nome, v); if (av) return av;
   if (ehCartaNoel(c)){ const kr = krampusDesperto(); return v === 'art' ? (kr ? 'campanha/artes/krampus.jpg' : 'campanha/artes/papai-noel.jpg') : (kr ? 'campanha/artes/krampus-carta' : 'campanha/artes/papai-noel-carta') + (window.LINGUA === 'en' ? '-en' : '') + '.jpg'; }
@@ -5785,7 +5790,8 @@ async function vigiarAtualizacao(){
   try { attInfo = await (await fetch('/api/atualizacao')).json(); } catch(e){ return setTimeout(vigiarAtualizacao, 5000); }
   desenharAtualizacao();
   if (attInfo.fase === 'instalador' && !vigiarAtualizacao.inst){ vigiarAtualizacao.inst = true; checarAtualizacao(); }   // versão que só vem pelo instalador
-  if (attInfo.fase === 'pronta' && !attAplicando && !(E && E.fase === 'jogo')){
+  // quem está editando um deck, num draft ou abrindo booster não perde nada: espera a pessoa sair de lá
+  if (attInfo.fase === 'pronta' && !attAplicando && !(E && E.fase === 'jogo') && !(window.clientOcupado && clientOcupado())){
     attAplicando = true; desenharAtualizacao();
     const r = await post('/api/atualizacao', {acao:'aplicar'}).catch(()=>({erro:'sem resposta'}));
     if (r.resultado === 'recarregar'){ setTimeout(()=>location.reload(), 600); return; }
@@ -5813,7 +5819,7 @@ function desenharAtualizacao(){
   let h = '';
   if (f === 'baixando'){ const pct = attInfo.total ? Math.min(100, Math.round(attInfo.feito / attInfo.total * 100)) : 0;
     h = `<b>Atualizando para a ${v}</b><div class="attBarra"><i style="width:${pct}%"></i></div><small>${pct}% · ${mb(attInfo.feito||0)} de ${mb(attInfo.total||0)}</small>`; }
-  else if (f === 'pronta') h = attAplicando ? `<b>Instalando a ${v}…</b><div class="attBarra"><i class="cheia"></i></div>` : `<b>Versão ${v} pronta</b><small>Instala sozinha quando a partida acabar.</small>`;
+  else if (f === 'pronta') h = attAplicando ? `<b>Instalando a ${v}…</b><div class="attBarra"><i class="cheia"></i></div>` : `<b>Versão ${v} pronta</b><small>${E && E.fase === 'jogo' ? 'Instala sozinha quando a partida acabar.' : 'Instala sozinha quando você terminar o que está fazendo.'}</small>`;
   else if (f === 'reiniciando') h = `<b>Reiniciando a Mesa…</b><div class="attBarra"><i class="anda"></i></div><small>Versão ${v}: volta em alguns segundos.</small>`;
   else if (f === 'erro' && attInfo.erro && attAplicando) h = `<b>A atualização falhou</b><small>${esc(attInfo.erro)}</small>`;
   box.innerHTML = h; box.classList.toggle('oculto', !h);
@@ -5865,7 +5871,14 @@ const PLAYMATS = {
   'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'},
   'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'},
   'neve':           {nome:'Noite de Neve', bg:'radial-gradient(ellipse at 50% 35%,#1c2e4a 0%,#0e1a2c 55%,#060b14 100%)', premio:'pm:neve', anim:'neve'},
-  'neve-ouro':      {nome:'Neve dourada', bg:'radial-gradient(ellipse at 50% 35%,#2e2414 0%,#1a140a 55%,#0a0805 100%)', premio:'pm:neve-ouro', anim:'neveOuro'}
+  'neve-ouro':      {nome:'Neve dourada', bg:'radial-gradient(ellipse at 50% 35%,#2e2414 0%,#1a140a 55%,#0a0805 100%)', premio:'pm:neve-ouro', anim:'neveOuro'},
+  'abismo':         {nome:'O Abismo', bg:'radial-gradient(ellipse at 50% 45%,#22103a 0%,#10071d 55%,#05020a 100%)', premio:'pm:abismo', anim:'abismo', de:'nível 60'},
+  // os da vitrine (playmats/cores.js)
+  'alvorada':       {nome:'Alvorada de Akros', bg:'radial-gradient(ellipse at 50% 0%,#6a4a20 0%,#2a1c10 50%,#0c0806 100%)', premio:'pm:alvorada', anim:'alvorada', de:'loja'},
+  'profundezas':    {nome:'Profundezas', bg:'radial-gradient(ellipse at 50% 0%,#0e4560 0%,#06202f 50%,#02080e 100%)', premio:'pm:profundezas', anim:'profundezas', de:'loja'},
+  'charco':         {nome:'Charco dos Mortos', bg:'radial-gradient(ellipse at 75% 15%,#4a5a46 0%,#18201c 35%,#060808 100%)', premio:'pm:charco', anim:'charco', de:'loja'},
+  'lava':           {nome:'Rio de Lava', bg:'radial-gradient(ellipse at 50% 50%,#1c0c08 0%,#3a1408 60%,#8a2c08 100%)', premio:'pm:lava', anim:'lava', de:'loja'},
+  'bosque':         {nome:'Bosque Antigo', bg:'radial-gradient(ellipse at 50% 0%,#2c4a1c 0%,#12240e 50%,#050a05 100%)', premio:'pm:bosque', anim:'bosque', de:'loja'}
 };
 function fundoPlaymat(pm){   // pm = {playmat, codigo, versao} -> valor CSS de background (ou '')
   if (!pm || !pm.playmat) return '';
@@ -5899,8 +5912,8 @@ async function abrirTrilha(){
     if (a === 'pronta') mandar({dados, foto, semFoto});
     if (a === 'fechar'){ window.removeEventListener('message', ouvir); fr.remove(); if (typeof desenharPerfil === 'function' && !$('#vPerfil').classList.contains('oculto')) desenharPerfil(); }
     if (a === 'moldura'){ const r = await post('/api/nivel', {acao:'moldura', moldura: e.data.moldura}); if (r.erro) mandar({erro: r.erro}); else { dados = r; mandar({dados}); } }
-    if (a === 'cartas'){ const r = await post('/api/nivel', {acao:'cartas', faixa: e.data.faixa}); mandar(r.erro ? {erro: r.erro} : {cartas: r.cartas}); }
-    if (a === 'escolher'){ const r = await post('/api/nivel', {acao:'escolher', faixa: e.data.faixa, nome: e.data.nome, set: e.data.set, num: e.data.num});
+    if (a === 'cartas'){ const r = await post('/api/nivel', {acao:'cartas', faixa: e.data.faixa, mundo: e.data.mundo}); mandar(r.erro ? {erro: r.erro} : {cartas: r.cartas}); }
+    if (a === 'escolher'){ const r = await post('/api/nivel', {acao:'escolher', faixa: e.data.faixa, mundo: e.data.mundo, nome: e.data.nome, set: e.data.set, num: e.data.num});
       if (r.erro) mandar({erro: r.erro}); else { dados = r; mandar({dados, escolhida: e.data.nome}); } }
   };
   window.addEventListener('message', ouvir);
@@ -5918,7 +5931,7 @@ async function desenharPlaymatPerfil(){
   box.innerHTML = `<div class="pmGrade">
       <div class="pmOp ${!atual?'sel':''}" data-pm="" style="background:linear-gradient(180deg,var(--painel),var(--bg2))"><span>Padrão da Mesa</span></div>
       ${Object.entries(PLAYMATS).map(([id, m])=>{ const bloq = m.premio && !(meusDesbloqueios||[]).includes(m.premio);
-        return `<div class="pmOp ${atual===id?'sel':''}${bloq?' bloqueado':''}" ${bloq?`title="Prêmio do nível 10"`:`data-pm="${id}"`} style="background:${m.bg}"><span>${esc(m.nome)}${bloq?' · nível 10':''}</span></div>`; }).join('')}
+        return `<div class="pmOp ${atual===id?'sel':''}${bloq?' bloqueado':''}" ${bloq?`title="${m.de === 'loja' ? 'À venda na loja' : m.de === 'nível 60' ? 'Prêmio do nível 60' : 'Prêmio do nível 10'}"`:`data-pm="${id}"`} style="background:${m.bg}"><span>${esc(m.nome)}${bloq?(m.de === 'loja' ? ' · loja' : m.de === 'nível 60' ? ' · nível 60' : ' · nível 10'):''}</span></div>`; }).join('')}
       ${foto ? `<div class="pmOp sel" style="background-image:${foto}"><span>Sua imagem</span></div>` : ''}
       <div class="pmOp foto" id="pmSubir">＋ Subir minha imagem</div>
     </div>
@@ -5961,6 +5974,16 @@ const SLEEVES = {
   sangue:    {nome:'Sangue', bg:'radial-gradient(circle at 35% 30%,#a02020,#4a0808 60%,#1a0202)', borda:'#ff8a7a'},
   mar:       {nome:'Mar profundo', bg:'repeating-radial-gradient(circle at 50% 120%,#1a6a8a 0 10px,#0e4a68 10px 20px),#0e4a68', borda:'#8ae0ff'},
   osso:      {nome:'Osso', bg:'linear-gradient(170deg,#efe6cf,#c9b993 60%,#9a8a66)', borda:'#4a3c24'},
+  // as que se mexem (sleeves-abismo.js): a imagem é a versão parada, o canvas vai por cima
+  selo:      {nome:'Selo da Mesa', bg:"url('sleeves/selo.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:selo', de:'nível 20'},
+  fenda:     {nome:'Fenda', bg:"url('sleeves/fenda.webp') center/100% 100%", borda:'', semLosango:true, viva:true},
+  abraco:    {nome:'Abraço do Abismo', bg:"url('sleeves/abraco.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:abraco', de:'terminar o mundo 2'},
+  trono:     {nome:'O Trono de Sheoldred', bg:"url('sleeves/trono.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:trono', de:'na loja'},
+  vitral:    {nome:'Rosácea', bg:"url('sleeves/vitral.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:vitral', de:'na loja'},
+  mare:      {nome:'A Grande Onda', bg:"url('sleeves/mare.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:mare', de:'na loja'},
+  corvo:  {nome:'O Corvo', bg:"url('sleeves/corvo.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:corvo', de:'na loja'},
+  dragao:    {nome:'Garras de Dragão', bg:"url('sleeves/dragao.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:dragao', de:'na loja'},
+  arvore:    {nome:'Árvore do Mundo', bg:"url('sleeves/arvore.webp') center/100% 100%", borda:'', semLosango:true, viva:true, premio:'sleeve:arvore', de:'na loja'},
 };
 const SLEEVES_BOT = ['couro','noite','brasas','floresta','arcano','obsidiana','sangue','mar','osso','gelo'];
 function sleeveDe(nome){
@@ -5972,6 +5995,7 @@ function sleeveDe(nome){
   return '';
 }
 function sleeveEstilo(id){ const sl = SLEEVES[id] || SLEEVES['']; return `--sl:${sl.bg};--sb:${sl.borda || 'transparent'}`; }
+const sleeveHtml = id=>`<div class="${sleeveClasse(id)}" style="${sleeveEstilo(id)}">${(SLEEVES[id]||{}).viva && window.SleevesAbismo ? SleevesAbismo.so(id) : ''}</div>`;
 function sleeveClasse(id){ const sl = SLEEVES[id] || SLEEVES['']; return 'sleeve' + (sl.semLosango ? ' semLosango' : ''); }
 async function desenharSleevePerfil(){
   const box = $('#pfSleeve'); if (!box) return;
@@ -5979,8 +6003,8 @@ async function desenharSleevePerfil(){
   if (meuPlaymat.erro){ box.innerHTML = `<div class="pmDica">${esc(meuPlaymat.erro)}</div>`; return; }
   const atual = SLEEVES[meuPlaymat.sleeve] ? meuPlaymat.sleeve || '' : '';
   $('#slAtualTxt').textContent = 'atual: ' + SLEEVES[atual].nome;
-  box.innerHTML = `<div class="slGrade">${Object.entries(SLEEVES).map(([id, sl])=>`<div class="slOp ${atual===id?'sel':''}" data-sl="${id}">
-      <div class="${sleeveClasse(id)}" style="${sleeveEstilo(id)}"></div><span>${esc(sl.nome)}</span></div>`).join('')}</div>
+  box.innerHTML = `<div class="slGrade">${Object.entries(SLEEVES).map(([id, sl])=>{ const bloq = sl.premio && !(meusDesbloqueios||[]).includes(sl.premio); return `<div class="slOp ${atual===id?'sel':''}${bloq?' bloqueado':''}" ${bloq?'':`data-sl="${id}"`}>
+      ${sleeveHtml(id)}<span>${esc(sl.nome)}${bloq?', '+t(sl.de):''}</span></div>`; }).join('')}</div>
     <div class="pmDica">Todos veem a sua sleeve: no seu grimório, nas cartas que você compra e nas que voam pela mesa.</div>`;
   box.querySelectorAll('[data-sl]').forEach(el=>el.onclick = async ()=>{
     const r = await post('/api/playmat', {sleeve: el.dataset.sl});
@@ -6011,11 +6035,14 @@ function playmatsDaPartida(){
   const nomes = ((E && E.jogo && E.jogo.jogadores) || []).filter(j=>!ehBotNome(j.nome)).map(j=>j.nome).sort();
   const chave = nomes.join('|');
   if (!nomes.length || (chave === playmatsChave && Date.now() - playmatsQuando < 60000)) return;
-  playmatsChave = chave; playmatsQuando = Date.now();
-  fetch('/api/playmats?n=' + encodeURIComponent(chave)).then(r=>r.json()).then(m=>{
+  const nova = chave !== playmatsChave; playmatsChave = chave; playmatsQuando = Date.now();
+  // no começo da partida o servidor ainda não sabe o nome de todos na mesa: diz o meu e pergunta de novo por quem faltou (cada "|" a mais escapa da memória de um minuto da ponte)
+  const pede = vez=>fetch('/api/playmats?n=' + encodeURIComponent(chave + '|'.repeat(vez))).then(r=>r.json()).then(m=>{
+    if (chave !== playmatsChave) return; if (nova && vez < 5 && nomes.some(n=>!(m||{})[n])) setTimeout(()=>chave === playmatsChave && pede(vez + 1), 4000);
     const novo = JSON.stringify(m||{});
-    if (novo !== JSON.stringify(playmatsJogo)){ playmatsJogo = m || {}; if (E && E.jogo) desenharMesa(); }
+    if (novo !== JSON.stringify(playmatsJogo)){ playmatsJogo = m || {}; if (E && E.jogo){ desenharMesa(); preparaEntradas(); } }
   }).catch(()=>{});
+  if (nova) fetch('/api/playmat').then(r=>r.json()).then(m=>{ if (m && !m.erro) meuPlaymat = m; }).catch(()=>{}).then(()=>pede(0)); else pede(0);
 }
 
 // ---------------- Conquistas ----------------
@@ -6271,7 +6298,7 @@ async function escolherDeckChefe(C, salvo, direto){
   cx.querySelectorAll('.edEscolha').forEach(el=>el.onclick=()=>{ escolhido = el.dataset.arq; cx.querySelectorAll('.edEscolha').forEach(x=>x.classList.toggle('sel', x===el)); $('#escConfirmar').disabled = false; });
   cx.querySelectorAll('.edEscolha').forEach(el=>el.ondblclick=()=>{ escolhido = el.dataset.arq; $('#escConfirmar').click(); });
   $('#escFechar').onclick = $('#escCancelar').onclick = ()=>fecharModal(true);
-  $('#escConfirmar').onclick = ()=>{ if (!escolhido) return; fecharModal(true); lutarChefe(C, escolhido); };
+  $('#escConfirmar').onclick = ()=>{ if (!escolhido) return; fecharModal(true); if (C.aoEscolher) C.aoEscolher(escolhido); else lutarChefe(C, escolhido); };
 }
 async function lutarChefe(C, deck){
     localSet('meuDeck', deck);
@@ -6279,9 +6306,19 @@ async function lutarChefe(C, deck){
     const bt = $(C.botao || '#chEnfrentar'); if (bt){ bt.disabled = true; bt.textContent = t('Preparando o chefe...'); }
     const meu = ((decks||[]).find(d=>d.arquivo===deck)||{}).comandantes || [];
     const fim = telaVsChefe(meu[0] || {nome: nomeDeckCurto((decks||[]).find(d=>d.arquivo===deck)||{nome:'Você'})}, C.comandante || {nome:C.nome}, C.papel);
-    const r = await post(C.rota || '/api/chefe', {deck});
+    const r = await post(C.rota || '/api/chefe', C.n ? {deck, n: C.n} : {deck});
     if (r.erro){ fim(r.erro); avisoLocal(r.erro); (C.redesenhar || desenharChefe)(); }
 }
+// prévia do mundo 2: /?luta=balanca (forja, pacto, refeitos, sheoldred) abre direto a escolha do deck
+const LUTAS_MUNDO2 = {
+  balanca: {nome:'A Balança', comandante:{nome:'Yarok, the Desecrated', set:'M20', num:'220'}, papel:'Mundo 2 · Batalha 3'},
+  forja: {nome:'A Forja', comandante:{nome:'Urabrask the Hidden', set:'NPH', num:'98'}, papel:'Mundo 2 · Batalha 6'},
+  pacto: {nome:'O Pacto', comandante:{nome:'Vilis, Broker of Blood', set:'M20', num:'122'}, papel:'Mundo 2 · Batalha 9'},
+  refeitos: {nome:'Os Refeitos', comandante:{nome:'Brimaz, Blight of Oreskos', set:'MOC', num:'135'}, papel:'Mundo 2 · Batalha 12'},
+  sheoldred: {nome:'Sheoldred', comandante:{nome:'Sheoldred, the Apocalypse', set:'DMU', num:'107'}, papel:'Mundo 2 · Batalha 15'}};
+{ const q = (location.search.match(/[?&]luta=(\w+)/) || [])[1], l = LUTAS_MUNDO2[q];
+  if (l) addEventListener('load', ()=>setTimeout(()=>{ if (!localGet('lutaVisao')){ localSet('lutaVisao','1'); visao = '3d'; localSet('visao','3d'); }   // a cena da luta foi feita para a Mesa 3D
+    if (!E || !E.fase || E.fase === 'lobby') escolherDeckChefe({...l, rota:'/api/' + q, redesenhar:()=>{}}, localGet('meuDeck')); }, 900)); }
 $('#mnJogar').addEventListener('click', async ()=>{ if (!decks.length) try { decks = await (await fetch('/api/decks')).json(); } catch(e){} carregarNatal(); carregarChefe(); carregarDeckDia(); });
 
 // ---------------- Deck do dia: jogar com um deck diferente contra um bot normal
@@ -6420,7 +6457,7 @@ function desenharBtnOuro(){
   const b = $('#btnOuro'); if (!b) return;
   if (!f || f.ouro === undefined){ b.classList.add('oculto'); return; }
   b.classList.remove('oculto');
-  b.innerHTML = `${MOEDA}<span>${fmtOuro(f.ouro)}</span>${f.boosters ? `<span class="nB" title="Boosters para abrir">${f.boosters}</span>` : ''}`;
+  b.innerHTML = `${MOEDA}<span>${fmtOuro(f.ouro)}</span>${(f.boosters||0) + (f.boostersAbismo||0) ? `<span class="nB" title="Boosters para abrir">${(f.boosters||0) + (f.boostersAbismo||0)}</span>` : ''}`;
 }
 $('#btnOuro').onclick = ()=>abrirLoja();
 // ---- Campanha ----
@@ -6428,6 +6465,7 @@ $('#btnCampanha').onclick = ()=>abrirCampanha();
 async function abrirCampanha(){
   const r = await post('/api/campanha', {acao:'estado'});
   if (r.erro){ avisoLocal(r.erro); return; }
+  if (r.livre || (r.abismo && r.abismo.entrada && r.abismo.batalha <= 15)) return abrirAbismo({r});   // já desceu: abre no mundo em que parou
   if (!r.campanha) telaEscolhaInicial(); else mostrarCampanha(r.campanha);
 }
 function telaEscolhaInicial(){
@@ -6469,7 +6507,7 @@ function telaTituloMundo(depois){
 }
 // cutscene (cutscene.html por cima de tudo); 'depois' roda quando ela termina ou é pulada
 function tocarCutscene(nome, depois){
-  const fr = document.createElement('iframe'); fr.src = 'cutscene.html?c=' + encodeURIComponent(nome);
+  const fr = document.createElement('iframe'); fr.src = (/^(abertura|mundo\d-)/.test(nome) ? 'cutscene-tinta.html?c=' : 'cutscene.html?c=') + encodeURIComponent(nome);   // as da história são a tinta
   fr.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9500;background:#000';
   fr.allow = 'autoplay';
   const ouvir = e=>{ if (!e.data || !e.data.cutscene || e.source !== fr.contentWindow) return;
@@ -6478,7 +6516,7 @@ function tocarCutscene(nome, depois){
   document.body.appendChild(fr);
 }
 const NOME_COR = {W:'Branco', U:'Azul', B:'Preto', R:'Vermelho', G:'Verde'};
-// tela do mundo (campanha-mundo.html) por cima da Mesa: lista de batalhas, arte do comandante, história
+// os mapas dos mundos ficam em mundo1.js e abismo.js
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-trocar]'); if (b){ ev.stopPropagation(); proporTroca(b.dataset.trocar); } }, true);
 // troca de cartas com um amigo (troca.html por cima da Mesa); o estado vem do Zera a cada segundo
 let trocaAberta = null;
@@ -6568,48 +6606,12 @@ async function abrirEditorDeck(){
 let fimMundoVisto = null;
 function verificarFimDoMundo(x){
   if (!x || !x.campanha || !x.campanha.mundoConcluido) return;
-  const chave = ((E && E.jogo && (E.jogo.jogadores||[]).map(j=>j.id).join(',')) || '') + '|mundo1';
+  const m = x.campanha.mundoConcluido, chave = ((E && E.jogo && (E.jogo.jogadores||[]).map(j=>j.id).join(',')) || '') + '|mundo' + m;
   if (fimMundoVisto === chave) return; fimMundoVisto = chave;
-  setTimeout(fimDoMundo1, 1800);
-}
-function fimDoMundo1(){ tocarCutscene('mundo1-vitoria', telaMundoConcluido); }
-function telaMundoConcluido(){
-  const cx = abrirModal('');
-  cx.innerHTML = `<div class="mundoFim">
-    <div class="mfArte"><div class="mfKrenko"></div><div class="mfSelo">I</div></div>
-    <div class="mfCap">TERRAS DE ORIGEM</div><h2>Mundo 1 concluído</h2>
-    <p>Krenko caiu, e as Terras de Origem estão livres. Mas o selo do dragão aponta para outro lugar...</p>
-    <div class="mfConq">${typeof brasaoHtml === 'function' ? brasaoHtml({icone:'coroa', moldura:'ouro'}) : ''}<div><b>Libertador das Terras de Origem</b><small>Conquista desbloqueada</small></div></div>
-    <div class="mfProx"><b>Mundo 2 · O Abismo</b><span>Em breve</span></div>
-    <div class="linhaBts"><button class="pri" id="mfOk">Voltar à campanha</button></div></div>`;
-  $('#mfOk').onclick = ()=>{ fecharModal(true); voltarCampanha(); };
-}
-function voltarCampanha(){ post('/api/sair'); irPara('menu'); abrirCampanha(); }
-function mostrarCampanha(c){
-  $('#campSub').textContent = `Batalha ${Math.min(c.batalha,15)} de 15`;
-  let fr = $('#frameCampanha'); if (fr) fr.remove();
-  fr = document.createElement('iframe'); fr.id = 'frameCampanha'; fr.src = 'campanha-mundo.html';
-  fr.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9300;background:#070504';
-  const f = (amigos && amigos.foto) || {};
-  const ouvir = e=>{
-    if (!e.data || !e.data.campanha) return;
-    const a = e.data.acao;
-    if (a === 'pronta') fr.contentWindow.postMessage({estado: c, ouro: f.ouro || 0, nome: (perfilAtual && perfilAtual.nome) || ''}, '*');
-    if (a === 'fechar'){ window.removeEventListener('message', ouvir); fr.remove(); }
-    if (a === 'jogar'){ window.removeEventListener('message', ouvir); fr.remove();
-      // mesma entrada do Chefe do dia: o seu comandante contra o da batalha, até a partida ficar pronta
-      const ops = e.data.oponentes || [], n = e.data.batalha;
-      const papel = ops.length > 1 ? `${ops[0][0]} e mais ${ops.length - 1}` : (ops[0] ? ops[0][0] : `Batalha ${n}`);
-      const fechar = ops[0] ? telaVsChefe(c.comandante || {nome: ''}, {nome: ops[0][1]}, papel) : null;
-      post('/api/campanha', {acao:'jogar', n}).then(r=>{ if (r && r.erro){ avisoLocal(r.erro); if (fechar) fechar(); } }); }
-    if (a === 'editar'){ window.removeEventListener('message', ouvir); fr.remove(); abrirEditorDeck(); }
-    if (a === 'bazar') abrirBazar();
-  };
-  window.addEventListener('message', ouvir);
-  document.body.appendChild(fr);
+  setTimeout(m === 2 ? fimDoAbismo : fimDoMundo1, 1800);
 }
 // a loja (loja.html por cima da Mesa): booster 3D no pedestal, seus boosters, Bazar e coleção
-async function abrirLoja(){
+async function abrirLoja(mundo){   // mundo2 = já abre no booster do Abismo
   const carregando = post('/api/loja', {acao:'saldo'});   // a tela aparece na hora; os dados chegam logo depois
   let fr = $('#frameLoja'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'frameLoja'; fr.src = 'loja.html';
@@ -6620,10 +6622,10 @@ async function abrirLoja(){
     if (!e.data || !e.data.loja2) return;
     if (!fr.isConnected || e.source !== fr.contentWindow){ if (!fr.isConnected) window.removeEventListener('message', ouvir); return; }
     const a = e.data.acao;
-    if (a === 'pronta'){ lojaInfo = await carregando; if (lojaInfo.erro){ fechar(); avisoLocal(lojaInfo.erro); return; } mandar({dados: lojaInfo}); }
+    if (a === 'pronta'){ lojaInfo = await carregando; if (lojaInfo.erro){ fechar(); avisoLocal(lojaInfo.erro); return; } mandar({dados: lojaInfo, mundo}); }
     if (a === 'fechar') fechar();
-    if (a === 'comprar'){ const r = await post('/api/loja', {acao:'comprarBooster'}); if (r.erro){ mandar({erro: r.erro}); return; } lojaInfo = r; atualizarOuroMenu(r); mandar({dados: r}); }
-    if (a === 'abrir'){ const r = await post('/api/loja', {acao:'abrirBooster'}); if (r.erro){ mandar({erro: r.erro}); return; } lojaInfo = r; atualizarOuroMenu(r); fechar(); animarBooster(r.cartas || []); }
+    if (a === 'comprar'){ const r = await post('/api/loja', {acao:'comprarBooster', mundo:e.data.mundo}); if (r.erro){ mandar({erro: r.erro}); return; } lojaInfo = r; atualizarOuroMenu(r); mandar({dados: r}); }
+    if (a === 'abrir'){ const r = await post('/api/loja', {acao:'abrirBooster', mundo:e.data.mundo}); if (r.erro){ mandar({erro: r.erro}); return; } lojaInfo = r; atualizarOuroMenu(r); fechar(); animarBooster(r.cartas || [], e.data.mundo); }
     if (a === 'bazar'){ fechar(); abrirBazar(); }
     if (a === 'colecao'){ fechar(); verColecao(); }
   };
@@ -6653,9 +6655,9 @@ function desenharLoja(cx){
   $('#ljColecao').onclick = ()=>verColecao();
   $('#ljBazar').onclick = ()=>{ fecharModal(true); abrirBazar(); };
 }
-function atualizarOuroMenu(r){ if (amigos && amigos.foto){ amigos.foto.ouro = r.ouro; amigos.foto.boosters = r.boosters; desenharBtnOuro(); } }
+function atualizarOuroMenu(r){ if (amigos && amigos.foto){ amigos.foto.ouro = r.ouro; amigos.foto.boosters = r.boosters; if (r.boostersAbismo !== undefined) amigos.foto.boostersAbismo = r.boostersAbismo; desenharBtnOuro(); } }
 // abrir booster: tela própria (booster.html) por cima da Mesa: pacote 3D, arrastar até o círculo, cartas com brilho da raridade
-function animarBooster(cartas){
+function animarBooster(cartas, mundo){
   let fr = $('#frameBooster'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'frameBooster'; fr.src = 'booster.html';
   fr.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9300;background:transparent';
@@ -6664,11 +6666,11 @@ function animarBooster(cartas){
     cartas.forEach(c=>{ if (c.nova) nv.add(c.nome + '|' + c.set + '|' + c.num); });
     localStorage.setItem('mesaCartasNovas', JSON.stringify([...nv]));
   } catch(e){}
-  const dados = {mundo: 'Mundo 1', nomeMundo: 'Terras de Origem', arte: new URL('campanha/artes/krenko.jpg', location.href).href, foco: '42%', cartas: cartas.map(c=>({nome: c.nome, faixa: c.faixa, nova: !!c.nova, foil: c.foil || '', img: new URL(imgCarta(c), location.href).href}))};
+  const abismo = mundo === 'mundo2', dados = {mundo: abismo ? 'Mundo 2' : 'Mundo 1', nomeMundo: abismo ? 'O Abismo' : 'Terras de Origem', arte: new URL(abismo ? 'abismo/capa.jpg' : 'campanha/artes/krenko.jpg', location.href).href, foco: abismo ? '50%' : '42%', cartas: cartas.map(c=>({nome: c.nome, faixa: c.faixa, nova: !!c.nova, foil: c.foil || '', img: new URL(imgCarta(c), location.href).href}))};
   const ouvir = e=>{
     if (!e.data || !e.data.booster) return;
     if (e.data.booster === 'pronta') fr.contentWindow.postMessage(dados, '*');
-    if (e.data.booster === 'pronto'){ window.removeEventListener('message', ouvir); fr.remove(); abrirLoja(); }
+    if (e.data.booster === 'pronto'){ window.removeEventListener('message', ouvir); fr.remove(); abrirLoja(mundo); }
   };
   window.addEventListener('message', ouvir);
   document.body.appendChild(fr);
@@ -6822,7 +6824,7 @@ function desenharXpFim(r){
         <table class="xpTab">${x.ouro.ganhos.map(g=>`<tr><td>${esc(g.motivo)}</td><td class="q">${g.qtd!=null?`${g.qtd}×`:''}${g.max?' <small class="xpMax">MAX</small>':''}</td><td class="v">+${g.ouro}</td><td></td></tr>`).join('')}</table></div>` : ''}
       ${(x.conquistasNovas||[]).length ? `<div class="cqNovas"><div class="xpNota" style="color:var(--ouro)">Conquista desbloqueada!</div>${x.conquistasNovas.map(c=>conquistaHtml(Object.assign({quando:Date.now()}, c))).join('')}</div>` : ''}
       ${(x.premiosNivel||[]).length ? `<div class="deckGanho"><b>Recompensas de nível:</b> ${x.premiosNivel.map(p=>`nível ${p.nivel}: ${esc(p.itens.join(', '))}`).join(' · ')} <button class="peq" onclick="abrirTrilha()">Ver trilha</button></div>` : ''}
-      ${x.campanha ? `<div class="deckGanho">${x.campanha.venceu ? `<b>Batalha ${x.campanha.batalha} vencida!</b>${x.campanha.booster ? ' Você ganhou 1 booster.' : ''}${x.campanha.liberou && x.campanha.liberou <= 15 ? ` A batalha ${x.campanha.liberou} foi liberada.` : x.campanha.liberou > 15 ? ' Você completou o Mundo 1!' : ''}${x.campanha.mundoConcluido ? ` <button class="pri peq" onclick="fimDoMundo1()">Ver o que aconteceu</button>` : ''}` : `Batalha ${x.campanha.batalha} perdida. Ajuste o deck e tente de novo quando quiser.`} <button class="peq" onclick="voltarCampanha()">Voltar à campanha</button></div>` : ''}
+      ${x.campanha && x.campanha.mundo === 2 ? abismoFimHtml(x.campanha) : x.campanha ? mundo1FimHtml(x.campanha) : ''}
       ${x.natalPremio ? `<div class="deckGanho"><b>Você salvou o Natal!</b> Ganhou <b>2500 de Ouro</b>, <b>5 boosters</b>, a carta do <b>Papai Noel</b> (o Lathril nessa versão, já ativa: vale em qualquer deck, online e na campanha; troque em Coleção), o playmat <b>Noite de Neve</b> (em Perfil, Playmat), o título <b>Salvador do Natal</b> e o deck do Papai Noel (em Decks, "Decks de chefe").</div>` : ''}
       ${x.deckGanhoNome ? `<div class="deckGanho">Você ganhou o deck do chefe: <b>${esc(x.deckGanhoNome)}</b>. Ele está em Decks, na seção "Decks de chefe".</div>` : ''}
       ${x.multiplicador && x.multiplicador < 1 ? `<div class="xpNota">Partida com bots: os itens com % valem ${Math.round(x.multiplicador*100)}% (fácil 30%, normal 40%, difícil 50%, Chefe do dia 70%).</div>` : ''}`
@@ -7240,7 +7242,7 @@ function embaralharPilha(nome){
 function versoVoando(nome, r){
   const d = document.createElement('div'), sl = usar3dAgora() ? sleeve3(nome) : sleeveDe(nome);
   d.className = 'cartaVoando';
-  d.innerHTML = `<div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div>`;
+  d.innerHTML = `${sleeveHtml(sl)}`;
   Object.assign(d.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
   document.body.appendChild(d); return d;
 }
@@ -7552,8 +7554,10 @@ document.querySelectorAll('#visoes button').forEach(b=>b.onclick=()=>{ visao=b.d
 function eu(){ return E.jogo.jogadores.find(p=>p.eu); }
 function avatarJogador(p){
   const c = ((E && E.cartoes) || []).find(x=>x.jogador===p.nome);
-  if (c && c.avatar) return `<div class="avatar comFotoJ" style="background:center/cover url('${c.avatar}')" title="${esc(c.nome||p.nome)}"></div>`;
-  return `<div class="avatar" style="background:${(c && c.cor) || corDe(p)}">${esc((p.nome||'?')[0])}</div>`;
+  // a moldura do nível, por cima da foto (50 = 36px de foto; na placa da Mesa 3D o CSS aumenta)
+  const k = (playmatsJogo[p.nome] || {}).moldura, mld = k && MOLDURAS[k] ? `<span class="mldJogo">${molduraHtml(k, '', 50)}</span>` : '', cm = mld ? ' comMld' : '';
+  if (c && c.avatar) return `<div class="avatar comFotoJ${cm}" style="background:center/cover url('${c.avatar}')" title="${esc(c.nome||p.nome)}">${mld}</div>`;
+  return `<div class="avatar${cm}" style="background:${(c && c.cor) || corDe(p)}">${esc((p.nome||'?')[0])}${mld}</div>`;
 }
 function corDe(p){
   const js = E && E.jogo && E.jogo.jogadores, i = js ? js.indexOf(p) : -1;
@@ -7873,7 +7877,7 @@ function zona3Html(p, o, i){
   if (!nC && !nE && cmds[0]){ const [x,y,w] = cmds[0]; chao += `<div class="vazio3" style="left:${px(x-w/2)};top:${px(y-w*RAZ3/2)};width:${px(w)};height:${px(w*RAZ3)}"></div>`; }
   if (cmds[0]){ const u = cmds[o.w >= 1100 ? cmds.length-1 : 0]; chao += `<div class="${cr}" style="left:${px(u[0])};top:${px(u[1] + u[2]*RAZ3/2 + 12)}">Comandante</div>`; }
   const cem = p.cemiterio||[], exi = p.exilio||[], sl = sleeve3(p.nome), face = c=>`<div class="t3z face3" style="background-image:url('${imgCarta(c)}')"></div>`;
-  [pilha3('pilhaGrim', `data-grim="${p.id}"`, `<div class="t3z"><div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div></div>`, p.grimorio||0, ...cels[0], 'Grimório', cr),
+  [pilha3('pilhaGrim', `data-grim="${p.id}"`, `<div class="t3z">${sleeveHtml(sl)}</div>`, p.grimorio||0, ...cels[0], 'Grimório', cr),
    pilha3('pilhaCem', `data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}"`, cem.length ? face(cem[cem.length-1]).replace('face3', 'face3 topoCem') : '', cem.length, ...cels[1], 'Cemitério', cr),
    pilha3('exi3', `data-zona="exilio" data-dono="${p.id}"`, exi.length ? face(exi[exi.length-1]) : '', exi.length, ...cels[2], 'Exílio', cr)].forEach(([a,b])=>{ chao += a; altos += b; });
   // campo
@@ -7914,7 +7918,7 @@ function cor3(p){ const c = ((E && E.cartoes) || []).find(x=>x.jogador===p.nome)
 function placa3Html(p, o, i){
   const n = p.eu ? 0 : Math.min(12, p.mao||0), leque = Math.max(90, Math.min(308, o.w - 700)), passo = Math.min(30, (leque - 78)/Math.max(1, n - 1)), sl = sleeve3(p.nome);
   const nomeMax = i ? Math.max(60, Math.min(165, (o.w - 24 - leque)/2.05 - 204)) : 230;   // área estreita: nome mais curto, para a placa não invadir a do vizinho
-  const mao = n ? `<div class="maoR3" style="width:${(passo*(n-1) + 78).toFixed(0)}px" title="${frase3('{n} na mão', p.mao)}">${Array.from({length:n}, (_,k)=>`<i style="left:${(k*passo).toFixed(1)}px;transform:rotate(${((k-(n-1)/2)*Math.min(5, 34/n)).toFixed(1)}deg)"><div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div></i>`).join('')}</div>` : '';
+  const mao = n ? `<div class="maoR3" style="width:${(passo*(n-1) + 78).toFixed(0)}px" title="${frase3('{n} na mão', p.mao)}">${Array.from({length:n}, (_,k)=>`<i style="left:${(k*passo).toFixed(1)}px;transform:rotate(${((k-(n-1)/2)*Math.min(5, 34/n)).toFixed(1)}deg)">${sleeveHtml(sl)}</i>`).join('')}</div>` : '';
   const cab = tabuleiro(p, '', true).cab.replace('<div class="cab ', `<div data-z="${i}" style="--cor:${cor3(p)};--nj:${nomeMax.toFixed(0)}px" class="cab placa3 ${p.ativo?'vez':''} `);
   return `<div class="pe3 ${i?'rival':''}" style="transform:translate3d(${(i ? o.x : o.x - o.w/2 + 10).toFixed(1)}px,${(o.y - o.h/2 - 34).toFixed(1)}px,3px) var(--bill)"><div class="gr3">${cab}${mao}</div></div>`;
 }
@@ -7960,11 +7964,12 @@ function aplicarCam3(anim){
   const m = $('#mesa'), f = foco3 !== null && lug3.z[foco3]; let s = base3.s*cam3.zoom, oy = base3.oy, cx = 0, cy = 0, g = cam3.giro;
   if (f){ s = Math.min(m.clientWidth*.94/f.w, m.clientHeight*.62/f.h)*cam3.zoom; cx = f.x; cy = f.y; oy = -m.clientHeight*.05; }
   else g -= Math.max(-5, Math.min(5, lug3.z[ativo3] ? lug3.z[ativo3].x/190 : 0));   // a mesa se vira um pouco para quem está jogando
-  const tr = `translate3d(0,${oy.toFixed(1)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${cam3.tilt.toFixed(1)}deg) rotateZ(${g.toFixed(2)}deg) translate3d(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px,0)`;
+  const bal = window.balancaMesa || {}, tl = cam3.tilt - (bal.grau || 0), rl = f ? 0 : bal.rola || 0, ry = rl ? ` rotateY(${rl.toFixed(1)}deg)` : '', ryv = rl ? ` rotateY(${(-rl).toFixed(1)}deg)` : '';   // mundo 2, A Balança: a mesa pende para o lado pesado
+  const tr = `translate3d(0,${(oy + (bal.desce || 0)).toFixed(1)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${tl.toFixed(1)}deg)${ry} rotateZ(${g.toFixed(2)}deg) translate3d(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px,0)`;
   if (c.__tr === tr) return; c.__tr = tr; c.__s = s;
   const calma = typeof cfgApp !== 'undefined' && cfgApp.reduzir;
   c.style.transition = anim && !calma ? 'transform .8s cubic-bezier(.4,.1,.2,1)' : 'none'; c.style.transform = tr;
-  c.style.setProperty('--bill', `rotateZ(${(-g).toFixed(2)}deg) rotateX(${(-cam3.tilt).toFixed(1)}deg)`); c.style.setProperty('--gi', `${(-g).toFixed(2)}deg`); c.style.setProperty('--ti', `${(-cam3.tilt).toFixed(1)}deg`);
+  c.style.setProperty('--bill', `rotateZ(${(-g).toFixed(2)}deg)${ryv} rotateX(${(-tl).toFixed(1)}deg)`); c.style.setProperty('--gi', `${(-g).toFixed(2)}deg`); c.style.setProperty('--ti', `${(-tl).toFixed(1)}deg`);
   if (anim && !calma){ clearTimeout(aplicarCam3.t); aplicarCam3.t = setTimeout(desenharSetas, 840); } else if ((E.jogo.combate||[]).length || (E.jogo.pilha||[]).length) desenharSetas();
 }
 // ---- moeda da vez: mostra o comandante de quem está jogando e voa até ele quando o turno passa ----
@@ -8281,7 +8286,28 @@ function ecSomImpacto(vol){
 }
 function tocarBum(vol, tom=1){ try { const a = new Audio('sons/impacto/bum.ogg'); a.volume = Math.max(0, Math.min(1, vol)); a.playbackRate = tom; a.preservesPitch = false; a.play().catch(()=>{}); } catch(e){} }
 let ecTimers = [];
+// entradas ganhas na trilha de níveis (entradas.js): cada um vê a que o dono do comandante escolheu
+const entradaDe = p=> (playmatsJogo[p.nome] || {}).entrada || (p.eu && meuPlaymat && meuPlaymat.entrada) || '';
+function entradaDaTrilha(p, c, rapida){
+  const tipo = entradaDe(p); if (!tipo || typeof Entradas === 'undefined' || document.hidden) return false;
+  const naMesa = ()=>document.querySelector(`#mesa .carta[data-id="${c.id}"]`), onde = ()=>{ const k = naMesa(), r = k && k.getBoundingClientRect(); if (r && r.width && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight) return {x:r.left+r.width/2, y:r.top+r.height/2, w:Math.max(40, Math.min(r.width, r.height*.716))};
+    const cab = document.querySelector(`#mesa .cab[data-jog="${p.id}"]`), q = cab && (cab.closest('.tab') || cab).getBoundingClientRect(); return q && q.width ? {x:q.left+q.width/2, y:q.top+q.height/2, w:80} : {x:innerWidth/2, y:innerHeight*.6, w:80}; };
+  let pal = $('#entNova'); if (!pal){ pal = document.createElement('div'); pal.id = 'entNova'; pal.style.cssText = 'position:fixed;inset:0;z-index:8500;pointer-events:none;container-type:inline-size'; document.body.appendChild(pal); }
+  // a carta de verdade só aparece quando a outra cai em cima dela, mesmo que a mesa seja redesenhada no meio
+  let esconde = $('#entNovaCss'); if (!esconde){ esconde = document.createElement('style'); esconde.id = 'entNovaCss'; document.head.appendChild(esconde); } const mostra = ()=>{ esconde.textContent = ''; };
+  const cart = ((E && E.cartoes) || []).find(x=>x.jogador===p.nome) || {}, vol = cfgApp.somFx === false ? 0 : Math.min(1.7, (cfgApp.volFx ?? 50) / 50);
+  try {
+    Entradas.toca({palco:pal, tipo, carta:imgCarta(c), quem:`${p.eu ? t('Você') : (cart.nome || p.nome)} ${t('invocou')}`, nome:c.nome, alvo:onde, ritmo:rapida ? 1.6 : 1, vale:()=>!!(E && E.jogo && E.fase === 'jogo'), fim:mostra,
+      som:(n, v)=>{ if (vol && typeof SonsTinta !== 'undefined'){ SonsTinta.volume(.7*vol); SonsTinta.toca(n, {so:false, forca:v}); } },
+      bate(){ mostra(); const m = $('#mesa'); m.classList.remove('tremeCmd'); void m.offsetWidth; m.classList.add('tremeCmd'); setTimeout(()=>m.classList.remove('tremeCmd'), 700); }});
+    esconde.textContent = `#mesa .carta[data-id="${c.id}"]{visibility:hidden!important}`;
+  } catch(e){ console.error(e); mostra(); pal.innerHTML = ''; return false; }
+  return true;
+}
+setTimeout(()=>{ if (typeof Tentaculos === 'undefined') return; Tentaculos.parado = ()=>!!cfgApp.reduzir; Tentaculos.pausa = ()=>{ const h = document.documentElement.classList; return h.contains('cnVe') && !h.contains('cnVidro'); }; }, 0);
+const entradasProntas = new Set(); function preparaEntradas(){ if (typeof Entradas === 'undefined' || cfgApp.entradaCmd === false || !E || E.fase !== 'jogo' || !E.jogo) return; const l = [...new Set(E.jogo.jogadores.map(entradaDe))].filter(k=>k && !entradasProntas.has(k)); if (!l.length) return; l.forEach(k=>entradasProntas.add(k)); setTimeout(()=>Entradas.prepara(l), 900); }
 function telaEntradaCmd(p, c, rapida){
+  if (entradaDaTrilha(p, c, rapida)) return;
   ecTimers.forEach(clearTimeout); ecTimers = [];
   const depois = (ms, f)=>ecTimers.push(setTimeout(f, ms));
   let el = $('#entCmd'); if (!el){ el = document.createElement('div'); el.id = 'entCmd'; document.body.appendChild(el); }
@@ -8627,6 +8653,27 @@ const EMBLEMAS_CHEFE = {
     ['Relógio', 'Na 12ª manutenção dele bate a meia-noite: você perde metade da vida. Depois disso, 5 de vida por turno dele.'],
     ['Comandante', 'Nesta luta, dano de comandante só derruba com 40, não com 21.'],
     ['?', 'Dizem que o Papai Noel guarda um segredo...']]},
+  'Emblema do Chefe: Sheoldred': {nome: 'Sheoldred', img: 'sheoldred/retrato.jpg', regras: [
+    ['A torre', 'Enquanto uma Voz viver, a Sheoldred não perde vida e você só pode atacar as Vozes.'],
+    ['O canto', 'No começo de cada turno dela canta uma Voz, sempre na mesma ordem: Dor, Sacrifício, Mortos, Esquecimento. A que já se calou pula a vez.'],
+    ['Calar', 'Só dano cala uma Voz. O canto dela vira a seu favor uma vez.'],
+    ['A fúria', 'Quando a última Voz se cala, a Sheoldred desce em pessoa para a mesa, e aí ela já pode perder vida.']]},
+  'Emblema do Chefe: O Pacto': {nome: 'O Pacto', img: joSf('Vilis, Broker of Blood'), regras: [
+    ['A oferta', 'No começo do seu turno, o Abismo oferece dois presentes. Você fica com um, e o outro vai para o chefe.'],
+    ['Cada vez mais', 'Os presentes ficam maiores no 4º e no 7º pacto.'],
+    ['A caça', 'Quando um dos presentes destrói criaturas, ele acontece primeiro.']]},
+  'Emblema do Chefe: Os Refeitos': {nome: 'Os Refeitos', img: joSf('Brimaz, Blight of Oreskos'), regras: [
+    ['Refazer', 'Antes do seu combate, você pode refazer uma criatura sua: ela ganha +2/+2. O chefe faz o mesmo no turno dele.'],
+    ['A chance', 'Começa em 90% e cai 15 a cada vez na mesma criatura: 90, 75, 60, 45, 30, 15. Ela não volta a subir enquanto a criatura estiver no campo.'],
+    ['A falha', 'Se falhar, a criatura morre e volta do lado do outro. Comandantes só morrem.']]},
+  'Emblema do Chefe: A Forja': {nome: 'A Forja', img: joSf('Urabrask the Hidden'), regras: [
+    ['A bigorna', 'A criatura mais forte que morrer, de qualquer lado, cai na bigorna. Se nenhuma morrer, a forja põe um golem 2/2.'],
+    ['O leilão', 'No começo do seu turno, os dois apostam vida em segredo. Quem aposta mais paga e fica com a criatura, em metal e com +2/+2. Quem perde não paga nada; no empate, ela é sua.'],
+    ['O fogo', 'Quanto mais alto, mais o chefe quer a criatura. Mas às vezes o fogo mente.']]},
+  'Emblema do Chefe: A Balança': {nome: 'A Balança', img: joSf('Yarok, the Desecrated'), regras: [
+    ['O peso', 'A mesa pende para o lado que tem mais poder somado em criaturas.'],
+    ['O prêmio', 'Quem termina o próprio turno pesando mais, sem exagerar, compra uma carta. A régua mostra a faixa dourada.'],
+    ['A virada', 'Se passar do limite, a mesa vira: todas as criaturas dele voltam para a mão dos donos.']]},
   'Emblema do Chefe: Krenko': {nome: 'Krenko', img: 'campanha/artes/krenko.jpg', regras: [
     ['Horda', 'A cada 3 manutenções do Krenko, ele cria duas fichas Goblin 1/1.'],
     ['Guardas', 'No seu primeiro turno a partir do turno 5, os guardas te seguram: você perde esse turno.'],
@@ -8743,7 +8790,7 @@ function tabuleiro(p, estilo, partes){   // partes: só os pedaços, para a Mesa
   const cemTopo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1], nGrim = p.grimorio || 0, sl = sleeveDe(p.nome);
   const camadas = Math.min(6, Math.ceil(nGrim / 15));
   const pilhas = `<div class="ladoPilhas">
-      <div class="pilhaGrim ${nGrim?'':'vazia'}" data-grim="${p.id}" title="Grimório: ${nGrim} carta(s)" style="--camadas:${camadas}">${nGrim ? `<div class="${sleeveClasse(sl)}" style="${sleeveEstilo(sl)}"></div>` : ''}<b>${nGrim}</b></div>
+      <div class="pilhaGrim ${nGrim?'':'vazia'}" data-grim="${p.id}" title="Grimório: ${nGrim} carta(s)" style="--camadas:${camadas}">${nGrim ? `${sleeveHtml(sl)}` : ''}<b>${nGrim}</b></div>
       <div class="pilhaCem ${cemTopo?'':'vazia'}" data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}" title="Cemitério: ${(p.cemiterio||[]).length} carta(s). Clique para ver.">${cemTopo ? `<div class="topoCem" style="background-image:url('${imgCarta(cemTopo)}')"></div>` : '<span>Cemitério</span>'}<b>${(p.cemiterio||[]).length}</b></div>
     </div>`;
   return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}${pilhas}</div></div>`;
@@ -9405,13 +9452,13 @@ function reordenarMao(id, x){
 function desenharMao(){
   const mao = ordenarMao(E.jogo.mao||[]);
   const n = mao.length;
-  const larg = $('#mao').clientWidth - 280;   // desconta a região dos botões
+  const larg = $('#mao').clientWidth - (window.folgaMao ? folgaMao() + 20 : 280);   // desconta a região dos botões
   const em3d = usar3dAgora();
   let w = em3d ? larguraMao3() : Math.min(165, Math.max(100, larg / Math.max(n,1) + 12)) * escalaCartas();
   document.documentElement.style.setProperty('--mao-w', Math.round(w)+'px');
   // sobreposição automática: a mão inteira sempre cabe; quanto mais cartas, mais encavaladas (sem sumir nenhuma)
   let mg = -8;
-  const livre = $('#mao').clientWidth - (document.documentElement.classList.contains('modoLimpo') ? 350 : 240) - 28 - 40;   // área real das cartas (menos folga do leque)
+  const livre = $('#mao').clientWidth - (window.folgaMao ? folgaMao() + 10 : document.documentElement.classList.contains('modoLimpo') ? 350 : 240) - 28 - 40;   // área real das cartas (menos folga do leque)
   if (n > 1){ mg = Math.min(-8, (livre - n*w) / (2*(n-1))); mg = Math.max(mg, -(w - 26) / 2); }
   document.documentElement.style.setProperty('--mao-m', mg.toFixed(1)+'px');
   // carta sob o mouse cresce mais quando a mão está apertada, para dar pra ler
@@ -9744,13 +9791,13 @@ function desenharPrompt(){
   pulandoXmage = false;   // o jogo pediu algo: o pulo acabou
   box.classList.toggle('pergunta', ['ask','choice','amount','number'].includes(p.tipo));
   const msgOrig = semHtml(p.msg).replace(/\s*\[[0-9a-f]{3,4}\]/g,'');
-  const msg = tr(msgOrig);
+  const msgLuta = lutaMsg(msgOrig), msg = msgLuta || tr(msgOrig);
   let sub = '';
   let h = '';
   const B = (txt, t, v, cls='') => `<button class="${cls}" data-t="${t}" data-v='${JSON.stringify(v)}'>${esc(txt)}</button>`;
   switch(p.tipo){
     case 'ask': {
-      if (lerPagamento(p)){ h = `<button class="peq pri" id="btnReabrir">Responder</button>`; break; }
+      if (lerPagamento(p) || msgLuta){ h = `<button class="peq pri" id="btnReabrir">Responder</button>`; break; }
       const mull = /mulligan/i.test(p.sim||'');
       h = B(mull?'Mulligan':(p.sim||'Sim'),'bool',true,mull?'':'pri') + B(mull?'Manter mão':(p.nao||'Não'),'bool',false,mull?'pri':'');
       break;
@@ -9774,7 +9821,7 @@ function desenharPrompt(){
       break;
     case 'target':
       sub = p.cartas && p.cartas.length ? 'Escolha na janela.' : 'Clique num alvo destacado (amarelo).';
-      if (p.cartas && p.cartas.length) h += `<button class="peq" id="btnReabrir">Ver opções</button>`;
+      if (p.cartas && p.cartas.length || msgLuta) h += `<button class="peq" id="btnReabrir">Ver opções</button>`;
       // no XMage, "terminar" (false) fica com os alvos já marcados: com algum marcado isso é Confirmar,
       // e Cancelar de verdade desmarca tudo antes (cancelandoAlvos, no começo do desenharPrompt)
       if (escolhidos().size){
@@ -9791,7 +9838,7 @@ function desenharPrompt(){
   const espXmage = p.opcoes && p.opcoes.specialButton;
   if (espXmage) h = `<button class="pri btnAtacarTodas" data-t="str" data-v='"special"' title="${esc(t('Declara como atacantes todas as criaturas que podem atacar. Com mais de um oponente, você escolhe quem atacar.'))}">${esc(espXmage === 'All attack' ? t('Atacar com todas') : espXmage)}</button>` + h;
   else if (p.especial) h = B((p.opcoes && p.opcoes.UI_special)||'Especial','str','special') + h;
-  msgEl.innerHTML = `${simbolos(msg)}${sub?`<small>${esc(sub)}</small>`:''}${msg!==msgOrig?`<small class="orig">${simbolos(msgOrig)}</small>`:''}`;
+  msgEl.innerHTML = `${simbolos(msg)}${sub?`<small>${esc(sub)}</small>`:''}${msg!==msgOrig && !msgLuta?`<small class="orig">${simbolos(msgOrig)}</small>`:''}`;
   bt.innerHTML = h;
   bt.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>responder(b.dataset.t, JSON.parse(b.dataset.v)));
   const bca = $('#btnCancelarAlvos');
@@ -10436,9 +10483,12 @@ function seguirPagamento(g){
   return true;
 }
 
+// cenas das lutas de chefe (forja.js, refeitos.js): cada uma registra o texto curto do pedido e quem o desenha
+const lutaMsg = m=> (window.LUTAS_CENA||[]).map(l=>l.msg(m)).find(Boolean) || '', lutaCena = p=> (window.LUTAS_CENA||[]).some(l=>l.cena(p));
 function abrirModalSePreciso(){
   const p = E.prompt; if (!p || respondido) { fecharModal(); return; }
   indexarCartas();
+  if (lutaCena(p)) return;   // as lutas do mundo 2 trocam alguns pedidos por uma cena própria
   if (['select','mana','xmana'].includes(p.tipo)) extrasPagos = null;   // já passou dos custos opcionais (ou desistiu da mágica)
   const pg = lerPagamento(p);
   if (seguirPagamento(pg)) return;
@@ -10580,5 +10630,10 @@ carregarPerfil();
 irPara('menu');
 conectarEventos();
 </script>
+<link rel="stylesheet" href="janelas/janelas.css"><link rel="stylesheet" href="janelas/paineis.css"><link rel="stylesheet" href="janelas/partida.css">
+<script src="janelas/janelas.js"></script>
+<script src="janelas/paineis.js"></script>
+<script src="janelas/partida.js"></script>
+<script src="client-host.js"></script>
 </body>
 </html>

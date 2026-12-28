@@ -32,7 +32,14 @@ import java.util.UUID;
  *    (memória acabando e a partida travando). A partir de MESA_CHEIA permanentes, ela olha menos jogadas à frente,
  *    simula menos nós e pensa por menos tempo; com a mesa voltando ao normal, volta ao normal.
  *
+ * 5. Comandante que voltaria para a mão fica na mão: a IA original sempre o mandava para a zona de comando e pagava 2 a mais
+ *    na vez seguinte. Com a mão cheia ele vai para a zona, senão seria descartado no fim do turno.
+ *
  * Entra no lugar do "Computer - mad" no config.xml do servidor (a ponte da Mesa ajusta isso sozinha).
+ *
+ * 6. A nota de uma jogada só sai com a pilha vazia: a IA original parava de olhar no limite de jogadas mesmo com a mágica ainda na pilha.
+ *    Com a mesa cheia (3 jogadas à frente), uma mágica que disparasse outra habilidade ("sempre que você conjurar...") nunca chegava a
+ *    resolver na conta, parecia só mana gasta, e o bot ficava com a mão cheia sem jogar nada.
  */
 public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
 
@@ -57,6 +64,12 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
         this.depthBase = player.depthBase; this.nodesBase = player.nodesBase; this.tempoBase = player.tempoBase; this.estouros = player.estouros;
     }
 
+    @Override
+    public boolean chooseUse(mage.constants.Outcome outcome, String message, mage.abilities.Ability source, Game game) {
+        if (message != null && message.endsWith("to command zone instead of your hand?")) return getHand().size() >= 7;
+        return super.chooseUse(outcome, message, source, game);
+    }
+
     /** Ajusta o tamanho da simulação ao tamanho da mesa (só na partida de verdade). */
     private void ajustarAoTamanhoDaMesa(Game game) {
         if (depthBase < 0) return;
@@ -78,8 +91,65 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
         }
     }
 
+    /**
+     * Mão inicial dos chefes do mundo 2: a regra do XMage aceita 2 terrenos em 7 cartas, e o chefe passava a luta parado.
+     * Com 7 cartas ele quer de 3 a 5 terrenos; com menos que isso, vale a regra de sempre.
+     */
+    @Override
+    public boolean chooseMulligan(Game game) {
+        if (!doMundo2(getName()) || isTestMode() || getHand().size() < 7) return super.chooseMulligan(game);
+        int t = terrenosNaMao(game);
+        return t < 3 || t > 5;
+    }
+
+    private int terrenosNaMao(Game game) {
+        int t = 0;
+        for (mage.cards.Card c : getHand().getCards(game)) if (c.isLand(game)) t++;
+        return t;
+    }
+
+    /** a carta que vai para o fundo depois de trocar a mão: terreno só se sobrar (mais de 4), senão a mágica mais cara */
+    @Override
+    public boolean chooseTarget(mage.constants.Outcome outcome, mage.target.Target target, mage.abilities.Ability source, Game game) {
+        if (source == null && doMundo2(getName()) && target instanceof mage.target.common.TargetCardInHand && String.valueOf(target.getMessage(game)).contains("bottom of your library")) {
+            boolean sobra = terrenosNaMao(game) > 4;
+            mage.cards.Card pior = null;
+            for (mage.cards.Card c : getHand().getCards(game)) if (c.isLand(game) == sobra && (pior == null || c.getManaValue() > pior.getManaValue())) pior = c;
+            if (pior != null) { target.add(pior.getId(), game); return true; }
+        }
+        return super.chooseTarget(outcome, target, source, game);
+    }
+
+    /** as batalhas normais do mundo 2: também atacam como chefes */
+    static final java.util.Set<String> MUNDO2 = new java.util.HashSet<>(java.util.Arrays.asList("Praga de Ratos", "Jardim Podre", "Os Afogados", "Circo de Sangue", "Ninho das Aranhas",
+            "Ilha Adormecida", "A Infecção", "Os Que Não Morrem", "Devoradores do Vazio", "Legião Caída"));
+    /** todos os 15 chefes do mundo 2 (os cinco especiais também) */
+    static boolean doMundo2(String n) {
+        return n != null && (MUNDO2.contains(n) || n.equals("A Balança") || n.equals("A Forja") || n.equals("O Pacto") || n.equals("Os Refeitos") || n.equals("Sheoldred"));
+    }
+
     static boolean ehChefe(String nome) {
-        return nome != null && (nome.startsWith("Chefe · ") || nome.contains("Krenko") || nome.contains("Papai Noel"));
+        return nome != null && (nome.startsWith("Chefe · ") || nome.contains("Krenko") || nome.contains("Balan") || nome.contains("Forja") || nome.contains("Refeitos") || nome.contains("Sheoldred") || nome.contains("O Pacto") || MUNDO2.contains(nome) || nome.contains("Papai Noel"));
+    }
+
+    private static final int PILHA_MAX = 12;   // resoluções extras no fim da conta (disparos que se repetem não podem prender o bot)
+
+    @Override
+    protected int addActions(SimulationNode2 node, int depth, int alpha, int beta) {
+        if (depth <= 0 || SimulationNode2.getCount() > maxNodes) esvaziarPilha(node.getGame());
+        return super.addActions(node, depth, alpha, beta);
+    }
+
+    /** resolve o que ficou na pilha da simulação, para a nota contar o efeito da jogada */
+    private void esvaziarPilha(Game game) {
+        for (int i = 0; i < PILHA_MAX && !game.getStack().isEmpty(); i++) {
+            if (Thread.currentThread().isInterrupted() || game.checkIfGameIsOver()) return;
+            mage.game.stack.StackObject o = game.getStack().getFirst();
+            o.resolve(game);
+            if (o instanceof mage.game.stack.StackAbility) game.getStack().remove(o, game);
+            game.applyEffects();
+            game.checkStateAndTriggered();
+        }
     }
 
     @Override
@@ -133,6 +203,7 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
 
     @Override
     public void selectAttackers(Game game, UUID attackingPlayerId) {
+        if (MesaJornadaCerebro.ativa(game)) { MesaJornadaCerebro.atacar(this, game); return; }   // a Jornada tem combate próprio (dano que não some)
         super.selectAttackers(game, attackingPlayerId);   // a decisão normal (inclui "ataco com tudo se der para matar")
         if (!chefe || game.isSimulation() || !isGameUnderControl()) return;
         try {
@@ -140,6 +211,12 @@ public class MesaComputerPlayer extends ComputerPlayerControllableProxy {
         } catch (Exception e) {
             // na dúvida, fica com a decisão da IA original
         }
+    }
+
+    @Override
+    public void selectBlockers(mage.abilities.Ability source, Game game, UUID defendingPlayerId) {
+        if (MesaJornadaCerebro.ativa(game)) MesaJornadaCerebro.bloquear(this, game);
+        else super.selectBlockers(source, game, defendingPlayerId);
     }
 
     /** Valor de uma criatura para comparar trocas: custo de mana + poder + resistência. */

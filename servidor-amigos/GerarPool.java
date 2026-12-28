@@ -14,11 +14,13 @@ import java.util.*;
 /**
  * Gera o "pool" de cartas de um mundo da campanha (cartas que saem nos boosters), a partir do banco do XMage.
  * Uso: java GerarPool <saida.json> <SET1,SET2,...>   (rodar na pasta do mage-client, onde fica o db/)
+ *   ou java GerarPool <saida.json> @lista.txt         (só as cartas da lista, uma por linha: nome|SET|numero)
  * Saída: {comum:[...], incomum:[...], rara:[...], mitica:[...], terreno:[...]} com {nome,set,num,tipo,cores}
  */
 public class GerarPool {
     public static void main(String[] a) throws Exception {
-        String[] sets = a[1].split(",");
+        Set<String> lista = a[1].startsWith("@") ? new LinkedHashSet<>(Files.readAllLines(Paths.get(a[1].substring(1)), StandardCharsets.UTF_8)) : null;
+        String[] sets = lista == null ? a[1].split(",") : lista.stream().map(l -> l.split("\\|")[1]).distinct().toArray(String[]::new);
         Map<String, List<Map<String, String>>> pool = new LinkedHashMap<>();
         for (String k : new String[]{"comum", "incomum", "rara", "mitica", "terreno"}) pool.put(k, new ArrayList<>());
         Set<String> vistos = new HashSet<>();
@@ -26,6 +28,7 @@ public class GerarPool {
             if (c.getTypes().isEmpty()) continue;
             String nome = c.getName().split(" // ")[0];
             if (c.isNightCard() || nome.matches("(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)")) continue;
+            if (lista != null && !lista.contains(nome + "|" + c.getSetCode() + "|" + c.getCardNumber())) continue;
             if (!vistos.add(nome)) continue;   // uma impressão por nome
             boolean terreno = c.getTypes().contains(CardType.LAND);
             boolean lendaria = c.getSupertypes().contains(SuperType.LEGENDARY) && c.getTypes().contains(CardType.CREATURE);

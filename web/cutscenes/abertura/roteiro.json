@@ -1,60 +1,515 @@
 {
-  "titulo": "A Mesa",
-  "quadros": [
-    {
-      "img": "q1.jpg",
-      "mov": "desce",
-      "texto": "Antes dos reis, antes dos deuses, antes mesmo de existirem nomes para as coisas, havia apenas o vazio entre os mundos. Um mar de névoa e estrelas. E, flutuando no centro dele, uma pedra. Foi ali que os primeiros magos se reuniram, vindos de terras que nunca tinham se visto.",
-      "audio": "n1.mp3",
-      "texto_en": "Before the kings, before the gods, before there were even names for things, there was only the void between the worlds. A sea of mist and stars. And, floating at its center, a stone. That is where the first mages gathered, coming from lands that had never seen one another."
-    },
-    {
-      "img": "q1b.jpg",
-      "mov": "aprox",
-      "texto": "Eles tinham visto o que a mana fazia com quem a tinha demais. Reinos queimados, céus rasgados, mundos inteiros engolidos pela ambição de um só. Então, sobre aquela pedra, fizeram um pacto: dividiram a mana entre os mundos... para que nenhum ser jamais tivesse todo o poder.",
-      "audio": "n2.mp3",
-      "reserva": "q1.jpg",
-      "texto_en": "They had seen what mana did to those who held too much of it. Kingdoms burned, skies torn apart, whole worlds swallowed by the ambition of a single being. So, upon that stone, they made a pact: they divided the mana among the worlds... so that no being would ever hold all the power."
-    },
-    {
-      "img": "q2.jpg",
-      "mov": "aprox",
-      "texto": "Gravaram o pacto em runas, e cada mundo ficou guardando um pedaço dele. Chamaram aquele lugar de a Mesa. E, para que o pacto nunca fosse quebrado, deixaram sobre ela um guardião. Por eras, ele vigiou em silêncio. E por eras, os mundos viveram em paz.",
-      "audio": "n3.mp3",
-      "texto_en": "They carved the pact in runes, and each world kept a piece of it. They called that place the Table. And, so the pact would never be broken, they left a guardian upon it. For ages, he watched in silence. And for ages, the worlds lived in peace."
-    },
-    {
-      "img": "q3.jpg",
-      "mov": "desce",
-      "texto": "Mas há quem não aceite dividir. Alguém que já era antigo quando os primeiros magos nasceram. Que viu impérios subirem e caírem como estações do ano. Que nunca esqueceu o poder que lhe foi tirado naquele dia... Nicol Bolas.",
-      "audio": "n4.mp3",
-      "texto_en": "But there are those who will not share. Someone who was already ancient when the first mages were born. Who watched empires rise and fall like the seasons. Who never forgot the power taken from him that day... Nicol Bolas."
-    },
-    {
-      "img": "q4.jpg",
-      "mov": "desce",
-      "tremor": true,
-      "texto": "O dragão não podia entrar nos mundos. O pacto o impedia. Mas a Mesa ficava no meio do caminho. Então, numa noite sem estrelas, ele atacou primeiro quem a protegia. A pedra rachou, as runas se apagaram uma a uma... e o guardião foi lançado no vazio.",
-      "audio": "n5.mp3",
-      "texto_en": "The dragon could not enter the worlds. The pact forbade it. But the Table stood in the middle of the way. So, on a starless night, he struck first at the one who protected it. The stone cracked, the runes went dark one by one... and the guardian was hurled into the void."
-    },
-    {
-      "img": "q5.jpg",
-      "mov": "dir",
-      "texto": "E, das sombras, Bolas chamou três comandantes. Um goblin ambicioso, que venderia a própria mãe por uma coroa. Uma rainha do abismo, feita de metal e fome. E uma senhora da noite, que já tinha vivido tempo demais. A cada um, ele deu poder. E uma única ordem: quebrar o pacto por dentro.",
-      "audio": "n6.mp3",
-      "texto_en": "And, from the shadows, Bolas summoned three commanders. An ambitious goblin, who would sell his own mother for a crown. A queen of the abyss, made of metal and hunger. And a lady of the night, who had already lived far too long. To each, he gave power. And a single order: break the pact from within."
-    },
-    {
-      "img": "q6.jpg",
-      "mov": "esq",
-      "texto": "Muito longe dali, numa manhã fria, nos portões da antiga cidade de Akros, os guardas encontraram alguém caído na grama. Uma capa gasta. Um amuleto que brilhava sem motivo. E nenhuma lembrança. Ele não sabia o próprio nome. Mas a história dele... estava só começando.",
-      "audio": "n7.mp3",
-      "texto_en": "Far from there, on a cold morning, at the gates of the ancient city of Akros, the guards found someone lying in the grass. A worn cloak. An amulet that glowed for no reason. And no memory at all. He did not know his own name. But his story... was only beginning."
-    }
-  ],
-  "musica": "musica.mp3",
-  "vento": "vento.mp3",
-  "volumeMusica": 0.16,
-  "volumeVento": 0.35
+ "tinta": true,
+ "vozes": [
+  "pt",
+  "en"
+ ],
+ "titulo": "A Mesa",
+ "quadros": [
+  {
+   "img": "q1.jpg",
+   "mov": "desce",
+   "texto": "Antes dos reis, antes dos deuses, antes mesmo de existirem nomes para as coisas, havia apenas o vazio entre os mundos. Um mar de névoa e estrelas. E, flutuando no centro dele, uma pedra. Foi ali que os primeiros magos se reuniram, vindos de terras que nunca tinham se visto.",
+   "audio": "n1.mp3",
+   "texto_en": "Before the kings, before the gods, before there were even names for things, there was only the void between the worlds. A sea of mist and stars. And, floating at its center, a stone. That is where the first mages gathered, coming from lands that had never seen one another.",
+   "titulo": "A pedra no vazio",
+   "foco": [
+    0.5,
+    0.49
+   ],
+   "cor": [
+    0.92,
+    0.37,
+    0.03
+   ],
+   "de": [
+    -0.2,
+    1.3
+   ],
+   "giro": -0.035,
+   "se": 46.1,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Antes dos reis, antes dos deuses, antes mesmo de existirem nomes para as coisas, havia apenas o vazio entre os mundos."
+     ],
+     [
+      8.4,
+      "Um mar de névoa e estrelas."
+     ],
+     [
+      11.1,
+      "E, flutuando no centro dele, uma pedra."
+     ],
+     [
+      14.38,
+      "Foi ali que os primeiros magos se reuniram, vindos de terras que nunca tinham se visto."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "Before the kings, before the gods, before there were even names for things, there was only the void between the worlds."
+     ],
+     [
+      10.06,
+      "A sea of mist and stars."
+     ],
+     [
+      12.82,
+      "And, floating at its center, a stone."
+     ],
+     [
+      16.88,
+      "That is where the first mages gathered, coming from lands that had never seen one another."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q1b.jpg",
+   "mov": "aprox",
+   "texto": "Eles tinham visto o que a mana fazia com quem a tinha demais. Reinos queimados, céus rasgados, mundos inteiros engolidos pela ambição de um só. Então, sobre aquela pedra, fizeram um pacto: dividiram a mana entre os mundos... para que nenhum ser jamais tivesse todo o poder.",
+   "audio": "n2.mp3",
+   "reserva": "q1.jpg",
+   "texto_en": "They had seen what mana did to those who held too much of it. Kingdoms burned, skies torn apart, whole worlds swallowed by the ambition of a single being. So, upon that stone, they made a pact: they divided the mana among the worlds... so that no being would ever hold all the power.",
+   "titulo": "O pacto dos magos",
+   "foco": [
+    0.51,
+    0.54
+   ],
+   "cor": [
+    0.86,
+    0.24,
+    0.03
+   ],
+   "de": [
+    1,
+    0.8
+   ],
+   "giro": 0.045,
+   "se": 49.8,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Eles tinham visto o que a mana fazia com quem a tinha demais."
+     ],
+     [
+      4.04,
+      "Reinos queimados, céus rasgados, mundos inteiros engolidos pela ambição de um só."
+     ],
+     [
+      10.34,
+      "Então, sobre aquela pedra, fizeram um pacto: dividiram a mana entre os mundos..."
+     ],
+     [
+      15.74,
+      "para que nenhum ser jamais tivesse todo o poder."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "They had seen what mana did to those who held too much of it."
+     ],
+     [
+      4.2,
+      "Kingdoms burned, skies torn apart, whole worlds swallowed by the ambition of a single being."
+     ],
+     [
+      12.02,
+      "So, upon that stone, they made a pact: they divided the mana among the worlds..."
+     ],
+     [
+      18.24,
+      "so that no being would ever hold all the power."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q2.jpg",
+   "mov": "aprox",
+   "texto": "Gravaram o pacto em runas, e cada mundo ficou guardando um pedaço dele. Chamaram aquele lugar de a Mesa. E, para que o pacto nunca fosse quebrado, deixaram sobre ela um guardião. Por eras, ele vigiou em silêncio. E por eras, os mundos viveram em paz.",
+   "audio": "n3.mp3",
+   "texto_en": "They carved the pact in runes, and each world kept a piece of it. They called that place the Table. And, so the pact would never be broken, they left a guardian upon it. For ages, he watched in silence. And for ages, the worlds lived in peace.",
+   "titulo": "O Guardião da Mesa",
+   "foco": [
+    0.5,
+    0.36
+   ],
+   "cor": [
+    0.04,
+    0.36,
+    0.33
+   ],
+   "de": [
+    -1,
+    0.7
+   ],
+   "giro": -0.045,
+   "se": 53.5,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Gravaram o pacto em runas, e cada mundo ficou guardando um pedaço dele."
+     ],
+     [
+      5.08,
+      "Chamaram aquele lugar de a Mesa."
+     ],
+     [
+      7.5,
+      "E, para que o pacto nunca fosse quebrado, deixaram sobre ela um guardião."
+     ],
+     [
+      13.1,
+      "Por eras, ele vigiou em silêncio."
+     ],
+     [
+      15.48,
+      "E por eras, os mundos viveram em paz."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "They carved the pact in runes, and each world kept a piece of it."
+     ],
+     [
+      5.04,
+      "They called that place the Table."
+     ],
+     [
+      7.76,
+      "And, so the pact would never be broken, they left a guardian upon it."
+     ],
+     [
+      13.0,
+      "For ages, he watched in silence."
+     ],
+     [
+      15.82,
+      "And for ages, the worlds lived in peace."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q3.jpg",
+   "mov": "desce",
+   "texto": "Mas há quem não aceite dividir. Alguém que já era antigo quando os primeiros magos nasceram. Que viu impérios subirem e caírem como estações do ano. Que nunca esqueceu o poder que lhe foi tirado naquele dia... Nicol Bolas.",
+   "audio": "n4.mp3",
+   "texto_en": "But there are those who will not share. Someone who was already ancient when the first mages were born. Who watched empires rise and fall like the seasons. Who never forgot the power taken from him that day... Nicol Bolas.",
+   "titulo": "O olho do dragão",
+   "foco": [
+    0.505,
+    0.39
+   ],
+   "cor": [
+    0.92,
+    0.37,
+    0.03
+   ],
+   "de": [
+    0.1,
+    -1.3
+   ],
+   "giro": 0.035,
+   "se": 57.2,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Mas há quem não aceite dividir."
+     ],
+     [
+      2.88,
+      "Alguém que já era antigo quando os primeiros magos nasceram."
+     ],
+     [
+      6.88,
+      "Que viu impérios subirem e caírem como estações do ano."
+     ],
+     [
+      10.7,
+      "Que nunca esqueceu o poder que lhe foi tirado naquele dia..."
+     ],
+     [
+      15.62,
+      "Nicol Bolas."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "But there are those who will not share."
+     ],
+     [
+      2.9,
+      "Someone who was already ancient when the first mages were born."
+     ],
+     [
+      7.5,
+      "Who watched empires rise and fall like the seasons."
+     ],
+     [
+      11.8,
+      "Who never forgot the power taken from him that day..."
+     ],
+     [
+      15.84,
+      "Nicol Bolas."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q4.jpg",
+   "mov": "desce",
+   "tremor": true,
+   "texto": "O dragão não podia entrar nos mundos. O pacto o impedia. Mas a Mesa ficava no meio do caminho. Então, numa noite sem estrelas, ele atacou primeiro quem a protegia. A pedra rachou, as runas se apagaram uma a uma... e o guardião foi lançado no vazio.",
+   "audio": "n5.mp3",
+   "texto_en": "The dragon could not enter the worlds. The pact forbade it. But the Table stood in the middle of the way. So, on a starless night, he struck first at the one who protected it. The stone cracked, the runes went dark one by one... and the guardian was hurled into the void.",
+   "titulo": "A garra na Mesa",
+   "foco": [
+    0.51,
+    0.5
+   ],
+   "cor": [
+    0.86,
+    0.24,
+    0.03
+   ],
+   "de": [
+    0.2,
+    -1.4
+   ],
+   "giro": -0.06,
+   "se": 60.9,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "O dragão não podia entrar nos mundos."
+     ],
+     [
+      2.84,
+      "O pacto o impedia."
+     ],
+     [
+      4.82,
+      "Mas a Mesa ficava no meio do caminho."
+     ],
+     [
+      7.56,
+      "Então, numa noite sem estrelas, ele atacou primeiro quem a protegia."
+     ],
+     [
+      12.78,
+      "A pedra rachou, as runas se apagaram uma a uma..."
+     ],
+     [
+      16.64,
+      "e o guardião foi lançado no vazio."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "The dragon could not enter the worlds."
+     ],
+     [
+      2.84,
+      "The pact forbade it."
+     ],
+     [
+      4.8,
+      "But the Table stood in the middle of the way."
+     ],
+     [
+      8.04,
+      "So, on a starless night, he struck first at the one who protected it."
+     ],
+     [
+      13.82,
+      "The stone cracked, the runes went dark one by one..."
+     ],
+     [
+      18.62,
+      "and the guardian was hurled into the void."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q5.jpg",
+   "mov": "dir",
+   "texto": "E, das sombras, Bolas chamou três comandantes. Um goblin ambicioso, que venderia a própria mãe por uma coroa. Uma rainha do abismo, feita de metal e fome. E uma senhora da noite, que já tinha vivido tempo demais. A cada um, ele deu poder. E uma única ordem: quebrar o pacto por dentro.",
+   "audio": "n6.mp3",
+   "texto_en": "And, from the shadows, Bolas summoned three commanders. An ambitious goblin, who would sell his own mother for a crown. A queen of the abyss, made of metal and hunger. And a lady of the night, who had already lived far too long. To each, he gave power. And a single order: break the pact from within.",
+   "titulo": "Os três comandantes",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "cor": [
+    0.72,
+    0.05,
+    0.03
+   ],
+   "de": [
+    1,
+    0.9
+   ],
+   "giro": 0.045,
+   "se": 64.6,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "E, das sombras, Bolas chamou três comandantes."
+     ],
+     [
+      4.42,
+      "Um goblin ambicioso, que venderia a própria mãe por uma coroa."
+     ],
+     [
+      8.66,
+      "Uma rainha do abismo, feita de metal e fome."
+     ],
+     [
+      12.18,
+      "E uma senhora da noite, que já tinha vivido tempo demais."
+     ],
+     [
+      15.98,
+      "A cada um, ele deu poder."
+     ],
+     [
+      17.5,
+      "E uma única ordem: quebrar o pacto por dentro."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "And, from the shadows, Bolas summoned three commanders."
+     ],
+     [
+      5.48,
+      "An ambitious goblin, who would sell his own mother for a crown."
+     ],
+     [
+      10.46,
+      "A queen of the abyss, made of metal and hunger."
+     ],
+     [
+      14.54,
+      "And a lady of the night, who had already lived far too long."
+     ],
+     [
+      19.46,
+      "To each, he gave power."
+     ],
+     [
+      21.78,
+      "And a single order: break the pact from within."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q6.jpg",
+   "mov": "esq",
+   "texto": "Muito longe dali, numa manhã fria, nos portões da antiga cidade de Akros, os guardas encontraram alguém caído na grama. Uma capa gasta. Um amuleto que brilhava sem motivo. E nenhuma lembrança. Ele não sabia o próprio nome. Mas a história dele... estava só começando.",
+   "audio": "n7.mp3",
+   "texto_en": "Far from there, on a cold morning, at the gates of the ancient city of Akros, the guards found someone lying in the grass. A worn cloak. An amulet that glowed for no reason. And no memory at all. He did not know his own name. But his story... was only beginning.",
+   "titulo": "Os portões de Akros",
+   "foco": [
+    0.31,
+    0.58
+   ],
+   "cor": [
+    0.9,
+    0.38,
+    0.07
+   ],
+   "de": [
+    -1,
+    0.8
+   ],
+   "giro": -0.04,
+   "se": 68.3,
+   "leg": {
+    "pt": [
+     [
+      0.0,
+      "Muito longe dali, numa manhã fria, nos portões da antiga cidade de Akros, os guardas encontraram alguém caído na grama."
+     ],
+     [
+      8.84,
+      "Uma capa gasta."
+     ],
+     [
+      10.46,
+      "Um amuleto que brilhava sem motivo."
+     ],
+     [
+      12.52,
+      "E nenhuma lembrança."
+     ],
+     [
+      14.92,
+      "Ele não sabia o próprio nome."
+     ],
+     [
+      17.04,
+      "Mas a história dele..."
+     ],
+     [
+      18.5,
+      "estava só começando."
+     ]
+    ],
+    "en": [
+     [
+      0.0,
+      "Far from there, on a cold morning, at the gates of the ancient city of Akros, the guards found someone lying in the grass."
+     ],
+     [
+      9.5,
+      "A worn cloak."
+     ],
+     [
+      11.18,
+      "An amulet that glowed for no reason."
+     ],
+     [
+      13.64,
+      "And no memory at all."
+     ],
+     [
+      16.74,
+      "He did not know his own name."
+     ],
+     [
+      19.2,
+      "But his story..."
+     ],
+     [
+      20.22,
+      "was only beginning."
+     ]
+    ]
+   }
+  }
+ ],
+ "musica": "musica.mp3",
+ "vento": "vento.mp3",
+ "volumeMusica": 0.16,
+ "volumeVento": 0.35
 }

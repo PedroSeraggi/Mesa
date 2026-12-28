@@ -1,0 +1,152 @@
+{
+ "tinta": true,
+ "vozes": [
+  "en"
+ ],
+ "musica": "../abertura/musica.mp3",
+ "volumeMusica": 0.16,
+ "transicao": "preto",
+ "quadros": [
+  {
+   "img": "q1.jpg",
+   "mov": "aprox",
+   "audio": "n1.mp3",
+   "texto": "The Abyss was once a world like any other. It had rivers, harvests, names for every star. Now its mountains drift apart in pieces, the ground crumbles into violet dust, and each morning there is a little less of it than the day before.",
+   "texto_en": "The Abyss was once a world like any other. It had rivers, harvests, names for every star. Now its mountains drift apart in pieces, the ground crumbles into violet dust, and each morning there is a little less of it than the day before.",
+   "titulo": "O mundo destruído",
+   "foco": [
+    0.485,
+    0.4
+   ],
+   "cor": [
+    0.36,
+    0.12,
+    0.86
+   ],
+   "de": [
+    -1,
+    0.9
+   ],
+   "giro": -0.045,
+   "se": 3.7,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "The Abyss was once a world like any other."
+     ],
+     [
+      3.68,
+      "It had rivers, harvests, names for every star."
+     ],
+     [
+      8.48,
+      "Now its mountains drift apart in pieces, the ground crumbles into violet dust, and each morning there is a little less of it than the day before."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q2.jpg",
+   "mov": "aprox",
+   "audio": "n2.mp3",
+   "texto": "Those who lived here did not die. That would have been kinder. Something found them, one village at a time, and remade them. Skin became shell. Bone became horn. And their voices, thousands of them, became a single choir... that never stops singing.",
+   "texto_en": "Those who lived here did not die. That would have been kinder. Something found them, one village at a time, and remade them. Skin became shell. Bone became horn. And their voices, thousands of them, became a single choir... that never stops singing.",
+   "titulo": "As criaturas",
+   "foco": [
+    0.405,
+    0.42
+   ],
+   "cor": [
+    0.66,
+    0.05,
+    0.2
+   ],
+   "de": [
+    1,
+    0.8
+   ],
+   "giro": 0.05,
+   "se": 7.4,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "Those who lived here did not die."
+     ],
+     [
+      2.94,
+      "That would have been kinder."
+     ],
+     [
+      5.0,
+      "Something found them, one village at a time, and remade them."
+     ],
+     [
+      9.86,
+      "Skin became shell."
+     ],
+     [
+      11.8,
+      "Bone became horn."
+     ],
+     [
+      14.2,
+      "And their voices, thousands of them, became a single choir..."
+     ],
+     [
+      19.0,
+      "that never stops singing."
+     ]
+    ]
+   }
+  },
+  {
+   "img": "q3.jpg",
+   "mov": "aprox",
+   "audio": "n3.mp3",
+   "texto": "At the top of a tower of bone and iron, she listens. Sheoldred, queen of the Abyss. Every voice in the choir belongs to her. Behind her, the dragon's seal burns like a sun... and she already knows you are here.",
+   "texto_en": "At the top of a tower of bone and iron, she listens. Sheoldred, queen of the Abyss. Every voice in the choir belongs to her. Behind her, the dragon's seal burns like a sun... and she already knows you are here.",
+   "titulo": "Sheoldred na torre",
+   "foco": [
+    0.53,
+    0.2
+   ],
+   "cor": [
+    0.88,
+    0.15,
+    0.03
+   ],
+   "de": [
+    -0.2,
+    1.3
+   ],
+   "giro": -0.035,
+   "se": 11.1,
+   "leg": {
+    "en": [
+     [
+      0.0,
+      "At the top of a tower of bone and iron, she listens."
+     ],
+     [
+      5.76,
+      "Sheoldred, queen of the Abyss."
+     ],
+     [
+      7.46,
+      "Every voice in the choir belongs to her."
+     ],
+     [
+      10.7,
+      "Behind her, the dragon's seal burns like a sun..."
+     ],
+     [
+      14.94,
+      "and she already knows you are here."
+     ]
+    ]
+   }
+  }
+ ]
+}

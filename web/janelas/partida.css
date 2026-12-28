@@ -1,0 +1,29 @@
+/* As janelas novas dentro da partida: onde a caixa do canto e o histórico moram, e a faixa antiga escondida (ela continua funcionando por trás). Só vale com html.jnv, posto por partida.js. */
+html.jnv #centro{position:relative}
+html.jnv #prompt{position:absolute!important;right:0;bottom:0;left:auto;min-height:0!important;padding:0!important;border:0!important;visibility:hidden!important;pointer-events:none!important;overflow:hidden!important;animation:none!important;order:0!important}
+html.jnv #prompt *{pointer-events:none!important}
+html.jnv .ct{position:absolute;width:var(--ct,452px);transition:opacity .2s}
+html.jnv .ct::before{inset:0}
+html.jnv .ct.foi{opacity:.5;pointer-events:none}
+html.jnv body:has(.jn:not(.sai)) .ct,html.jnv body.modoEspectador .ct{visibility:hidden}
+html.jnv #mao .maoCartas{right:calc(var(--ct,452px) - 12px)}
+html.jnv .ct [data-seg]{font:400 16px/1 var(--cor);color:var(--txt3);font-variant-numeric:tabular-nums}
+.jn .jnDu:not(.so)>img{align-self:center}
+
+/* histórico: ocupa a coluna da direita, sem cobrir a mesa; escondido, vira uma aba em pé */
+html.jnv #lateral{position:relative;width:min(340px,30vw);border:0;background:#0b0705;transition:none}
+html.jnv #lateral.fechado{width:38px}
+html.jnv #lateral .cabLog,html.jnv #lateral #log{display:none}
+html.jnv .hs{position:absolute;inset:0;width:auto;z-index:1;padding:14px 4px 0 24px}
+html.jnv .hs::before{inset:0 0 0 -14px;-webkit-mask-size:160% 118%;mask-size:160% 118%}
+html.jnv .hsM{position:absolute;top:14px;right:0;z-index:1;writing-mode:vertical-rl;padding:22px 9px 26px 8px!important;font-size:15px!important;background:url(../client/pincel/botao2.webp) center/240% 100%!important}
+html.jnv .hsM:hover{color:#fff6e0!important;filter:brightness(1.35)}
+/* "Resolver" já está na caixa do canto */
+html.jnv #btnResolver{display:none}
+/* na mesa a caixa é mais baixa que na prévia: não pode cobrir o número do cemitério */
+html.jnv .ct{padding:27px 20px 10px 44px}html.jnv .ct .ctR{top:8px}html.jnv .ctB{margin-top:9px}
+html.jnv .ct.espera{padding-top:22px}
+/* passar, encerrar e "mais opções" numa linha só */
+html.jnv .ct{padding-left:36px;padding-right:8px}html.jnv .ctB{margin-left:2px;gap:6px 14px}html.jnv .ct .ctR{left:26px}html.jnv .ct .jb.ouro{padding:11px 40px 13px 22px}
+/* os efeitos de tinta da mesa (8390) ficam atrás da janela; as cenas das lutas (8400) continuam na frente */
+html.jnv .jn{z-index:8395}html.jnv .hsV{z-index:8396}

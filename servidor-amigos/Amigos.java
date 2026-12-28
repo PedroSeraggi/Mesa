@@ -36,15 +36,19 @@ public class Amigos {
         String id, codigo, nome = "?", avatar = "", status = "", xmage = ""; JsonObject sala, perfil; long visto;
         String playmat = ""; long playmatVer = 0; String sleeve = "";   // sleeve: o verso das cartas que os outros veem (grimório, compras)
         Map<String, Long> conquistas = new LinkedHashMap<>();   // id -> quando desbloqueou
-        long ouro = 0; int boosters = 0; boolean boasVindas = false;   // economia: Ouro, boosters fechados, saldo inicial já dado
+        long ouro = 0; int boosters = 0, boostersAbismo = 0; boolean boasVindas = false;   // economia: Ouro, boosters fechados, saldo inicial já dado
         Map<String, Integer> colecao = new LinkedHashMap<>();        // "nome|set|num" -> quantidade   // playmat: "" (padrão), nome de um modelo pronto ou "foto" (imagem em playmats/<código>.jpg)
         int nivelPremiado = 0; Set<String> desbloqueios = new LinkedHashSet<>();   // trilha de níveis: até que nível já recebeu prêmio; "pm:brasas", "moldura:10", "costas", ...
+        String vitoria = "";   // efeito de vitória que todos veem: "", "w", "u", "b", "r" ou "g"
+        String entrada = null;   // entrada do comandante: null = a melhor que já ganhou, "" = a de sempre, "chamas", "abismo"
+        int escolhaRaraAbismo = 0, escolhaMiticaAbismo = 0;   // níveis 70, 90 e 100: cartas do mundo 2
         String moldura = "", titulo = ""; int escolhaRara = 0, escolhaMitica = 0;   // moldura equipada (""/10/20/...), título, cartas à escolha pendentes
         String bazarDia = ""; List<JsonObject> bazarCartas = new ArrayList<>(); Set<Integer> bazarVendidas = new HashSet<>(); int bazarRenovou = 0;   // o Bazar: mercadoria do dia
         Set<String> desejos = new LinkedHashSet<>();   // lista de desejos (nomes de cartas)
         Map<String, Map<String, Integer>> foils = new LinkedHashMap<>();   // "nome|set|num" -> {foil|gravada|galaxia -> quantas} (parte da quantidade da coleção)
         Map<String, String> foilAtivo = new LinkedHashMap<>();   // nome da carta -> versão foil usada nos decks e na mesa
         boolean cmdGravada = false;   // comandante sempre em foil gravada (de graça)
+        JsonObject abismo;     // mundo 2: {batalha, vencidas[], entrada, desde} (null = nunca entrou)
         JsonObject campanha;   // {cor, mundo, batalha, comandante:{nome,set,num}, deck:[{nome,set,num}]} (null = ainda não escolheu)
         long xp = 0; String diaVitoria = ""; String diaMissoes = ""; Map<String, Integer> progresso = new HashMap<>(); Set<String> missoesFeitas = new HashSet<>();
         JsonObject recordes = new JsonObject(); List<JsonObject> historico = new ArrayList<>();
@@ -63,6 +67,7 @@ public class Amigos {
         Map<String, String> deckDiaPorCiclo = new HashMap<>();   // ciclo -> arquivo do Deck do dia (em deckdia/usados)
         Map<String, List<String>> venceramDeckDia = new HashMap<>();   // ciclo -> códigos de quem venceu com ele
         List<Map<String, Object>> natal = new ArrayList<>();   // evento de Natal: [{codigo, quando, turnos, vida}] (a melhor vitória de cada um)
+        long tronoDesde = 0;   // quando a sleeve de tempo limitado entrou na loja (conta sozinho, da primeira vez que esta versão abre)
         boolean natalPremiado = false;                          // o 1º lugar do evento já recebeu o prêmio
         Set<String> natalJaPremiados = new LinkedHashSet<>();   // quem já ganhou o prêmio da primeira vitória (vale mesmo se o ranking for zerado)
     }
@@ -75,6 +80,7 @@ public class Amigos {
         DADOS = Paths.get(Optional.ofNullable(System.getenv("DADOS")).orElse("dados.json"));
         if (Files.exists(DADOS)) b = GSON.fromJson(new String(Files.readAllBytes(DADOS), StandardCharsets.UTF_8), Banco.class);
 
+        if (b.tronoDesde == 0) { b.tronoDesde = System.currentTimeMillis(); sujo = true; }
         HttpServer srv = HttpServer.create(new InetSocketAddress(porta), 50);
         srv.createContext("/ping", ex -> tratar(ex, Amigos::ping));
         srv.createContext("/acao", ex -> tratar(ex, Amigos::acao));
@@ -390,7 +396,14 @@ public class Amigos {
                 boolean ehChefe = !str(p, "chefe").isEmpty(), ehDeckDia = !str(p, "deckDia").isEmpty();
                 int campN = p.has("campanha") ? p.get("campanha").getAsInt() : 0;
                 ganhoOuro(ouroGanhos, "Jogar a partida", null, 60, false);
-                if (venceu && campN > 0) ganhoOuro(ouroGanhos, "Vitória na campanha (batalha " + campN + ")", null, batalhaTripla(campN) ? 500 : 250, false);
+                boolean repetida = false;   // batalha da campanha já vencida antes: paga como uma vitória comum
+                if (campN > 0) {
+                    JsonObject onde = campN > ABISMO ? u.abismo : u.campanha; int bat = campN > ABISMO ? campN - ABISMO : campN;
+                    if (onde != null && onde.has("vencidas")) for (JsonElement e : onde.getAsJsonArray("vencidas")) if (e.getAsInt() == bat) repetida = true;
+                }
+                if (venceu && repetida) ganhoOuro(ouroGanhos, "Batalha já vencida antes", null, 150, false);
+                else if (venceu && campN > ABISMO) ganhoOuro(ouroGanhos, "Vitória no Abismo (batalha " + (campN - ABISMO) + ")", null, (campN - ABISMO) % 3 == 0 ? 500 : 250, false);   // as lutas especiais pagam o dobro
+                else if (venceu && campN > 0) ganhoOuro(ouroGanhos, "Vitória na campanha (batalha " + campN + ")", null, batalhaTripla(campN) ? 500 : 250, false);
                 else if (venceu && natalPartida) ganhoOuro(ouroGanhos, natalPremio[0] ? "Salvou o Natal (primeira vitória)" : "Vitória contra o Papai Noel", null, natalPremio[0] ? 2500 : 300, false);
                 else if (venceu) ganhoOuro(ouroGanhos, ehChefe ? "Vitória contra o Chefe do dia" : ehDeckDia ? "Vitória com o Deck do dia" : "Vitória", null, ehChefe ? 200 : 150, false);
                 if (criaturasReais > 0) ganhoOuro(ouroGanhos, "Criaturas abatidas", criaturasReais, Math.min(35, criaturasReais), criaturasReais >= 35);
@@ -453,7 +466,30 @@ public class Amigos {
         r.put("missoes", missoesJson(u));
         if (!conqNovas.isEmpty()) r.put("conquistasNovas", conqNovas);
         // campanha: vitória libera a próxima batalha; a primeira vitória em cada batalha dá 1 booster
-        if (p.has("campanha") && u.campanha != null) {
+        if (p.has("campanha") && p.get("campanha").getAsInt() > ABISMO) {   // mundo 2: progresso separado, as batalhas chegam como 101 a 115
+            int n = p.get("campanha").getAsInt() - ABISMO;
+            Map<String, Object> cr = new LinkedHashMap<>();
+            cr.put("mundo", 2); cr.put("batalha", n); cr.put("venceu", venceu);
+            if (n >= 1 && n <= 15 && abismoAberto(u)) {
+                JsonObject a = abismo(u);
+                if (venceu) {
+                    JsonArray v = a.getAsJsonArray("vencidas"); Set<Integer> ja = new HashSet<>(); for (JsonElement e : v) ja.add(e.getAsInt());
+                    boolean primeira = ja.add(n);
+                    if (primeira) { v.add(n); u.boostersAbismo++; cr.put("booster", true); }
+                    int atual = a.get("batalha").getAsInt(), nova = atual;
+                    while (nova <= 15 && ja.contains(nova)) nova++;
+                    if (nova > atual) { a.addProperty("batalha", nova); cr.put("liberou", nova); }
+                    if (n == 15 && primeira) {
+                        soma(u.recordes, "abismoConcluido", 1); cr.put("mundoConcluido", 2); u.desbloqueios.add("sleeve:abraco"); cr.put("sleeve", "abraco");
+                        List<Map<String, Object>> novas = conferirConquistas(u);
+                        if (!novas.isEmpty()) { List<Map<String, Object>> todas = new ArrayList<>(conqNovas); todas.addAll(novas); r.put("conquistasNovas", todas); }
+                    }
+                    sujo = true;
+                }
+                cr.put("estado", a);
+            }
+            r.put("campanha", cr);
+        } else if (p.has("campanha") && u.campanha != null) {
             int n = p.get("campanha").getAsInt();
             Map<String, Object> cr = new LinkedHashMap<>();
             cr.put("batalha", n); cr.put("venceu", venceu);
@@ -668,6 +704,7 @@ public class Amigos {
         {"deckdia", "Explorador", "Vença com o Deck do dia", "livro", "prata", "decksDoDia", 1, "max"},
         {"time", "Dupla dinâmica", "Vença uma partida 2 contra 2", "escudos", "prata", "vitoriasTime", 1, "max"},
         {"mundo1", "Libertador das Terras de Origem", "Derrote o Krenko e conclua o Mundo 1 da campanha", "coroa", "ouro", "mundosConcluidos", 1, "max"},
+        {"mundo2", "O Silêncio do Coro", "Derrote a Sheoldred e conclua o Mundo 2 da campanha", "coroa", "lendaria", "abismoConcluido", 1, "max"},
     };
     static List<Map<String, Object>> conquistasJson(Usuario u) {
         List<Map<String, Object>> l = new ArrayList<>();
@@ -699,7 +736,27 @@ public class Amigos {
     }
 
     // ---------------- Economia: Ouro, boosters e coleção ----------------
-    static final int PRECO_BOOSTER = 450;
+    static final int PRECO_TRONO = 5000; static final long DIAS_TRONO = 30;
+    static long tronoAte() { return b.tronoDesde + DIAS_TRONO * 24 * 3600_000L; }
+    static final int PRECO_BOOSTER = 450, PRECO_ABISMO = 900, PRECO_RARA = 3000, PRECO_MITICA = 8000;
+    /** O que a vitrine vende: o nome do desbloqueio (pm = playmat, sleeve, entrada, vitoria) e o preço. */
+    static final Map<String, Integer> VITRINE = new LinkedHashMap<>();
+    static {
+        for (String x : new String[]{"alvorada", "profundezas", "charco", "lava", "bosque"}) VITRINE.put("pm:" + x, 6000);
+        for (String x : new String[]{"vitral", "mare", "corvo", "dragao", "arvore"}) VITRINE.put("sleeve:" + x, 5000);
+        for (String x : new String[]{"luz", "onda", "cova", "raio", "raizes"}) VITRINE.put("entrada:" + x, 15000);
+        for (String x : new String[]{"w", "u", "b", "r", "g"}) VITRINE.put("vitoria:" + x, 10000);
+    }
+    /** Põe em uso o que já é da pessoa. */
+    static void usarVisual(Usuario u, String item) {
+        if (!u.desbloqueios.contains(item)) throw new IllegalArgumentException("Você ainda não tem isso.");
+        String k = item.substring(item.indexOf(':') + 1);
+        if (item.startsWith("pm:")) { u.playmat = k; u.playmatVer = System.currentTimeMillis(); }
+        else if (item.startsWith("sleeve:")) u.sleeve = k;
+        else if (item.startsWith("entrada:")) u.entrada = k;
+        else if (item.startsWith("vitoria:")) u.vitoria = k;
+        sujo = true;
+    }
     static void ganhoOuro(List<Map<String, Object>> l, String motivo, Integer qtd, int ouro, boolean max) {
         if (ouro <= 0) return;
         Map<String, Object> g = new LinkedHashMap<>(); g.put("motivo", motivo); if (qtd != null) g.put("qtd", qtd); g.put("ouro", ouro); if (max) g.put("max", true);
@@ -725,7 +782,7 @@ public class Amigos {
                 for (JsonElement e : p.getAsJsonArray(r)) { JsonObject c = e.getAsJsonObject();
                     String fx = r;
                     if (r.equals("terreno")) { String ra = str(c, "raridade"); fx = ra.equals("Mythic") ? "mitica" : ra.equals("Rare") ? "rara" : ra.equals("Uncommon") ? "incomum" : "comum"; }   // terreno mostra a raridade real
-                    c.addProperty("faixa", fx); cartaPorChave.put(chaveCarta(c), c); }
+                    c.addProperty("faixa", fx); c.addProperty("mundo", mundo); cartaPorChave.put(chaveCarta(c), c); }
             // cartas de pools antigos: não saem mais no booster, mas continuam na coleção de quem já tem
             if (p.has("legado")) for (JsonElement e : p.getAsJsonArray("legado")) { JsonObject c = e.getAsJsonObject();
                 String ra = str(c, "raridade"); c.addProperty("faixa", ra.equals("Mythic") ? "mitica" : ra.equals("Rare") ? "rara" : ra.equals("Uncommon") ? "incomum" : "comum");
@@ -738,6 +795,8 @@ public class Amigos {
         }
         return p;
     }
+    /** Carrega as cartas de todos os mundos em cartaPorChave: coleção, deck, trocas e desmanche valem para qualquer uma. */
+    static void todasAsCartas() throws IOException { pool("mundo1"); pool("mundo2"); }
     static String chaveCarta(JsonObject c) { return str(c, "nome") + "|" + str(c, "set") + "|" + str(c, "num"); }
     static final Random sorte = new Random();
     static JsonObject sortear(JsonObject pool, String faixa, Set<String> ja) {
@@ -746,13 +805,15 @@ public class Amigos {
         return a.get(sorte.nextInt(a.size())).getAsJsonObject();
     }
     /** Booster de 15, feito para Commander (cartas das coleções de Commander):
-     *  6 comuns, 5 incomuns, 1 lendária (uma criatura que pode ser comandante), 2 raras (cada uma vira mítica 1 em 5) e 1 terreno não básico. */
+     *  6 comuns, 5 incomuns, 1 lendária (uma criatura que pode ser comandante), 2 raras (cada uma vira mítica 1 em 5) e 1 terreno não básico.
+     *  O do Abismo (mundo 2) é mais forte: 5 comuns, 5 incomuns, 1 lendária, 3 raras (cada uma vira mítica 1 em 4) e 1 terreno. */
     static List<JsonObject> gerarBooster(String mundo) throws IOException {
         JsonObject p = pool(mundo); Set<String> ja = new HashSet<>(); List<JsonObject> l = new ArrayList<>();
-        for (int i = 0; i < 6; i++) l.add(sortear(p, "comum", ja));
+        boolean abismo = mundo.equals("mundo2");
+        for (int i = 0; i < (abismo ? 5 : 6); i++) l.add(sortear(p, "comum", ja));
         for (int i = 0; i < 5; i++) l.add(sortear(p, "incomum", ja));
         l.add(sortear(p, p.has("lendaria") && p.getAsJsonArray("lendaria").size() > 0 ? "lendaria" : "rara", ja));
-        for (int i = 0; i < 2; i++) l.add(sortear(p, sorte.nextInt(5) == 0 && p.getAsJsonArray("mitica").size() > 0 ? "mitica" : "rara", ja));
+        for (int i = 0; i < (abismo ? 3 : 2); i++) l.add(sortear(p, sorte.nextInt(abismo ? 4 : 5) == 0 && p.getAsJsonArray("mitica").size() > 0 ? "mitica" : "rara", ja));
         l.add(p.getAsJsonArray("terreno").size() > 0 ? sortear(p, "terreno", ja) : sortear(p, "comum", ja));
         return l;
     }
@@ -811,17 +872,59 @@ public class Amigos {
         Usuario u = usuario(c);
         darBoasVindas(u);
         String acao = texto(c, "acao", 20, "saldo");
+        boolean doAbismo = texto(c, "mundo", 10, "").equals("mundo2");   // qual booster comprar ou abrir
         Map<String, Object> r = new LinkedHashMap<>();
         switch (acao) {
             case "comprarBooster": {
-                if (u.ouro < PRECO_BOOSTER) throw new IllegalArgumentException("Ouro insuficiente: o booster custa " + PRECO_BOOSTER + ".");
-                u.ouro -= PRECO_BOOSTER; u.boosters++; sujo = true;
+                int preco = doAbismo ? PRECO_ABISMO : PRECO_BOOSTER;
+                if (doAbismo && !abismoAberto(u)) throw new IllegalArgumentException("O booster do Abismo só libera quando você terminar o mundo 1.");
+                if (u.ouro < preco) throw new IllegalArgumentException("Ouro insuficiente: o booster custa " + preco + ".");
+                u.ouro -= preco; if (doAbismo) u.boostersAbismo++; else u.boosters++; sujo = true;
+                break;
+            }
+            case "comprarVisual": {   // playmat, entrada ou efeito de vitória: compra e já põe em uso
+                String item = texto(c, "item", 30, ""); Integer preco = VITRINE.get(item);
+                if (preco == null) throw new IllegalArgumentException("Isso não está à venda.");
+                if (u.desbloqueios.contains(item)) throw new IllegalArgumentException("Você já tem isso.");
+                if (u.ouro < preco) throw new IllegalArgumentException("Ouro insuficiente: custa " + preco + ".");
+                u.ouro -= preco; u.desbloqueios.add(item); usarVisual(u, item);
+                break;
+            }
+            case "usarVisual": { usarVisual(u, texto(c, "item", 30, "")); break; }
+            case "cartasExatas": {   // o catálogo da carta exata: raras e míticas, e as do Abismo só depois do Krenko
+                todasAsCartas(); boolean ab = abismoAberto(u); List<Map<String, Object>> l = new ArrayList<>();
+                for (JsonObject x : cartaPorChave.values()) {
+                    boolean doMundo2 = str(x, "mundo").equals("mundo2"); String f = str(x, "faixa");
+                    if ((doMundo2 && !ab) || !(f.equals("rara") || f.equals("mitica")) || str(x, "tipo").contains("Basic Land")) continue;
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    for (String k : new String[]{"nome", "set", "num", "cores", "tipo", "faixa"}) m.put(k, str(x, k));
+                    if (doMundo2) m.put("abismo", true);
+                    int q = u.colecao.getOrDefault(chaveCarta(x), 0); if (q > 0) m.put("tenho", q);
+                    l.add(m);
+                }
+                l.sort(Comparator.comparing(m -> (String) m.get("nome")));
+                r.put("cartas", l); break;
+            }
+            case "comprarCarta": {
+                todasAsCartas(); JsonObject x = cartaPorChave.get(texto(c, "nome", 200, "") + "|" + texto(c, "set", 10, "") + "|" + texto(c, "num", 10, ""));
+                String f = x == null ? "" : str(x, "faixa"); int preco = f.equals("mitica") ? PRECO_MITICA : f.equals("rara") ? PRECO_RARA : 0;
+                if (preco == 0) throw new IllegalArgumentException("Essa carta não está à venda.");
+                if (str(x, "mundo").equals("mundo2") && !abismoAberto(u)) throw new IllegalArgumentException("As cartas do Abismo só liberam quando você terminar o mundo 1.");
+                if (u.ouro < preco) throw new IllegalArgumentException("Ouro insuficiente: custa " + preco + ".");
+                u.ouro -= preco; u.colecao.merge(chaveCarta(x), 1, Integer::sum); sujo = true;
+                r.put("comprou", str(x, "nome")); break;
+            }
+            case "comprarSleeve": {   // a sleeve de tempo limitado
+                if (u.desbloqueios.contains("sleeve:trono")) throw new IllegalArgumentException("Você já tem esta sleeve.");
+                if (System.currentTimeMillis() > tronoAte()) throw new IllegalArgumentException("Esta sleeve já saiu da loja.");
+                if (u.ouro < PRECO_TRONO) throw new IllegalArgumentException("Ouro insuficiente: a sleeve custa " + PRECO_TRONO + ".");
+                u.ouro -= PRECO_TRONO; u.desbloqueios.add("sleeve:trono"); u.sleeve = "trono"; sujo = true;
                 break;
             }
             case "abrirBooster": {
-                if (u.boosters <= 0) throw new IllegalArgumentException("Você não tem booster para abrir.");
-                u.boosters--;
-                List<JsonObject> cartas = gerarBooster("mundo1");
+                if ((doAbismo ? u.boostersAbismo : u.boosters) <= 0) throw new IllegalArgumentException("Você não tem booster para abrir.");
+                List<JsonObject> cartas = gerarBooster(doAbismo ? "mundo2" : "mundo1");
+                if (doAbismo) u.boostersAbismo--; else u.boosters--;
                 String foil = sortearFoil(); int iFoil = foil == null ? -1 : sorte.nextInt(cartas.size());
                 garantirFoils(u);
                 JsonArray out = new JsonArray();
@@ -837,7 +940,7 @@ public class Amigos {
                 break;
             }
             case "colecao": {
-                pool("mundo1");
+                todasAsCartas();
                 List<Map<String, Object>> l = new ArrayList<>();
                 for (Map.Entry<String, Integer> e : u.colecao.entrySet()) {
                     JsonObject x = cartaPorChave.get(e.getKey()); if (x == null) continue;
@@ -866,6 +969,17 @@ public class Amigos {
         for (Map.Entry<String, Map<String, Integer>> e : u.foils.entrySet()) minhas.computeIfAbsent(e.getKey().split("\\|")[0], z -> new LinkedHashSet<>()).addAll(e.getValue().keySet());
         r.put("minhasFoils", minhas);
         r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("precoBooster", PRECO_BOOSTER);
+        r.put("boostersAbismo", u.boostersAbismo); r.put("precoRara", PRECO_RARA); r.put("precoMitica", PRECO_MITICA);
+        List<Map<String, Object>> vt = new ArrayList<>();
+        for (Map.Entry<String, Integer> e : VITRINE.entrySet()) {
+            Map<String, Object> x = new LinkedHashMap<>(); x.put("item", e.getKey()); x.put("preco", e.getValue()); x.put("tem", u.desbloqueios != null && u.desbloqueios.contains(e.getKey())); vt.add(x);
+        }
+        r.put("vitrine", vt);
+        {   // quem já comprou continua vendo; para os outros ela some quando o prazo acaba
+            boolean tem = u.desbloqueios != null && u.desbloqueios.contains("sleeve:trono");
+            if (tem || System.currentTimeMillis() < tronoAte()) { Map<String, Object> x = new LinkedHashMap<>(); x.put("preco", PRECO_TRONO); x.put("ate", tronoAte()); x.put("tem", tem); r.put("sleeveTrono", x); }
+        }
+        if (abismoAberto(u)) r.put("precoAbismo", PRECO_ABISMO);   // sem o preço, a loja mostra o booster trancado
         int total = 0; for (int q : u.colecao.values()) total += q;
         r.put("cartasNaColecao", total); r.put("cartasDiferentes", u.colecao.size());
         return r;
@@ -905,10 +1019,37 @@ public class Amigos {
         }
         return sb.toString();
     }
+    // ---------------- Mundo 2, O Abismo: abre depois do Krenko, com progresso próprio (u.abismo) ----------------
+    static final int ABISMO = 100;   // a batalha 3 do mundo 2 viaja como 103 (Ponte, partida salva e resultado usam o mesmo campo do mundo 1)
+    static final boolean ABISMO_LIVRE = "1".equals(System.getenv("ABISMO_LIVRE"));   // mesa de teste: aberto para todos, em qualquer batalha
+    static boolean abismoAberto(Usuario u) { return ABISMO_LIVRE || (u.campanha != null && u.campanha.get("batalha").getAsInt() > 15); }
+    static JsonObject abismo(Usuario u) {
+        if (u.abismo == null) { u.abismo = new JsonObject(); u.abismo.addProperty("batalha", 1); u.abismo.add("vencidas", new JsonArray()); u.abismo.addProperty("desde", System.currentTimeMillis()); sujo = true; }
+        return u.abismo;
+    }
+    static Object batalhaAbismo(Usuario u, int n) throws IOException {
+        if (!abismoAberto(u)) throw new IllegalArgumentException("O Abismo ainda está fechado: derrote o Krenko primeiro.");
+        if (n < 1 || n > 15 || (n > abismo(u).get("batalha").getAsInt() && !ABISMO_LIVRE)) throw new IllegalArgumentException("Essa batalha ainda está bloqueada.");
+        java.nio.file.Path dir = pastaCampanha().resolve("mundo2");
+        JsonObject ind = JsonParser.parseString(new String(Files.readAllBytes(pastaCampanha().resolve("mundo2.json")), StandardCharsets.UTF_8)).getAsJsonObject();
+        JsonArray bots = new JsonArray();
+        for (JsonElement e : ind.getAsJsonArray("batalhas")) {
+            JsonObject b = e.getAsJsonObject(); if (b.get("numero").getAsInt() != n) continue;
+            JsonObject bo = b.getAsJsonArray("bots").get(0).getAsJsonObject(), o = new JsonObject();
+            o.addProperty("nome", str(bo, "nome"));   // o plugin dos chefes acha a regra da luta por este nome
+            o.addProperty("deck", new String(Files.readAllBytes(dir.resolve(str(bo, "arquivo"))), StandardCharsets.UTF_8));
+            bots.add(o);
+        }
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("n", ABISMO + n); if (u.campanha != null) r.put("jogador", dckCampanha(u.campanha)); r.put("bots", bots); r.put("nivel", 7); r.put("trocas", 1);
+        return r;
+    }
     static Object campanha(JsonObject c) throws IOException {
         Usuario u = usuario(c);
         darBoasVindas(u);
         String acao = texto(c, "acao", 20, "estado");
+        if (acao.equals("batalha") && c.has("n") && c.get("n").getAsInt() > ABISMO) return batalhaAbismo(u, c.get("n").getAsInt() - ABISMO);
+        if (acao.equals("abismoVisto") && abismoAberto(u)) { abismo(u).addProperty("entrada", true); sujo = true; }   // já viu a cutscene de entrada
         if (acao.equals("escolher")) {
             if (u.campanha != null) throw new IllegalArgumentException("Você já escolheu o seu deck inicial.");
             String cor = texto(c, "cor", 1, "");
@@ -923,7 +1064,7 @@ public class Amigos {
         }
         if (acao.equals("editor")) {   // tudo para o editor: coleção (com dados das cartas), deck atual, comandante
             if (u.campanha == null) throw new IllegalArgumentException("Escolha o seu deck inicial primeiro.");
-            pool("mundo1");
+            todasAsCartas();
             List<Map<String, Object>> col = new ArrayList<>();
             for (Map.Entry<String, Integer> e : u.colecao.entrySet()) {
                 JsonObject x = cartaPorChave.get(e.getKey()); if (x == null) continue;
@@ -941,7 +1082,7 @@ public class Amigos {
         }
         if (acao.equals("salvarDeck")) {   // valida: só cartas da coleção, uma de cada, nas cores do comandante, até 99
             if (u.campanha == null) throw new IllegalArgumentException("Escolha o seu deck inicial primeiro.");
-            pool("mundo1");
+            todasAsCartas();
             JsonArray d = c.getAsJsonArray("deck");
             if (d == null || d.size() > 99) throw new IllegalArgumentException("O deck pode ter no máximo 99 cartas além do comandante.");
             String cor = str(u.campanha, "cor");
@@ -961,7 +1102,7 @@ public class Amigos {
         }
         if (acao.equals("trocarComandante")) {   // nova lendária da coleção (ou volta ao inicial); cartas fora das cores saem do deck
             if (u.campanha == null) throw new IllegalArgumentException("Escolha o seu deck inicial primeiro.");
-            pool("mundo1");
+            todasAsCartas();
             JsonObject cp = u.campanha;
             if (!cp.has("comandanteInicial")) { cp.add("comandanteInicial", cp.getAsJsonObject("comandante").deepCopy()); cp.addProperty("corInicial", str(cp, "cor")); }
             JsonObject ini = cp.getAsJsonObject("comandanteInicial");
@@ -1012,11 +1153,12 @@ public class Amigos {
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("campanha", u.campanha);
+        if (abismoAberto(u)) { r.put("abismo", abismo(u)); r.put("ouro", u.ouro); if (ABISMO_LIVRE) r.put("livre", true); }
         return r;
     }
 
-    // ---------------- Trilha de níveis: prêmio a cada nível, marcos nos níveis 10, 20, 30, 40 e 50 ----------------
-    static final int NIVEL_MAX_TRILHA = 50;
+    // ---------------- Trilha de níveis: prêmio a cada nível, um marco a cada 10 níveis; do 51 em diante os boosters são do Abismo ----------------
+    static final int NIVEL_MAX_TRILHA = 100;
     /** O que o nível n dá. Aplica em u e devolve a descrição. */
     static Map<String, Object> darPremioNivel(Usuario u, int n) {
         Map<String, Object> m = new LinkedHashMap<>(); m.put("nivel", n);
@@ -1024,16 +1166,27 @@ public class Amigos {
         switch (n) {
             case 10: u.ouro += 300; u.desbloqueios.add("pm:brasas"); u.desbloqueios.add("moldura:10");
                 itens.add("Playmat Brasas de Akros"); itens.add("Moldura de Bronze"); itens.add("300 de Ouro"); break;
-            case 20: u.desbloqueios.add("costas"); u.desbloqueios.add("moldura:20");
-                itens.add("Costas de carta personalizadas"); itens.add("Moldura de Prata"); break;
+            case 20: u.desbloqueios.add("costas"); u.desbloqueios.add("sleeve:selo"); u.desbloqueios.add("moldura:20");
+                itens.add("Sleeve Selo da Mesa"); itens.add("Moldura de Prata"); break;
             case 30: u.escolhaRara++; u.desbloqueios.add("moldura:30");
                 itens.add("Uma rara à sua escolha"); itens.add("Moldura de Ouro"); break;
             case 40: u.desbloqueios.add("moldura:40"); u.desbloqueios.add("entrada:chamas"); u.boosters++;
                 itens.add("Moldura em Chamas"); itens.add("Entrada de comandante em chamas"); itens.add("1 booster"); break;
             case 50: u.escolhaMitica++; u.desbloqueios.add("moldura:50"); u.desbloqueios.add("titulo:lenda"); u.titulo = "Lenda da Mesa";
                 itens.add("Uma mítica à sua escolha"); itens.add("Título Lenda da Mesa"); itens.add("Moldura Lendária"); break;
+            case 60: u.ouro += 500; u.desbloqueios.add("pm:abismo"); u.desbloqueios.add("moldura:60");
+                itens.add("Playmat O Abismo"); itens.add("Moldura de Osso"); itens.add("500 de Ouro"); break;
+            case 70: u.escolhaRaraAbismo++; u.desbloqueios.add("moldura:70");
+                itens.add("Uma rara do Abismo à sua escolha"); itens.add("Moldura de Sangue"); break;
+            case 80: u.boostersAbismo += 3; u.desbloqueios.add("entrada:abismo"); u.desbloqueios.add("moldura:80");
+                itens.add("Entrada de comandante pelo Portal do Abismo"); itens.add("Moldura do Vazio"); itens.add("3 boosters do Abismo"); break;
+            case 90: u.escolhaMiticaAbismo++; u.desbloqueios.add("moldura:90");
+                itens.add("Uma mítica do Abismo à sua escolha"); itens.add("Moldura do Eclipse"); break;
+            case 100: u.escolhaMiticaAbismo++; u.boostersAbismo += 5; u.desbloqueios.add("moldura:100"); u.desbloqueios.add("titulo:lenda-abismo"); u.titulo = "Lenda do Abismo";
+                itens.add("Uma mítica do Abismo à sua escolha"); itens.add("Título Lenda do Abismo"); itens.add("Moldura Abissal"); itens.add("5 boosters do Abismo"); break;
             default:
-                if (n % 3 == 0) { u.boosters++; itens.add("1 booster"); } else { u.ouro += 150; itens.add("150 de Ouro"); }
+                if (n > 50) { if (n % 3 == 0) { u.boostersAbismo++; itens.add("1 booster do Abismo"); } else { u.ouro += 250; itens.add("250 de Ouro"); } }
+                else if (n % 3 == 0) { u.boosters++; itens.add("1 booster"); } else { u.ouro += 150; itens.add("150 de Ouro"); }
         }
         m.put("itens", itens); m.put("marco", n % 10 == 0);
         return m;
@@ -1046,8 +1199,18 @@ public class Amigos {
         List<Map<String, Object>> l = new ArrayList<>();
         if (u.nivelPremiado < 1) u.nivelPremiado = 1;   // o nível 1 são os 500 de Ouro das boas-vindas
         while (u.nivelPremiado < nivel) { u.nivelPremiado++; l.add(darPremioNivel(u, u.nivelPremiado)); }
+        // quem passou por estes marcos antes de os prêmios existirem
+        if (u.nivelPremiado >= 20 && u.desbloqueios.add("sleeve:selo")) sujo = true;
+        if (inteiro(u.recordes, "abismoConcluido") > 0 && u.desbloqueios.add("sleeve:abraco")) sujo = true;
         if (!l.isEmpty()) sujo = true;
         return l;
+    }
+    static int inteiro(JsonObject o, String k) { return o != null && o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsInt() : 0; }
+    /** A entrada do comandante que os outros veem: a escolhida ou, se nunca escolheu, a melhor que já ganhou. */
+    static String entradaDe(Usuario u) {
+        if (u.desbloqueios == null) return "";
+        if (u.entrada != null) return u.entrada.isEmpty() || u.desbloqueios.contains("entrada:" + u.entrada) ? u.entrada : "";
+        return u.desbloqueios.contains("entrada:abismo") ? "abismo" : u.desbloqueios.contains("entrada:chamas") ? "chamas" : "";
     }
     static Object nivel(JsonObject c) throws IOException {
         Usuario u = usuario(c);
@@ -1059,20 +1222,31 @@ public class Amigos {
             if (!k.isEmpty() && !u.desbloqueios.contains("moldura:" + k)) throw new IllegalArgumentException("Moldura ainda bloqueada.");
             u.moldura = k; sujo = true;
         }
-        if (acao.equals("escolher")) {   // a rara (nível 30) ou mítica (nível 50) à escolha
+        if (acao.equals("entrada")) {   // a entrada do comandante ("" = a de sempre)
+            String k = texto(c, "entrada", 10, "");
+            if (!k.isEmpty() && !u.desbloqueios.contains("entrada:" + k)) throw new IllegalArgumentException("Entrada ainda bloqueada.");
+            u.entrada = k; sujo = true;
+        }
+        if (acao.equals("vitoria")) {   // o efeito de vitória ("" = o de sempre)
+            String k = texto(c, "vitoria", 10, "");
+            if (!k.isEmpty() && !u.desbloqueios.contains("vitoria:" + k)) throw new IllegalArgumentException("Efeito ainda bloqueado.");
+            u.vitoria = k; sujo = true;
+        }
+        boolean doAbismo = texto(c, "mundo", 10, "").equals("mundo2");   // níveis 70, 90 e 100: cartas do Abismo
+        if (acao.equals("escolher")) {   // a rara (níveis 30 e 70) ou mítica (50, 90 e 100) à escolha
             String faixa = texto(c, "faixa", 10, "");
-            if (faixa.equals("rara") ? u.escolhaRara < 1 : faixa.equals("mitica") ? u.escolhaMitica < 1 : true) throw new IllegalArgumentException("Você não tem essa escolha disponível.");
-            pool("mundo1");
+            if (faixa.equals("rara") ? (doAbismo ? u.escolhaRaraAbismo : u.escolhaRara) < 1 : faixa.equals("mitica") ? (doAbismo ? u.escolhaMiticaAbismo : u.escolhaMitica) < 1 : true) throw new IllegalArgumentException("Você não tem essa escolha disponível.");
+            todasAsCartas();
             JsonObject x = cartaPorChave.get(texto(c, "nome", 200, "") + "|" + texto(c, "set", 10, "") + "|" + texto(c, "num", 10, ""));
-            if (x == null || !faixa.equals(str(x, "faixa"))) throw new IllegalArgumentException("Escolha uma carta " + (faixa.equals("rara") ? "rara" : "mítica") + " do mundo.");
-            if (faixa.equals("rara")) u.escolhaRara--; else u.escolhaMitica--;
+            if (x == null || !faixa.equals(str(x, "faixa")) || str(x, "mundo").equals("mundo2") != doAbismo) throw new IllegalArgumentException("Escolha uma carta " + (faixa.equals("rara") ? "rara" : "mítica") + " do mundo.");
+            if (faixa.equals("rara")) { if (doAbismo) u.escolhaRaraAbismo--; else u.escolhaRara--; } else if (doAbismo) u.escolhaMiticaAbismo--; else u.escolhaMitica--;
             u.colecao.merge(chaveCarta(x), 1, Integer::sum); sujo = true;
         }
         if (acao.equals("cartas")) {   // as cartas que podem ser escolhidas (raras ou míticas do mundo)
             String faixa = texto(c, "faixa", 10, "rara");
-            pool("mundo1");
+            todasAsCartas();
             List<Map<String, Object>> l = new ArrayList<>();
-            for (JsonObject x : cartaPorChave.values()) if (faixa.equals(str(x, "faixa")) && !str(x, "tipo").contains("Land")) {
+            for (JsonObject x : cartaPorChave.values()) if (faixa.equals(str(x, "faixa")) && !str(x, "tipo").contains("Land") && str(x, "mundo").equals("mundo2") == doAbismo) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 for (String k : new String[]{"nome", "set", "num", "cores", "tipo"}) m.put(k, str(x, k));
                 m.put("tenho", u.colecao.getOrDefault(chaveCarta(x), 0)); l.add(m);
@@ -1083,8 +1257,9 @@ public class Amigos {
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("nivel", nivelInfo(u)); r.put("nivelPremiado", u.nivelPremiado);
         r.put("desbloqueios", u.desbloqueios); r.put("moldura", u.moldura); r.put("titulo", u.titulo);
-        r.put("escolhaRara", u.escolhaRara); r.put("escolhaMitica", u.escolhaMitica);
-        r.put("ouro", u.ouro); r.put("boosters", u.boosters);
+        r.put("escolhaRara", u.escolhaRara); r.put("escolhaMitica", u.escolhaMitica); r.put("escolhaRaraAbismo", u.escolhaRaraAbismo); r.put("escolhaMiticaAbismo", u.escolhaMiticaAbismo);
+        r.put("entrada", entradaDe(u)); r.put("vitoria", u.vitoria == null ? "" : u.vitoria);
+        r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("boostersAbismo", u.boostersAbismo);
         if (!premios.isEmpty()) r.put("premiosNivel", premios);
         return r;
     }
@@ -1105,7 +1280,7 @@ public class Amigos {
     static void montarBazar(Usuario u, long semente) throws IOException {
         JsonObject p = pool("mundo1"); Random rnd = new Random(semente); Set<String> ja = new HashSet<>();
         List<JsonObject> l = new ArrayList<>();
-        for (int i = 0; i < 3; i++) l.add(sortearCom(rnd, p, "comum", ja));
+        for (int i = 0; i < 2; i++) l.add(sortearCom(rnd, p, "comum", ja));   // cinco cartas: é o que cabe na maleta
         for (int i = 0; i < 2; i++) l.add(sortearCom(rnd, p, "incomum", ja));
         l.add(sortearCom(rnd, p, rnd.nextInt(6) == 0 ? "mitica" : "rara", ja));
         u.bazarCartas = new ArrayList<>();
@@ -1120,7 +1295,7 @@ public class Amigos {
         if (!hoje().equals(u.bazarDia) || u.bazarCartas == null || u.bazarCartas.isEmpty()) {   // virou o dia: mercadoria nova
             u.bazarDia = hoje(); u.bazarRenovou = 0; montarBazar(u, (u.codigo + "|" + hoje()).hashCode()); sujo = true;
         }
-        pool("mundo1");
+        todasAsCartas();
         String acao = texto(c, "acao", 20, "estado");
         Map<String, Object> r = new LinkedHashMap<>();
         switch (acao) {
@@ -1171,7 +1346,7 @@ public class Amigos {
             m.put("extra", e.getValue() - 1); m.put("valor", VALOR_DESMANCHE.get(str(x, "faixa"))); rep.add(m);
         }
         java.time.LocalDateTime agora = java.time.LocalDateTime.now();
-        r.put("cartas", cartas); r.put("repetidas", rep); r.put("desejos", u.desejos); r.put("ouro", u.ouro); r.put("boosters", u.boosters);
+        r.put("cartas", cartas); r.put("repetidas", rep); r.put("desejos", u.desejos); r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("boostersAbismo", u.boostersAbismo);
         r.put("precoRenovar", PRECO_RENOVAR); r.put("segundosParaVirar", java.time.Duration.between(agora, agora.toLocalDate().plusDays(1).atStartOfDay()).getSeconds());
         r.put("valores", VALOR_DESMANCHE);
         return r;
@@ -1239,7 +1414,7 @@ public class Amigos {
     }
     static Object troca(JsonObject c) throws IOException {
         Usuario u = usuario(c);
-        darBoasVindas(u); pool("mundo1"); limparTrocas();
+        darBoasVindas(u); todasAsCartas(); limparTrocas();
         String acao = texto(c, "acao", 20, "estado");
         if (acao.equals("propor")) {
             Usuario o = porCodigo(texto(c, "codigo", 10, ""));
@@ -1330,6 +1505,13 @@ public class Amigos {
 
     // ---------------- Playmat: cada jogador escolhe um modelo ou sobe a própria imagem ----------------
     static java.nio.file.Path pastaPlaymats() { return DADOS.toAbsolutePath().getParent().resolve("playmats"); }
+    static final Map<String, String> SLEEVE_PREMIO = new HashMap<>();   // sleeve -> o que dizer a quem ainda não ganhou
+    static {
+        SLEEVE_PREMIO.put("selo", "Essa sleeve é o prêmio do nível 20.");
+        SLEEVE_PREMIO.put("abraco", "Essa sleeve é o prêmio de terminar o mundo 2.");
+        SLEEVE_PREMIO.put("trono", "Essa sleeve é vendida na loja, por tempo limitado.");
+        for (String x : new String[]{"vitral", "mare", "corvo", "dragao", "arvore"}) SLEEVE_PREMIO.put(x, "Essa sleeve está à venda na loja.");
+    }
     static Object playmat(JsonObject c) throws IOException {
         Usuario u = usuario(c);
         if (c.has("imagem")) {   // JPEG em base64 (a Mesa já reduz antes de mandar)
@@ -1344,16 +1526,19 @@ public class Amigos {
             if (pr.startsWith("brasas") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:brasas"))) throw new IllegalArgumentException("Esse playmat é o prêmio do nível 10.");
             if (pr.equals("neve-ouro") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:neve-ouro"))) throw new IllegalArgumentException("Esse playmat é do 1º lugar do evento de Natal.");
             else if (pr.startsWith("neve") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:neve"))) throw new IllegalArgumentException("Esse playmat é o prêmio do evento de Natal.");
+            if (VITRINE.containsKey("pm:" + pr) && (u.desbloqueios == null || !u.desbloqueios.contains("pm:" + pr))) throw new IllegalArgumentException("Esse playmat está à venda na loja.");
+            if (pr.equals("abismo") && (u.desbloqueios == null || !u.desbloqueios.contains("pm:abismo"))) throw new IllegalArgumentException("Esse playmat é o prêmio do nível 60.");
             u.playmat = pr; u.playmatVer = System.currentTimeMillis(); sujo = true;
         }
         if (c.has("sleeve")) {
             String sl = texto(c, "sleeve", 30, "");
             if (!sl.matches("[a-z0-9-]*")) throw new IllegalArgumentException("sleeve inválida");
+            String falta = SLEEVE_PREMIO.get(sl); if (falta != null && (u.desbloqueios == null || !u.desbloqueios.contains("sleeve:" + sl))) throw new IllegalArgumentException(falta);
             u.sleeve = sl; sujo = true;
         }
         if (c.has("jogador")) u.xmage = texto(c, "jogador", 64, u.xmage);
         Map<String, Object> r = new LinkedHashMap<>();
-        r.put("playmat", u.playmat); r.put("versao", u.playmatVer); r.put("codigo", u.codigo); r.put("sleeve", u.sleeve == null ? "" : u.sleeve);
+        r.put("playmat", u.playmat); r.put("versao", u.playmatVer); r.put("codigo", u.codigo); r.put("sleeve", u.sleeve == null ? "" : u.sleeve); r.put("entrada", entradaDe(u));
         return r;
     }
     /** Playmat de cada jogador da partida, pelo nome do XMage. */
@@ -1363,9 +1548,12 @@ public class Amigos {
         if (!c.has("jogadores")) return r;
         for (JsonElement e : c.getAsJsonArray("jogadores")) {
             String n = e.getAsString();
-            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && (!o.playmat.isEmpty() || (o.sleeve != null && !o.sleeve.isEmpty()))) {
+            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && (!o.playmat.isEmpty() || (o.sleeve != null && !o.sleeve.isEmpty()) || !entradaDe(o).isEmpty() || (o.moldura != null && !o.moldura.isEmpty()) || (o.vitoria != null && !o.vitoria.isEmpty()))) {
                 Map<String, Object> x = new LinkedHashMap<>(); x.put("playmat", o.playmat); x.put("versao", o.playmatVer); x.put("codigo", o.codigo);
                 if (o.sleeve != null && !o.sleeve.isEmpty()) x.put("sleeve", o.sleeve);
+                if (!entradaDe(o).isEmpty()) x.put("entrada", entradaDe(o));
+                if (o.moldura != null && !o.moldura.isEmpty()) x.put("moldura", o.moldura);
+                if (o.vitoria != null && !o.vitoria.isEmpty()) x.put("vitoria", o.vitoria);
                 r.put(n, x); break;
             }
         }
@@ -1609,7 +1797,7 @@ public class Amigos {
         darBoasVindas(u);
         List<Map<String, Object>> premios = premiarNiveis(u);   // quem subiu antes da trilha existir recebe o que ficou para trás
         if (!premios.isEmpty()) r.put("premiosNivel", premios);
-        r.put("ouro", u.ouro); r.put("boosters", u.boosters);
+        r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("boostersAbismo", u.boostersAbismo);
         r.put("moldura", u.moldura); r.put("titulo", u.titulo);
         r.put("trocas", trocasDe(u));
         r.put("missoes", missoesJson(u));

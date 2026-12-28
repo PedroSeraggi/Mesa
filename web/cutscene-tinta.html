@@ -1,0 +1,50 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script src="i18n/en-telas.js"></script><script src="i18n/i18n.js"></script>
+<title>Cutscene</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* Cutscene a tinta: cada quadro cai na tela em nanquim e a tinta se espalha e dá cor a ele (motor em tinta/cena.js).
+   Roteiro: cutscenes/<nome>/roteiro.json, o mesmo do cutscene.html, com foco, cor, de, giro, se e leg em cada quadro. */
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#050305;color:#efe4cc;font:500 18px/1.45 "EB Garamond",Georgia,serif;overflow:hidden}
+#caixa{position:fixed;inset:0;display:grid;place-items:center}#quadro{position:relative;width:100vw;height:min(100vh,62.5vw);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#leg{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(1000px,86%);text-align:center;font-size:clamp(17px,1.75vw,28px);line-height:1.35;text-wrap:balance;text-shadow:0 2px 4px #000,0 0 14px #000,0 0 28px #000;opacity:0;transition:opacity .28s}#leg.on{opacity:1}
+#pular{position:fixed;right:22px;top:18px;z-index:2;font:inherit;color:#efe4cc;background:none;border:0;min-height:44px;padding:8px 14px;cursor:pointer;opacity:.6;text-shadow:0 1px 6px #000;transition:opacity .2s}#pular:hover,#pular:focus-visible{opacity:1}
+#iniciar{position:fixed;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:8px;background:#050305;border:0;color:#d8b45c;font:600 22px/1.3 Cinzel,Georgia,serif;cursor:pointer;width:100%}#iniciar small{font:500 17px/1.4 "EB Garamond",Georgia,serif;color:#b9ad97}
+[hidden]{display:none!important}
+</style></head><body><div id="caixa"><div id="quadro"><canvas id="cv"></canvas><div id="leg" data-sem-traducao></div></div></div>
+<button id="pular">Pular</button><button id="iniciar" hidden><span>Clique para começar</span><small>O navegador só toca a narração depois de um clique.</small></button>
+<script src="tinta/cena.js"></script><script>
+const $ = s => document.querySelector(s), leg = $('#leg'), nome = new URLSearchParams(location.search).get('c') || 'mundo2-entrada', base = `cutscenes/${nome}/`;
+const pai = m => { if (parent !== window) parent.postMessage(Object.assign({cutscene:true}, m), '*'); }, espera = ms => new Promise(r => setTimeout(r, ms));
+let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('cfgApp')) || {}; } catch(e){}
+const VOZ = Math.min(1, (cfg.volVoz ?? 90) / 90), FX = cfg.somFx === false ? 0 : Math.min(1.6, (cfg.volFx ?? 50) / 50);
+let T = null, R = null, C = [], ctx = null, buf = {}, musica = null, voz = null, acabou = false;
+async function sons(){ ctx = new AudioContext(); await Promise.all([['bate','tinta/sons/dano-grande.ogg'],['bate2','tinta/sons/dano-grande-2.ogg'],['tinta','abismo/sons/bz_tinta.ogg']].map(async ([k, u]) => { buf[k] = await ctx.decodeAudioData(await (await fetch(u)).arrayBuffer()); })); }
+function som(k, v, quando = 0, rit = 1){ if (!ctx || !buf[k] || !FX) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[k]; s.playbackRate.value = rit; g.gain.value = v * FX; s.connect(g).connect(ctx.destination); s.start(ctx.currentTime + quando); }
+function some(a, ms){ if (!a) return; const v = a.volume, t = performance.now(); (function f(){ const k = Math.min(1, (performance.now() - t) / ms); a.volume = v * (1 - k); k < 1 ? requestAnimationFrame(f) : a.pause(); })(); }
+const DEPOIS = .75, FOLGA = .55;   // a voz entra .75 s depois da pancada; .55 s de respiro no fim
+// a voz sai no idioma da Mesa quando existir; o mundo 2 por enquanto só tem inglês
+const lingua = () => { const l = window.LINGUA === 'en' ? 'en' : 'pt'; return (R.vozes || ['pt','en']).includes(l) ? l : R.vozes[0]; };
+function prepara(c){ return c.pr = c.pr || (async () => { await T.carrega(c); const l = lingua(), a = new Audio(base + (l === 'en' ? 'en/' : '') + c.audio); a.preload = 'auto'; await Promise.race([new Promise(r => { a.onloadedmetadata = r; a.onerror = r; }), espera(6000)]);
+  c.a = a; const d = a.duration > 0 ? a.duration : 12; c.lg = (c.leg && c.leg[l]) || [[0, l === 'en' ? c.texto_en : c.texto]]; c.dur = DEPOIS + d + FOLGA; return c; })(); }
+function treme(){ const cv = $('#cv'), t0 = performance.now() + TintaCena.BATE * 1000; (function f(){ const k = (performance.now() - t0) / 900; if (k >= 1){ cv.style.transform = ''; return; } if (k >= 0){ const a = 1.5 * (1 - k) * (1 - k); cv.style.transform = `scale(1.035) translate(${(Math.random() - .5) * a}%,${(Math.random() - .5) * a}%)`; } requestAnimationFrame(f); })(); }
+function fim(){ if (acabou) return; acabou = true; if (voz) voz.pause(); if (musica) musica.pause(); if (ctx) ctx.close().catch(() => {}); pai({acao:'fim'}); }
+async function toca(){ let lento = 16; T.escala = 1;
+  if (R.musica){ musica = new Audio(base + R.musica); musica.volume = R.volumeMusica ?? .16; musica.loop = true; musica.play().catch(() => {}); }
+  for (let i = 0; i < C.length; i++){ const c = await prepara(C[i]), ult = i === C.length - 1; if (acabou) return; if (!ult) prepara(C[i + 1]).catch(() => {});
+    let fimQ = TintaCena.BATE + c.dur + 4, calou = false, t0 = 0, ant = 0, falou = false, saindo = 0, fr = -1; leg.classList.remove('on'); if (c.tremor) treme(); som(i % 2 ? 'bate2' : 'bate', .42); som('tinta', .9, TintaCena.BATE + .10, .8);
+    await new Promise(ok => { const q = a => { if (acabou) return ok(); t0 = t0 || a; const t = (a - t0) / 1000; if (ant){ const d = a - ant; if (d < 200) lento = lento * .96 + d * .04; if (lento > 24 && T.escala > .55){ T.escala -= .12; lento = 17; } } ant = a;
+      if (!falou && t >= TintaCena.BATE + DEPOIS){ falou = true; voz = c.a; voz.volume = VOZ; voz.play().catch(() => {}); }
+      if (falou){ const tv = voz.currentTime + .08; let k = -1; c.lg.forEach((l, j) => { if (tv >= l[0]) k = j; }); if (voz.ended) k = -2; if (k !== fr){ fr = k; if (k < 0) leg.classList.remove('on'); else { leg.textContent = c.lg[k][1]; leg.classList.add('on'); } } }
+      if (falou && voz.ended && !calou){ calou = true; fimQ = t + FOLGA; }   // a cena acaba com a fala; o relógio só vale se o som travar
+      if (t >= fimQ && !saindo){ saindo = t; if (voz) voz.pause(); leg.classList.remove('on'); if (!ult){ T.desenha(c, t); T.guarda(); return ok(); } som('tinta', .9); some(musica, 1500); }
+      const f = saindo ? Math.min(1, (t - saindo) / 1.5) : 0; T.desenha(c, t, f); if (f >= 1) return ok(); requestAnimationFrame(q); }; requestAnimationFrame(q); }); if (acabou) return; }
+  await espera(250); fim(); }
+$('#pular').onclick = fim; addEventListener('keydown', e => { if (e.key === 'Escape') fim(); });
+(async () => { try { R = await (await fetch(base + 'roteiro.json')).json(); T = new TintaCena.Tela($('#cv')); C = R.quadros.map(q => Object.assign({}, q, {url:base + q.img})); await prepara(C[0]); await sons().catch(() => {}); }
+  catch(e){ console.warn('sem tinta:', e); location.replace('cutscene.html' + location.search); return; }   // sem WebGL 2: o tocador antigo lê o mesmo roteiro
+  if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), espera(500)]);
+  if (ctx && ctx.state !== 'running'){ const b = $('#iniciar'); b.hidden = false; await new Promise(r => { b.onclick = r; }); b.hidden = true; await ctx.resume().catch(() => {}); }
+  if (!acabou) toca(); })();
+</script></body></html>
