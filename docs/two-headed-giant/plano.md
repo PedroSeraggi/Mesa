@@ -111,7 +111,7 @@ Os gatilhos de quem está fora esperam e vão para a pilha quando ele volta.
 **Testes:** Time Warp, Relentless Assault, Necropotence, Time Stop, Mindslaver, desistir no meio do combate.
 
 ### 6. Ponte e tela, escondido (pronta)
-O modo está na Mesa, mas só aparece se a ponte abrir com `-Dmesa.cabecas=true`. Para jogar neste PC, sem mexer no que está instalado: `servidor-xmage-plugin\testes\jogar-teste.cmd` ([LEIA-ME](../../servidor-xmage-plugin/testes/LEIA-ME.md)).
+O modo está na Mesa e aparece sozinho em Criar sala quando o servidor das salas o tem instalado (até a 1.9.4, só com `-Dmesa.cabecas=true`). Para jogar neste PC, sem mexer no que está instalado: `servidor-xmage-plugin\testes\jogar-teste.cmd` ([LEIA-ME](../../servidor-xmage-plugin/testes/LEIA-ME.md)).
 
 Conferido com servidor e pontes de verdade, em Java 8, jogando por um roteiro que usa as mesmas rotas da tela:
 - dois humanos e dois bots, até o turno 16; quatro humanos, do começo ao fim da partida;

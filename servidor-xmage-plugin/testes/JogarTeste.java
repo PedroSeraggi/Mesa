@@ -106,7 +106,7 @@ public class JogarTeste {
     static void abrirMesa(int i, String java, Path jogo, Path repo, Path xm, Path cliDe) throws IOException {
         Path m = jogo.resolve("mesa" + (i + 1));
         Process p = iniciar(jogo.resolve("cliente" + (i + 1)), m.resolve("saida.log"), java, "-Xmx700m", "-Dfile.encoding=UTF-8", "-Dmesa.dir=" + m, "-Dxmage.dir=" + xm, "-Dmesa.web=" + repo.resolve("web"),
-                "-Dmesa.porta=" + (PORTA_MESA + i), "-Dmesa.portaXmage=" + PORTA_SERVIDOR, "-Dmesa.zera=localhost", "-Dmesa.amigos=localhost:" + PORTA_AMIGOS, "-Dmesa.nomeServidor=" + NOMES[i], "-Dmesa.cabecas=true",
+                "-Dmesa.porta=" + (PORTA_MESA + i), "-Dmesa.portaXmage=" + PORTA_SERVIDOR, "-Dmesa.zera=localhost", "-Dmesa.amigos=localhost:" + PORTA_AMIGOS, "-Dmesa.nomeServidor=" + NOMES[i],
                 "-cp", jogo.resolve("classes") + File.pathSeparator + cliDe.resolve("lib") + File.separator + "*", "Ponte");
         DA_MESA[i] = p;
         abertos.add(p);
