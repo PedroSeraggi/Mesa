@@ -18,20 +18,25 @@
   // ================================================================ tinta: fundo, cortina e respingos
   let fundo = null, cortina = null, pintor = null; const cenas = [];
   try { fundo = new Palco.Fundo($('#palco')); cortina = new Palco.Cortina($('#cortina')); } catch(e){ console.warn('sem palco de tinta:', e.message); fundo = cortina = null; html.classList.add('semGL'); }
-  try { pintor = new Tinta.Pintor($('#respingo'), .8); $('#respingo').style.display = 'none'; } catch(e){ pintor = null; }
+  // se a placa derruba os respingos, eles voltam no próximo efeito
+  let pintorCaiu = false; function ligaPintor(){ const cv = $('#respingo'); pintorCaiu = false; try { pintor = new Tinta.Pintor(cv, .8); cv.style.display = 'none'; } catch(e){ pintor = null; return; }
+    cv.addEventListener('webglcontextlost', ()=>{ const novo = cv.cloneNode(false); novo.style.display = 'none'; cv.replaceWith(novo); cenas.splice(0).forEach(c=>{ if (c.el) c.el.style.transform = ''; }); laco.suja = 0; pintor = null; pintorCaiu = true; }, {once:true}); }
+  ligaPintor();
   const reduz = matchMedia('(prefers-reduced-motion:reduce)'), anima = ()=>est.anima && !reduz.matches;
   let emMesa = false, lento = 0;
   function laco(a){ requestAnimationFrame(laco); const dt = a-(laco.a||a); laco.a = a;
     // máquina que não acompanha: o fundo baixa a resolução em degraus
     if (fundo && dt > 0 && dt < 400 && !document.hidden){ lento = lento*.97+dt*.03; if (lento > 27 && a > (laco.pr||4000) && fundo.escala > .45){ fundo.escala = Math.max(.45, fundo.escala*.78); cortina.escala = Math.max(.5, fundo.escala); laco.pr = a+2500; lento = 17; } }
     // parado, o fundo anda a 36 quadros por segundo: ninguém nota, e a placa de vídeo descansa
-    if (fundo && !emMesa && !est.pausa && (laco.um || fundo.prog < 1 || (anima() && a-(laco.f||0) > 27))){ laco.um = 0; laco.f = a; fundo.quadro(a); }
+    // o fundo caiu: refaz assim que o menu estiver à vista; enquanto não dá, fica a arte parada
+    if (fundo && fundo.caiu && !emMesa){ const ok = fundo.volta(); html.classList.toggle('semGL', !ok); if (!ok && fundo.cena) semGL(fundo.cena); }
+    if (fundo && !emMesa && !est.pausa && (laco.um || fundo.novo || fundo.prog < 1 || (anima() && a-(laco.f||0) > 27))){ laco.um = 0; laco.f = a; fundo.quadro(a); }
     if (pintor && (cenas.length || laco.suja)){ if (!cenas.length){ pintor.limpa(); $('#respingo').style.display = 'none'; laco.suja = 0; return; } laco.suja = 1; $('#respingo').style.display = ''; pintor.tamanho(innerWidth, innerHeight); const l = cenas.map(c=>({cena:c.c, t:(a-c.t0)/1000, x:0, y:0})); pintor.pinta(l); for (const c of cenas) if (c.el){ const t = (a-c.t0)/1000, [x,y] = t > c.c.dura() ? [0,0] : c.c.tremor(t, .8); c.el.style.transform = x || y ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` : ''; } for (let i=cenas.length-1;i>=0;i--) if (l[i].t > cenas[i].c.dura()) cenas.splice(i,1); } }
   requestAnimationFrame(laco);
   // el = o que treme junto com o desenho
-  const pinga = (f, el)=>{ if (!pintor || !anima() || cenas.length > 8 && !el) return; const c = new Tinta.Cena({W:60, sem:Math.random()*1e4|0, w:innerWidth, h:innerHeight}); f(c); cenas.push({c, el, t0:performance.now()}); return c; };
+  const pinga = (f, el)=>{ if (pintorCaiu) ligaPintor(); if (!pintor || !anima() || cenas.length > 8 && !el) return; const c = new Tinta.Cena({W:60, sem:Math.random()*1e4|0, w:innerWidth, h:innerHeight}); f(c); cenas.push({c, el, t0:performance.now()}); return c; };
   // os desenhos de tinta são preparados aos poucos, com a tela parada, para o primeiro efeito não engasgar
-  if (pintor) setTimeout(()=>{ const l = pintor.nomes(), um = ()=>{ if (!l.length) return; if (cenas.length || (cortina && cortina.ativa)){ setTimeout(um, 400); return; } pintor._prog(l.shift()); setTimeout(um, 90); }; um(); }, 3500);
+  if (pintor) setTimeout(()=>{ const l = pintor.nomes(), um = ()=>{ if (!l.length || !pintor) return; if (cenas.length || (cortina && cortina.ativa)){ setTimeout(um, 400); return; } pintor._prog(l.shift()); setTimeout(um, 90); }; um(); }, 3500);
   const M = Tinta.CORES.M;
   const respinga = (x,y,f=1)=>pinga(c=>{ c.W = 40*f; const W = c.W; c.estrela(0,x,y,W*.80,M,{dur:.15,pontas:9}); c.lascas(0,x,y,0,6.28,7,M,{vel:5.500,dur:.40,tam:.13,peso:4}); c.pecas(0,3,x,y,5,M,{vel:4.200,dur:.45,tam:.17,peso:7,espalha:.05}); });
   const estoura = (x,y,larg)=>pinga(c=>{ c.W = 92; c.traco(0,Tinta.curva([x-larg*.75,y+22],[x,y-34],[x+larg*.95,y-16]),74,M,{risca:.10,some:.30}); c.estrela(.07,x+larg*.42,y-6,150,M,{dur:.22,pontas:15}); c.lascas(.07,x+larg*.42,y-6,-.2,2.2,16,M,{vel:10,dur:.6,tam:.15}); c.anel(.07,x+larg*.42,y-6,210,M,{dur:.4,gros:.2}); });
@@ -68,7 +73,7 @@
 
   // ================================================================ fundo e troca de aba
   const semGL = c=>{ const s = $('#semGL'); s.style.backgroundImage = `url(${c.url})`; s.classList.toggle('so', !!c.so); };
-  const pinta = (c, dur)=>{ if (!fundo){ semGL(c); return Promise.resolve(); } laco.um = 1; return fundo.mostra(c, anima() ? dur : 0).then(()=>{ laco.um = 1; }); };
+  const pinta = (c, dur)=>{ if (!fundo){ semGL(c); return Promise.resolve(); } laco.um = 1; return fundo.mostra(c, anima() ? dur : 0).then(()=>{ laco.um = 1; }, e=>{ if (!fundo.caiu) throw e; }); };
   const aquece = i=>{ if (fundo && est.centro !== 'artes') setTimeout(()=>fundo.arte(DECKS[(i+DECKS.length)%DECKS.length].url).catch(()=>{}), 1500); };
   let passando = false, fila = null;
   function abreAba(a, op){ let mapa = null; C.fechaFim(); C.fechaMapa(); $$('.vista').forEach(v=>v.classList.remove('on','entra')); if (a === 'decks') T.montaDecks(); if (a === 'jogar'){ if (est.aba !== 'jogar') rodaZera(); montaJogar(); } if (a === 'perfil') T.montaPerfil(); if (a === 'loja') C.montaLoja(); est.sub = null; pilha.length = 0; html.classList.remove('emSub'); $('#v-sub').innerHTML = ''; const v = $('#v-'+a); v.classList.add('on'); if (a === 'campanha') mapa = C.montaCampanha(op); if (a === 'jogar') rola(true); if (anima()) v.classList.add('entra'); est.aba = a; if (fundo){ fundo.abafaAlvo = fundo.abafa = a === 'decks' ? .93 : 0; fundo.foco = {jogar:[.565,.47], campanha:[.68,.45], decks:[.62,.47], loja:[.74,.44], perfil:[.80,.46]}[a]; fundo.lateral = a === 'jogar' || a === 'loja' ? 1 : .25; fundo.texto = {perfil:.84}[a] || .5; fundo.baixo = {loja:.9}[a] || .5; } const p = pinta(CENAS[a] ? CENAS[a]() : a === 'jogar' ? cenaCentro() : deck(), 0); return mapa ? Promise.all([p, mapa]) : p; }
@@ -148,7 +153,7 @@
   // desenha uma vez, invisível, as telas mais pesadas: na primeira abertura a placa de vídeo prepara tudo aqui, e não no meio de uma troca de aba
   async function ensaia(){ const l = [['decks',()=>T.montaDecks()],['perfil',()=>T.montaPerfil()]], quadro = ()=>new Promise(k=>{ const t = setTimeout(k, 400); requestAnimationFrame(()=>requestAnimationFrame(()=>{ clearTimeout(t); k(); })); });
     for (const [k,m] of l){ const v = $('#v-'+k); m(); v.classList.add('on','ensaio'); const b = v.querySelector('.temCaixa'); if (b) b.classList.add('aberta'); await quadro(); v.classList.remove('on','ensaio'); v.innerHTML = ''; } }
-  aplica(); C.pintaCanto(); marca('jogar'); (async()=>{ await Promise.race([Promise.all([document.fonts.load('600 40px Cinzel'), document.fonts.load('18px "EB Garamond"')]).catch(()=>{}), new Promise(k=>setTimeout(k, 900))]); await ensaia(); if (fundo) fundo.foco = [.565,.47]; rodaZera(); montaJogar(); const v = $('#v-jogar'); v.classList.add('on'); rola(true); if (anima()) v.classList.add('entra'); await pinta(cenaCentro(), 1.700); aquece(est.deck+1); aquece(est.deck-1); const prepara = [()=>{ if (cortina){ cortina.aquece(); $('#cortina').style.display = 'none'; } }, ...(pintor ? ['estrela','lasca','peca','anel','traco','borra','junta'].map(n=>()=>pintor._prog(n)) : []), ()=>pintor && pintor.tamanho(innerWidth, innerHeight)]; const passo = ()=>{ if (lutando || passando) return setTimeout(passo, 500); const f = prepara.shift();   // nunca no meio de uma transição
+  aplica(); C.pintaCanto(); marca('jogar'); (async()=>{ await Promise.race([Promise.all([document.fonts.load('600 40px Cinzel'), document.fonts.load('18px "EB Garamond"')]).catch(()=>{}), new Promise(k=>setTimeout(k, 900))]); await ensaia(); if (fundo) fundo.foco = [.565,.47]; rodaZera(); montaJogar(); const v = $('#v-jogar'); v.classList.add('on'); rola(true); if (anima()) v.classList.add('entra'); await pinta(cenaCentro(), 1.700); aquece(est.deck+1); aquece(est.deck-1); const prepara = [()=>{ if (cortina){ cortina.aquece(); $('#cortina').style.display = 'none'; } }, ...(pintor ? ['estrela','lasca','peca','anel','traco','borra','junta'].map(n=>()=>pintor && pintor._prog(n)) : []), ()=>pintor && pintor.tamanho(innerWidth, innerHeight)]; const passo = ()=>{ if (lutando || passando) return setTimeout(passo, 500); const f = prepara.shift();   // nunca no meio de uma transição
       if (!f) return; try { f(); } catch(e){ console.error(e.message); } (window.requestIdleCallback || setTimeout)(passo, {timeout:400}); }; setTimeout(passo, 1900); })();
   window.CLIENT = {est, T, C, Roda, gira:()=>{ clearTimeout(relogio); gira(proxima()); }, vai, escolhe, luta, volta, get fundo(){ return fundo; }, get cortina(){ return cortina; }, cenas, poeModo, abreFolha, abreGaveta, fechaTudo, get lutando(){ return lutando; }, get passando(){ return passando; }};
 })();
