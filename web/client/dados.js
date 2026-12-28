@@ -70,18 +70,18 @@ window.DADOS = (()=>{
   escudos: 'M8 3l6 2v5c0 4-2.6 7-6 8.5C4.6 17 2 14 2 10V5zm8 2l6 2v5c0 4-2.6 7-6 8.5-.8-.4-1.6-.8-2.3-1.4 2.6-2 4.3-5 4.3-8.1V6.2z'
 };
   const CONQ = [["p1", "A primeira de muitas", "Jogue a sua primeira partida", "cartas", "bronze", "partidas", 1, "max"], ["p10", "Pegando o jeito", "Jogue 10 partidas", "cartas", "bronze", "partidas", 10, "max"], ["p25", "Jogador experiente", "Jogue 25 partidas", "cartas", "prata", "partidas", 25, "max"], ["p50", "Veterano da mesa", "Jogue 50 partidas", "cartas", "ouro", "partidas", 50, "max"], ["p100", "Magic: The Gathering", "Jogue 100 partidas", "cartas", "lendaria", "partidas", 100, "max"], ["v1", "Primeira vitória", "Vença uma partida", "coroa", "bronze", "vitorias", 1, "max"], ["v10", "Vencedor nato", "Vença 10 partidas", "coroa", "prata", "vitorias", 10, "max"], ["v50", "Lenda da mesa", "Vença 50 partidas", "coroa", "ouro", "vitorias", 50, "max"], ["d50", "Golpe certeiro", "Cause 50 de dano num só turno", "espada", "prata", "maxDanoTurno", 50, "max"], ["d100", "Devastador", "Cause 100 de dano num só turno", "espada", "ouro", "maxDanoTurno", 100, "max"], ["d1000", "Mil de uma vez", "Cause 1000 de dano num só turno", "espada", "lendaria", "maxDanoTurno", 1000, "max"], ["c20", "Exército", "Tenha 20 criaturas em campo ao mesmo tempo", "escudo", "ouro", "maxCriaturas", 20, "max"], ["vida100", "Imortal", "Chegue a 100 de vida numa partida", "coracao", "ouro", "maxVida", 100, "max"], ["rapida", "Blitz", "Vença uma partida antes do turno 10", "ampulheta", "ouro", "vitoriaMaisRapida", 9, "min"], ["elim2", "Dois de uma vez", "Elimine dois jogadores no mesmo turno", "caveira", "ouro", "maxElimTurno", 2, "max"], ["chefe", "Caçador de chefes", "Derrote o Chefe do dia", "chifres", "prata", "chefesDerrotados", 1, "max"], ["deckdia", "Explorador", "Vença com o Deck do dia", "livro", "prata", "decksDoDia", 1, "max"], ["time", "Dupla dinâmica", "Vença uma partida 2 contra 2", "escudos", "prata", "vitoriasTime", 1, "max"], ["mundo1", "Libertador das Terras de Origem", "Derrote o Krenko e conclua o Mundo 1 da campanha", "coroa", "ouro", "mundosConcluidos", 1, "max"]];
-  const GRADE = (cor)=>`linear-gradient(${cor} 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,${cor} 1px,transparent 1px) 0 0/48px 48px`;
   const PLAYMATS = {
-  'feltro-verde':   {nome:'Feltro verde',   bg:'radial-gradient(ellipse at center,#2f5c3c 0%,#1a3524 70%,#11241a 100%)'},
-  'feltro-azul':    {nome:'Feltro azul',    bg:'radial-gradient(ellipse at center,#2b4a6e 0%,#182c45 70%,#0f1d2f 100%)'},
-  'feltro-vermelho':{nome:'Feltro vinho',   bg:'radial-gradient(ellipse at center,#6a2a2a 0%,#401818 70%,#2a0f10 100%)'},
-  'feltro-roxo':    {nome:'Feltro roxo',    bg:'radial-gradient(ellipse at center,#4e3566 0%,#2e1f40 70%,#1e142b 100%)'},
-  'feltro-preto':   {nome:'Preto fosco',    bg:'radial-gradient(ellipse at center,#2a2622 0%,#151210 75%,#0c0a09 100%)'},
-  'madeira':        {nome:'Madeira',        bg:'repeating-linear-gradient(92deg,#4a2f1a 0,#5a3a20 18px,#3f2716 34px,#55361e 52px),linear-gradient(#0000,#0004)'},
-  'pedra':          {nome:'Pedra',          bg:'radial-gradient(circle at 20% 30%,#5a5550 0,#0000 40%),radial-gradient(circle at 75% 70%,#4a4642 0,#0000 45%),linear-gradient(135deg,#3a3633,#24211f)'},
-  'grade-verde':    {nome:'Grade verde',    bg:GRADE('#ffffff14') + ',radial-gradient(ellipse at center,#2f5c3c 0%,#1a3524 75%)'},
-  'grade-azul':     {nome:'Grade azul',     bg:GRADE('#9fd0ff1a') + ',radial-gradient(ellipse at center,#22405f 0%,#13243a 75%)'},
-  'grade-escura':   {nome:'Grade escura',   bg:GRADE('#e4c87414') + ',linear-gradient(#1c1612,#120e0b)'},
+  'feltro-verde':   {nome:'Feltro verde',  bg:"url('playmats/arte/feltro-verde.webp') center/cover,#1a3524", arte:true},
+  'feltro-azul':    {nome:'Feltro azul',   bg:"url('playmats/arte/feltro-azul.webp') center/cover,#182c45", arte:true},
+  'feltro-vermelho':{nome:'Feltro vinho',  bg:"url('playmats/arte/feltro-vermelho.webp') center/cover,#401818", arte:true},
+  'feltro-roxo':    {nome:'Feltro roxo',   bg:"url('playmats/arte/feltro-roxo.webp') center/cover,#2e1f40", arte:true},
+  'feltro-preto':   {nome:'Preto fosco',   bg:"url('playmats/arte/feltro-preto.webp') center/cover,#151210", arte:true},
+  'madeira':        {nome:'Madeira',       bg:"url('playmats/arte/madeira.webp') center/cover,#4a2f1a", arte:true},
+  'pedra':          {nome:'Pedra',         bg:"url('playmats/arte/pedra.webp') center/cover,#3a3633", arte:true},
+  'grade-verde':    {nome:'Grade verde',   bg:"url('playmats/arte/grade-verde.webp') center/cover,#1a3524", arte:true},
+  'grade-azul':     {nome:'Grade azul',    bg:"url('playmats/arte/grade-azul.webp') center/cover,#13243a", arte:true},
+  'grade-escura':   {nome:'Grade escura',  bg:"url('playmats/arte/grade-escura.webp') center/cover,#1c1612", arte:true},
+  'couro-mesa':     {nome:'Couro da Mesa', bg:"url('playmats/arte/couro-mesa.webp') center/cover,#2a1c12", arte:true},
   'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'},
   'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'},
   'neve':           {nome:'Noite de Neve', bg:'radial-gradient(ellipse at 50% 35%,#1c2e4a 0%,#0e1a2c 55%,#060b14 100%)', premio:'pm:neve', anim:'neve'},
