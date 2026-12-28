@@ -1,66 +1,78 @@
-// Playmat animado "Brasas de Akros" (prêmio do nível 10).
-// Usa camadas CSS por cima do fundo do lugar do jogador. As animações usam atraso negativo baseado no relógio,
-// então continuam do mesmo ponto quando a mesa é redesenhada (não "reiniciam" a cada jogada).
+// Playmat animado "Brasas de Akros" (prêmio do nível 10). As peças ficam em web/playmats/brasas/:
+//   rocha (lava apagada), lava (só as rachaduras acesas, transparente, no mesmo enquadramento da rocha), halo (o brilho da lava, borrado),
+//   selo, fumaca, faiscas (8 brasas em fila, células de 96px), moldura (288px, cantos de 72) e as prévias do Perfil.
+// Só se mexem opacidade e transform, que a placa de vídeo faz sozinha: nada de filtro ou mistura de cores animada por cima da mesa.
+// As animações usam atraso negativo baseado no relógio, então continuam do mesmo ponto quando a mesa é redesenhada.
 (function(){
+  const A = 'playmats/brasas/';
   const css = `
 .pmFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
-.pmFx.brasas{background:
-   radial-gradient(ellipse 120% 70% at 50% 120%,#ff6a1a33,transparent 60%),
-   radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)}
-.pmFx.brasas .ruido{position:absolute;inset:0;opacity:.55;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .3  0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.pmFx.brasas .placas{position:absolute;inset:0;opacity:.5;background:
-   radial-gradient(ellipse 30% 22% at 22% 30%,#3a2218 0,transparent 100%),radial-gradient(ellipse 26% 20% at 74% 62%,#331d14 0,transparent 100%),
-   radial-gradient(ellipse 22% 26% at 60% 22%,#2e1a12 0,transparent 100%),radial-gradient(ellipse 28% 20% at 30% 78%,#2a170f 0,transparent 100%)}
-.pmFx.brasas .lava{position:absolute;inset:-2%;background:url('playmats/brasas-lava.svg') center/cover no-repeat;mix-blend-mode:screen;
-   animation:pmRespira 5.5s ease-in-out infinite;animation-delay:var(--f55)}
-@keyframes pmRespira{0%,100%{opacity:.55;filter:brightness(.8) saturate(1)}45%{opacity:1;filter:brightness(1.25) saturate(1.3)}60%{opacity:.85}}
-.pmFx.brasas .calor{position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;background:radial-gradient(ellipse at 50% 100%,#ff7a2a66,#ff3a0a22 45%,transparent 70%);
-   animation:pmCalor 3.2s ease-in-out infinite;animation-delay:var(--f32);filter:url(#pmOnda)}
-@keyframes pmCalor{50%{opacity:.6;transform:scaleY(1.08)}}
-.pmFx.brasas .fumaca{position:absolute;width:70%;height:55%;border-radius:50%;background:radial-gradient(ellipse,#1a0c0866,transparent 70%);filter:blur(18px);animation:pmFumaca 38s linear infinite}
-.pmFx.brasas .fumaca.a{top:10%;animation-delay:var(--f38)}.pmFx.brasas .fumaca.b{top:45%;animation-duration:52s;animation-delay:var(--f52);background:radial-gradient(ellipse,#3a1a0a55,transparent 70%)}
-@keyframes pmFumaca{from{left:-75%}to{left:105%}}
-.pmFx.brasas .selo{position:absolute;left:50%;top:50%;width:min(42%,300px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.5;mix-blend-mode:screen;
-   animation:pmSelo 7s ease-in-out infinite;animation-delay:var(--f70)}
-@keyframes pmSelo{50%{opacity:.85;filter:drop-shadow(0 0 10px #ff7a2a)}}
-.pmFx.brasas .selo svg{width:100%;height:100%;animation:pmGiraSelo 160s linear infinite;animation-delay:var(--f160)}
-@keyframes pmGiraSelo{to{transform:rotate(360deg)}}
-.pmFx.brasas .b{position:absolute;bottom:-8px;border-radius:50%;background:radial-gradient(circle,#fff6c0 0%,#ffb040 40%,#ff5a10 70%,transparent 72%);
-   box-shadow:0 0 6px 1px #ff7a1a,0 0 14px 2px #ff5a0a88;animation:pmSobe var(--d) linear infinite,pmPisca .9s ease-in-out infinite;animation-delay:var(--a),var(--a)}
-@keyframes pmSobe{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(var(--x),-55vh)}85%{opacity:.8}100%{transform:translate(calc(var(--x) * -.6),-110vh);opacity:0}}
-@keyframes pmPisca{50%{filter:brightness(.55)}}
-.pmFx.brasas .fa{position:absolute;width:2px;height:14px;border-radius:2px;background:linear-gradient(#fff6c0,#ff7a1a00);opacity:0;animation:pmFaisca var(--d) ease-out infinite;animation-delay:var(--a)}
-@keyframes pmFaisca{0%,88%{opacity:0;transform:translate(0,0) rotate(var(--r))}89%{opacity:1}100%{opacity:0;transform:translate(var(--x),-90px) rotate(var(--r))}}
-.pmFx.brasas .vinheta{position:absolute;inset:0;box-shadow:inset 0 0 80px 20px #000c}
+.pmFx.brasas{--mo:18px;--k:.85;container-type:size;background:#140a07}
+#mesa.m3d .pmFx.brasas{--mo:36px;--k:1.8}
+.pmFx.brasas>div{position:absolute}
+/* rocha, lava e halo usam a mesma caixa (um pouco maior que a área, para a moldura da imagem ficar de fora) e por isso sempre se encaixam */
+.pmFx.brasas .rocha,.pmFx.brasas .lava,.pmFx.brasas .halo{inset:-6%;background:center/cover no-repeat}
+.pmFx.brasas .rocha{background-image:url('${A}rocha.webp')}
+.pmFx.brasas .lava{background-image:url('${A}lava.webp')}
+.pmFx.brasas .halo{background-image:url('${A}halo.webp');animation:pmHalo 5.5s ease-in-out infinite;animation-delay:var(--f55)}
+.pmFx.brasas .lava.a{animation:pmRespira 5.5s ease-in-out infinite;animation-delay:var(--f55)}
+@keyframes pmRespira{0%,100%{opacity:.5}45%{opacity:.95}62%{opacity:.78}}
+@keyframes pmHalo{0%,100%{opacity:.25}45%{opacity:.8}62%{opacity:.55}}
+/* a luz que corre pelas rachaduras: uma janela de bordas suaves anda para a direita e a lava dentro dela anda o mesmo tanto para a esquerda, então só a luz sai do lugar */
+.pmFx.brasas .corre{inset:-6% auto -6% -6%;width:44.8%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#0000,#000 45%,#000 55%,#0000);mask-image:linear-gradient(90deg,#0000,#000 45%,#000 55%,#0000);animation:pmCorre 9s linear infinite;animation-delay:var(--f90)}
+.pmFx.brasas .corre i{position:absolute;top:0;bottom:0;left:0;width:250%;background:url('${A}lava.webp') center/cover no-repeat;animation:pmCorreDentro 9s linear infinite;animation-delay:var(--f90)}
+@keyframes pmCorre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes pmCorreDentro{from{transform:translateX(40%)}to{transform:translateX(-100%)}}
+.pmFx.brasas .calor{left:-10%;right:-10%;bottom:-32%;height:70%;transform-origin:50% 100%;background:radial-gradient(ellipse at 50% 100%,#ff7a2a5c,#ff3a0a1f 45%,transparent 70%);animation:pmCalor 3.2s ease-in-out infinite;animation-delay:var(--f32)}
+.pmFx.brasas .calor.b{left:8%;right:-26%;animation-duration:4.7s;animation-delay:var(--f47)}
+@keyframes pmCalor{0%,100%{opacity:.9;transform:none}50%{opacity:.5;transform:translateX(3%) scaleY(1.12)}}
+.pmFx.brasas .fumaca{left:0;width:90%;height:90%;background:url('${A}fumaca.webp') center/100% 100% no-repeat;animation:pmFumaca 38s linear infinite}
+.pmFx.brasas .fumaca.a{top:-18%;opacity:.55;animation-delay:var(--f38)}
+.pmFx.brasas .fumaca.b{top:30%;opacity:.4;animation-name:pmFumacaB;animation-duration:52s;animation-delay:var(--f52)}
+@keyframes pmFumaca{from{transform:translateX(-105%)}to{transform:translateX(115%)}}
+@keyframes pmFumacaB{from{transform:translateX(-105%) scaleX(-1)}to{transform:translateX(115%) scaleX(-1)}}
+/* o selo gira para um lado, as runas para o outro e o M fica parado */
+.pmFx.brasas .selo{left:50%;top:50%;width:min(46cqw,72cqh,460px);aspect-ratio:1;transform:translate(-50%,-50%);animation:pmSelo 7s ease-in-out infinite;animation-delay:var(--f70)}
+.pmFx.brasas .selo>*{position:absolute;inset:0;width:100%;height:100%}
+.pmFx.brasas .selo i{background:url('${A}selo.webp') center/100% 100%;animation:pmGira 160s linear infinite;animation-delay:var(--f160)}
+.pmFx.brasas .selo .runas{animation:pmGira 240s linear infinite reverse;animation-delay:var(--f240)}
+@keyframes pmSelo{0%,100%{opacity:.5}50%{opacity:.85}}
+@keyframes pmGira{to{transform:rotate(360deg)}}
+.pmFx.brasas .b,.pmFx.brasas .fa{position:absolute;width:calc(var(--t)*var(--k));height:calc(var(--t)*var(--k));background:url('${A}faiscas.webp') calc(var(--n)*100%/7) 0/800% 100%}
+.pmFx.brasas .b{top:100%;animation:pmSobe var(--d) linear infinite;animation-delay:var(--a)}
+@keyframes pmSobe{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}30%{opacity:.65}50%{transform:translate(var(--x),-58cqh) rotate(calc(var(--r)*.5));opacity:1}70%{opacity:.6}88%{opacity:.8}100%{transform:translate(calc(var(--x)*-.6),-116cqh) rotate(var(--r));opacity:0}}
+.pmFx.brasas .fa{opacity:0;animation:pmFaisca var(--d) ease-out infinite;animation-delay:var(--a)}
+@keyframes pmFaisca{0%,86%{opacity:0;transform:translate(0,0) rotate(var(--r)) scale(.5)}88%{opacity:1}100%{opacity:0;transform:translate(var(--x),-26cqh) rotate(var(--r)) scale(1)}}
+.pmFx.brasas .veu{inset:0;box-shadow:inset 0 0 calc(var(--mo)*4) var(--mo) #0009}
+#mesa.m3d .pmFx.brasas .veu,html.modoLimpo .pmFx.brasas .veu{background:#0b07052e}
+.pmFx.brasas .moldura{inset:0;border:calc(var(--mo)*2) solid transparent;border-image:url('${A}moldura.webp') 72 round}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  // filtro de onda de calor
-  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><filter id="pmOnda"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="2" result="r"><animate attributeName="seed" dur="1.6s" values="2;9;2" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="r" scale="14"/></filter></svg>`);
-  // o selo: círculo de runas com o M da Mesa no meio
+  // o que é desenhado por código no selo: o anel de runas e o M da Mesa
   const runas = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
-  const selo = `<svg viewBox="0 0 200 200"><defs><linearGradient id="pmSeloG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd070"/><stop offset="1" stop-color="#ff5a10"/></linearGradient>
-    <path id="pmCirc" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"/></defs>
-    <g fill="none" stroke="url(#pmSeloG)" stroke-width="1.6"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="86" stroke-width=".8"/><circle cx="100" cy="100" r="66"/>
-    <path d="M100 34 L157 133 L43 133 Z" stroke-width="1"/><path d="M100 166 L43 67 L157 67 Z" stroke-width="1"/></g>
-    <text font-family="serif" font-size="11" fill="#ffb050"><textPath href="#pmCirc" textLength="488" lengthAdjust="spacing">${runas}${runas}</textPath></text>
-    <text x="100" y="117" text-anchor="middle" font-family="Metamorphous,serif" font-size="52" fill="url(#pmSeloG)">M</text></svg>`;
-  // brasas e faíscas: sempre as mesmas posições (sorteio fixo), para não "pular" ao redesenhar
+  const LETRAS = `<svg class="runas" viewBox="0 0 200 200"><defs><path id="pmCirc" d="M100 100 m-61.5 0 a61.5 61.5 0 1 1 123 0 a61.5 61.5 0 1 1 -123 0"/></defs>
+    <text font-family="serif" font-size="10.5" fill="#ffb050"><textPath href="#pmCirc" textLength="384" lengthAdjust="spacing">${runas}${runas}</textPath></text></svg>
+    <svg viewBox="0 0 200 200"><defs><linearGradient id="pmSeloG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd070"/><stop offset="1" stop-color="#ff5a10"/></linearGradient></defs>
+    <text x="100" y="112.5" text-anchor="middle" font-family="Metamorphous,serif" font-size="36" fill="url(#pmSeloG)">M</text></svg>`;
+  // brasas e faíscas: sempre as mesmas posições (sorteio fixo), para não "pular" ao redesenhar. --n = qual das 8 figuras
   let semente = 11; const r = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
-  const brasas = Array.from({length: 34}, () => { const t = 1.5 + r()*3.2, d = 7 + r()*9; return {l: r()*100, t, d, x: (r()-.5)*90, a: r()*d}; });
-  const faiscas = Array.from({length: 6}, () => ({l: 10 + r()*80, b: 5 + r()*70, d: 5 + r()*7, x: (r()-.5)*60, rot: (r()-.5)*50, a: r()*8}));
+  const FIG = [0,1,2,4,5,6];
+  const brasas = Array.from({length: 26}, (_, i) => { const t = i % 6 === 0 ? 15 + r()*8 : 5 + r()*7, d = 9 + r()*10; return {n: FIG[i % 6], l: 2 + r()*95, t, d, x: (r()-.5)*90, g: (r()-.5)*500, a: r()*d}; });
+  const faiscas = Array.from({length: 7}, (_, i) => ({n: i % 2 ? 3 : 7, l: 8 + r()*84, b: 8 + r()*50, t: 20 + r()*16, d: 5 + r()*7, x: (r()-.5)*70, g: 180 + (r()-.5)*40, a: r()*8}));
   const fase = (dur) => `-${((performance.now() / 1000) % dur).toFixed(2)}s`;
-  const montar = (comRaios) => {
-        const agora = performance.now() / 1000;
-        const vars = `--f55:${fase(5.5)};--f32:${fase(3.2)};--f38:${fase(38)};--f52:${fase(52)};--f70:${fase(7)};--f160:${fase(160)}`;
-        return `<div class="pmFx brasas" style="${vars}"><div class="placas"></div><div class="ruido"></div><div class="fumaca a"></div><div class="fumaca b"></div>
-          ${comRaios ? '<div class="lava"></div>' : ''}<div class="calor"></div><div class="selo">${selo}</div>
-          ${brasas.map(b => `<i class="b" style="left:${b.l.toFixed(1)}%;width:${b.t.toFixed(1)}px;height:${b.t.toFixed(1)}px;--d:${b.d.toFixed(1)}s;--x:${b.x.toFixed(0)}px;--a:-${((agora + b.a) % b.d).toFixed(2)}s"></i>`).join('')}
-          ${faiscas.map(f => `<i class="fa" style="left:${f.l.toFixed(0)}%;bottom:${f.b.toFixed(0)}%;--d:${f.d.toFixed(1)}s;--x:${f.x.toFixed(0)}px;--r:${f.rot.toFixed(0)}deg;--a:-${((agora + f.a) % f.d).toFixed(2)}s"></i>`).join('')}
-          <div class="vinheta"></div></div>`;
+  const montar = (comLava) => {
+        const agora = performance.now() / 1000, px = v => v.toFixed(1) + 'px';
+        const vars = `--f55:${fase(5.5)};--f90:${fase(9)};--f32:${fase(3.2)};--f47:${fase(4.7)};--f38:${fase(38)};--f52:${fase(52)};--f70:${fase(7)};--f160:${fase(160)};--f240:${fase(240)}`;
+        return `<div class="pmFx brasas" style="${vars}"><div class="rocha"></div>
+          ${comLava ? '<div class="halo"></div><div class="lava a"></div><div class="corre"><i></i></div>' : ''}<div class="calor"></div><div class="calor b"></div>
+          <div class="selo"><i></i>${LETRAS}</div><div class="fumaca a"></div><div class="fumaca b"></div><div class="veu"></div>
+          ${brasas.map(b => `<i class="b" style="--n:${b.n};left:${b.l.toFixed(1)}%;--t:${px(b.t)};--d:${b.d.toFixed(1)}s;--x:${b.x.toFixed(0)}px;--r:${b.g.toFixed(0)}deg;--a:-${((agora + b.a) % b.d).toFixed(2)}s"></i>`).join('')}
+          ${faiscas.map(f => `<i class="fa" style="--n:${f.n};left:${f.l.toFixed(0)}%;bottom:${f.b.toFixed(0)}%;--t:${px(f.t)};--d:${f.d.toFixed(1)}s;--x:${f.x.toFixed(0)}px;--r:${f.g.toFixed(0)}deg;--a:-${((agora + f.a) % f.d).toFixed(2)}s"></i>`).join('')}
+          <div class="moldura"></div></div>`;
   };
-  const BG = 'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)';
+  const BG = n => `url('${A}${n}.webp') center/cover,#140a07`;
   window.playmatAnimado = {
-    brasas: {nome: 'Brasas de Akros', bg: BG, html: () => montar(true)},                 // com os raios de lava
-    brasasCalmas: {nome: 'Brasas de Akros (sem raios)', bg: BG, html: () => montar(false)}
+    brasas: {nome: 'Brasas de Akros', bg: BG('previa'), html: () => montar(true)},                 // com a lava acesa
+    brasasCalmas: {nome: 'Brasas de Akros (sem raios)', bg: BG('previa-calmas'), html: () => montar(false)}
   };
 })();
