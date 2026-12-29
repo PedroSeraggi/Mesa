@@ -227,7 +227,7 @@ h1.longo{font-size:calc(47*var(--u))}
 #folha.larga{width:min(1120px,95vw)}#folha.larga .papel{padding:30px 46px 26px}
 .papel.quieto{animation:none!important}
 .rolaS{max-height:calc(92vh - 210px);overflow:auto;margin:0 -16px;padding:4px 16px 24px;-webkit-mask:linear-gradient(#000 calc(100% - 24px),transparent);mask:linear-gradient(#000 calc(100% - 24px),transparent);scrollbar-width:thin;scrollbar-color:#6b4f25 transparent}
-.modosS{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.modosS{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.modosS.n4{grid-template-columns:repeat(4,1fr);gap:16px}
 .modoS{position:relative;align-self:start}.modoS .im{display:block;height:clamp(84px,15vh,150px);-webkit-mask:url(pincel/cartaz.webp) center/100% 100%;mask:url(pincel/cartaz.webp) center/100% 100%;overflow:hidden}
 .modoS .im i{display:block;height:100%;background:#1a120b 50% 28%/cover;filter:grayscale(1) sepia(.55) contrast(1.200) brightness(.55);transition:filter .28s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .modoS:hover .im i,.modoS.on .im i{filter:none}.modoS:hover .im i{transform:scale(1.050)}

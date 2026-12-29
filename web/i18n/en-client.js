@@ -36,7 +36,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Um deck diferente todo dia, contra um bot normal.": "A different deck every day, against a normal bot.",
 
   // ---- online: salas, criar sala, espera ----
-  "Taverna: {x}": "Tavern: {x}", "Gigante de duas cabeças": "Two-Headed Giant", "Gigante": "Giant",
+  "Taverna: {x}": "Tavern: {x}", "2 contra 2": "2 vs 2", "Gigante": "Giant",
   "Cada um tem o seu turno, mas a vida e o ataque são do time.": "Everyone has their own turn, but life and attacks belong to the team.",
   "Sem conexão com o servidor.": "No connection to the server.", "Procurando salas…": "Looking for rooms…", "Tenho um código": "I have a code",
   "{x} de {x} lugares ocupados": "{x} of {x} seats taken", "{r}, de {d}": "{r}, hosted by {d}", "{r}, de {d}, em andamento": "{r}, hosted by {d}, in progress",
