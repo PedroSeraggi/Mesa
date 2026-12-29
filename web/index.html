@@ -4636,13 +4636,15 @@ const ANIM_LISTA = [
   ['tinta', 'Efeitos de tinta nas mágicas, no combate e no campo (desligado, voltam os efeitos antigos)'],
   ['movimento', 'Cartas deslizando entre a mão, a pilha e o campo'],
   ['virar', 'Virar e desvirar girando'],
-  ['pilha', 'Pilha viva: a mágica pousa com faíscas e ganha a aura de quem a controla'],
+  ['pousa', 'Respingo quando uma mágica ou habilidade entra na pilha'],
+  ['pilha', 'Aura na pilha: a cor de quem controla a mágica'],
   ['jogavel', 'Brilho que respira nas cartas que você pode jogar'],
   ['ataque', 'Ataque: a carta vai até o alvo e bate'],
   ['golpe', 'Golpe com peso: recuo, rastro, empurrão e mesa tremendo'],
   ['grimorio', 'Grimório: embaralhar de verdade, moer e cartas saindo do topo'],
   ['magias', 'Mágicas voando até o alvo'],
   ['anulada', 'Mágica anulada racha e se parte em pedaços'],
+  ['saidas', 'Criaturas e outras permanentes que morrem ou são exiladas'],
   ['limpa', 'Limpa-campo: uma onda leva as permanentes que saíram'],
   ['transformar', 'Carta que transforma gira e mostra a outra face'],
   ['zoom', 'Carta da mesa cresce e inclina em 3D ao passar o mouse'],
@@ -4654,6 +4656,17 @@ const ANIM_LISTA = [
   ['alvos', 'Ao escolher um alvo, escurecer o que não pode ser escolhido'],
   ['epicas', 'Momentos épicos: entrada do comandante, eliminação, golpe grande, varredura e vitória'],
 ];
+if (cfgApp.anims && cfgApp.anims.pilha === false && cfgApp.anims.pousa === undefined) cfgApp.anims.pousa = false;   // quem já tinha desligado a "Pilha viva" continua sem o respingo
+// quanto efeito aparece na partida, num toque só. "grandes" tira o que se repete a toda hora e deixa o que decide o jogo; "nenhum" deixa só as
+// cartas se movendo e as ajudas (o que dá para jogar, vida contando, faixa do turno)
+const FX_REPETE = ['pousa','pilha','saidas','golpe','mana','fichas','grimorio'], FX_GRANDE = ['ataque','magias','anulada','limpa','transformar','epicas'];
+const NIVEIS_FX = [['todos','Tudo'], ['grandes','Só os grandes'], ['nenhum','Nenhum']];
+function animEscolhida(k){ return k === 'ataque' ? cfgApp.ataque !== false : k === 'epicas' ? cfgApp.entradaCmd !== false : (cfgApp.anims || {})[k] !== false; }
+function nivelFx(){ const r = FX_REPETE.map(animEscolhida), g = FX_GRANDE.map(animEscolhida); return g.every(x=>x) ? r.every(x=>x) ? 'todos' : r.some(x=>x) ? '' : 'grandes' : [...r, ...g].some(x=>x) ? '' : 'nenhum'; }   // '' = a pessoa escolheu um por um
+function poeNivelFx(n){
+  const a = Object.assign({}, cfgApp.anims), poe = (k, on)=>{ if (k === 'ataque') cfgApp.ataque = on; else if (k === 'epicas') cfgApp.entradaCmd = on; else a[k] = on; };
+  FX_REPETE.forEach(k=>poe(k, n === 'todos')); FX_GRANDE.forEach(k=>poe(k, n !== 'nenhum')); cfgApp.anims = a; salvarCfgApp();
+}
 function animLigada(k){
   if (typeof cfgApp === 'undefined') return true;
   if (cfgApp.reduzir) return false;
@@ -7337,7 +7350,7 @@ function pilhaViva(){
   box.style.setProperty('--forca', Math.min(1, .25 + pilha.length * .18).toFixed(2));
   if (topo.id === pilhaTopoAnt) return;
   pilhaTopoAnt = topo.id;
-  if (!animLigada('pilha')) return;
+  if (!animLigada('pousa')) return;
   const wrap = box.querySelector('.topoPilha'), carta = wrap && wrap.querySelector('.carta'); if (!carta) return;
   // se a carta ainda está voando da mão até a pilha, pousa quando chegar
   const voo = carta.getAnimations().find(x=>x.playState === 'running' && isFinite(x.effect.getComputedTiming().endTime));   // o brilho da borda não termina nunca: não conta
@@ -8715,9 +8728,15 @@ function ehComandante(c){ return !c.emblema && !/emblem|emblema|^the ring$|monar
 function nomeChave(k, c){
   const base = CHAVES[k] && window.LINGUA!=='en' ? CHAVES[k][1] : k;
   if (k === 'Protection' && (c.protecoes||[]).length){
-    const lista = c.protecoes.map(x=>{ const t = x.toLowerCase().replace(/^cor escolhida:\s*/,''); const m = x.match(/^cor escolhida:\s*(\w+)/i);
-      return m ? `cor escolhida (${PROT_PT[m[1].toLowerCase()]||m[1]})` : (PROT_PT[t] || x); });
-    return 'Proteção contra ' + [...new Set(lista)].join(', ');
+    // o motor manda "red and from white" numa frase só: separa as partes para cada uma sair no idioma da tela
+    const en = window.LINGUA==='en', lista = [];
+    for (const x of c.protecoes){
+      const m = x.match(/^cor escolhida:\s*(\w+)/i);
+      if (m){ const cor = m[1].toLowerCase(); lista.push(en ? `the chosen color (${cor})` : `cor escolhida (${PROT_PT[cor]||cor})`); continue; }
+      for (const q of x.split(/,?\s+and\s+from\s+|,\s*from\s+/i)){ const v = q.trim(); if (v && !(/^the chosen color$/i.test(v) && c.protecoes.some(y=>/^cor escolhida:/i.test(y)))) lista.push(en ? v : (PROT_PT[v.toLowerCase()] || v)); }
+    }
+    const l = [...new Set(lista)], fim = l.pop();
+    return (en ? 'Protection from ' : 'Proteção contra ') + (l.length ? l.join(', ') + (en ? ' and from ' : ' e ') : '') + fim;
   }
   if ((k === 'Poisonous' || k === 'Toxic') && c.veneno) return base + ' ' + c.veneno;
   return base;
@@ -9714,15 +9733,16 @@ function mostrarPreview(id){
   const c = cacheCartas.get(id); if(!c) return;
   hoverId = id;
   const src = (foilPorId[c.id] && arteVersao(foilPorId[c.id], c.nome)) || ((ehCartaNoel(c) || fichaNatal(c)) ? imgCarta(c) : `/img?s=${encodeURIComponent(c.set||'')}&n=${encodeURIComponent(c.num||'')}&nm=${encodeURIComponent(c.nome||'')}${c.ficha?'&f=1':''}${c.arteEscolhida?'&a=1':''}${c.verso?'&b=1':''}${langImg(c)}`);
-  const pt = c.poder!==undefined && c.criatura ? `<b>${esc(c.poder)}/${esc(c.resist)}</b>${c.dano?` (${c.dano} de dano)`:''}` : '';
+  const pt = c.poder!==undefined && c.criatura ? `<b>${esc(c.poder)}/${esc(c.resist)}</b>${c.dano?` (${window.LINGUA==='en' ? c.dano+' damage' : c.dano+' de dano'})`:''}` : '';
   const ch = (c.chaves||[]).filter(k=>CHAVES[k]);
   const escs = c.escolhas||[];
-  const chHtml = (ch.length || c.portadorAnel || escs.length) ? `<div class="chavesPrev">${escs.map(e=>`<span class="escolhaChip">${esc(rotuloEscolha(e.r))}: <b>${esc(e.v)}</b></span>`).join('')}${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
+  const chHtml = (ch.length || c.portadorAnel || escs.length) ? `<div class="chavesPrev">${escs.map(e=>`<span class="escolhaChip">${esc(rotuloEscolha(e.r))}: <b>${esc(window.LINGUA!=='en' && /color/.test(e.r) && PROT_PT[String(e.v).toLowerCase()] || e.v)}</b></span>`).join('')}${c.portadorAnel?`<span class="anelChip">${ICO.anel} Portador do Anel</span>`:''}${ch.map(k=>`<span>${CHAVES[k][0]} ${esc(nomeChave(k, c))}</span>`).join('')}</div>` : '';
   const marc = (c.marcadores||[]).map(([n,q])=>`${q}× ${esc(n)}`).join(' · ');
-  const estado = [c.origem?`<b style="color:var(--ouro)">Habilidade na pilha:</b> ${simbolos(semHtml((c.regras||[]).join(' ')))}`:'', pt, c.virada?'Virada':'', c.enjoo&&c.criatura?'Enjoo de invocação':'', c.ficha?'Ficha':'', marc].filter(Boolean).join(' · ');
+  const en = window.LINGUA==='en';   // estes pedaços saem juntos numa linha só, que o tradutor da tela não reconhece
+  const estado = [c.origem?`<b style="color:var(--ouro)">Habilidade na pilha:</b> ${simbolos(semHtml((c.regras||[]).join(' ')))}`:'', pt, c.virada?(en?'Tapped':'Virada'):'', c.enjoo&&c.criatura?(en?'Summoning sickness':'Enjoo de invocação'):'', c.ficha?(en?'Token':'Ficha'):'', marc].filter(Boolean).join(' · ');
   const presos = E && E.jogo ? anexosDe(c.id) : [];
   const presoEm = c.presoEm && cacheCartas.get(c.presoEm);
-  const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com':'Com'}:</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
+  const anexHtml = presos.length ? `<div class="presosPrev"><b>${presos.some(a=>/Equipment/i.test(a.tipo||''))?'Equipada com:':'Com:'}</b><div>${presos.map(a=>`<div><img src="/img?s=${encodeURIComponent(a.set||'')}&n=${encodeURIComponent(a.num||'')}&nm=${encodeURIComponent(a.nome||'')}${a.ficha?'&f=1':''}${a.arteEscolhida?'&a=1':''}${a.verso?'&b=1':''}${langImg(a)}" onerror="this.style.display='none'"><span>${esc(a.nome)}</span></div>`).join('')}</div></div>` : '';
   const presoHtml = presoEm ? `<div style="color:var(--txt2);font-size:13px">Presa em: <b style="color:var(--txt)">${esc(presoEm.nome)}</b></div>` : '';
   const tipoHtml = tipoPrevHtml(c) + dicasPrevHtml(c);
   const nomeEx = x=>x.nome ? esc(x.nome) : esc(t('uma carta virada para baixo')), exs = c.exilou||[], porQuem = E && E.jogo && !exs.length ? quemExilou(c.id) : null;

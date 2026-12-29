@@ -253,12 +253,13 @@
   async function engrenagem(aba='visao'){
     if (cfgAberta && J.aberta) return; if (!paradas) await Promise.race([buscaParadas(), new Promise(r=>setTimeout(r, 1500))]); let par = paradas || {}; if (!E || !E.jogo) return;
     const pct = v=>{ musica.volume(v/100); localSet('cfgApp', JSON.stringify(cfgApp)); if (window.natalVolume) natalVolume(); }, bd = q('#btnDesistir'), pode = bd && !bd.classList.contains('oculto');
-    const v = {visual:cfgApp.visual === 'limpo' ? 'limpo' : 'classico', camera:visao, todos:cfg.todos, duo:cfg.duo, fundo:cfgApp.fundoMesa === 'nada' ? 'nada' : 'arte', ordemMao:modoMao(), modosMao:MODOS_MAO.map(([k,n])=>[k,t(n)]), tamanho:Math.round(escalaCartas()*100), telaCheia:telaCheia(), musica:!!cfgApp.musica, volume:cfgApp.volume, volFx:cfgApp.volFx, volVoz:cfgApp.volVoz ?? 90, verCursores:cfgApp.verCursores !== false, verDesenhos:cfgApp.verDesenhos !== false, pincel:cfgApp.corPincel||'', semCamera:[...document.querySelectorAll('#visoes [data-v]')].filter(b=>b.classList.contains('oculto')).map(b=>b.dataset.v), ...par};
+    const v = {visual:cfgApp.visual === 'limpo' ? 'limpo' : 'classico', camera:visao, todos:cfg.todos, duo:cfg.duo, fx:nivelFx(), fundo:cfgApp.fundoMesa === 'nada' ? 'nada' : 'arte', ordemMao:modoMao(), modosMao:MODOS_MAO.map(([k,n])=>[k,t(n)]), tamanho:Math.round(escalaCartas()*100), telaCheia:telaCheia(), musica:!!cfgApp.musica, volume:cfgApp.volume, volFx:cfgApp.volFx, volVoz:cfgApp.volVoz ?? 90, verCursores:cfgApp.verCursores !== false, verDesenhos:cfgApp.verDesenhos !== false, pincel:cfgApp.corPincel||'', semCamera:[...document.querySelectorAll('#visoes [data-v]')].filter(b=>b.classList.contains('oculto')).map(b=>b.dataset.v), ...par};
     function muda(k, x){
       if (k in par){ par[k] = x; post('/api/paradas', {[k]:x}); return; }
       if (k === 'visual'){ cfgApp.visual = x; salvarCfgApp(); desenhar(); const a = J.usa.agora(); if (a) a.el.classList.toggle('limpo', x === 'limpo'); }
       else if (k === 'camera'){ const b = q(`#visoes [data-v="${x}"]`); if (b) b.click(); }
       else if (k === 'todos' || k === 'duo'){ cfg[k] = x; salvarCfg(); desenhar(); }
+      else if (k === 'fx') poeNivelFx(x);
       else if (k === 'fundo'){ cfgApp.fundoMesa = x; salvarCfgApp(); }
       else if (k === 'ordemMao'){ cfgApp.ordemMao = x; salvarCfgApp(); desenharMao(); }
       else if (k === 'tamanho'){ cfgApp.tamanhoCartas = x; localSet('cfgApp', JSON.stringify(cfgApp)); cancelAnimationFrame(redesenhoTamanho); redesenhoTamanho = requestAnimationFrame(()=>{ if (E && E.jogo){ desenharMesa(); desenharMao(); } }); }

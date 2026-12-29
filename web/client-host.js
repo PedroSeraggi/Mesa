@@ -40,7 +40,7 @@
     // a mesa escurece atrás do título de vitória ou derrota
     mesa(c){ html.classList.toggle('cnVenceu', c === 'venceu'); html.classList.toggle('cnPerdeu', c === 'perdeu'); },
     get visivel(){ return html.classList.contains('cnVe'); },
-    salvaCfg(o){ Object.assign(cfgApp, o); salvarCfgApp(); }, anims: ANIM_LISTA.map(x=>x[0]), animLigada, mudarAnim, cursores: TEMAS_CURSOR,
+    salvaCfg(o){ Object.assign(cfgApp, o); salvarCfgApp(); }, anims: ANIM_LISTA.map(x=>x[0]), animLigada, mudarAnim, nivelFx, poeNivelFx, cursores: TEMAS_CURSOR,
     // a lista de decks mudou no client: as partes antigas que ainda a usam recebem a nova
     decks(l){ decks = l; if (typeof pfDecksCache !== 'undefined') pfDecksCache = l; },
     async perfilNovo(){ return carregarPerfil(); },

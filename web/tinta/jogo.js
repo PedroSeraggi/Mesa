@@ -269,6 +269,7 @@ const TintaJogo = (()=>{
       resta.filter(a=>lutou(a.id)).forEach(a=>{ fica(a); const ref = fantasma(naBeira(a)); ref.guarda = true; chega(cem(a), 1.5+espera); mortos.set(a.id, {ref, espera, ficha:fichaAnt(a.id), some:(destino.get(a.id)||[])[0] === 'exi'}); });
       if (mortos.size){ setTimeout(sobras, 3500); seguraAte = Math.max(seguraAte, agora+(espera+.8)*1000); }
     }
+    if (!animLigada('saidas')) return feitos;   // desligado: a carta só desliza para o cemitério
     resta = unicos(resta.filter(a=>!feitos.has(a.id))); const some = [], exi = [], pó = [];
     for (const a of resta){ const d = destino.get(a.id); if (escondida(a)){ fica(a); continue; } if (fichaAnt(a.id)) some.push(a); else if (d && d[0] === 'exi') exi.push(a); else if (d || (j.jogadores.some(p=>(p.comando||[]).some(c=>c.id === a.id)))) pó.push(a); }
     saem(some.map(a=>fantasma(a)), 'fichaSome'); saem(exi.map(a=>fantasma(a)), 'exilaSozinho'); saem(pó.map(a=>fantasma(a)), 'morre'); [...some, ...exi, ...pó].forEach(fica); pó.forEach(a=>chega(cem(a), .85));
@@ -282,7 +283,7 @@ const TintaJogo = (()=>{
     else { const passo = passoDe(n,.15,.9); lanca({W, espera, treme:0, refs, sons:refs.slice(0,3).map((_,i)=>['exila-sozinho', i*passo, .08]), cria:c=>Magias.exilaSozinho(c, {alvos:refs, passo})}); }
   }
   // quem morreu no combate e ninguém bateu na tela (atacante escondido, golpe já mostrado): vira pó
-  function sobras(){ if (!mortos.size || golpes.espera) return; const g = {}; for (const m of mortos.values()) (g[(m.ficha ? 'fichaSome' : m.some ? 'exilaSozinho' : 'morre')+'|'+m.espera.toFixed(1)] ||= []).push(m.ref); mortos.clear(); if (!pintor) return; for (const [k, l] of Object.entries(g)){ const [q, e] = k.split('|'); saem(l, q, +e); } }
+  function sobras(){ if (!mortos.size || golpes.espera) return; const g = {}; for (const m of mortos.values()) (g[(m.ficha ? 'fichaSome' : m.some ? 'exilaSozinho' : 'morre')+'|'+m.espera.toFixed(1)] ||= []).push(m.ref); mortos.clear(); if (!pintor || !animLigada('saidas')){ for (const l of Object.values(g)) l.forEach(r=>{ if (r.fant) r.fant.remove(); }); return; } for (const [k, l] of Object.entries(g)){ const [q, e] = k.split('|'); saem(l, q, +e); } }
 
   // ------------------------------------------------------------------ combate
   let grande = null;

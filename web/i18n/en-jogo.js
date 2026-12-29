@@ -483,7 +483,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Escolher pilha 1": "Choose pile 1",
   "Escolher pilha 2": "Choose pile 2",
   "Distribua o dano de combate": "Assign combat damage",
-  "Equipada com": "Equipped with",
+  "Equipada com": "Equipped with", "Equipada com:": "Equipped with:", "Com:": "With:",
   "Com": "With",
   "Vez": "Turn",
   "Vez de": "Turn of",
@@ -1718,4 +1718,7 @@ Object.assign(window.MESA_TRADUCOES.en, {
   "IA {x}": "AI {x}",
   "Turno {x}": "Turn {x}",
   "A Sheoldred começa com quatro Vozes.": "Sheoldred starts with four Voices.",
+  "Respingo quando uma mágica ou habilidade entra na pilha": "Splash when a spell or ability goes on the stack",
+  "Aura na pilha: a cor de quem controla a mágica": "Stack aura: the color of whoever controls the spell",
+  "Criaturas e outras permanentes que morrem ou são exiladas": "Creatures and other permanents that die or are exiled",
 });
