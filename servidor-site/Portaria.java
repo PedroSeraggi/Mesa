@@ -30,7 +30,7 @@ public class Portaria {
     static final String MEMORIA_PONTE = System.getProperty("site.memPonte", "450m");
     static final String XMAGE = System.getProperty("site.xmage", "144.22.186.6");
     static final String AMIGOS = System.getProperty("site.amigos", "127.0.0.1:17190");
-    static final long OCIOSO_MS = 10 * 60_000L;           // página fechada há 10 min, ou 10 min sem mexer (AFK): desliga a Ponte
+    static final long OCIOSO_MS = 30 * 60_000L;           // página fechada há 30 min, ou 30 min sem mexer (AFK); o mesmo tempo está na página (index.html, LIMITE): desliga a Ponte
     static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     static final SecureRandom RND = new SecureRandom();
 
@@ -229,7 +229,7 @@ public class Portaria {
                 long agora = System.currentTimeMillis();
                 for (Ponte p : new ArrayList<>(pontes.values())) {
                     if (!p.proc.isAlive() || (p.eventos.get() <= 0 && agora - p.ultimo > OCIOSO_MS) || agora - p.ativo > OCIOSO_MS) {
-                        if (p.proc.isAlive() && agora - p.ativo > OCIOSO_MS) System.out.println(new Date() + " " + p.nome + " ficou parado 10 min: desligando");
+                        if (p.proc.isAlive() && agora - p.ativo > OCIOSO_MS) System.out.println(new Date() + " " + p.nome + " ficou parado 30 min: desligando");
                         desligarPonte(p.nome);
                     }
                 }

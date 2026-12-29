@@ -1069,7 +1069,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Não parecem decks: {x}.": "These don't look like decks: {x}.",
   "Você ainda está aí?": "Are you still there?",
   "Você foi desconectado": "You were disconnected",
-  "Você ficou 10 minutos parado e a sua mesa foi fechada para liberar a vaga. Se estava numa partida, ela foi encerrada.": "You were idle for 10 minutes and your table was closed to free up the spot. If you were in a game, it was ended.",
+  "Você ficou 30 minutos parado e a sua mesa foi fechada para liberar a vaga. Se estava numa partida, ela foi encerrada.": "You were idle for 30 minutes and your table was closed to free up the spot. If you were in a game, it was ended.",
   "Voltar para a Mesa": "Back to Mesa",
   "Por ficar parado, você vai ser desconectado em {x} segundos para liberar a vaga para outra pessoa.": "Because you're idle, you'll be disconnected in {x} seconds to free up the spot for someone else.",
   "Nome do deck": "Deck name",

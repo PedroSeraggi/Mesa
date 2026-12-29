@@ -4133,10 +4133,10 @@ $('#arqDecks').onchange = async ev=>{
   avisoLocal(`${n} deck(s) importado(s).` + (rec.length ? ` Não parecem decks: ${rec.map(esc).join(', ')}.` : ''));
   await desenharDecks(); conferirImportados(antes);
 };
-// site: quem fica 10 min sem mexer (mouse, teclado, toque) é desconectado para liberar a vaga.
-// Aos 9 min aparece "Você ainda está aí?"; mexer em qualquer coisa já conta.
+// site: quem fica 30 min sem mexer (mouse, teclado, toque) é desconectado para liberar a vaga.
+// Aos 29 min aparece "Você ainda está aí?"; mexer em qualquer coisa já conta.
 if (SITE) (function(){
-  const LIMITE = 10 * 60_000, AVISO = 9 * 60_000;
+  const LIMITE = 30 * 60_000, AVISO = 29 * 60_000;
   let ultimo = Date.now(), avisado = false, saiu = false, mexeu = true;
   const caixa = document.createElement('div');
   caixa.id = 'afkAviso';
@@ -4149,7 +4149,7 @@ if (SITE) (function(){
   const desconectado = ()=>{
     saiu = true; caixa.classList.add('on');
     caixa.querySelector('h3').textContent = 'Você foi desconectado';
-    caixa.querySelector('#afkTxt').textContent = 'Você ficou 10 minutos parado e a sua mesa foi fechada para liberar a vaga. Se estava numa partida, ela foi encerrada.';
+    caixa.querySelector('#afkTxt').textContent = 'Você ficou 30 minutos parado e a sua mesa foi fechada para liberar a vaga. Se estava numa partida, ela foi encerrada.';
     caixa.querySelector('#afkBt').textContent = 'Voltar para a Mesa';
   };
   setInterval(()=>{
