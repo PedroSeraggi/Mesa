@@ -8055,6 +8055,7 @@ function checarGpu(){
     const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
     const r = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
     semGpu = !gl || /swiftshader|software|llvmpipe|basic render/i.test(r);
+    const solta = gl && gl.getExtension('WEBGL_lose_context'); if (solta) solta.loseContext();   // o navegador só aguenta 16 desenhos vivos: este não fica ocupando lugar
   } catch(e){ semGpu = true; }
   return semGpu;
 }
