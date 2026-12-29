@@ -57,7 +57,7 @@ window.Telas = C=>{
       ${S.modo === 'taverna' ? `<div class="tavs">${D.TAVERNA.map(t=>`<button class="tavB ${t.k === S.tav ? 'on' : ''}" data-t="tav" data-tv='"${t.k}"'><i style="background-image:url('${D.sf(t.arte)}')"></i><span>${t.nome}</span></button>`).join('')}</div><p class="tavTx">${tav().txt}</p>` : ''}
       <div class="campos">
         <label class="campo largo"><span>Nome da sala</span><input id="nomeSala" maxlength="40" placeholder="Ex.: Sexta do Commander" value="${esc(S.nome)}"></label>
-        <div class="campo largo"><span>${tribo ? 'Sua tribo' : 'Seu deck'}</span>${momir ? '<p class="nota">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</p>' : `<div class="passaD"><button data-t="deck" data-tv="-1" title="Anterior">${ico('esq')}</button><i style="background-image:url(${d.mini});background-position:${d.x*100}% ${d.y*60}%"></i><b>${d.nome}</b>${tribo ? '' : mana(d.cor)}<button data-t="deck" data-tv="1" title="Próximo">${ico('dir')}</button></div>`}</div>
+        <div class="campo largo"><span>${tribo ? 'Sua tribo' : 'Seu deck'}</span>${momir ? '<p class="nota">No Momir ninguém usa deck: todos jogam com 60 terrenos básicos.</p>' : `<div class="passaD"><button data-t="deck" data-tv="-1" title="Anterior">${ico('esq')}</button><i style="background-image:url(${d.mini});background-position:${d.x*100}% ${d.y*60}%"></i><b>${d.nome}</b>${tribo ? '' : mana(d.cor)+(D.DECKS.length > 1 ? '<button class="elo" data-x="trocaDeckSala">Trocar</button>' : '')}<button data-t="deck" data-tv="1" title="Próximo">${ico('dir')}</button></div>`}</div>
         <div class="campo"><span>Lugares</span>${seg('lug',[2,3,4,5,6],S.lug,undefined,x=>gig && x !== 4)}</div>
         <div class="campo"><span>Bots completando</span>${seg('bots',gig ? [0,2] : Array.from({length:S.lug},(_,i)=>i),S.bots,x=>x || 'Nenhum')}</div>
         <div class="campo ${S.bots ? '' : 'apagado'}"><span>Nível dos bots</span>${seg('nivelS',nivelBots,S.nivel,undefined,()=>!S.bots)}</div>
@@ -119,7 +119,7 @@ window.Telas = C=>{
   function clique(b){ const t = b.dataset.t, v = b.dataset.tv === undefined ? undefined : JSON.parse(b.dataset.tv); if (b.dataset.deckbox !== undefined){ abreDeck(+b.dataset.deckbox); return true; } if (!t) return false;
     if (t === 'ordem'){ ordem = v; guarda.poe('ordem', v); [...b.parentElement.children].forEach(k=>k.classList.toggle('on', k === b)); $('#v-decks .grade').innerHTML = grade(); }
    
-    else if (t === 'abreCriar'){ criarSala(); } else if (t === 'deck'){ if (temTribo()) S.tribo = (S.tribo+v+TRIBOS.length)%TRIBOS.length; else C.escolhe(est.deck+v); criarSala(); }
+    else if (t === 'abreCriar'){ criarSala(); } else if (t === 'deck'){ if (temTribo()) S.tribo = (S.tribo+v+TRIBOS.length)%TRIBOS.length; else C.passaDeck(v); criarSala(); }
     else if (t === 'nivelS'){ S.nivel = v; criarSala(); } else if (['modo','tav','lug','bots','vida','mull','tempo','vilao','volta'].includes(t)){ S[t] = v; criarSala(); }
     else if (t === 'bolsa'){ S.bolsa = v === null ? null : [...'WUBRG'].filter(k=>k === v ? !(S.bolsa || '').includes(k) : (S.bolsa || '').includes(k)).join('') || null; criarSala(); }
     else if (t === 'botDeck') deckDoBot(v, $('#folha .salaC') ? 'sala' : 'jogar'); else if (t === 'poeBot'){ S.bd[v[0]] = v[1]; H.localSet('botDecks', JSON.stringify(Array.from(S.bd, x=>x || ''))); if (depois === 'sala') criarSala(); else { fechaTudo(); C.redesenhaBots(); } }

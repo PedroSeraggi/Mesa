@@ -488,4 +488,11 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Você escolhe uma no nível 90 e outra no 100.": "You pick one at level 90 and another at 100.",
   "Você escolhe quando chegar no nível {n}.": "You pick when you reach level {n}.",
   "Ver as cartas": "See the cards",
+  "Trocar deck": "Change deck",
+  "Escolher deck": "Choose a deck",
+  "Meus": "Mine",
+  "De chefe": "From bosses",
+  "Tirar dos favoritos": "Remove from favorites",
+  "Favoritar: fica sempre na fila do menu": "Favorite: always stays in the menu row",
+  "Vença o Chefe do dia para ganhar o deck dele.": "Beat the Daily Boss to win its deck.",
 });
