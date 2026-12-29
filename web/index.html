@@ -4657,13 +4657,14 @@ const ANIM_LISTA = [
   ['turno', 'Faixa de início de turno'],
   ['mana', 'Símbolo de mana subindo do terreno virado'],
   ['fichas', 'Fichas saindo da carta que as criou'],
+  ['marcador', 'Marcador +1/+1: a carta cresce'],
   ['alvos', 'Ao escolher um alvo, escurecer o que não pode ser escolhido'],
   ['epicas', 'Momentos épicos: entrada do comandante, eliminação, golpe grande, varredura e vitória'],
 ];
 if (cfgApp.anims && cfgApp.anims.pilha === false && cfgApp.anims.pousa === undefined) cfgApp.anims.pousa = false;   // quem já tinha desligado a "Pilha viva" continua sem o respingo
 // quanto efeito aparece na partida, num toque só. "grandes" tira o que se repete a toda hora e deixa o que decide o jogo; "nenhum" deixa só as
 // cartas se movendo e as ajudas (o que dá para jogar, vida contando, faixa do turno)
-const FX_REPETE = ['pousa','pilha','saidas','golpe','mana','fichas','grimorio'], FX_GRANDE = ['ataque','magias','anulada','limpa','transformar','epicas'];
+const FX_REPETE = ['pousa','pilha','saidas','golpe','mana','fichas','marcador','grimorio'], FX_GRANDE = ['ataque','magias','anulada','limpa','transformar','epicas'];
 const NIVEIS_FX = [['todos','Tudo'], ['grandes','Só os grandes'], ['nenhum','Nenhum']];
 function animEscolhida(k){ return k === 'ataque' ? cfgApp.ataque !== false : k === 'epicas' ? cfgApp.entradaCmd !== false : (cfgApp.anims || {})[k] !== false; }
 function nivelFx(){ const r = FX_REPETE.map(animEscolhida), g = FX_GRANDE.map(animEscolhida); return g.every(x=>x) ? r.every(x=>x) ? 'todos' : r.some(x=>x) ? '' : 'grandes' : [...r, ...g].some(x=>x) ? '' : 'nenhum'; }   // '' = a pessoa escolheu um por um
@@ -6957,7 +6958,7 @@ function corCarta(c){
 const corPorId = id => corCarta((typeof cacheCartas !== 'undefined' && cacheCartas.get(id)) || flipDados.get(id));
 let flipDados = new Map(), contagemAnt = new Map(), cemAnt = new Set(), exiAnt = new Set();   // dados da atualização anterior (cartas que já saíram) e mão/grimório de cada jogador
 function flipCapturar(){
-  if (typeof cfgApp !== 'undefined' && cfgApp.reduzir){ flipAnt = null; return; }
+  if (typeof cfgApp !== 'undefined' && cfgApp.reduzir){ flipAnt = null; flipDados = new Map(); return; }
   const m = new Map();
   // a mesma carta pode estar desenhada duas vezes (equipamento atrás da criatura E na fileira de artefatos):
   // guarda só a 1ª, a mesma que o flipAnimar usa — senão ela "voa" de uma cópia para a outra a cada atualização
@@ -7043,6 +7044,7 @@ function flipAnimar(){
   if (virou && typeof Sons !== 'undefined') try { Sons.tocar('virar'); } catch(e){}   // um som só, mesmo virando vários terrenos
   if (fichasT.length) TintaJogo.fichas(fichasT);
   if (manaT.length) TintaJogo.mana(manaT);
+  if (comTinta && animLigada('marcador') && !(E.jogo.turno < turnoFlip)){ const l = []; for (const j of E.jogo.jogadores||[]) for (const c of j.campo||[]){ const v = flipDados.get(c.id), n = maisUm(c) - (v ? v.mais : 0); if (v && v.campo && n > 0) l.push({id:c.id, n}); } if (l.length) TintaJogo.marcadores(l); }
   // cartas que saíram da tela: vão voando até o cemitério do dono; 3+ permanentes de uma vez viram o limpa-campo
   const emCampo = new Set(), onde = new Map(), novasNoCem = new Map(), novasNoExi = [];   // nome -> [dono] das cartas que acabaram de chegar a um cemitério
   (E.jogo.jogadores||[]).forEach(j=>{ (j.campo||[]).forEach(c=>emCampo.add(c.id));
@@ -7203,12 +7205,13 @@ document.addEventListener('pointermove', ev=>{
   el.style.setProperty('--ry', ((x - .5) * 16).toFixed(1) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 16).toFixed(1) + 'deg');
   el.style.setProperty('--mx', (x * 100).toFixed(0) + '%'); el.style.setProperty('--my', (y * 100).toFixed(0) + '%');
 }, {passive:true});
+const maisUm = c=>(c.marcadores||[]).reduce((s, [n, q])=>n === '+1/+1' ? s + (+q||0) : s, 0); let turnoFlip = 0;   // quantos marcadores +1/+1; o turno serve para voltar o turno não parecer que ganharam
 // guarda o que é preciso da atualização anterior
 function flipGuardar(){
   if (!E || !E.jogo) return;
-  const m = new Map(), add = l=>(l||[]).forEach(c=>m.set(c.id, {custo:c.custo, ficha:c.ficha, origem:c.origem}));
+  const m = new Map(), add = (l, campo)=>(l||[]).forEach(c=>m.set(c.id, {custo:c.custo, ficha:c.ficha, origem:c.origem, campo, mais:campo ? maisUm(c) : 0})); turnoFlip = E.jogo.turno;
   cemAnt = new Set(); exiAnt = new Set();
-  add(E.jogo.mao); add(E.jogo.pilha); (E.jogo.jogadores||[]).forEach(j=>{ add(j.campo); add(j.comando); contagemAnt.set(j.id, {mao:j.mao, grim:j.grimorio}); (j.cemiterio||[]).forEach(c=>cemAnt.add(c.id)); (j.exilio||[]).forEach(c=>exiAnt.add(c.id)); poolAnt.set(j.id, Object.assign({}, j.mana||{})); });
+  add(E.jogo.mao); add(E.jogo.pilha); (E.jogo.jogadores||[]).forEach(j=>{ add(j.campo, true); add(j.comando); contagemAnt.set(j.id, {mao:j.mao, grim:j.grimorio}); (j.cemiterio||[]).forEach(c=>cemAnt.add(c.id)); (j.exilio||[]).forEach(c=>exiAnt.add(c.id)); poolAnt.set(j.id, Object.assign({}, j.mana||{})); });
   flipDados = m;
 }
 // carta (com a face à mostra) voando até a pilha do cemitério; a carta de cima do cemitério só aparece quando ela chega

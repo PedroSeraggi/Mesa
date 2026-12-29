@@ -1126,6 +1126,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Faixa de início de turno": "Start of turn banner",
   "Símbolo de mana subindo do terreno virado": "Mana symbol rising from tapped land",
   "Fichas saindo da carta que as criou": "Tokens coming out of the card that created them",
+  "Marcador +1/+1: a carta cresce": "+1/+1 counter: the card grows",
   "Ao escolher um alvo, escurecer o que não pode ser escolhido": "When choosing a target, dim what can't be chosen",
   "Momentos épicos: entrada do comandante, eliminação, golpe grande, varredura e vitória": "Epic moments: commander entry, elimination, big hit, sweep and victory",
   "Desligadas porque \"Reduzir todas as animações\" está marcado.": "Off because \"Reduce all animations\" is checked.",

@@ -36,11 +36,11 @@ const TintaJogo = (()=>{
       const nomes = pintor.nomes(), img = document.createElement('canvas'); img.width = 63; img.height = 88; const r = (x, y)=>({x, y, w:63, h:88, rot:0, img}), cenasP = [];
       const cena = f=>{ const c = new Tinta.Cena({W:63, sem:1, w:640, h:400}); f(c); const d = c.dura(), t = batida(c); for (const u of [t*.5, t+.03, t+.16, t+(d-t)*.45]) cenasP.push([c, u]); };
       for (const k of 'RWUGBCM'){ const o = ()=>({de:{x:60,y:340}, alvo:r(400,150), vizinhos:[r(480,150)], cor:k, pilha:r(60,340)}); cena(c=>Magias.destruir(k)(c, o())); cena(c=>Magias.exilar(k)(c, o())); cena(c=>Magias.acerto(k)(c, o())); cena(c=>Magias.limpar(k)(c, {meio:{x:320,y:200}, alvos:[r(200,150), r(400,250)]})); }
-      cena(c=>Magias.combate(c, {atk:r(100,300), alvos:[{ref:r(400,120), morre:true}]})); cena(c=>Magias.morre(c, {alvos:[r(200,150)]})); cena(c=>Magias.anular('U')(c, {de:{x:60,y:340}, alvo:r(400,150), cor:'U'})); cena(c=>Magias.danoGrande(c, {atk:r(100,300), painel:r(400,120), dano:12}));
+      cena(c=>Magias.combate(c, {atk:r(100,300), alvos:[{ref:r(400,120), morre:true}]})); cena(c=>Magias.morre(c, {alvos:[r(200,150)]})); cena(c=>Magias.anular('U')(c, {de:{x:60,y:340}, alvo:r(400,150), cor:'U'})); cena(c=>Magias.danoGrande(c, {atk:r(100,300), painel:r(400,120), dano:12})); cena(c=>Magias.marcador(c, {cartas:[{ref:r(200,150), n:1}]}));
       const um = ()=>{ if (!pintor || desligado) return; if (raf || cenas.length){ setTimeout(um, 400); return; }
         try { if (nomes.length) pintor._prog(nomes.shift()); else { const p = cenasP.shift(); if (!p){ pintor.solta(img); pintor.limpa(); return; } pintor.escala = escala(); pintor.tamanho(innerWidth, innerHeight); pintor.pinta([{cena:p[0], t:p[1], x:0, y:0, corta:[0,0,640,400], mascara:[r(480,150)]}]); } }
         catch(e){ console.error('tinta:', e); desligado = true; fechaPintor(); return; } setTimeout(um, 45); }; um();
-      if (cfgApp.somFx !== false) SonsTinta.prepara(['golpe','morre','na-pilha','mana-1','mana-2','mana-3','ficha-uma-1','ficha-uma-2','ficha-uma-3','ficha-foi','golpe-mata',...'RBWUGCM'.split('').flatMap(k=>['destruir-'+k,'exilar-'+k,'acerto-'+k]),'anular-U','dano-grande','exila-sozinho','transforma','golpe-segundo','comandante','mana-4','mana-5','golpe-duplo','anular-R',...'WBRUGCM'.split('').map(k=>'limpar-'+k),'eliminacao','vitoria']);
+      if (cfgApp.somFx !== false) SonsTinta.prepara(['golpe','morre','na-pilha','mana-1','mana-2','mana-3','ficha-uma-1','ficha-uma-2','ficha-uma-3','ficha-foi','marcador','golpe-mata',...'RBWUGCM'.split('').flatMap(k=>['destruir-'+k,'exilar-'+k,'acerto-'+k]),'anular-U','dano-grande','exila-sozinho','transforma','golpe-segundo','comandante','mana-4','mana-5','golpe-duplo','anular-R',...'WBRUGCM'.split('').map(k=>'limpar-'+k),'eliminacao','vitoria']);
     }, 1500);
   }
 
@@ -224,12 +224,13 @@ const TintaJogo = (()=>{
     const p = dono && D(`#mesa .pilhaCem[data-cem="${dono}"]`), t = p && p.querySelector('.topoCem'); if (!p || !p.getBoundingClientRect().width) return; if (t) t.style.opacity = 0;
     setTimeout(()=>{ if (t) t.style.opacity = ''; const q = D(`#mesa .pilhaCem[data-cem="${dono}"]`); if (q) q.animate([{transform:'scale(1)'}, {transform:'scale(1.08)'}, {transform:'scale(1)'}], {duration:260}); }, s*1000);
   }
+  const batem = new Map();   // carta -> quando a mágica que mirou nela bate
   function magia(e, acao, k, primeira){
     let alvo = acao === 'acerto' ? vivo(e.id) : fantasma(naBeira(e.pos)); if (!alvo) return false;
     const cor = corDe_(e.item), W = Math.max(alvo.w, 62), o = {de:e.de, alvo, vizinhos:acao === 'anular' ? [] : perto(alvo, W), cor};
     if (primeira && acao !== 'anular' && e.magiaPos && !D(seletor(e.magia)) && !D(seletor(e.magia, '#pilhaF'))){ o.pilha = fantasma(e.magiaPos); chega(donoCem(e.magia, e.nomeMagia), .6); }
     if (acao === 'destruir') chega(donoCem(e.id), .95);
-    lanca({W, espera:k*.12, refs:[alvo, ...(o.pilha ? [o.pilha] : [])], som:acao === 'anular' ? (cor === 'R' ? 'anular-R' : 'anular-U') : `${acao}-${cor}`, treme:acao === 'acerto' ? .6 : 1, cria:c=>Magias[acao](cor)(c, o)}); return true;
+    const s = lanca({W, espera:k*.12, refs:[alvo, ...(o.pilha ? [o.pilha] : [])], som:acao === 'anular' ? (cor === 'R' ? 'anular-R' : 'anular-U') : `${acao}-${cor}`, treme:acao === 'acerto' ? .6 : 1, cria:c=>Magias[acao](cor)(c, o)}); if (s && acao === 'acerto') batem.set(e.id, performance.now()+(s.espera+batida(s.cena))*1000); return true;
   }
 
   // ------------------------------------------------------------------ permanentes que saíram sem ninguém mirar nelas
@@ -311,6 +312,15 @@ const TintaJogo = (()=>{
     const cam = camera3(), refs = l.map(q=>vivo(q.id, undefined, cam)).filter((r,i,a)=>r && a.findIndex(q=>q && q.el === r.el) === i); if (!refs.length) return; const passo = passoDe(refs.length,.10,.8), cor = l[0].cor;
     lanca({W:refs[0].w, treme:0, sons:refs.slice(0,8).map((_,i)=>['ficha-uma-'+(i%3+1), i*passo, .08]), cria:c=>Magias.fichaEntra(c, {fichas:refs, passo, cor})});
   }
+  // carta que já estava na mesa e ganhou +1/+1: l = [{id, n}]. Só cresce depois que a mágica que mirou nela bate. Num monte de fichas iguais só a de cima cresce; em mesa cheia, até 24 e três sons
+  function marcadores(l){
+    const agora = performance.now(), espera = Math.max(0, Math.min(2, Math.max(...l.map(q=>((batem.get(q.id)||0)-agora)/1000-.06)))); batem.clear();
+    lanca({espera, treme:0, tarde:()=>{
+      const cam = camera3(), por = new Map(); for (const q of l){ const el = acha(q.id); if (!el || !visivelNaMesa(el)) continue; const a = por.get(el); if (!a || q.n > a.n) por.set(el, q); }
+      const cartas = [...por.values()].slice(0,24).map(q=>({ref:vivo(q.id, undefined, cam), n:q.n})).filter(q=>q.ref); if (!cartas.length) return null;
+      const passo = passoDe(cartas.length,.09,.6), W = Math.max(...cartas.map(q=>q.ref.w)), tres = [...new Set([0, Math.floor((cartas.length-1)/2), cartas.length-1])];
+      return {W, sons:tres.map((k,i)=>['marcador', k*passo, .22, i ? .6 : 1]), cria:c=>Magias.marcador(c, {cartas, passo, vizinhos:cartas.length === 1 ? perto(cartas[0].ref, W) : null})}; }});
+  }
   function transforma(id, a, r){ const b = vivo(id); if (!b) return false; const p = Object.assign({}, a, {x:r.left+r.width/2, y:r.top+r.height/2}), v = fantasma(p, {src:new URL(a.face.split('|')[1]||'', location.href).href}); lanca({W:b.w, treme:.6, refs:[v], som:'transforma', cria:c=>Magias.transforma(c, {alvo:v, verso:b, cor:corPorId(id)})}); return true; }
   function mana(l){ // [{id, cor, dono}]
     const por = new Map(); l.forEach(q=>{ if (!por.has(q.dono)) por.set(q.dono, []); por.get(q.dono).push(q); });
@@ -338,6 +348,6 @@ const TintaJogo = (()=>{
   // atacantes que morreram no dano: o XMage já os tirou do combate
   const mortosAtacando = ja=>[...mortos.keys()].filter(id=>pares.has(id) && !ja.includes(id)).map(id=>[id, [...pares.get(id)]]);
 
-  return {pode, segura, prepara, para, corMagia:corDe_, mortosAtacando, magia, saidas, bater, sobras, danoGrande, fichas, transforma, mana, naPilha, comandante, vitoria, desenhou(){ base = null; if (typeof cfgApp !== 'undefined') prepara(); }, varreu:()=>performance.now()-varreu < 400, eliminou:n=>elimAgora === n,
+  return {pode, segura, prepara, para, corMagia:corDe_, mortosAtacando, magia, saidas, bater, sobras, danoGrande, fichas, marcadores, transforma, mana, naPilha, comandante, vitoria, desenhou(){ base = null; if (typeof cfgApp !== 'undefined') prepara(); }, varreu:()=>performance.now()-varreu < 400, eliminou:n=>elimAgora === n,
     get ativos(){ return cenas.length; }, get estado(){ return {qual, escala:pintor && pintor.escala, desligado, falhas, mortos:mortos.size, cenas:cenas.map(s=>[s.som||(s.sons&&s.sons[0]&&s.sons[0][0]), s.dura])}; }};
 })();

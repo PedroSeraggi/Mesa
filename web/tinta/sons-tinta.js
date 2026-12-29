@@ -2,9 +2,9 @@
 // SonsTinta.toca('destruir-R', {vel, de, contato}) : vel = camera lenta, de = instante do desenho em que comeca, contato = instante da pancada
 const SonsTinta = (()=>{
   const TOMADAS = {}; 'WUBRGCM'.split('').forEach(k=>{ TOMADAS['destruir-'+k] = TOMADAS['acerto-'+k] = 2; });
-  Object.assign(TOMADAS, {golpe:3, morre:3, 'golpe-duplo':2, 'golpe-mata':2, 'dano-grande':2, 'exila-sozinho':2, 'ficha-entra':2, 'ficha-some':2, transforma:2, 'na-pilha':2, 'ficha-foi':2, 'golpe-segundo':2});
+  Object.assign(TOMADAS, {golpe:3, morre:3, 'golpe-duplo':2, 'golpe-mata':2, 'dano-grande':2, 'exila-sozinho':2, 'ficha-entra':2, 'ficha-some':2, transforma:2, 'na-pilha':2, 'ficha-foi':2, 'golpe-segundo':2, marcador:3});
   // quanto o tom varia a cada vez, para o que toca muito nao cansar; o que tem melodia nao varia
-  const VARIA = {golpe:.09, 'golpe-segundo':.05, 'ficha-foi':.08, 'golpe-duplo':.06, 'golpe-mata':.05, 'dano-grande':.03, morre:.13, 'ficha-some':.10, 'ficha-entra':.06, 'exila-sozinho':.06, 'na-pilha':.05, transforma:.04, acerto:.05, destruir:.03};
+  const VARIA = {golpe:.09, 'golpe-segundo':.05, 'ficha-foi':.08, 'golpe-duplo':.06, 'golpe-mata':.05, 'dano-grande':.03, morre:.13, 'ficha-some':.10, 'ficha-entra':.06, 'exila-sozinho':.06, 'na-pilha':.05, transforma:.04, marcador:.03, acerto:.05, destruir:.03};
   const PASTA = new URL('sons/', document.currentScript.src).href;
   let ctx = null, mestre = null, vol = .7; const bytes = new Map(), prontos = new Map(), ultima = {}, vivos = new Set();
   function abre(){
