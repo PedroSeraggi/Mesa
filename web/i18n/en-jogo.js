@@ -1717,6 +1717,7 @@ Object.assign(window.MESA_TRADUCOES.en, {
   "IA {x} · {x}": "AI {x} · {x}",
   "IA {x}": "AI {x}",
   "Turno {x}": "Turn {x}",
+  "Segure uma carta para ver ela grande.": "Hold a card to see it larger.",
   "A Sheoldred começa com quatro Vozes.": "Sheoldred starts with four Voices.",
   "Respingo quando uma mágica ou habilidade entra na pilha": "Splash when a spell or ability goes on the stack",
   "Aura na pilha: a cor de quem controla a mágica": "Stack aura: the color of whoever controls the spell",

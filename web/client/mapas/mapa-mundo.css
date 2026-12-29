@@ -92,6 +92,13 @@ svg{display:block}[hidden]{display:none!important}
 }
 @media (max-height:760px) and (min-width:901px){#tx .lore,#tx .regra{font-size:17px;margin-top:10px}#tx .bts{margin-top:12px}#tx .premio{margin-top:10px}#tx{top:54%;width:min(520px,38vw)}#tx h2{font-size:clamp(30px,3.2vw,46px)}
   #tx .cmd span{display:inline}#tx .cmd span+span::before{content:' · ';color:var(--txt3)}}
+@media (max-width:900px){.embutido #tx{top:auto}.embutido #veu{background:linear-gradient(180deg,rgb(var(--nq)/.95) 0,rgb(var(--nq)/.8) calc(var(--topo) + 20px),transparent calc(var(--topo) + 110px),transparent 30%,rgb(var(--nq)/.94) 56%,var(--nanq) 74%)}}
+@media (max-width:900px) and (max-height:700px){#tx :is(.lore,.regra){font-size:15.5px;line-height:1.28;margin-top:6px}#tx h2{font-size:25px;margin:4px 0 2px}#tx .cmd{font-size:17px}#tx .regra strong{font-size:16px;padding-bottom:5px;margin-bottom:3px}#tx .premio{margin-top:6px;font-size:16px}#tx .bts{margin-top:6px}}   /* preso embaixo: o texto cresce para cima e o botão nunca sai da tela */
+/* celular deitado: título e atalhos numa linha, texto curto à esquerda e o mapa à direita */
+@media (max-height:480px){#tx,.embutido #tx{top:auto;bottom:6px;right:auto;transform:none;width:min(560px,60vw)}#cab{flex-wrap:nowrap;align-items:center}.embutido #cab{top:calc(var(--topo) + 2px)}#cab h1{font-size:21px;white-space:nowrap}#cab nav{width:auto;margin:0 0 0 auto;padding:0}
+  #veu,.embutido #veu{background:linear-gradient(90deg,rgb(var(--nq)/.95) 0,rgb(var(--nq)/.88) 40%,rgb(var(--nq)/.5) 58%,transparent 74%),linear-gradient(180deg,rgb(var(--nq)/.95) 0,rgb(var(--nq)/.8) 84px,transparent 130px)}
+  #tx .onde{font-size:15px;line-height:1.2}#tx h2{font-size:26px;margin:2px 0}#tx .cmd{font-size:16px;line-height:1.2}#tx .cmd span{display:inline}#tx .cmd span+span::before{content:' · ';color:var(--txt3)}#tx :is(.lore,.regra){font-size:15px;line-height:1.28;margin-top:5px;max-width:none}#tx .regra strong{font-size:15px;padding-bottom:4px;margin-bottom:2px}
+  #tx .premio{margin-top:5px;font-size:15px}#tx .bts{margin-top:4px;min-height:46px}.bt{font-size:16px}.bt.ouro{padding:11px 30px 13px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){.no.atual .cx::after{animation:none}}
 
 .embutido #deckTeste{display:none}

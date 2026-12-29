@@ -165,6 +165,34 @@ h2{margin:0 0 6px;font-family:var(--fa);font-weight:400;font-size:30px;color:var
 #fimNome{margin:14px 0 20px;font-family:var(--fa);font-size:20px;color:#fff4e0}
 #fimSolo .bts{display:flex;gap:12px;justify-content:center;align-items:center}
 #zoom{position:fixed;z-index:30;width:290px;border-radius:14px;pointer-events:none;display:none;box-shadow:0 0 0 2px var(--ouro),0 20px 50px #000}
+.soDedo{display:none}@media (hover:none){.soDedo{display:block;font-size:13px;font-style:italic;color:#a8987a}}
+.carta,.mini{-webkit-touch-callout:none}
+/* ---------- celular ---------- */
+@media (max-width:700px),(max-height:480px){
+  #fechar{top:8px;right:8px;padding:7px 11px;font-size:12px}
+  #tInicio,#tSala{overflow:hidden auto}#tInicio .col,#tSala .col{position:relative;left:auto;top:auto;transform:none;margin:58px auto 24px}
+  #cubos{padding:56px 14px 24px}.gradeCubos{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+  h2{font-size:25px}.sub{font-size:15px}
+  #topo{height:auto;flex-wrap:wrap;gap:4px 12px;padding:10px 128px 6px 12px}#topo .tit,#roda{display:none}.pacotes i{width:16px;height:22px}#topo .escolha{font-size:12px}#relogio{width:36px;height:36px;margin:0}#relogio b{font-size:12px}
+  #pacote{left:0;right:0;top:78px;bottom:216px;overflow:hidden auto;align-content:flex-start;gap:16px 8px;padding:14px 10px 70px}#pacote .carta{width:calc(25% - 6px)}
+  .carta:hover{transform:none}.carta.marcada{transform:scale(1.04)}.carta.lenda::before{font-size:7px;letter-spacing:.06em;padding:2px 5px}
+  #confirmar{left:50%;bottom:222px}#aviso{left:50%;width:90vw}
+  #picks{height:210px;padding:10px 12px 12px}#picks .cab{flex-wrap:wrap;gap:2px 14px;margin-bottom:4px}.mini{width:70px;margin-top:-74px}
+  #pacote,#tMonta main,#deck,#tInicio,#tSala{scrollbar-width:thin;scrollbar-color:#c9a24a55 transparent}
+  #zoom{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(300px,78vw,calc(88dvh*.716))}
+  #tMonta .topoM{height:auto;padding:12px 124px 8px 14px}#tMonta .topoM .tit{font-size:19px}#tMonta .topoM .sub{display:none}
+  .cabP{flex-wrap:wrap}.filtros{margin-left:0}.grade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+@media (max-width:700px){
+  #tInicio .col{grid-template-columns:minmax(0,1fr)}
+  #tMonta main{flex-direction:column;overflow:hidden auto;padding:0 10px;gap:12px}#pool,.grade{flex:none;overflow:visible}#pool{padding:12px 10px}#deck{width:auto;overflow:visible}#lista{flex:none;overflow:visible}
+  .cmdBox{height:110px;border-radius:14px 14px 0 0}.pe{position:sticky;bottom:0;z-index:3;background:#140a06;border-radius:0 0 14px 14px}.bas button{width:32px;height:32px}
+}
+@media (max-height:480px) and (min-width:701px){
+  #topo{padding-top:6px}#pacote{top:46px;bottom:0;right:230px;padding-bottom:20px}#pacote .carta{width:92px}
+  #picks{left:auto;width:226px;top:46px;height:auto;padding:10px}#confirmar{left:auto;right:14px;bottom:12px;transform:none;padding:10px 24px}#aviso{left:calc(50% - 113px);width:auto}.colunas{padding-bottom:62px}
+  #tMonta main{padding:0 10px 8px;gap:10px}#deck{width:280px;overflow:hidden auto}#lista{flex:none;overflow:visible}.cmdBox{height:84px}.pe{position:sticky;bottom:0;background:#140a06}#explica{display:none}
+}
 </style></head><body>
 <svg id="runas" viewBox="0 0 400 400"></svg>
 <button id="fechar">Sair do draft</button>
@@ -199,7 +227,7 @@ h2{margin:0 0 6px;font-family:var(--fa);font-weight:400;font-size:30px;color:var
   <div id="pacote"></div>
   <button class="btOuro" id="confirmar">Escolher</button>
   <div id="aviso">Esperando o próximo pacote<small>os outros ainda estão escolhendo</small></div>
-  <div id="picks"><div class="cab"><h3>SUAS ESCOLHAS</h3><div class="conta" id="conta"></div></div><div class="colunas" id="colunas"></div></div>
+  <div id="picks"><div class="cab"><h3>SUAS ESCOLHAS</h3><div class="conta" id="conta"></div><small class="soDedo">Segure uma carta para ver ela grande.</small></div><div class="colunas" id="colunas"></div></div>
 </div>
 
 <!-- montando -->
@@ -208,7 +236,7 @@ h2{margin:0 0 6px;font-family:var(--fa);font-weight:400;font-size:30px;color:var
   <main>
     <section id="pool" class="painel">
       <div class="cabP"><h3>SUAS ESCOLHAS DO DRAFT</h3><div class="filtros" id="filtros"></div></div>
-      <div id="explica">Use as cartas que <b>você escolheu no draft</b>. Clique numa carta para colocar ou tirar do deck. O que faltar para 60 é completado com <b>terrenos básicos</b>.</div>
+      <div id="explica">Use as cartas que <b>você escolheu no draft</b>. Clique numa carta para colocar ou tirar do deck. O que faltar para 60 é completado com <b>terrenos básicos</b>.</div><small class="soDedo">Segure uma carta para ver ela grande.</small>
       <div class="grade" id="grade"></div>
     </section>
     <aside id="deck" class="painel">
@@ -231,7 +259,15 @@ function erro(t){ const e = $('erro'); e.textContent = t; e.style.display = 'blo
 (function(){ const R = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'; $('runas').innerHTML = '<circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="176"/><circle cx="200" cy="200" r="120"/><path id="rc" d="M200 200 m-186 0 a186 186 0 1 1 372 0 a186 186 0 1 1 -372 0"/><text font-size="13" font-family="serif"><textPath href="#rc" textLength="1160" lengthAdjust="spacing">' + R + R + '</textPath></text>'; })();
 function mostrar(id){ document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on', t.id === id)); }
 const ENTRAR = new URLSearchParams(location.search).get('entrar');
-const zoom = (el, c) => { el.onmouseenter = () => { const z = $('zoom'), r = el.getBoundingClientRect(); z.src = img(c);
+// no toque: segurar uma carta mostra ela grande; soltar só fecha, sem escolher a carta
+let dedo = false, segura = 0, lendo = false, leu = 0, de = null;
+addEventListener('pointerdown', e => { dedo = e.pointerType !== 'mouse'; if (!dedo) return; clearTimeout(segura); $('zoom').style.display = 'none'; const c = e.target.closest('.carta,.mini'); if (!c || !c.onmouseenter) return;
+  de = [e.clientX, e.clientY]; segura = setTimeout(() => { dedo = false; c.onmouseenter(); dedo = true; lendo = true; }, 350); }, true);
+addEventListener('pointermove', e => { if (dedo && !lendo && de && Math.hypot(e.clientX - de[0], e.clientY - de[1]) > 9) clearTimeout(segura); }, true);
+['pointerup','pointercancel'].forEach(f => addEventListener(f, () => { clearTimeout(segura); if (lendo){ lendo = false; leu = performance.now(); $('zoom').style.display = 'none'; } }, true));
+addEventListener('click', e => { if (leu && performance.now() - leu < 350){ leu = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+addEventListener('contextmenu', e => { if (dedo) e.preventDefault(); });
+const zoom = (el, c) => { el.onmouseenter = () => { if (dedo) return; const z = $('zoom'), r = el.getBoundingClientRect(); z.src = img(c);
   z.style.left = (r.right + 300 < innerWidth ? r.right + 12 : Math.max(8, r.left - 302)) + 'px'; z.style.top = Math.max(10, Math.min(innerHeight - 420, r.top - 40)) + 'px'; z.style.display = 'block'; };
   el.onmouseleave = () => $('zoom').style.display = 'none'; };
 
@@ -343,7 +379,7 @@ function desenharPicks(l){
   const g = {}; l.forEach(c=>{ const k = c.lenda ? 'Comandantes' : (c.cor||'').length > 1 ? 'Multicolor' : ({W:'Branco',U:'Azul',B:'Preto',R:'Vermelho',G:'Verde'}[c.cor] || 'Incolor'); (g[k] = g[k] || []).push(c); });
   const ordem = ['Comandantes','Branco','Azul','Preto','Vermelho','Verde','Multicolor','Incolor'];
   $('colunas').innerHTML = ordem.filter(k=>g[k]).map(k=>`<div class="coluna"><small>${k} · ${g[k].length}</small><div>${g[k].sort((a,b)=>(a.mv||0)-(b.mv||0)).map(c=>`<div class="mini ${c.lenda?'lenda':''}" data-id="${c.id}" style="background-image:url('${img(c)}')"></div>`).join('')}</div></div>`).join('');
-  $('colunas').querySelectorAll('.mini').forEach(m=>{ const c = l.find(x=>x.id===m.dataset.id); m.onmouseenter = () => { const z = $('zoom'), r = m.getBoundingClientRect(); z.src = img(c); z.style.left = Math.min(innerWidth - 310, r.left) + 'px'; z.style.top = Math.max(10, r.top - 430) + 'px'; z.style.display = 'block'; }; m.onmouseleave = () => $('zoom').style.display = 'none'; });
+  $('colunas').querySelectorAll('.mini').forEach(m=>{ const c = l.find(x=>x.id===m.dataset.id); m.onmouseenter = () => { if (dedo) return; const z = $('zoom'), r = m.getBoundingClientRect(); z.src = img(c); z.style.left = Math.min(innerWidth - 310, r.left) + 'px'; z.style.top = Math.max(10, r.top - 430) + 'px'; z.style.display = 'block'; }; m.onmouseleave = () => $('zoom').style.display = 'none'; });
   const n = l.filter(c=>c.lenda).length; $('conta').innerHTML = `<b>${l.length}</b> cartas · <b>${n}</b> possíve${n===1?'l':'is'} comandante${n===1?'':'s'}`;
 }
 
