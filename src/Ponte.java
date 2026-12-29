@@ -1117,6 +1117,7 @@ public class Ponte implements MageClient {
         List<Map<String, Object>> vidaPorTurno = new ArrayList<>();
         Set<String> comandantes = new HashSet<>();
         Map<String, Set<String>> cmdsDe = new HashMap<>();       // jogador -> nomes dos comandantes dele
+        Map<String, List<Map<String, Object>>> cmdCartas = new HashMap<>();   // jogador -> {nome, set, num} dos comandantes dele (os níveis de comandante contam por aqui)
         Map<String, Integer> taxa = new java.util.concurrent.ConcurrentHashMap<>();   // "jogador|comandante" -> vezes conjurado
         Map<String, Integer> criaturasDerrotadas = new HashMap<>();
         // recordes da partida (para as conquistas): dano num turno, criaturas em campo, vida
@@ -1187,6 +1188,14 @@ public class Ponte implements MageClient {
         }
 
         @SuppressWarnings("unchecked")
+        /** Os avatares da Taverna e os emblemas também moram na zona de comando: comandante é carta lendária. */
+        void guardaCmd(String jogador, Map<String, Object> c) {
+            if (Boolean.TRUE.equals(c.get("emblema")) || !String.valueOf(c.get("tipo")).contains("Legendary")) return;
+            List<Map<String, Object>> l = cmdCartas.computeIfAbsent(jogador, k -> new ArrayList<>());
+            String nome = String.valueOf(c.get("nome")).split(" // ")[0];
+            if (l.size() >= 2 || l.stream().anyMatch(x -> nome.equals(x.get("nome")))) return;
+            Map<String, Object> m = new LinkedHashMap<>(); m.put("nome", nome); m.put("set", c.get("set")); m.put("num", c.get("num")); l.add(m);
+        }
         void foto(Map<String, Object> jogo) {
             if (jogo == null) return;
             List<Map<String, Object>> js = (List<Map<String, Object>>) jogo.get("jogadores");
@@ -1219,6 +1228,7 @@ public class Ponte implements MageClient {
                     if (c instanceof Map) {
                         comandantes.add(String.valueOf(((Map<String, Object>) c).get("nome")));
                         if (!Boolean.TRUE.equals(((Map<String, Object>) c).get("emblema"))) cmdsDe.computeIfAbsent(nome, k -> new HashSet<>()).add(String.valueOf(((Map<String, Object>) c).get("nome")));
+                        guardaCmd(nome, (Map<String, Object>) c);
                     }
                 int vida = p.get("vida") instanceof Number ? ((Number) p.get("vida")).intValue() : 1;
                 maxVida.merge(nome, vida, Math::max);
@@ -1566,6 +1576,7 @@ public class Ponte implements MageClient {
                 p.addProperty("venceu", venceu); p.addProperty("turnos", turnos);
                 p.addProperty("deck", nomeDoArquivo(deckAtual)); p.addProperty("multiplicador", mult); p.addProperty("humanos", humanos);
                 p.add("eliminou", GSON.toJsonTree(eu.getOrDefault("eliminou", new ArrayList<>())));
+                if (st.cmdCartas.get(meuNome) != null) p.add("comandantes", GSON.toJsonTree(st.cmdCartas.get(meuNome)));
                 Object el = eu.get("eliminado");
                 if (el instanceof Map && ((Map<String, Object>) el).get("por") != null) p.addProperty("eliminadoPor", String.valueOf(((Map<String, Object>) el).get("por")));
                 p.addProperty("criaturas", ((Number) eu.getOrDefault("criaturas", 0)).intValue());

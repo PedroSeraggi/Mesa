@@ -52,6 +52,7 @@ public class Amigos {
         JsonObject campanha;   // {cor, mundo, batalha, comandante:{nome,set,num}, deck:[{nome,set,num}]} (null = ainda não escolheu)
         long xp = 0; String diaVitoria = ""; String diaMissoes = ""; Map<String, Integer> progresso = new HashMap<>(); Set<String> missoesFeitas = new HashSet<>();
         JsonObject recordes = new JsonObject(); List<JsonObject> historico = new ArrayList<>();
+        Map<String, JsonObject> comandantes = new LinkedHashMap<>();   // níveis de comandante: "nome" ou "nome + nome" -> {cartas:[{nome,set,num}], xp, jogos, vitorias, eliminou, golpe, posto, quando}
     }
     static class Convite { String id, de, para; JsonObject sala; long quando; }
     static class Banco {
@@ -232,6 +233,7 @@ public class Amigos {
         }
         r.put("rival", topo(porQuem)); r.put("vitima", topo(quem));
         r.put("trofeus", trofeus(o));
+        r.put("comandantes", comandantesJson(o, 5));
         return r;
     }
     static Map<String, Object> topo(Map<String, Integer> m) {
@@ -454,6 +456,8 @@ public class Amigos {
         sujo = true;
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("ganhos", ganhos);
+        Map<String, Object> cmdGanho = contaComandante(u, p, ganhos, venceu, elim);
+        if (cmdGanho != null) r.put("comandante", cmdGanho);
         r.put("multiplicador", mult);
         if (primeiraContraChefe) r.put("xpCheioChefe", true);
         if (natalPremio[0]) r.put("natalPremio", true);
@@ -1157,6 +1161,69 @@ public class Amigos {
         return r;
     }
 
+    // ---------------- Níveis de comandante: o XP do jogo vale também para o comandante usado; tudo o que ele ganha é visual ----------------
+    static final int[] POSTOS_CMD = {5, 10, 20, 30, 50};   // Aliado, Veterano, Mestre, Lorde, Lenda
+    static final Set<String> XP_DO_JOGO = new HashSet<>(Arrays.asList("Jogar a partida", "Vitória", "Jogadores eliminados", "Criaturas abatidas", "Cartas compradas"));   // missões e bônus do dia não contam
+    static int custoCmd(int n) { return 100 + 10 * (n - 1); }   // do nível n para o n+1
+    static int nivelCmd(long xp) { int n = 1; while (xp >= custoCmd(n)) { xp -= custoCmd(n); n++; } return n; }
+    static long longo(JsonObject o, String k) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsLong() : 0; }
+    static Map<String, JsonObject> cmdsDe(Usuario u) { if (u.comandantes == null) u.comandantes = new LinkedHashMap<>(); return u.comandantes; }
+    /** "Krenko, Mob Boss" -> "Krenko"; "Meren of Clan Nel Toth" -> "Meren"; "The Ur-Dragon" fica inteiro. */
+    static String nomeCurtoCmd(String chave) {
+        List<String> l = new ArrayList<>();
+        for (String n : chave.split(" \\+ ")) { String s = n.split(",")[0].trim(); l.add(s.startsWith("The ") ? s : s.split(" (?:the|of) ")[0].trim()); }
+        return String.join(" & ", l);
+    }
+    static Map<String, Object> contaComandante(Usuario u, JsonObject p, List<Map<String, Object>> ganhos, boolean venceu, int elim) {
+        if (!p.has("comandantes") || !p.get("comandantes").isJsonArray()) return null;
+        TreeMap<String, JsonObject> cartas = new TreeMap<>();
+        for (JsonElement e : p.getAsJsonArray("comandantes")) if (e.isJsonObject() && cartas.size() < 2) {
+            JsonObject x = e.getAsJsonObject(), c = new JsonObject(); String nome = texto(x, "nome", 80, "").trim();
+            if (nome.isEmpty()) continue;
+            c.addProperty("nome", nome); c.addProperty("set", texto(x, "set", 8, "")); c.addProperty("num", texto(x, "num", 8, "")); cartas.put(nome, c);
+        }
+        int ganho = 0; for (Map<String, Object> g : ganhos) if (XP_DO_JOGO.contains(g.get("motivo"))) ganho += (Integer) g.get("xp");
+        if (cartas.isEmpty() || ganho <= 0) return null;
+        String chave = String.join(" + ", cartas.keySet());
+        Map<String, JsonObject> cs = cmdsDe(u);
+        if (cs.size() >= 600 && !cs.containsKey(chave)) return null;
+        JsonObject d = cs.computeIfAbsent(chave, k -> new JsonObject());
+        JsonArray l = new JsonArray(); cartas.values().forEach(l::add); d.add("cartas", l);
+        long de = longo(d, "xp"), ate = de + ganho;
+        d.addProperty("xp", ate); soma(d, "jogos", 1); if (venceu) soma(d, "vitorias", 1); if (elim > 0) soma(d, "eliminou", elim);
+        if (p.has("maiorGolpe") && p.get("maiorGolpe").isJsonObject()) d.addProperty("golpe", Math.max(longo(d, "golpe"), longo(p.getAsJsonObject("maiorGolpe"), "n")));
+        d.addProperty("quando", System.currentTimeMillis()); sujo = true;
+        Map<String, Object> r = new LinkedHashMap<>(); r.put("chave", chave); r.put("cartas", l); r.put("ganho", ganho); r.put("de", de); r.put("ate", ate);
+        List<Integer> postos = new ArrayList<>(); int n = nivelCmd(ate);
+        for (int posto : POSTOS_CMD) if (n >= posto && longo(d, "posto") < posto) {   // cada prêmio é entregue uma vez só
+            d.addProperty("posto", posto); postos.add(posto);
+            if (posto == 10) u.boosters++; else if (posto == 20) u.ouro += 1000; else if (posto == 30) u.boosters += 2;
+        }
+        if (!postos.isEmpty()) r.put("postos", postos);
+        return r;
+    }
+    static List<Map<String, Object>> comandantesJson(Usuario u, int max) {
+        List<Map<String, Object>> l = new ArrayList<>();
+        cmdsDe(u).entrySet().stream().sorted((x, y) -> Long.compare(longo(y.getValue(), "xp"), longo(x.getValue(), "xp"))).limit(max).forEach(e -> {
+            JsonObject d = e.getValue(); Map<String, Object> x = new LinkedHashMap<>(); x.put("chave", e.getKey()); x.put("cartas", d.get("cartas"));
+            for (String k : new String[]{"xp", "jogos", "vitorias", "eliminou", "golpe", "quando"}) x.put(k, longo(d, k));
+            x.put("nivel", nivelCmd(longo(d, "xp"))); l.add(x); });
+        return l;
+    }
+    /** O nível de cada comandante, para o selo e a moldura na mesa: só os que já têm posto. */
+    static Map<String, Integer> selosCmd(Usuario u) {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonObject> e : cmdsDe(u).entrySet()) { int n = nivelCmd(longo(e.getValue(), "xp")); if (n >= POSTOS_CMD[0]) for (String nome : e.getKey().split(" \\+ ")) m.merge(nome, n, Math::max); }
+        return m;
+    }
+    /** Todos os títulos que a pessoa já ganhou. */
+    static List<String> titulosDe(Usuario u) {
+        List<String> l = new ArrayList<>(); Set<String> d = u.desbloqueios == null ? Collections.<String>emptySet() : u.desbloqueios;
+        if (d.contains("titulo:lenda")) l.add("Lenda da Mesa"); if (d.contains("titulo:lenda-abismo")) l.add("Lenda do Abismo");
+        if (d.contains("titulo:natal")) l.add(TITULO_NATAL); if (d.contains("titulo:natal-top")) l.add(TITULO_NATAL_TOP);
+        for (Map.Entry<String, JsonObject> e : cmdsDe(u).entrySet()) if (nivelCmd(longo(e.getValue(), "xp")) >= 20) l.add("Mestre de " + nomeCurtoCmd(e.getKey()));
+        return l;
+    }
     // ---------------- Trilha de níveis: prêmio a cada nível, um marco a cada 10 níveis; do 51 em diante os boosters são do Abismo ----------------
     static final int NIVEL_MAX_TRILHA = 100;
     /** O que o nível n dá. Aplica em u e devolve a descrição. */
@@ -1233,6 +1300,14 @@ public class Amigos {
             u.vitoria = k; sujo = true;
         }
         boolean doAbismo = texto(c, "mundo", 10, "").equals("mundo2");   // níveis 70, 90 e 100: cartas do Abismo
+        if (acao.equals("titulo")) {   // o título que aparece no perfil ("" = nenhum)
+            String k = texto(c, "titulo", 160, "");
+            if (!k.isEmpty() && !titulosDe(u).contains(k)) throw new IllegalArgumentException("Você ainda não tem esse título.");
+            u.titulo = k; sujo = true;
+        }
+        if (acao.equals("comandantes")) {
+            Map<String, Object> r = new LinkedHashMap<>(); r.put("comandantes", comandantesJson(u, 600)); r.put("titulo", u.titulo); r.put("titulos", titulosDe(u)); return r;
+        }
         if (acao.equals("escolher")) {   // a rara (níveis 30 e 70) ou mítica (50, 90 e 100) à escolha
             String faixa = texto(c, "faixa", 10, "");
             if (faixa.equals("rara") ? (doAbismo ? u.escolhaRaraAbismo : u.escolhaRara) < 1 : faixa.equals("mitica") ? (doAbismo ? u.escolhaMiticaAbismo : u.escolhaMitica) < 1 : true) throw new IllegalArgumentException("Você não tem essa escolha disponível.");
@@ -1256,7 +1331,7 @@ public class Amigos {
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("nivel", nivelInfo(u)); r.put("nivelPremiado", u.nivelPremiado);
-        r.put("desbloqueios", u.desbloqueios); r.put("moldura", u.moldura); r.put("titulo", u.titulo);
+        r.put("desbloqueios", u.desbloqueios); r.put("moldura", u.moldura); r.put("titulo", u.titulo); r.put("titulos", titulosDe(u));
         r.put("escolhaRara", u.escolhaRara); r.put("escolhaMitica", u.escolhaMitica); r.put("escolhaRaraAbismo", u.escolhaRaraAbismo); r.put("escolhaMiticaAbismo", u.escolhaMiticaAbismo);
         r.put("entrada", entradaDe(u)); r.put("vitoria", u.vitoria == null ? "" : u.vitoria);
         r.put("ouro", u.ouro); r.put("boosters", u.boosters); r.put("boostersAbismo", u.boostersAbismo);
@@ -1548,8 +1623,8 @@ public class Amigos {
         if (!c.has("jogadores")) return r;
         for (JsonElement e : c.getAsJsonArray("jogadores")) {
             String n = e.getAsString();
-            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && (!o.playmat.isEmpty() || (o.sleeve != null && !o.sleeve.isEmpty()) || !entradaDe(o).isEmpty() || (o.moldura != null && !o.moldura.isEmpty()) || (o.vitoria != null && !o.vitoria.isEmpty()))) {
-                Map<String, Object> x = new LinkedHashMap<>(); x.put("playmat", o.playmat); x.put("versao", o.playmatVer); x.put("codigo", o.codigo);
+            for (Usuario o : b.porId.values()) if (n.equals(o.xmage) && (!o.playmat.isEmpty() || (o.sleeve != null && !o.sleeve.isEmpty()) || !entradaDe(o).isEmpty() || (o.moldura != null && !o.moldura.isEmpty()) || (o.vitoria != null && !o.vitoria.isEmpty()) || !selosCmd(o).isEmpty())) {
+                Map<String, Object> x = new LinkedHashMap<>(); Map<String, Integer> selos = selosCmd(o); if (!selos.isEmpty()) x.put("cmds", selos); x.put("playmat", o.playmat); x.put("versao", o.playmatVer); x.put("codigo", o.codigo);
                 if (o.sleeve != null && !o.sleeve.isEmpty()) x.put("sleeve", o.sleeve);
                 if (!entradaDe(o).isEmpty()) x.put("entrada", entradaDe(o));
                 if (o.moldura != null && !o.moldura.isEmpty()) x.put("moldura", o.moldura);

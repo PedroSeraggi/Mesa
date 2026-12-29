@@ -9,7 +9,7 @@ MODULOS.push(C=>{
 
   // ================================================================ a partida de verdade: o resumo da ponte, no formato que as telas daqui usam (o jogador é sempre o 0)
   const frente = n=>String(n || '').split(' // ')[0];
-  function partida(E){ const r = E.resultado || {}, rs = r.resumo || {}, js = rs.jogadores || [], Xc = E.exCmds || X.cmds || {}, eu = r.assistindo ? null : E.exEu || X.euNome, nomes = [...new Set([eu, ...js.map(j=>j.nome), ...(js.length ? [] : Object.keys(Xc))].filter(Boolean))]; if (!nomes.length) nomes.push(eu || 'Você');
+  function partida(E){ const r = E.resultado || {}, rs = r.resumo || {}, js = rs.jogadores || [], Xc = X.cmds || {}, eu = r.assistindo ? null : X.euNome, nomes = [...new Set([eu, ...js.map(j=>j.nome), ...(js.length ? [] : Object.keys(Xc))].filter(Boolean))]; if (!nomes.length) nomes.push(eu || 'Você');
     const pinto = [...((C.ultima || {}).lista || [])], ja = new Set(), de = n=>js.find(j=>j.nome === n) || {}, i_ = n=>nomes.indexOf(n);
     // quem é quem: pelo comandante que o servidor mostrou, casado com a pintura do começo da partida
     const L = nomes.map((n,i)=>{ const cs = Xc[n] || [], nm = cs.map(c=>X.limpo(frente(c.nome))); let k = !i && eu ? 0 : pinto.findIndex((d,x)=>x && !ja.has(x) && nm.some(q=>d.cmd.includes(q))); if (k < 0 && pinto.length === 2 && nomes.length === 2) k = i; ja.add(k); const b = pinto[k] || {...X.pose(cs[0]), nome:''}; return {...b, cmd:nm.length ? nm.join(' e ') : b.cmd || X.limpo(n), quem:!i && eu ? D.PERFIL.nome : X.limpo(n.split(' · ')[0])}; });
@@ -122,7 +122,5 @@ MODULOS.push(C=>{
   C.acoes.fimDeck = ()=>{ if (R && !ocupado && !C.passando) C.acoes.campDeck(); };
   C.acoes.fimDeNovo = async ()=>{ if (!R || ocupado || C.passando || C.lutando) return; pulou = true; const u = R.u; if (u && u.inicia) return C.luta(u); ocupado = true; const r = await X.pega('/api/mesa/revanche', {}); ocupado = false; if (r && r.erro) return C.erroMesa(r.erro); if (r && r.mesa){ C.acoes.fimMenu(); C.avisa('Sala da revanche criada. Chame os amigos.'); } };
   C.escs.push(()=>{ if (!R || !$('#fimP')) return false; if (R.camp) C.acoes.fimMapa(); else C.acoes.fimMenu(); return true; });
-  // PRÉVIA: o resultado de uma partida inventada, com um deck da pessoa
-  async function fimExemplo(E, lista){ if (ocupado || C.passando || C.lutando || R) return; C.ultima = {lista}; const m = partida(E), x = E.resultado.xp; R = {...m, ganhou:true, camp:null, u:C.ultima, xpDe:x, g:premios(x), erro:'', ex:true}; comCmd(); parte = 'premios'; await C.cruza(1, monta); if (R) conta(); }
-  return {fechaFim, noFim:()=>!!R, termina, fimExemplo};
+  return {fechaFim, noFim:()=>!!R, termina};
 });
