@@ -521,4 +521,11 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Conquistado": "Earned",
   "Falta 1 nível": "1 level to go",
   "Faltam {n} níveis": "{n} levels to go",
+  "O comandante subiu de posto": "Your commander ranked up",
+  "Ver no fim da partida": "See the match result",
+  "Aliado: {x}": "Ally: {x}",
+  "Veterano: {x}": "Veteran: {x}",
+  "Mestre: {x}": "Master: {x}",
+  "Lorde: {x}": "Lord: {x}",
+  "Lenda: {x}": "Legend: {x}",
 });
