@@ -98,7 +98,7 @@ public class JogarTeste {
 
     static void compilar(Path fonte, Path lib, Path destino) throws Exception {
         Files.createDirectories(destino);
-        Process c = new ProcessBuilder(ferramenta("javac"), "--release", "8", "-proc:none", "-nowarn", "-encoding", "UTF-8", "-cp", lib + File.separator + "*", "-d", destino.toString(), fonte.toString()).redirectErrorStream(true).start();
+        Process c = new ProcessBuilder(ferramenta("javac"), "--release", "8", "-proc:none", "-nowarn", "-encoding", "UTF-8", "-cp", lib + File.separator + "*", "-sourcepath", fonte.getParent().toString(), "-d", destino.toString(), fonte.toString()).redirectErrorStream(true).start();
         String erro = new String(c.getInputStream().readAllBytes());
         if (c.waitFor() != 0) { System.out.println(erro); System.exit(3); }
     }
