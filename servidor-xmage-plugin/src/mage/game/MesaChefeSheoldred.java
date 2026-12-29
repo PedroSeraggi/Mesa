@@ -40,7 +40,7 @@ import java.util.UUID;
 public final class MesaChefeSheoldred {
     private MesaChefeSheoldred() { }
 
-    public static final int VIDA = Integer.getInteger("mesa.sheoldred.vida", 30), VIDA_VOZ = Integer.getInteger("mesa.sheoldred.voz", 6), DOR = 2;
+    public static final int VIDA = Integer.getInteger("mesa.sheoldred.vida", 30), VIDA_VOZ = Integer.getInteger("mesa.sheoldred.voz", 15), DOR = 2;
     public static final String[] VOZES = {"Voz da Dor", "Voz do Sacrifício", "Voz dos Mortos", "Voz do Esquecimento"};
     private static final String[] CANTOS = {
             "Canto: até o próximo turno da Sheoldred, cada carta que você comprar tira 2 de vida sua. Se você calar: cada carta que você comprar até o fim do seu próximo turno te dá 2 de vida.",

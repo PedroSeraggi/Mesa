@@ -13,7 +13,7 @@ import org.junit.Test;
 
 import java.io.FileNotFoundException;
 
-/** Mundo 2, batalha 15 (Sheoldred): PlayerA contra a chefe (playerB, 30 de vida e quatro Vozes de 6). Ela canta nos turnos pares: Dor, Sacrifício, Mortos, Esquecimento. */
+/** Mundo 2, batalha 15 (Sheoldred): PlayerA contra a chefe (playerB, 30 de vida e quatro Vozes de 15). Ela canta nos turnos pares: Dor, Sacrifício, Mortos, Esquecimento. */
 public class SheoldredTest extends PartidaDeTimes {
     static final String DOR = "Voz da Dor", SAC = "Voz do Sacrifício", MORTOS = "Voz dos Mortos", ESQ = "Voz do Esquecimento";
     @Override
@@ -32,7 +32,7 @@ public class SheoldredTest extends PartidaDeTimes {
     @Test
     public void comecaComQuatroVozes() {
         roda(1, PhaseStep.PRECOMBAT_MAIN);
-        for (String v : MesaChefeSheoldred.VOZES) Assert.assertEquals(v, 6, lealdade(v));
+        for (String v : MesaChefeSheoldred.VOZES) Assert.assertEquals(v, 15, lealdade(v));
         assertLife(playerB, 30); assertLife(playerA, 40);
     }
 
@@ -51,7 +51,7 @@ public class SheoldredTest extends PartidaDeTimes {
         castSpell(1, PhaseStep.PRECOMBAT_MAIN, playerA, "Hero's Downfall", DOR);
         castSpell(1, PhaseStep.POSTCOMBAT_MAIN, playerA, "Vindicate", SAC);
         roda(1, PhaseStep.END_TURN);
-        Assert.assertEquals(6, lealdade(DOR)); Assert.assertEquals(6, lealdade(SAC));
+        Assert.assertEquals(15, lealdade(DOR)); Assert.assertEquals(15, lealdade(SAC));
     }
 
     @Test
@@ -62,11 +62,20 @@ public class SheoldredTest extends PartidaDeTimes {
 
     @Test
     public void ataqueCalaEVoltaAFavor() {
-        addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm");
-        attack(1, playerA, "Craw Wurm", DOR);
+        addCard(Zone.BATTLEFIELD, playerA, "Worldspine Wurm");
+        attack(1, playerA, "Worldspine Wurm", DOR);
         roda(3, PhaseStep.PRECOMBAT_MAIN);   // calada no turno 1: não dói e a compra do turno 3 dá 2
         assertPermanentCount(playerB, DOR, 0); assertPermanentCount(playerB, SAC, 1);
         assertLife(playerA, 42);
+    }
+
+    /** um ataque de 6 fere mas não cala; só quando a soma chega a 15 */
+    @Test
+    public void seisDeDanoNaoCala() {
+        addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm", 2);
+        attack(1, playerA, "Craw Wurm", DOR); attack(1, playerA, "Craw Wurm", DOR);
+        roda(1, PhaseStep.POSTCOMBAT_MAIN);
+        Assert.assertEquals(3, lealdade(DOR)); assertPermanentCount(playerB, DOR, 1); assertLife(playerB, 30);
     }
 
     @Test
@@ -79,24 +88,24 @@ public class SheoldredTest extends PartidaDeTimes {
 
     @Test
     public void calarOsMortosTrazParaMim() {
-        addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm"); addCard(Zone.GRAVEYARD, playerB, "Colossal Dreadmaw"); addCard(Zone.GRAVEYARD, playerA, "Grizzly Bears");
-        attack(1, playerA, "Craw Wurm", MORTOS);
+        addCard(Zone.BATTLEFIELD, playerA, "Worldspine Wurm"); addCard(Zone.GRAVEYARD, playerB, "Colossal Dreadmaw"); addCard(Zone.GRAVEYARD, playerA, "Grizzly Bears");
+        attack(1, playerA, "Worldspine Wurm", MORTOS);
         roda(1, PhaseStep.POSTCOMBAT_MAIN);
         assertPermanentCount(playerA, "Colossal Dreadmaw", 1); assertGraveyardCount(playerA, "Grizzly Bears", 1);
     }
 
     @Test
     public void calarOSacrificioMataUmaDela() {
-        addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm"); addCard(Zone.BATTLEFIELD, playerB, "Hill Giant"); addCard(Zone.BATTLEFIELD, playerB, "Colossal Dreadmaw");
-        attack(1, playerA, "Craw Wurm", SAC); setChoice(playerA, "Colossal Dreadmaw");
+        addCard(Zone.BATTLEFIELD, playerA, "Worldspine Wurm"); addCard(Zone.BATTLEFIELD, playerB, "Hill Giant"); addCard(Zone.BATTLEFIELD, playerB, "Colossal Dreadmaw");
+        attack(1, playerA, "Worldspine Wurm", SAC); setChoice(playerA, "Colossal Dreadmaw");
         roda(1, PhaseStep.POSTCOMBAT_MAIN);
         assertGraveyardCount(playerB, "Colossal Dreadmaw", 1); assertPermanentCount(playerB, "Hill Giant", 1);
     }
 
     @Test
     public void aUltimaVozAbreASheoldred() {
-        addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm", 4); addCard(Zone.HAND, playerA, "Lightning Bolt"); addCard(Zone.BATTLEFIELD, playerA, "Mountain", 1);
-        attack(1, playerA, "Craw Wurm", DOR); attack(1, playerA, "Craw Wurm", SAC); attack(1, playerA, "Craw Wurm", MORTOS); attack(1, playerA, "Craw Wurm", ESQ);
+        addCard(Zone.BATTLEFIELD, playerA, "Worldspine Wurm", 4); addCard(Zone.HAND, playerA, "Lightning Bolt"); addCard(Zone.BATTLEFIELD, playerA, "Mountain", 1);
+        attack(1, playerA, "Worldspine Wurm", DOR); attack(1, playerA, "Worldspine Wurm", SAC); attack(1, playerA, "Worldspine Wurm", MORTOS); attack(1, playerA, "Worldspine Wurm", ESQ);
         castSpell(1, PhaseStep.POSTCOMBAT_MAIN, playerA, "Lightning Bolt", playerB);
         setStopAt(1, PhaseStep.END_TURN); execute();
         for (String v : MesaChefeSheoldred.VOZES) assertPermanentCount(playerB, v, 0);
@@ -106,8 +115,8 @@ public class SheoldredTest extends PartidaDeTimes {
     /** cada Voz calada dá o troco dela, a comandante desce de graça e o poder da carta passa a valer (o jogador compra: perde 2) */
     @Test
     public void naFuriaAComandanteDesce() {
-        addCard(Zone.COMMAND, playerB, "Sheoldred, the Apocalypse"); addCard(Zone.BATTLEFIELD, playerA, "Craw Wurm", 4); addCard(Zone.GRAVEYARD, playerA, "Colossal Dreadmaw"); addCard(Zone.HAND, playerB, "Swamp", 1);
-        attack(1, playerA, "Craw Wurm", DOR); attack(1, playerA, "Craw Wurm", SAC); attack(1, playerA, "Craw Wurm", MORTOS); attack(1, playerA, "Craw Wurm", ESQ);
+        addCard(Zone.COMMAND, playerB, "Sheoldred, the Apocalypse"); addCard(Zone.BATTLEFIELD, playerA, "Worldspine Wurm", 4); addCard(Zone.GRAVEYARD, playerA, "Colossal Dreadmaw"); addCard(Zone.HAND, playerB, "Swamp", 1);
+        attack(1, playerA, "Worldspine Wurm", DOR); attack(1, playerA, "Worldspine Wurm", SAC); attack(1, playerA, "Worldspine Wurm", MORTOS); attack(1, playerA, "Worldspine Wurm", ESQ);
         setStopAt(1, PhaseStep.END_TURN); execute();
         assertPermanentCount(playerB, "Sheoldred, the Apocalypse", 1); assertPermanentCount(playerA, "Colossal Dreadmaw", 1);
         Assert.assertEquals("a Sheoldred descartou uma", 1, playerB.getGraveyard().size());

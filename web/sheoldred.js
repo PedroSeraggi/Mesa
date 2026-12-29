@@ -187,7 +187,7 @@ body:has(#shCena) #faixaTurno{display:none}body:has(#shCena) #entCmd{visibility:
       const v = vozes().find(c=>qual(c) === i); fila.push({k:canta ? 'canta' : 'calou', i, sub, rachas:v ? rachas(v) : 0}); });
     lidas = new Set(chaves); if (fila.length && !tocando) toca();
   }
-  const rachas = c=> Math.max(0, Math.min(5, 6 - (+c.lealdade || 6)));
+  const rachas = c=> Math.max(0, Math.min(5, Math.ceil((15 - (+c.lealdade || 15))/3)));   // 15 de vida: uma rachadura a cada 3 perdidos
   // as Vozes na mesa: a máscara no lugar da carta, com a vida embaixo; a próxima a cantar fica acesa
   function marcar(){
     const tx = vozes().map(c=>{ const i = qual(c), s = `.carta[data-id="${CSS.escape(c.id)}"]`, p = i === prox, m = masc(i, i === cantando ? {boca:1, rachas:rachas(c), brilho:'canta'} : p ? {boca:.35, rachas:rachas(c), brilho:'prox'} : {rachas:rachas(c)});
