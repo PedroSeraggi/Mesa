@@ -203,8 +203,8 @@
     const bot = /^(Chefe · |IA \d+ · |Bot \d+ · )/.test(pensando.nome), n = `<b>${esc(curto(pensando.nome))}</b>`, s = Math.floor((Date.now()-pensando.t)/1000), cheia = bot && s >= 20 && E.jogo.jogadores.reduce((a,x)=>a+(x.campo||[]).length, 0) >= 20;
     return {quem:'espera', html:(bot ? n+T(' está pensando',' is thinking') : T('Esperando ','Waiting for ')+n)+' <span data-seg></span>', texto:cheia ? T('Mesa cheia: o bot está calculando muitas jogadas.','Full table: the bot is working through many plays.') : ''};
   }
-  let antes = '', tm = 0, relogio = 0;
-  const segundos = ()=>{ const s = q('.ct [data-seg]'); if (!s || !pensando) return; const n = Math.floor((Date.now()-pensando.t)/1000); s.textContent = n >= 3 ? n+' s' : ''; if (n === 20) caixa(true); };
+  let antes = '', tm = 0, relogio = 0, avisei = 0;
+  const segundos = ()=>{ const s = q('.ct [data-seg]'); if (!s || !pensando) return; const n = Math.floor((Date.now()-pensando.t)/1000); s.textContent = n >= 3 ? n+' s' : ''; if (n >= 20 && avisei !== pensando.t){ avisei = pensando.t; caixa(true); } };   // uma vez por espera: caixa() chama segundos() de volta
   function caixa(forca){
     const j = E && E.jogo, p = E && E.prompt; clearTimeout(tm);
     if (!j || E.fase !== 'jogo' || E.assistindo || desistiuEm && desistiuEm === E.eu || (eu()||{}).saiu){ P.limpaCanto(); antes = ''; return; }
