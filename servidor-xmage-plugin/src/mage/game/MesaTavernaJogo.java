@@ -56,6 +56,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
     public MesaTavernaJogo(MultiplayerAttackOption attackOption, RangeOfInfluence range, Mulligan mulligan, int startLife, int startHandSize, String modo) {
         super(attackOption, range, mulligan, startLife, startHandSize);
         this.modo = modo == null ? "" : modo;
+        MesaCombate.por(this);
     }
 
     protected MesaTavernaJogo(final MesaTavernaJogo game) {
@@ -143,7 +144,7 @@ public class MesaTavernaJogo extends CommanderFreeForAll {
         return super.isOpponent(player, playerToCheckId);
     }
 
-    public static class CombateArqui extends mage.game.combat.Combat {
+    public static class CombateArqui extends MesaCombate {
         public CombateArqui() { super(); }
         protected CombateArqui(final CombateArqui c) { super(c); }
         @Override public CombateArqui copy() { return new CombateArqui(this); }

@@ -58,6 +58,7 @@ O XMage instalado e o código-fonte só são lidos.
 | `mesa/testes/CamposTest` | os campos privados que os plugins usam por reflexão ainda existem. Rode antes de trocar a versão do XMage |
 | `mesa/testes/GiganteHojeTest` | retrato do 2v2 Gigante de hoje, com o código do repositório |
 | `mesa/testes/GiganteNoJarTest` | os mesmos testes com o `.jar` do repositório, carregado como o servidor carrega |
+| `mesa/testes/BloqueioTest` | bloqueio ilegal com todas as criaturas bloqueando: o jogo pergunta de novo em vez de travar. O defensor é o jogador humano do XMage |
 | `mesa/testes/CabecasTurnoTest` | Two-Headed Giant novo, fase 1: o turno do time |
 | `mesa/testes/CabecasVidaTest` | Two-Headed Giant novo, fase 2: vida, veneno e fim de jogo |
 | `mesa/testes/CabecasGatilhosTest` | Two-Headed Giant novo, fase 3: gatilhos de etapa e prioridade do time |

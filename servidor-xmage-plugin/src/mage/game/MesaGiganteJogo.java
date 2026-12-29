@@ -214,7 +214,7 @@ public class MesaGiganteJogo extends CommanderFreeForAll {
     }
 
     // ---------- combate do time ----------
-    public static class CombateGigante extends Combat {
+    public static class CombateGigante extends MesaCombate {
         public CombateGigante() { super(); }
         protected CombateGigante(final CombateGigante c) { super(c); }
 

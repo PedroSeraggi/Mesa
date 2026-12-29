@@ -18,7 +18,7 @@ import java.util.*;
  * defensores um bloqueio só: as exigências e restrições olham o conjunto. O XMage tem UM jogador atacante; aqui
  * attackingPlayerId é a âncora do time, menos enquanto cada um declara e enquanto saem os avisos de ataque de cada um.
  */
-public class MesaCabecasCombate extends Combat {
+public class MesaCabecasCombate extends MesaCombate {
 
     private static final FilterCreatureForCombatBlock PODEM_BLOQUEAR = new FilterCreatureForCombatBlock();
     private static final int TENTATIVAS_DO_BOT = 20;   // como no XMage
