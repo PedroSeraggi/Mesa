@@ -42,10 +42,12 @@ MODULOS.push(C=>{
 
   // ================================================================ da mesa para o resultado
   const titulo = ()=>R.assistindo ? 'Fim da partida' : R.ganhou === null ? 'Fim de jogo' : R.ganhou ? 'Vitória' : 'Derrota';
+  // a conta do servidor chegou: o nível, o ouro e a campanha são lidos de novo (sem isso o mapa abriria como era antes da vitória)
+  const contou = x=>{ if (x && x.nivel) X.nivel = x.nivel; X.leSaldo(); R.lido = X.leCamp().then(r=>r && !r.erro ? r : X.leCamp()); };
   async function termina(E){ if (ocupado || C.passando || C.lutando || R) return false; ocupado = true; let g = null; const res = E.resultado || {};
-    try { const x = res.xp, m = partida(E); R = {...m, ganhou:m.assistindo || res.venceu === undefined ? null : !!res.venceu, camp:m.assistindo ? null : campDe(x), u:C.ultima, xpDe:x, g:premios(x), erro:res.xpErro ? X.limpo(res.xpErro) : ''}; parte = m.assistindo ? 'partida' : 'premios'; H.poe('vidro', true); if (anima()) g = await (festa() || golpe(!!R.ganhou)); await C.volta(()=>{ if (g) g.remove(); H.mesa(''); return monta(); }); } finally { if (g) g.remove(); H.mesa(''); ocupado = false; } if (R) conta(); return true; }
+    try { const x = res.xp, m = partida(E); R = {...m, ganhou:m.assistindo || res.venceu === undefined ? null : !!res.venceu, camp:m.assistindo ? null : campDe(x), u:C.ultima, xpDe:x, g:premios(x), erro:res.xpErro ? X.limpo(res.xpErro) : ''}; if (x || R.erro) contou(x); parte = m.assistindo ? 'partida' : 'premios'; H.poe('vidro', true); if (anima()) g = await (festa() || golpe(!!R.ganhou)); await C.volta(()=>{ if (g) g.remove(); H.mesa(''); return monta(); }); } finally { if (g) g.remove(); H.mesa(''); ocupado = false; } if (R) conta(); return true; }
   // a conta do XP chega do servidor um pouco depois do fim da partida
-  X.quando('estado', ({E})=>{ if (!R || E.fase !== 'fim' || !E.resultado) return; const x = E.resultado.xp, er = E.resultado.xpErro; if (x ? x === R.xpDe || R.g && R.g.totXp === (+x.total || 0) : !er || R.erro) return; R.xpDe = x; R.g = premios(x); R.erro = er ? X.limpo(er) : ''; if (!R.assistindo) R.camp = campDe(x) || R.camp; if (x && x.nivel) X.nivel = x.nivel; X.leCamp(); X.leSaldo(); if (ocupado || !$('#fimP')) return; topo(); if (parte === 'premios'){ poe(false); conta(); } });
+  X.quando('estado', ({E})=>{ if (!R || E.fase !== 'fim' || !E.resultado) return; const x = E.resultado.xp, er = E.resultado.xpErro; if (x ? x === R.xpDe || R.g && R.g.totXp === (+x.total || 0) : !er || R.erro) return; R.xpDe = x; R.g = premios(x); R.erro = er ? X.limpo(er) : ''; if (!R.assistindo) R.camp = campDe(x) || R.camp; contou(x); if (ocupado || !$('#fimP')) return; topo(); if (parte === 'premios'){ poe(false); conta(); } });
 
   // ================================================================ a tela
   const quemMatou = ()=>{ const q = R.p.quedas.find(q=>q.quem === 0); return q && q.por >= 0 ? q : {por:R.p.venc || (R.L.length > 1 ? 1 : 0), turno:q ? q.turno : R.p.turnos, saiu:q && q.saiu}; };
@@ -106,10 +108,12 @@ MODULOS.push(C=>{
   addEventListener('resize', ()=>{ if (R && parte === 'dano' && $('.fmG')) liga($('.fmB')); });
 
   // ================================================================ a saída
-  function fechaFim(){ if (!R && !$('#fimP')) return; R = null; if (X.E && X.E.fase === 'fim') X.pega('/api/sair', {}, null); X.leSaldo(); X.lePerfil(); vez++; html.classList.remove('noFim'); const f = $('#fimP'); if (f) f.remove(); }
+  function fechaFim(){ if (!R && !$('#fimP')) return; if (R && R.camp && R.ganhou && !R.lido) [3000,10000].forEach(ms=>setTimeout(X.leCamp, ms)); R = null; if (X.E && X.E.fase === 'fim') X.pega('/api/sair', {}, null); X.leSaldo(); X.lePerfil(); vez++; html.classList.remove('noFim'); const f = $('#fimP'); if (f) f.remove(); }
   const sai = (dir, f)=>{ if (ocupado || C.passando || !R) return; pulou = true; return C.cruza(dir, f); };
   C.acoes.fimMenu = ()=>sai(-1, ()=>C.abreAba(est.aba === 'campanha' ? 'jogar' : est.aba));
-  C.acoes.fimMapa = ()=>{ const c = R && R.camp; if (!c) return; return sai(-1, ()=>c.nova && c.n === 15 ? C.abreAba('campanha', {concluido:true, espera:C.cutscene(`mundo${c.mundo}-vitoria`)}) : C.abreAba('campanha', c.nova ? {venceu:c.n} : {batalha:c.n})); };
+  // quem clica antes de a vitória ser guardada espera por ela, até 6 s: o mapa precisa abrir já com a batalha vencida
+  let indo = false; async function guardou(r){ const fim = performance.now()+6000, pausa = ms=>new Promise(k=>setTimeout(k, ms)); while (!r.lido && R === r && performance.now() < fim) await pausa(80); await Promise.race([r.lido, pausa(Math.max(0, fim-performance.now()))]); }
+  C.acoes.fimMapa = async ()=>{ const r = R; if (!r || !r.camp || indo || ocupado || C.passando) return; if (r.ganhou){ indo = true; const lento = setTimeout(()=>C.espera('Guardando a sua vitória…'), 350); try { await guardou(r); } finally { clearTimeout(lento); C.espera(''); indo = false; } if (R !== r) return; } const c = R.camp; return sai(-1, ()=>c.nova && c.n === 15 ? C.abreAba('campanha', {mundo:c.mundo, concluido:true, espera:C.cutscene(`mundo${c.mundo}-vitoria`)}) : C.abreAba('campanha', {mundo:c.mundo, ...(c.nova ? {venceu:c.n} : {batalha:c.n})})); };
   C.acoes.fimDeck = ()=>{ if (R && !ocupado && !C.passando) C.acoes.campDeck(); };
   C.acoes.fimDeNovo = async ()=>{ if (!R || ocupado || C.passando || C.lutando) return; pulou = true; const u = R.u; if (u && u.inicia) return C.luta(u); ocupado = true; const r = await X.pega('/api/mesa/revanche', {}); ocupado = false; if (r && r.erro) return C.erroMesa(r.erro); if (r && r.mesa){ C.acoes.fimMenu(); C.avisa('Sala da revanche criada. Chame os amigos.'); } };
   C.escs.push(()=>{ if (!R || !$('#fimP')) return false; if (R.camp) C.acoes.fimMapa(); else C.acoes.fimMenu(); return true; });
