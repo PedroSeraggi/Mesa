@@ -4558,6 +4558,7 @@ async function salvarEditor(ficar){
 const PONTAS_CURSOR = {"esqueleto-aberta": [12, 0], "esqueleto-apontando": [2, 0], "cavaleiro-aberta": [14, 0], "cavaleiro-apontando": [3, 0], "maga-aberta": [10, 1], "maga-apontando": [3, 1], "druida-apontando": [4, 0], "druida-aberta": [11, 0], "dragao-apontando": [1, 0], "dragao-aberta": [11, 0]};
 const TEMAS_CURSOR = [['esqueleto','Esqueleto'],['cavaleiro','Cavaleiro'],['maga','Maga'],['druida','Druida'],['dragao','Dragão'],['sistema','Padrão do Windows']];
 let cfgApp = Object.assign({visual:'limpo', cursor:'esqueleto', fundoAnimado:true, ataque:true, reduzir:false, musica:true, volume:35, somUi:true, somFx:true, volFx:50, volVoz:90}, JSON.parse(localGet('cfgApp')||'{}'));
+if (cfgApp.anims && cfgApp.anims.marcador === undefined && cfgApp.anims.fichas === false) cfgApp.anims.marcador = false;   // opção nova na 2.0.2: quem já tinha desligado as fichas não ganha mais um efeito ligado
 if (!cfgApp.volFxV3){ cfgApp.volFx = 50; cfgApp.volFxV3 = true; localSet('cfgApp', JSON.stringify(cfgApp)); }   // novo padrão: 5%
 // telas em iframe (campanha, loja, booster, bazar...): usam o mesmo cursor escolhido nas configurações
 function cursorNoFrame(fr){
