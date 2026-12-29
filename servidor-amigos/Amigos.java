@@ -34,6 +34,7 @@ public class Amigos {
     // ---- dados (tudo em memória; gravado no arquivo quando muda) ----
     static class Usuario {
         String id, codigo, nome = "?", avatar = "", status = "", xmage = ""; JsonObject sala, perfil; long visto;
+        transient JsonObject atividade; transient long desde;   // para o painel do administrador; não vai para o arquivo
         String playmat = ""; long playmatVer = 0; String sleeve = "";   // sleeve: o verso das cartas que os outros veem (grimório, compras)
         Map<String, Long> conquistas = new LinkedHashMap<>();   // id -> quando desbloqueou
         long ouro = 0; int boosters = 0, boostersAbismo = 0; boolean boasVindas = false;   // economia: Ouro, boosters fechados, saldo inicial já dado
@@ -55,6 +56,18 @@ public class Amigos {
         Map<String, JsonObject> comandantes = new LinkedHashMap<>();   // níveis de comandante: "nome" ou "nome + nome" -> {cartas:[{nome,set,num}], xp, jogos, vitorias, eliminou, golpe, posto, quando}
     }
     static class Convite { String id, de, para; JsonObject sala; long quando; }
+    /** Quem está com a Mesa aberta (site e app) e quem passou nas últimas 24 h. Só o painel do administrador lê, por dentro do servidor. */
+    static Object presenca(JsonObject c) {
+        long agora = System.currentTimeMillis(); List<Map<String, Object>> l = new ArrayList<>();
+        for (Usuario u : b.porId.values()) if (agora - u.visto < 86_400_000L) {
+            boolean on = agora - u.visto < ONLINE_MS; Map<String, Object> m = new LinkedHashMap<>();
+            m.put("nome", u.nome); m.put("xmage", u.xmage); m.put("online", on); m.put("vistoHa", (agora - u.visto) / 1000);
+            if (on) { m.put("status", u.status); m.put("ligadaHa", (agora - u.desde) / 1000); if (u.atividade != null) m.put("atividade", u.atividade); }
+            l.add(m);
+        }
+        return Collections.singletonMap("lista", l);
+    }
+
     static class Banco {
         Map<String, Usuario> porId = new LinkedHashMap<>();
         Set<String> amizades = new LinkedHashSet<>();     // "AAAAAA|BBBBBB" (ordem alfabética)
@@ -84,6 +97,7 @@ public class Amigos {
         if (b.tronoDesde == 0) { b.tronoDesde = System.currentTimeMillis(); sujo = true; }
         HttpServer srv = HttpServer.create(new InetSocketAddress(porta), 50);
         srv.createContext("/ping", ex -> tratar(ex, Amigos::ping));
+        srv.createContext("/presenca", ex -> tratar(ex, Amigos::presenca));
         srv.createContext("/acao", ex -> tratar(ex, Amigos::acao));
         srv.createContext("/perfil", ex -> tratar(ex, Amigos::perfil));
         srv.createContext("/partida", ex -> tratar(ex, Amigos::partida));
@@ -156,7 +170,7 @@ public class Amigos {
         String xff = ex.getRequestHeaders().getFirst("X-Forwarded-For");
         ipAtual.set(xff == null ? null : xff.split(",")[0].trim());
         if (xff == null) return false;
-        if (ex.getRequestURI().getPath().startsWith("/fabrica")) { responder(ex, 403, "{\"erro\":\"só pelo servidor\"}"); return true; }
+        if (ex.getRequestURI().getPath().startsWith("/fabrica") || ex.getRequestURI().getPath().startsWith("/presenca")) { responder(ex, 403, "{\"erro\":\"só pelo servidor\"}"); return true; }
         long agora = System.currentTimeMillis();
         synchronized (pedidosPorIp) {
             if (pedidosPorIp.size() > 5000) pedidosPorIp.clear();
@@ -193,7 +207,10 @@ public class Amigos {
         u.xmage = texto(c, "xmage", 30, u.xmage == null ? "" : u.xmage);
         u.sala = c.has("sala") && c.get("sala").isJsonObject() ? c.getAsJsonObject("sala") : null;
         if (c.has("perfil") && c.get("perfil").isJsonObject()) u.perfil = c.getAsJsonObject("perfil");   // só vem quando muda
-        u.visto = System.currentTimeMillis();
+        long agora = System.currentTimeMillis();
+        if (u.desde == 0 || agora - u.visto > 2 * ONLINE_MS) u.desde = agora;
+        u.atividade = c.has("atividade") && c.get("atividade").isJsonObject() && c.get("atividade").toString().length() < 1500 ? c.getAsJsonObject("atividade") : null;
+        u.visto = agora;
         sujo = true;
         return foto(u);
     }

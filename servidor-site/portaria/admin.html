@@ -36,6 +36,9 @@ th{font-family:var(--ff-t);font-size:11px;letter-spacing:.1em;text-transform:upp
 td{padding:6px 8px;border-bottom:1px solid rgba(232,201,138,.08);vertical-align:top}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .fase{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;border:1px solid rgba(232,201,138,.3);color:var(--txt2)}
+@media(max-width:640px){.grade2{grid-template-columns:minmax(0,1fr)}.box{min-width:0}}.fase.sala{border-color:#d9b05c88;color:#f0d08a}.rola{overflow-x:auto}.ap{color:var(--txt3)}
+.at{white-space:nowrap}.at::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:#6d5f49}.at.vivo::before{background:#5fd09a}.at.pouco::before{background:#d9b05c}.at.longe,.at.nada{color:var(--txt3)}.at.nada::before{background:none;border:1px solid #6d5f49;width:7px;height:7px}
+#vistos{margin:12px 8px 2px;font-size:14px;line-height:1.6;color:var(--txt2)}#vistos:empty{display:none}#vistos span{color:var(--txt3)}
 .fase.jogo{border-color:#5fd09a88;color:#9ff5c8}
 .bt.peq{padding:5px 10px;font-size:11px}
 .vazio{color:var(--txt3);font-style:italic;padding:8px}
@@ -59,10 +62,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="grade2">
     <div class="box"><h2>Memória usada <small>GB, últimas horas</small></h2><div class="grafico" id="gMem"></div></div>
-    <div class="box"><h2>Pessoas conectadas no site <small>últimas horas</small></h2><div class="grafico" id="gOn"></div></div>
+    <div class="box"><h2>Pessoas conectadas <small>site e aplicativo, últimas horas</small></h2><div class="grafico" id="gOn"></div></div>
   </div>
 
-  <div class="box" style="margin-bottom:12px"><h2>Quem está conectado <small>a Mesa de cada um no servidor</small></h2><div id="jogadores"></div></div>
+  <div class="box" style="margin-bottom:12px"><h2>Quem está conectado <small>pelo site e pelo aplicativo</small></h2><div id="jogadores" class="rola"></div><p id="vistos"></p></div>
 
   <div class="grade2">
     <div class="box"><h2>Partidas começadas por dia <small>últimos 14 dias, log do XMage</small></h2><div class="grafico" id="gPartidas" style="height:150px"></div></div>
@@ -86,7 +89,7 @@ const fmtT = ms => new Date(ms).toLocaleTimeString('pt-BR', {hour:'2-digit', min
 const dur = s => s < 60 ? s + ' s' : s < 3600 ? Math.round(s/60) + ' min' : (s/3600).toFixed(1).replace('.', ',') + ' h';
 
 // gráfico de linha de uma série só: linha dourada de 2px, grade discreta, dica ao passar o mouse
-function linha(el, pts, {max, fmt = v => v, sufixo = ''} = {}){
+function linha(el, pts, {max, fmt = v => v, sufixo = '', dito} = {}){
   if (!pts.length){ el.innerHTML = '<div class="vazio">Juntando dados (uma amostra a cada 30 s)...</div>'; return; }
   const W = el.clientWidth || 400, H = el.clientHeight || 130, pl = 34, pr = 8, pt = 8, pb = 18;
   const ys = pts.map(p => p[1]); const M = max ?? Math.max(1, ...ys) * 1.15;
@@ -107,7 +110,7 @@ function linha(el, pts, {max, fmt = v => v, sufixo = ''} = {}){
     mira.setAttribute('x1', X(p[0])); mira.setAttribute('x2', X(p[0])); mira.style.display = '';
     pto.setAttribute('cx', X(p[0])); pto.setAttribute('cy', Y(p[1])); pto.style.display = '';
     dica.style.display = 'block'; dica.style.left = (X(p[0]) / W * 100) + '%'; dica.style.top = (Y(p[1]) / H * 100) + '%';
-    dica.textContent = `${fmtT(p[0])} · ${fmt(p[1])}${sufixo}`;
+    dica.textContent = `${fmtT(p[0])} · ${dito ? dito(p) : fmt(p[1]) + sufixo}`;
   };
   svg.onmouseleave = () => { mira.style.display = pto.style.display = dica.style.display = 'none'; };
 }
@@ -131,32 +134,48 @@ function tabela(cols, linhas, vazio){
   return `<table><thead><tr>${cols.map(c => `<th${c.n?' style="text-align:right"':''}>${c.t}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr>${l.map((v,i) => `<td${cols[i].n?' class="num"':''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
+// o que cada um está fazendo, em palavras (os nomes das telas vêm de web/atividade.js)
+const TELAS = {'jogar-bots':'Escolhendo uma partida contra bots', 'jogar-online':'Olhando as salas', 'jogar-draft':'Vendo o draft', decks:'Na lista de decks', editor:'Montando um deck', ver:'Olhando um deck', escolhe:'Escolhendo o deck', colecao:'Na coleção', exata:'Escolhendo cartas na loja', campanha:'No mapa da campanha', loja:'Na loja', vitrine:'Na vitrine da loja', perfil:'No perfil', maestria:'Vendo os níveis de comandante', trilha:'Vendo a trilha de níveis', premio:'Escolhendo uma carta de prêmio', config:'Nas configurações', trocas:'Nas trocas', negocia:'Negociando uma troca', amigo:'Vendo o perfil de um amigo', amDeck:'Vendo o deck de um amigo', fim:'No resultado da partida'};
+const maiuscula = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function fazendo(j){
+  if (j.fase === 'jogo') return `<span class="fase jogo">${j.assistindo ? 'assistindo' : 'em partida'}</span>${j.turno!=null ? ` turno ${esc(j.turno)}` : ''}`;
+  if (j.fase === 'sala') return '<span class="fase sala">esperando numa sala</span>';
+  if (j.fase === 'conectando' || j.fase === 'iniciando') return 'Entrando numa partida';
+  if (j.fase === 'sem resposta') return 'Sem resposta';
+  return esc(TELAS[j.tela] || (j.tela ? 'No menu' : j.app && !j.fase ? maiuscula(j.status || 'No menu') : 'No menu'));
+}
+function atividade(j){
+  if (j.paradoHa == null) return '<span class="at nada">Sem detalhe nesta versão</span>';
+  if (j.paradoHa < 60 && j.visivel !== false) return '<span class="at vivo">Mexendo agora</span>';
+  return `<span class="at ${j.paradoHa < 300 ? 'pouco' : 'longe'}">${j.visivel === false ? 'Mesa minimizada ou em outra aba' : j.paradoHa < 300 ? 'Parado' : 'Longe do PC'}, ${dur(j.paradoHa)}</span>`;
+}
+
 async function atualizar(){
   let d;
   try { const r = await fetch('/admin/dados', {cache:'no-store'}); if (!r.ok) throw 0; d = await r.json(); }
   catch(e){ $('#atual').textContent = 'sem conexão com o servidor, tentando de novo...'; return; }
   const a = d.agora, s = d.servidor || {}, h = d.historico || [];
   const media = a.nucleos.length ? a.nucleos.reduce((x,y)=>x+y,0) / a.nucleos.length : 0;
-  const emJogo = d.jogadores.filter(j => j.fase === 'jogo').length;
+  const js = d.jogadores, noApp = js.filter(j => j.app).length, noSite = js.length - noApp, emJogo = js.filter(j => j.fase === 'jogo' || /^(em partida|contra |na campanha|no Abismo)/.test(j.status || '')).length, vivos = js.filter(j => j.paradoHa != null && j.paradoHa < 60 && j.visivel !== false).length;
   const hoje = new Date().toISOString().slice(0,10), pHoje = (s.partidasPorDia||{})[hoje] || 0;
   $('#atual').textContent = 'atualizado às ' + fmtT(a.t) + ' · atualiza sozinho a cada 15 s';
   const tile = (rot, val, sub, frac) => `<div class="tile"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub}</div>${frac!=null?`<div class="barrinha"><i style="width:${Math.min(100,frac*100)}%"></i></div>`:''}</div>`;
   $('#tiles').innerHTML =
-    tile('Conectados', a.online, `de ${d.maximo} vagas${a.fila ? ` · ${a.fila} na fila` : ''}`, a.online / d.maximo) +
-    tile('Em partida', emJogo, `${a.online - emJogo} no menu ou em sala`) +
+    tile('Conectados', js.length, `${noSite} no site (de ${d.maximo} vagas), ${noApp} no app${a.fila ? `, ${a.fila} na fila` : ''}`, noSite / d.maximo) +
+    tile('Em partida', emJogo, `${js.length - emJogo} no menu ou em sala, ${pHoje} partidas hoje`) +
+    tile('Mexendo agora', vivos, 'mexeram no último minuto') +
     tile('Processador', Math.round(media) + '%', `carga ${a.carga} · ${a.nucleos.length} núcleos`, media / 100) +
     tile('Memória', (a.memUsadaMB/1024).toFixed(1).replace('.',',') + ' GB', `de ${(a.memTotalMB/1024).toFixed(0)} GB`, a.memUsadaMB / a.memTotalMB) +
-    tile('Contas', d.contas.total, `+${d.contas.novas24h} hoje · +${d.contas.novas7d} na semana`) +
-    tile('Partidas hoje', pHoje, 'começadas no XMage (UTC)');
+    tile('Contas', d.contas.total, `+${d.contas.novas24h} hoje · +${d.contas.novas7d} na semana`);
   $('#nucleos').innerHTML = a.nucleos.map((v,i) => `<div class="nucleo"><div class="barra" title="Núcleo ${i+1}: ${v}%"><div class="enche" style="height:${v}%"></div></div><div class="n">Núcleo ${i+1} · ${Math.round(v)}%</div></div>`).join('') || '<div class="vazio">Medindo...</div>';
   linha($('#gCpu'), h.filter(p => p.nucleos.length).map(p => [p.t, Math.round(p.nucleos.reduce((x,y)=>x+y,0)/p.nucleos.length)]), {max:100, fmt: v => Math.round(v), sufixo:'%'});
   linha($('#gMem'), h.map(p => [p.t, p.memUsadaMB/1024]), {max: a.memTotalMB/1024, fmt: v => v.toFixed(1).replace('.',','), sufixo:' GB'});
-  linha($('#gOn'), h.map(p => [p.t, p.online]), {max: Math.max(4, ...h.map(p=>p.online)) + 1, fmt: v => Math.round(v), sufixo:' pessoas'});
-  $('#jogadores').innerHTML = tabela([{t:'Jogador'},{t:'Fazendo'},{t:'Mesa'},{t:'Conectado há'},{t:'Parado há'},{t:''}],
-    d.jogadores.sort((x,y)=>x.nome.localeCompare(y.nome)).map(j => [`<b>${esc(j.nome)}</b>`,
-      `<span class="fase ${j.fase==='jogo'?'jogo':''}">${esc({jogo:'em partida', lobby:'no menu', sala:'em sala'}[j.fase] || j.fase)}</span>${j.turno!=null?` turno ${esc(j.turno)}`:''}`,
-      esc((j.mesa||[]).join(' · ')), dur(j.ligadaHa), dur(j.paradoHa) + (j.abas ? ' <span style="color:var(--txt3)">· página aberta</span>' : ''),
-      `<button class="bt peq" data-desligar="${esc(j.nome)}">Desligar</button>`]), 'Ninguém conectado agora.');
+  linha($('#gOn'), h.map(p => [p.t, p.online + (p.app||0), p]), {max: Math.max(4, ...h.map(p=>p.online + (p.app||0))) + 1, fmt: v => Math.round(v), dito: p => `${p[1]} ${p[1] === 1 ? 'pessoa' : 'pessoas'} (${p[2].online} no site, ${p[2].app||0} no app)`});
+  $('#jogadores').innerHTML = tabela([{t:'Jogador'},{t:'Atividade'},{t:'Fazendo'},{t:'Mesa'},{t:'Onde'},{t:'Aberta há'},{t:''}],
+    js.sort((x,y)=>(y.fase==='jogo')-(x.fase==='jogo') || (x.paradoHa ?? 1e6)-(y.paradoHa ?? 1e6) || x.nome.localeCompare(y.nome)).map(j => [`<b>${esc(j.nome)}</b>`,
+      atividade(j), fazendo(j), esc((j.mesa||[]).join(', ')), j.app ? `App <small class="ap">${esc(j.versao || 'versão antiga')}</small>` : 'Site', dur(j.ligadaHa),
+      j.app ? '' : `<button class="bt peq" data-desligar="${esc(j.nome)}">Desligar</button>`]), 'Ninguém conectado agora.');
+  $('#vistos').innerHTML = (d.vistos||[]).length ? `<b>Passaram por aqui nas últimas 24 horas:</b> ${d.vistos.map(v => `${esc(v.nome)} <span>há ${dur(v.ha)}</span>`).join(', ')}` : '';
   document.querySelectorAll('[data-desligar]').forEach(b => b.onclick = async () => {
     if (!confirm(`Desligar a Mesa de ${b.dataset.desligar}? Se estiver numa partida, ele sai dela.`)) return;
     await fetch('/admin/desligar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nome: b.dataset.desligar})}); atualizar();

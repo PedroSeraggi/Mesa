@@ -102,10 +102,37 @@ public class Portaria {
         Map<String, Long> m = lerMem();
         a.put("memTotalMB", m.getOrDefault("MemTotal", 0L)); a.put("memUsadaMB", m.getOrDefault("MemTotal", 0L) - m.getOrDefault("MemAvailable", 0L));
         try { a.put("carga", new String(Files.readAllBytes(Paths.get("/proc/loadavg"))).split(" ")[0]); } catch (Exception ignored) { }
-        a.put("online", pontes.size()); a.put("fila", fila.size());
+        a.put("online", pontes.size()); a.put("fila", fila.size()); a.put("app", doApp(presenca()).size());
         return a;
     }
 
+    // quem está com a Mesa aberta segundo o servidor de contas: é a única forma de ver quem joga pelo aplicativo, que não passa por aqui
+    static volatile JsonArray presencaUltima = new JsonArray(); static volatile long presencaEm = 0;
+    static JsonArray presenca() {
+        if (System.currentTimeMillis() - presencaEm < 4000) return presencaUltima;
+        JsonArray l = new JsonArray();
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("http://" + AMIGOS + "/presenca").openConnection();
+            c.setConnectTimeout(1000); c.setReadTimeout(2000); c.setRequestMethod("POST"); c.setDoOutput(true);
+            try (OutputStream o = c.getOutputStream()) { o.write('{'); o.write('}'); }
+            l = JsonParser.parseString(new String(lerTudo(c.getInputStream()), StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("lista");
+        } catch (Exception ignored) { }
+        presencaUltima = l; presencaEm = System.currentTimeMillis(); return l;
+    }
+    static String str(JsonObject o, String k) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : ""; }
+    static JsonObject ativ(JsonObject u) { return u.has("atividade") ? u.getAsJsonObject("atividade") : new JsonObject(); }
+    /** Quem está online pelo aplicativo: diz isso na atividade ou, nas versões antigas, não tem Mesa ligada aqui. */
+    static List<JsonObject> doApp(JsonArray l) {
+        List<JsonObject> r = new ArrayList<>();
+        for (JsonElement e : l) {
+            JsonObject u = e.getAsJsonObject(); String onde = str(ativ(u), "onde");
+            if (!u.get("online").getAsBoolean() || onde.equals("site")) continue;
+            if (onde.isEmpty() && pontes.keySet().stream().anyMatch(n -> n.equalsIgnoreCase(str(u, "xmage")) || n.equalsIgnoreCase(str(u, "nome")))) continue;
+            r.add(u);
+        }
+        return r;
+    }
+    static final String[] DA_ATIVIDADE = {"tela", "visivel", "versao", "fase", "turno", "mesa", "assistindo"};
     static Map<String, Object> dadosAdmin() {
         Map<String, Object> r = new LinkedHashMap<>();
         Map<String, Object> agora = amostra();
@@ -120,7 +147,23 @@ public class Portaria {
         for (Ponte p : lista) fs.add(ex.submit(() -> situacao(p)));
         for (Future<Map<String, Object>> f : fs) try { js.add(f.get(4, TimeUnit.SECONDS)); } catch (Exception ignored) { }
         ex.shutdownNow();
+        JsonArray pres = presenca();
+        for (JsonElement e : pres) {   // a tela aberta de quem está no site
+            JsonObject at = ativ(e.getAsJsonObject()); if (!str(at, "onde").equals("site")) continue;
+            for (Map<String, Object> j : js) if (str(at, "conta").equalsIgnoreCase((String) j.get("nome"))) { for (String k : new String[]{"tela", "visivel"}) if (at.has(k)) j.put(k, at.get(k)); if (at.has("parado")) j.put("paradoHa", at.get("parado")); }
+        }
+        for (JsonObject u : doApp(pres)) {
+            JsonObject at = ativ(u); Map<String, Object> m = new LinkedHashMap<>();
+            m.put("nome", str(u, "nome")); m.put("app", true); m.put("status", str(u, "status")); m.put("ligadaHa", u.get("ligadaHa"));
+            for (String k : DA_ATIVIDADE) if (at.has(k)) m.put(k, at.get(k));
+            if (at.has("parado")) m.put("paradoHa", at.get("parado"));
+            js.add(m);
+        }
         r.put("jogadores", js);
+        List<Map<String, Object>> vistos = new ArrayList<>();
+        for (JsonElement e : pres) { JsonObject u = e.getAsJsonObject(); if (!u.get("online").getAsBoolean()) { Map<String, Object> m = new LinkedHashMap<>(); m.put("nome", str(u, "nome")); m.put("ha", u.get("vistoHa")); vistos.add(m); } }
+        vistos.sort((x, y) -> Long.compare(((JsonElement) x.get("ha")).getAsLong(), ((JsonElement) y.get("ha")).getAsLong()));
+        r.put("vistos", vistos.subList(0, Math.min(30, vistos.size())));
         synchronized (fila) { r.put("fila", new ArrayList<>(fila.keySet())); }
         // contas
         Map<String, Object> c = new LinkedHashMap<>();

@@ -191,6 +191,16 @@ public class Ponte implements MageClient {
         srv.createContext("/api/ia", this::rotaIa);
         srv.createContext("/api/mundo", this::rotaMundo);
         srv.createContext("/api/draft", this::rotaDraft);
+        srv.createContext("/api/atividade", ex -> {   // a página conta a tela aberta e há quanto tempo ninguém mexe (web/atividade.js)
+            JsonObject b = "POST".equals(ex.getRequestMethod()) ? corpo(ex) : new JsonObject();
+            try {
+                String t = b.has("tela") ? b.get("tela").getAsString() : "";
+                telaAberta = t.matches("[a-zA-Z-]{0,30}") ? t : "";
+                mexeuEm = System.currentTimeMillis() - 1000 * Math.max(0, Math.min(864000, b.has("parado") ? b.get("parado").getAsLong() : 0));
+                paginaVisivel = !b.has("visivel") || b.get("visivel").getAsBoolean();
+            } catch (RuntimeException ignored) { }
+            json(ex, 200, Collections.singletonMap("ok", true));
+        });
         srv.createContext("/api/versao", ex -> {   // versão instalada (versao.txt vem no instalador; sem ele = cópia de desenvolvimento)
             String v = "dev";
             try { Path f = MESA.resolve("versao.txt"); if (Files.exists(f)) v = new String(Files.readAllBytes(f), StandardCharsets.UTF_8).trim(); } catch (Exception ignored) { }
@@ -2086,6 +2096,23 @@ public class Ponte implements MageClient {
         return c.has("senhaGrupo") ? c.get("senhaGrupo").getAsString() : "";
     }
     /** O que mostrar para os amigos: "no menu", "na sala X (2/4)", "em partida, turno 7". */
+    volatile String telaAberta = ""; volatile long mexeuEm = 0; volatile boolean paginaVisivel = true;
+    /** Para o painel do administrador: de onde a pessoa joga, a tela aberta e há quanto tempo não mexe. */
+    Map<String, Object> atividade() {
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("onde", SITE ? "site" : "app"); r.put("conta", nomeServidor()); r.put("versao", versaoLocal());
+        r.put("fase", fase); r.put("tela", telaAberta); r.put("visivel", paginaVisivel); r.put("abas", ouvintes.size());
+        if (mexeuEm > 0) r.put("parado", Math.max(0, (System.currentTimeMillis() - mexeuEm) / 1000));
+        Map<String, Object> j = "jogo".equals(fase) ? jogo : null;
+        if (j != null) {
+            if (j.get("turno") != null) r.put("turno", j.get("turno"));
+            if (assistindo) r.put("assistindo", true);
+            List<Object> nomes = new ArrayList<>();
+            if (j.get("jogadores") instanceof List) for (Object p : (List<?>) j.get("jogadores")) if (p instanceof Map && nomes.size() < 8) nomes.add(((Map<?, ?>) p).get("nome"));
+            r.put("mesa", nomes);
+        }
+        return r;
+    }
     String statusParaAmigos() {
         String f = fase;
         try {
@@ -2164,6 +2191,7 @@ public class Ponte implements MageClient {
         b.addProperty("nome", nome);
         String av = avatarMini(); if (av != null) b.addProperty("avatar", av);
         b.addProperty("status", statusParaAmigos());
+        try { b.add("atividade", GSON.toJsonTree(atividade())); } catch (RuntimeException ignored) { }
         if (meuNome != null) b.addProperty("xmage", meuNome);
         Map<String, Object> sl = salaParaAmigos(); if (sl != null) b.add("sala", GSON.toJsonTree(sl));
         return b;

@@ -2560,6 +2560,7 @@ html.modoLimpo #visoes .beta{font-size:8px;padding:0 4px;border-radius:6px;verti
 <body>
 <script src="molduras.js"></script>
 <script src="moldura-cmd.js"></script>
+<script src="atividade.js"></script>
 <script src="playmats/brasas.js"></script>
 <script src="playmats/neve.js"></script>
 <script src="tentaculos.js"></script>
@@ -4142,7 +4143,7 @@ if (SITE) (function(){
   caixa.innerHTML = '<div class="afkCaixa"><h3>Você ainda está aí?</h3><p id="afkTxt"></p><button class="pri" id="afkBt">Estou aqui</button></div>';
   document.body.appendChild(caixa);
   const marcar = ()=>{ if (saiu) return; ultimo = Date.now(); mexeu = true; if (avisado){ avisado = false; caixa.classList.remove('on'); } };
-  ['mousemove','mousedown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev, marcar, {passive:true}));
+  Atividade.ouve(marcar);   // o menu novo é uma janela interna: sem isto, montar um deck contava como ficar parado
   caixa.querySelector('#afkBt').onclick = ()=>{ if (saiu) location.reload(); else { marcar(); enviar(); } };
   const enviar = ()=>{ mexeu = false; fetch('/auth/ativo', {method:'POST'}).then(r=>r.json()).then(j=>{ if (j && j.ligada === false && !saiu) desconectado(); }).catch(()=>{}); };
   const desconectado = ()=>{
