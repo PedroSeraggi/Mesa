@@ -1972,6 +1972,7 @@ public class Ponte implements MageClient {
 
     void rotaMesas(HttpExchange ex) throws IOException {
         try {
+            if (usarPcLocal && gameId == null && tableId == null && ("lobby".equals(fase) || "fim".equals(fase))) usarPcLocal = false;   // a partida contra bots no PC acabou: as salas são as do servidor do grupo
             conectar();
             List<Map<String, Object>> r = new ArrayList<>();
             for (TableView t : session.getTables(roomId)) {
@@ -4738,13 +4739,18 @@ public class Ponte implements MageClient {
     volatile boolean modo2v2 = false, vitoriaTime = false, salaGigante = false, gigante2v2 = false;
     // Two-Headed Giant novo (MesaCabecasJogo), em teste: usa as mesas e a tela do 2v2 Gigante, mas o turno é do time e quem encerra é o servidor
     static final String PREFIXO_CABECAS = PREFIXO_2V2 + "Gigante (teste) · ";
-    /** A tela só oferece o modo quando o servidor das salas o tem instalado. Fora dele (sem conexão, ou no XMage deste PC, onde não há sala), não. */
+    /** A tela só oferece o modo quando o servidor das salas o tem instalado. Fora dele (sem conexão), não.
+     *  Depois de uma partida no XMage deste PC vale a última resposta do servidor das salas: a próxima sala volta para lá. */
+    volatile boolean cabecasNoGrupo = false;
     boolean servidorTemCabecas() {
         mage.remote.Session s = session;
-        if (s == null || usarPcLocal) return false;
+        if (usarPcLocal) return cabecasNoGrupo;
+        if (s == null) return false;
         try {
             if (!s.isConnected()) return false;
-            for (GameTypeView g : s.getGameTypes()) if ("Commander Two-Headed Mesa".equals(g.getName())) return true;
+            boolean tem = false;
+            for (GameTypeView g : s.getGameTypes()) if ("Commander Two-Headed Mesa".equals(g.getName())) tem = true;
+            return cabecasNoGrupo = tem;
         } catch (RuntimeException ignored) { }   // caiu no meio da pergunta
         return false;
     }
