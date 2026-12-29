@@ -88,7 +88,7 @@ window.VIVO = (()=>{
   V.pede = oque=>emite('pede', oque); V.premios = l=>{ emite('premios', l); return true; }; V.erroMesa = (m,t)=>V.C.erroMesa(m,t); V.troca = id=>!!(V.C && V.C.troca && !V.C.lutando && V.C.troca(id));
 
   // ================================================================ começa: busca o que a primeira tela precisa e carrega as telas
-  const TELAS = ['cartas','pacote','loja','vitrine','bancada','campanha','inicio','fim','analise','outras','video/maleta','bazar','partida','natal','amigo','premio','escolhe','client'];
+  const TELAS = ['cartas','pacote','loja','vitrine','bancada','campanha','inicio','fim','analise','outras','video/maleta','bazar','partida','natal','amigo','premio','escolhe','maestria','client'];
   const poe = u=>new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = `client/${u}.js?v=47`; s.async = false; s.onload = ok; s.onerror = ()=>no(new Error('não carregou '+u)); document.body.append(s); });
   (async()=>{ D.CARTAZES.length = 0; CARTAS.DECKS = {}; D.AMIGOS.length = 0; D.SALAS.length = 0; D.DECKS.length = 0;
     const lento = ms=>new Promise(k=>setTimeout(k, ms));
