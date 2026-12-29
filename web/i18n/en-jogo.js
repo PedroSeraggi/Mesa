@@ -518,6 +518,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "Grade verde": "Green grid",
   "Grade azul": "Blue grid",
   "Grade escura": "Dark grid",
+  "Couro da Mesa": "Mesa leather",
   "Brasas de Akros": "Embers of Akros",
   "Brasas de Akros (sem raios)": "Embers of Akros (no lightning)",
   "Noite de Neve": "Snowy Night",

@@ -454,7 +454,16 @@ html.modoDesenho #mesa,html.modoDesenho #mesa *{cursor:crosshair!important}
 /* playmat de cada jogador: fica atrás do campo e da zona de comando, com um véu escuro para as cartas aparecerem */
 .tab.comPlaymat .corpoTab{background:linear-gradient(#0b0705aa,#0b0705aa),var(--pm);background-size:auto,cover;background-position:center}
 .tab.comPlaymat .corpoTab.pmPadrao{background:var(--pm)}
-.corpoTab.pmAnim{position:relative;isolation:isolate}.corpoTab.pmAnim>.pmFx{z-index:-1}
+.corpoTab.pmAnim,.corpoTab.pmComArte{position:relative;isolation:isolate}.corpoTab.pmAnim>.pmFx,.corpoTab.pmComArte>.pmFx{z-index:-1}
+/* playmats com arte: a área de cada jogador tem uma proporção, então o tecido preenche tudo (i, um pouco maior, deixa a moldura da imagem de fora)
+   e a moldura é remontada por cima no tamanho da área (b): cantoneiras inteiras, laterais repetidas. --mo = espessura da moldura */
+.pmFx.pmArte{--mo:18px;--veu:#0b070500}
+.pmFx.pmArte i{position:absolute;inset:-6%;background:var(--pm)}
+.pmFx.pmArte b{position:absolute;inset:0;border:calc(var(--mo)*2) solid transparent;border-image:var(--arte) 72 round;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--mo) var(--mo),calc(100% - var(--mo)) var(--mo),calc(100% - var(--mo)) calc(100% - var(--mo)),var(--mo) calc(100% - var(--mo)),var(--mo) var(--mo))}
+.pmFx.pmArte::before{content:'';position:absolute;z-index:1;inset:var(--mo);box-shadow:inset 0 0 calc(var(--mo)*.6) #000b}
+.pmFx.pmArte::after{content:'';position:absolute;inset:0;z-index:2;background:var(--veu)}
+#mesa.m3d .pmFx.pmArte{--mo:36px;--veu:#0b07054d}
+html.modoLimpo #mesa:not(.m3d) .pmFx.pmArte{--veu:#0b070580}
 .comMoldura{margin-right:22px;margin-left:8px}.comMoldura[data-mld='40'],.comMoldura[data-mld='50']{margin-right:34px;margin-left:16px}
 #convitesTroca{position:fixed;right:18px;bottom:70px;z-index:9400;display:flex;flex-direction:column;gap:8px}
 #tituloMundo{position:fixed;inset:0;z-index:9600;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#f3e6c8}
@@ -5855,21 +5864,21 @@ function reduzirImagem(arq, w, h, q=.85){
 }
 let pfDecksCache = null;
 
-// ---------------- Playmat: modelos prontos (desenhados aqui) ou a foto do jogador (guardada no Zera) ----------------
-const GRADE = (cor)=>`linear-gradient(${cor} 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,${cor} 1px,transparent 1px) 0 0/48px 48px`;
+// ---------------- Playmat: modelos prontos (arte: imagem de 1344x756 em web/playmats/arte, com moldura de 36px e cantoneiras de 72px) ou a foto do jogador (guardada no Zera) ----------------
 const PLAYMATS = {
-  'feltro-verde':   {nome:'Feltro verde',   bg:'radial-gradient(ellipse at center,#2f5c3c 0%,#1a3524 70%,#11241a 100%)'},
-  'feltro-azul':    {nome:'Feltro azul',    bg:'radial-gradient(ellipse at center,#2b4a6e 0%,#182c45 70%,#0f1d2f 100%)'},
-  'feltro-vermelho':{nome:'Feltro vinho',   bg:'radial-gradient(ellipse at center,#6a2a2a 0%,#401818 70%,#2a0f10 100%)'},
-  'feltro-roxo':    {nome:'Feltro roxo',    bg:'radial-gradient(ellipse at center,#4e3566 0%,#2e1f40 70%,#1e142b 100%)'},
-  'feltro-preto':   {nome:'Preto fosco',    bg:'radial-gradient(ellipse at center,#2a2622 0%,#151210 75%,#0c0a09 100%)'},
-  'madeira':        {nome:'Madeira',        bg:'repeating-linear-gradient(92deg,#4a2f1a 0,#5a3a20 18px,#3f2716 34px,#55361e 52px),linear-gradient(#0000,#0004)'},
-  'pedra':          {nome:'Pedra',          bg:'radial-gradient(circle at 20% 30%,#5a5550 0,#0000 40%),radial-gradient(circle at 75% 70%,#4a4642 0,#0000 45%),linear-gradient(135deg,#3a3633,#24211f)'},
-  'grade-verde':    {nome:'Grade verde',    bg:GRADE('#ffffff14') + ',radial-gradient(ellipse at center,#2f5c3c 0%,#1a3524 75%)'},
-  'grade-azul':     {nome:'Grade azul',     bg:GRADE('#9fd0ff1a') + ',radial-gradient(ellipse at center,#22405f 0%,#13243a 75%)'},
-  'grade-escura':   {nome:'Grade escura',   bg:GRADE('#e4c87414') + ',linear-gradient(#1c1612,#120e0b)'},
-  'brasas':         {nome:'Brasas de Akros', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasas'},
-  'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:'radial-gradient(ellipse at 50% 45%,#2a1610 0%,#140a07 55%,#070403 100%)', premio:'pm:brasas', anim:'brasasCalmas'},
+  'feltro-verde':   {nome:'Feltro verde',  bg:"url('playmats/arte/feltro-verde.webp') center/cover,#1a3524", arte:true},
+  'feltro-azul':    {nome:'Feltro azul',   bg:"url('playmats/arte/feltro-azul.webp') center/cover,#182c45", arte:true},
+  'feltro-vermelho':{nome:'Feltro vinho',  bg:"url('playmats/arte/feltro-vermelho.webp') center/cover,#401818", arte:true},
+  'feltro-roxo':    {nome:'Feltro roxo',   bg:"url('playmats/arte/feltro-roxo.webp') center/cover,#2e1f40", arte:true},
+  'feltro-preto':   {nome:'Preto fosco',   bg:"url('playmats/arte/feltro-preto.webp') center/cover,#151210", arte:true},
+  'madeira':        {nome:'Madeira',       bg:"url('playmats/arte/madeira.webp') center/cover,#4a2f1a", arte:true},
+  'pedra':          {nome:'Pedra',         bg:"url('playmats/arte/pedra.webp') center/cover,#3a3633", arte:true},
+  'grade-verde':    {nome:'Grade verde',   bg:"url('playmats/arte/grade-verde.webp') center/cover,#1a3524", arte:true},
+  'grade-azul':     {nome:'Grade azul',    bg:"url('playmats/arte/grade-azul.webp') center/cover,#13243a", arte:true},
+  'grade-escura':   {nome:'Grade escura',  bg:"url('playmats/arte/grade-escura.webp') center/cover,#1c1612", arte:true},
+  'couro-mesa':     {nome:'Couro da Mesa', bg:"url('playmats/arte/couro-mesa.webp') center/cover,#2a1c12", arte:true},
+  'brasas':         {nome:'Brasas de Akros', bg:"url('playmats/brasas/previa.webp') center/cover,#140a07", premio:'pm:brasas', anim:'brasas'},
+  'brasas-calmas':  {nome:'Brasas de Akros (sem raios)', bg:"url('playmats/brasas/previa-calmas.webp') center/cover,#140a07", premio:'pm:brasas', anim:'brasasCalmas'},
   'neve':           {nome:'Noite de Neve', bg:'radial-gradient(ellipse at 50% 35%,#1c2e4a 0%,#0e1a2c 55%,#060b14 100%)', premio:'pm:neve', anim:'neve'},
   'neve-ouro':      {nome:'Neve dourada', bg:'radial-gradient(ellipse at 50% 35%,#2e2414 0%,#1a140a 55%,#0a0805 100%)', premio:'pm:neve-ouro', anim:'neveOuro'},
   'abismo':         {nome:'O Abismo', bg:'radial-gradient(ellipse at 50% 45%,#22103a 0%,#10071d 55%,#05020a 100%)', premio:'pm:abismo', anim:'abismo', de:'nível 60'},
@@ -6023,7 +6032,10 @@ function aplicarPlaymat(t, nome){
   if (bg) t.style.setProperty('--pm', bg); else t.style.removeProperty('--pm');
   ct.classList.toggle('pmPadrao', !!bg && pm.playmat !== 'foto');
   ct.querySelectorAll(':scope > .pmFx').forEach(x=>x.remove());
-  ct.classList.remove('pmAnim');
+  ct.classList.remove('pmAnim', 'pmComArte');
+  if (bg && (PLAYMATS[pm.playmat] || {}).arte){
+    ct.classList.add('pmComArte'); ct.insertAdjacentHTML('afterbegin', `<div class="pmFx pmArte" style="--arte:url('playmats/arte/${pm.playmat}.webp')"><i></i><b></b></div>`);
+  }
   const anim = bg && (PLAYMATS[pm.playmat] || {}).anim;
   if (anim && window.playmatAnimado && playmatAnimado[anim]){
     ct.classList.add('pmAnim'); ct.insertAdjacentHTML('afterbegin', playmatAnimado[anim].html());
