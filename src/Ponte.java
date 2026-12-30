@@ -1237,6 +1237,34 @@ public class Ponte implements MageClient {
         static final java.util.regex.Pattern COMPRA = java.util.regex.Pattern.compile("^(.+?) draws (a|\\d+) cards?");
         static final java.util.regex.Pattern GANHA = java.util.regex.Pattern.compile("^(.+?) gains (\\d+) life");
 
+        // como cada um perdeu: o XMage escreve "has conceded" ou "wants to concede" só para quem desistiu, e o motivo no veneno e no baralho vazio
+        static final java.util.regex.Pattern DESISTE = java.util.regex.Pattern.compile("^(.+?) (?:has conceded|wants to concede|has timed out)");
+        static final java.util.regex.Pattern SAIU = java.util.regex.Pattern.compile("^(.+?) (?:quits the match|has run out of time|was idle for too long)");   // vem logo depois do "has lost the game"
+        static final java.util.regex.Pattern MOTIVO = java.util.regex.Pattern.compile("^(.+?) lost the game due .*?(poison|empty library)");
+        static final java.util.regex.Pattern PERDEU = java.util.regex.Pattern.compile("^(.+?) has lost the game$");
+        final Set<String> desistiu = new HashSet<>(), perdeu = new HashSet<>();
+        final Map<String, String> motivo = new HashMap<>();
+        String perdeuAgora = null;   // quem perdeu na linha anterior
+
+        /** como: "vida", "comandante", "veneno", "baralho", "efeito" (uma carta fez perder) ou "saiu" (desistiu ou caiu da partida). */
+        void comoPerdeu(Map<String, Object> e, int vida) {
+            String nome = (String) e.get("nome"), por = null, carta = null, como;
+            if (vida <= 0) { como = "vida"; por = ultimoAgressor.get(nome); carta = ultimaCartaEm.get(nome); }
+            else if (desistiu.contains(nome)) como = "saiu";
+            else if (motivo.containsKey(nome)) como = motivo.get(nome);
+            else {
+                como = perdeu.contains(nome) ? "efeito" : "saiu";
+                if (perdeu.contains(nome)) for (Map<String, Object> c : danoDeCmd.lista()) {
+                    Object n = ((Map<?, ?>) c.get("em")).get(nome);
+                    if (!(n instanceof Integer) || (Integer) n < 21) continue;
+                    como = "comandante"; carta = (String) c.get("nome");
+                    por = nome.equals(c.get("dono")) ? ultimoAgressor.get(nome) : (String) c.get("dono");
+                }
+            }
+            e.put("como", como); e.put("por", por);
+            if (carta != null) e.put("carta", carta);
+        }
+
         static void soma(Map<String, Integer> m, String k, int n) { m.merge(k, n, Integer::sum); }
         static void soma2(Map<String, Map<String, Integer>> m, String a, String b, int n) { m.computeIfAbsent(a, x -> new LinkedHashMap<>()).merge(b, n, Integer::sum); }
 
@@ -1244,6 +1272,11 @@ public class Ponte implements MageClient {
             danoDeCmd.linha(bruta);
             String t = bruta.replaceAll("<[^>]+>", "").trim();
             java.util.regex.Matcher m;
+            if ((m = DESISTE.matcher(t)).find()) desistiu.add(m.group(1));
+            else if ((m = MOTIVO.matcher(t)).find()) motivo.put(m.group(1), m.group(2).equals("poison") ? "veneno" : "baralho");
+            else if ((m = SAIU.matcher(t)).find() && m.group(1).equals(perdeuAgora)) desistiu.add(m.group(1));
+            perdeuAgora = (m = PERDEU.matcher(t)).find() ? m.group(1) : null;
+            if (perdeuAgora != null) perdeu.add(perdeuAgora);
             if ((m = TURNO.matcher(t)).find()) {
                 turno = Integer.parseInt(m.group(1)); atacante = null; danoNoTurno.clear();
                 String[] v = m.group(3).trim().split("\\s*-\\s*");
@@ -1339,12 +1372,11 @@ public class Ponte implements MageClient {
                 int nCri = 0; for (Object c : (List<Object>) p.getOrDefault("campo", Collections.emptyList())) if (c instanceof Map && Boolean.TRUE.equals(((Map<String, Object>) c).get("criatura"))) nCri++;
                 maxCriaturas.merge(nome, nCri, Math::max);
                 boolean saiu = Boolean.TRUE.equals(p.get("saiu"));
+                for (Map<String, Object> e : eliminacoes) if (nome.equals(e.get("nome")) && ("saiu".equals(e.get("como")) || "efeito".equals(e.get("como")))) comoPerdeu(e, vida);   // o motivo pode chegar depois da foto
                 if ((vida <= 0 || saiu) && eliminacoes.stream().noneMatch(e -> nome.equals(e.get("nome")))) {
                     Map<String, Object> e = new LinkedHashMap<>();
                     e.put("nome", nome); e.put("turno", t);
-                    e.put("por", vida <= 0 ? ultimoAgressor.get(nome) : null);
-                    e.put("como", vida <= 0 ? "vida" : "saiu");
-                    if (vida <= 0 && ultimaCartaEm.get(nome) != null) e.put("carta", ultimaCartaEm.get(nome));
+                    comoPerdeu(e, vida);
                     eliminacoes.add(e);
                 }
             }
