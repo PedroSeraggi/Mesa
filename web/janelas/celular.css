@@ -5,7 +5,7 @@
   #topo{gap:0 8px!important;padding:0 8px 0 12px!important}#logo{display:none}
   #turnoInfo{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}
   #fases{flex:none!important}#fases .fp:not(.on){display:none}
-  #btnRoger{margin-left:42px;width:34px;height:34px;justify-content:center}#btnCfg{width:38px!important;height:38px!important}
+  #btnRoger{margin-left:42px;width:34px;height:34px;justify-content:center;font-size:0;padding:0}#topo #btnDesistir,#topo #btnSair{display:none!important}  /* Desistir e Sair ficam na engrenagem, como no visual limpo */#btnCfg{width:38px!important;height:38px!important}
   #visoes{scrollbar-width:none}#visoes button{flex:none;white-space:nowrap}
   #app{position:relative}
 
