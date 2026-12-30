@@ -123,7 +123,7 @@ const TintaJogo = (()=>{
   let base = null, baseEm = 0;
   function chaoDaMesa(){
     if (base && !(baseEm < seguraAte+360 && performance.now() > seguraAte+360)) return base; base = []; baseEm = performance.now(); const cam = camera3(), ja = new Set();
-    document.querySelectorAll('#mesa .carta[data-id], #pilhaF .topoPilha .carta[data-id]').forEach(el=>{ if (el.closest('.cmd')) return; const p = flipPos(el); if (!p.rw || escondida(p) || p.x < -80 || p.y < -80 || p.x > innerWidth+80 || p.y > innerHeight+80) return; const na = p.zona === 'pilha', c = lugar(p, cam); c.chave = (na ? '#pilhaF .topoPilha' : '')+el.dataset.id; c.id = el.dataset.id; c.pilha = na; if (ja.has(c.chave)) c.chave += '*'; ja.add(c.chave); base.push(c); });
+    document.querySelectorAll('#mesa .carta[data-id], #pilhaF .topoPilha .carta[data-id]').forEach(el=>{ if (el.closest('.cmd, .pilhaGrim')) return; const p = flipPos(el); if (!p.rw || escondida(p) || p.x < -80 || p.y < -80 || p.x > innerWidth+80 || p.y > innerHeight+80) return; const na = p.zona === 'pilha', c = lugar(p, cam); c.chave = (na ? '#pilhaF .topoPilha' : '')+el.dataset.id; c.id = el.dataset.id; c.pilha = na; if (ja.has(c.chave)) c.chave += '*'; ja.add(c.chave); base.push(c); });
     return base;
   }
   // o lugar das vizinhas é o de antes: elas só andam para fechar o buraco depois do golpe
