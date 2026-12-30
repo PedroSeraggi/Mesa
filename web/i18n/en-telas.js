@@ -212,6 +212,7 @@ Object.assign((window.MESA_TRADUCOES = window.MESA_TRADUCOES || {}).en = window.
   "DRAFTS ABERTOS": "OPEN DRAFTS",
   "Procurando...": "Searching...",
   "Escolha o cubo": "Choose the cube",
+  "Segure uma carta para ver ela grande.": "Hold a card to see it larger.",
   "Cada cubo é uma caixa de cartas montada para draft. Para Commander, prefira os que têm muitas lendas.": "Each cube is a box of cards built for drafting. For Commander, prefer the ones with lots of legends.",
   "Sala do draft": "Draft room",
   "Começar o draft": "Start the draft",

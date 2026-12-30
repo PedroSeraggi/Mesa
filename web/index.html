@@ -8478,12 +8478,18 @@ function desenharMesa(){
     if (cfg.duo==='cima'){ mesa.style.gridTemplateColumns = R(1); mesa.style.gridTemplateRows = R(dois?2:1); cw = 100; }
     else { mesa.style.gridTemplateColumns = R(dois?2:1); mesa.style.gridTemplateRows = R(1); cw = 96; }
   } else { mesa.style.gridTemplateColumns=R(1); mesa.style.gridTemplateRows=R(1); cw = 124; }
+  const cel = window.noCelular && noCelular() && visao !== 'livre';   // no celular quem arruma as linhas é janelas/celular.css
+  if (cel){
+    const emPe = innerHeight > 480; mesa.style.setProperty('--ops', Math.max(1, ops.length));
+    mesa.classList.toggle('umOp', ops.length < 2); mesa.classList.toggle('umaFila', !(meu && ops.length));
+    cw = vis.length === 1 ? (emPe ? 84 : 62) : emPe ? 58 : vis.length > 2 && visao === 'todos' ? 42 : 50;
+  }
   const altG = gig && visao==='todos' ? mesa.clientHeight : 0, baixa = altG > 0 && altG < 730;
   mesa.classList.toggle('gigBaixa', baixa);   // janela baixa: os comandantes ficam lado a lado entre as linhas, e não empilhados
-  if (altG){
+  if (altG && !cel){
     mesa.style.setProperty('--cmd-desl', 46 * Math.max(1, ...ordem.slice(0, 2).map(p=>(p.comando||[]).length)) + 'px');
     cw = Math.min(cw, Math.max(46, Math.round(cw * ((altG - 20 - (baixa ? 84 : 128)) / 2 - 57) / 232)));   // as cartas encolhem para as criaturas e os terrenos caberem na altura
-  } else if (visao!=='livre'){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
+  } else if (visao!=='livre' && !cel){ const alt = mesa.clientHeight; if (alt && alt < 560) cw = Math.round(cw * Math.max(.7, alt/560)); }
   cw = Math.round(cw * escalaCartas());   // Configurações → Tamanho das cartas
   document.documentElement.style.setProperty('--carta-w', cw+'px');
   let h='';
@@ -9287,7 +9293,7 @@ function esconderHover(){ hoverId=null; $('#hover').classList.add('oculto'); }
 document.addEventListener('mousemove', posicionarHover);
 function ligarCartas(raiz){
   raiz.querySelectorAll('.carta[data-id]').forEach(el=>{
-    el.onmouseenter = (ev)=>{ if (visao === '3d' && el.closest('#mao')) return; mostrarPreview(el.dataset.id); posicionarHover(ev); };
+    el.onmouseenter = (ev)=>{ if ((window.ehToque && ehToque()) || (visao === '3d' && el.closest('#mao'))) return; mostrarPreview(el.dataset.id); posicionarHover(ev); };
     el.onmouseleave = esconderHover;
     el.onclick = (ev)=>{ ev.stopPropagation(); clicarCarta(el.dataset.id); };
   });
@@ -10665,8 +10671,8 @@ document.addEventListener('keydown', ev=>{
 });
 window.addEventListener('resize', ()=>E && E.jogo && desenhar());
 
-$('#btnLog').onclick = ()=>{ const l=$('#lateral'); l.classList.toggle('fechado'); $('#btnLog').textContent = l.classList.contains('fechado')?'⟨':'⟩'; localSet('logFechado', l.classList.contains('fechado')?'1':''); setTimeout(()=>E&&E.jogo&&desenhar(),200); };
-if (localGet('logFechado')) { $('#lateral').classList.add('fechado'); $('#btnLog').textContent='⟨'; }
+$('#btnLog').onclick = ()=>{ const l=$('#lateral'); l.classList.toggle('fechado'); $('#btnLog').textContent = l.classList.contains('fechado')?'⟨':'⟩'; if (!(window.noCelular && noCelular())) localSet('logFechado', l.classList.contains('fechado')?'1':''); setTimeout(()=>E&&E.jogo&&desenhar(),200); };
+if (localGet('logFechado') || matchMedia('(max-width:700px),(max-height:480px)').matches) { $('#lateral').classList.add('fechado'); $('#btnLog').textContent='⟨'; }
 const atualizaLang = ()=>{ $('#btnLang').textContent = 'Cartas: ' + (cartasPt?'PT':'EN'); };
 $('#btnLang').onclick = null; $('#btnLang').style.display='none';
 atualizaLang();
@@ -10674,10 +10680,11 @@ carregarPerfil();
 irPara('menu');
 conectarEventos();
 </script>
-<link rel="stylesheet" href="janelas/janelas.css"><link rel="stylesheet" href="janelas/paineis.css"><link rel="stylesheet" href="janelas/partida.css">
+<link rel="stylesheet" href="janelas/janelas.css"><link rel="stylesheet" href="janelas/paineis.css"><link rel="stylesheet" href="janelas/partida.css"><link rel="stylesheet" href="janelas/celular.css">
 <script src="janelas/janelas.js"></script>
 <script src="janelas/paineis.js"></script>
 <script src="janelas/partida.js"></script>
+<script src="janelas/toque.js"></script>
 <script src="client-host.js"></script>
 </body>
 </html>

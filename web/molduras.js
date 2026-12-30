@@ -3,7 +3,7 @@
 (function(){
   const css = `
 .mld{position:relative;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
-.mld>.mldFoto{position:relative;z-index:2;width:72%;height:72%;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.mld>.mldFoto{position:relative;z-index:2;width:72%;height:72%;border-radius:50%;overflow:hidden;display:grid;place-items:center;container-type:size}
 .mld>.mldFoto>*{width:100%!important;height:100%!important;margin:0!important;border-radius:50%}
 .mld .anel{position:absolute;inset:6%;border-radius:50%;z-index:1;pointer-events:none}
 .mld.m10 .anel{background:conic-gradient(#8a5a2a,#e0a060,#7a4a1a,#d09050,#8a5a2a);-webkit-mask:radial-gradient(circle,transparent 63%,#000 65%);mask:radial-gradient(circle,transparent 63%,#000 65%)}

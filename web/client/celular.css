@@ -22,10 +22,79 @@
 @media (max-width:700px){.pmV .vtA{margin:0;flex-wrap:wrap;gap:6px 22px}.pmV .vtA .modo{white-space:nowrap;font-size:17px}.pmV .cab h1{font-size:25px;flex:1;white-space:nowrap}
   .slF{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 20px;text-align:center}.slF>div:first-child{display:flex;justify-content:center}.slF .cxI{width:min(46vw,200px)}.slF .acoes{justify-content:center;flex-wrap:wrap}.slF .prazoT{justify-content:center}
   .cf{grid-template-columns:minmax(0,1fr);gap:0}.cf aside{flex-direction:row;flex-wrap:wrap;gap:4px 20px}.cf .cab{flex:1 0 100%;margin:0}.cf aside .modo{margin:0;font-size:17px}.cfX{overflow:visible;padding:16px 0 30px}.cfA{grid-template-columns:minmax(0,1fr)}.cfL{gap:14px}.cfL .vol{width:100%}.cfL:has(.vol){flex-wrap:wrap}.cfC{grid-template-columns:repeat(2,1fr);gap:14px}.cfL .seg{margin-left:-10px;flex-wrap:wrap}}
-@media (max-width:700px){.modosS.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* o resultado da partida e o resumo do perfil, no celular em pé */
 @media (max-width:700px){#fimP{overflow:auto}#fimP .fmC{width:100%;height:auto;min-height:100%}#fimP::before{background:linear-gradient(180deg,#0b0705b8,#0b0705e6 34%,#0b0705f2)}.fmC h1,.fmC h1.longo{font-size:44px}.fmC .modos{gap:18px;flex-wrap:nowrap}.fmC .modo{white-space:nowrap;font-size:15px}.fmC .fmB{overflow:visible;-webkit-mask:none;mask:none;padding-right:4px}.fmC .bts{flex-wrap:wrap}.fmX{flex-wrap:wrap;gap:2px 12px}.fmX b{font-size:26px}.fmP{grid-auto-flow:row;grid-auto-columns:auto;gap:14px}.fmD{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.favL{display:block}.favL>.fav{margin:0 auto 8px}.outrosD{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.pfNv{flex-wrap:wrap;gap:3px 10px}.pfNv .barr{flex:1;width:auto;min-width:50px}.pfNv small{flex:1 0 100%}.titV .bt{max-width:100%;white-space:normal;padding-left:26px;padding-right:26px}}
+/* ---------- celular em pé: as telas que foram desenhadas em colunas viram uma coluna só */
+@media (max-width:700px){
+  /* jogar: a legenda do fundo caía em cima do botão e dos cartazes */
+  #legenda{display:none}.salasCab{flex-wrap:wrap;gap:8px 16px}
+  /* criar sala: um modo por linha, um campo por linha e o botão sempre à vista */
+  #folha.larga{width:100vw;max-height:100dvh}#folha.larga .papel{padding:20px 18px 16px;max-height:100dvh}#folha.larga h2{font-size:27px;padding-right:44px}#folha .fechar{right:12px;top:14px}
+  .rolaS{max-height:calc(100dvh - 210px)}
+  .modosS,.modosS.n4{grid-template-columns:minmax(0,1fr);gap:12px}.modoS{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;text-align:left;align-items:center;width:100%}.modoS .im{grid-row:1/3;height:70px}.modoS b{align-self:end;justify-self:start;font-size:17px;margin:0}.modoS small{align-self:start;margin-top:7px;font-size:14.5px;line-height:1.2}
+  .tavs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .campos{grid-template-columns:minmax(0,1fr);gap:16px}.campos .campo,.campos .campo:nth-child(2),.campo.largo,.campo.largo2{grid-column:1/-1}.campo .seg{flex-wrap:wrap}.campo .bots{gap:10px}.campo .slot{width:72px}
+  .peS{flex-wrap:wrap;gap:8px 14px;margin-top:10px}.peS p{flex:1 1 150px;font-size:15px;line-height:1.25}.peS .cad i{width:36px;height:36px}.peS .bt{flex:1 0 100%;text-align:center}
+  /* sala de espera */
+  .espera .lugs,.espera .lugs.n3,.espera .lugs.n5,.espera .lugs.n6,.times .lugs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.espera .lug,.espera .lugs.n6 .lug,.times .lug{height:126px}.lug div{padding:0 12px 10px}.lug b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lug small{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #folha:has(.espera) .papel{overflow:hidden auto}
+  .escD{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #folha.curta .papel,#folha.media .papel{padding:24px 20px 24px;max-height:94dvh;overflow:auto}.conf .linha{flex-wrap:wrap}.conf .linha .cx{flex:1 0 100%}
+  #folha:not(.larga):not(.curta):not(.media) .papel{padding:0 20px 24px;max-height:94dvh;overflow:auto}#folha .topo{margin:0 -20px}#folha .col{grid-template-columns:minmax(0,1fr);gap:18px}
+  .vcF{grid-template-columns:minmax(0,1fr);gap:14px}.vcI{width:min(240px,62vw);margin:0 auto}.orL{grid-template-columns:minmax(0,1fr)}.hist2 ul{columns:1}.tnR img{height:150px}
+  #gaveta{padding:20px 18px 24px 52px}
+  /* perfil */
+  .pfId{gap:14px}.pfId>div:not(.pfAv){flex:1;min-width:0}#pfNome,#pfFrase{width:100%}.pfId .elo{display:block}.pfId .elo+.elo{margin-left:0}
+  .mols{grid-template-columns:repeat(3,minmax(0,1fr))}.entr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* configurações: as abas numa fila em cima */
+  .cf{display:block;height:auto}.cf aside{display:flex;flex-flow:row wrap;gap:4px 20px}.cf .cab{flex:1 0 100%;margin-bottom:4px}.cf .cab h1{font-size:28px}.cf aside .modo{margin-left:0;font-size:17px}.cf aside>:last-child:not(.modo){margin:0 0 0 auto!important}
+  .cfX{overflow:visible;padding:16px 0 30px}.cfL{flex-wrap:wrap;gap:8px 16px;padding:10px 0}.cfL>:first-child{flex:1 1 200px;min-width:0}.cfL .seg{flex:0 1 auto;flex-wrap:wrap}.vol{width:100%}.cfA{grid-template-columns:minmax(0,1fr)}.cfC{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cfC span{gap:12px}
+  /* vitrine */
+  .vt{height:auto}.vt .cab,.cl .cab,.tl .cab{flex-wrap:wrap}.vt .cab h1,.tl .cab h1,.cl .cab h1,.tq .cab h1{flex:1;font-size:30px}.vtA{margin:4px 0 0;flex:1 0 100%;flex-wrap:wrap;gap:6px 20px}
+  .vtG{display:flex;flex-direction:column;gap:14px}#vtL{flex-direction:row;overflow:auto hidden;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.vtI{flex:0 0 auto;max-width:220px}
+  .vtD{flex:none}#vtP{flex:none;height:min(58vw,300px)}#vtT{grid-template-columns:minmax(0,1fr)}#vtT .acoes{grid-column:1;grid-row:auto;flex-wrap:wrap;margin-top:12px}
+  .cxB{gap:10px 18px}.cxB .modos{flex-wrap:wrap}#cxG{flex:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  /* trilha de níveis */
+  .tl{height:auto}.tlX{flex:1 0 100%;margin:6px 0 0;grid-template-columns:auto minmax(0,1fr)}.tlR{flex:none;height:330px}.tlB{grid-template-columns:minmax(0,1fr);gap:22px}.tlD{align-items:flex-start;gap:16px}.tlD .pv{min-width:112px;zoom:.86}.tlM>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.tlM button{width:auto}
+  /* trocas, coleção e draft */
+  .tq,.dfI,.cl{height:auto;min-height:100%}.tqG{flex-wrap:wrap;max-height:none}.tqA{flex:1 0 100%}.tqA .im{flex:none;height:120px}.dfG{display:flex;flex-direction:column;align-items:stretch;gap:24px}.cubos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cl{height:100%}.clR{flex:1 0 100%;margin:4px 0 0}.clR>div{flex:1;width:auto}.acF{flex-wrap:wrap;height:auto;gap:8px 14px;padding-bottom:6px}.acG .acL{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+  /* o deck: página que rola, com o resumo antes das cartas */
+  .ed,.ed.ver{display:flex;flex-direction:column;gap:0}.edD{display:contents}.edBarra{order:-1}.edMesa{order:1}
+  .edVolta{margin-left:-4px}.ed .edE{flex:none;padding-bottom:8px}.edId{margin-top:0}
+  .ed.ver{height:auto}.ver .edBarra{padding-bottom:12px}.ver .edBarra .bt{flex:1 1 auto;text-align:center}.ver .verA{gap:20px!important;overflow:auto hidden;scrollbar-width:none}
+  .ver .edArte{flex:none;height:150px}.ver .edId{margin-top:-22px}.ver .edMesa{flex:none;height:calc(100dvh - 250px)}.ver .edMesa.geral{height:auto;overflow:visible;padding:14px 0 0}.ver:has(.edMesa:not(.geral)) .edE{display:none}
+  .ver .an{display:flex;flex-direction:column;gap:26px}.cv{height:200px}.anX ul{grid-template-columns:minmax(0,1fr)}
+  .mtT{flex-wrap:wrap}.mtM{--cw:min(150px,34vw)}.mtC{transform:translate(calc(var(--i)*min(var(--cw)*.74,64vw/var(--n))),calc(-50% + var(--i)*var(--i)*5px)) rotate(calc(var(--i)*3.4deg))}
+  /* editor: busca e salvar em cima, as cartas no resto */
+  .ed:not(.ver) .edBarra{flex-wrap:wrap;gap:8px 14px;padding-bottom:8px}.ed:not(.ver) .edBarra .edBusca{flex:1 1 200px;min-width:0}.ed:not(.ver) .edBarra .esp{display:none}.ed:not(.ver) .edBarra .bt{margin-left:auto}
+  .ed:not(.ver) :is(.edArte,.edNums,.cvm,.edZ){display:none}.ed:not(.ver) .edE{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:end}.edId input,.edT{font-size:19px}.edN b{font-size:28px}.edInfo{margin-top:0;text-align:right}.edAv{grid-column:1/-1;max-height:66px;text-align:left}
+  .edG{--gh:280px}
+  /* campanha: primeira escolha, uma cor por linha */
+  .iniT{padding:calc(var(--barra) + 14px) 16px 12px}.iniT h1{font-size:30px}.iniF{flex-direction:column;margin:0}.iniC,.iniC:first-child{margin:0;min-height:0}.iniC .ar{transform:none;-webkit-mask:none;mask:none}.iniC .ar img{transform:translateX(-50%);height:auto;width:112%;top:-30%}.iniC .ar::after{background:linear-gradient(90deg,#090604e0,#09060480 55%,transparent)}
+  .iniC .tx,.iniC:first-child .tx{left:16px;right:16px;bottom:14px;transform:none}.iniC .tx>.mana{position:absolute;right:0;bottom:0;margin:0}.iniC .tx>b{font-size:23px}.iniC .mais{width:auto}
+  .iniD{padding:0 16px;overflow:hidden auto}.iniD .esq{width:100%;height:auto;min-height:100%;padding-top:calc(var(--barra) + 20px)}
+  /* fim da partida */
+  #fimP{padding:18px 16px 14px}.fmL{grid-template-columns:minmax(0,1fr);gap:8px}.fmL h3{height:auto}.fmO th,.fmO td{padding-right:7px}.fmT{display:block;overflow-x:auto}.fmC>.bts{flex-wrap:wrap;gap:8px 14px}
+  /* bazar */
+  .bzV{flex-direction:column;gap:16px;overflow:auto;padding:60px 16px 20px}.bzG img{height:auto;width:min(56vw,240px);max-width:none}.bzI{max-width:100%}
+}
+/* celular deitado */
+@media (max-height:480px) and (min-width:701px) and (max-width:1000px){
+  #legenda{display:none}
+  #folha.larga{width:100vw;max-height:100dvh}#folha.larga .papel{padding:12px 28px 10px;max-height:100dvh}#folha.larga h2{font-size:26px;margin-bottom:4px}#folha .fechar{top:8px;right:16px}.rolaS{max-height:calc(100dvh - 118px)}.modoS .im{height:52px}.peS{margin-top:4px}
+  #folha:not(.larga) .papel{max-height:94dvh;overflow:hidden auto}#folha:has(.espera) .papel{overflow:hidden auto}#gaveta{overflow:hidden auto}
+  .espera .lug,.espera .lugs.n6 .lug,.times .lug{height:140px}.lug div{padding:0 12px 14px}.lug b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lug small{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .iniD{overflow:hidden auto}.iniD .esq{height:auto;min-height:100%;justify-content:flex-start;padding-top:8px}
+  .tl{height:auto}.tlR{flex:none;height:250px}.tlB{grid-template-columns:minmax(0,1fr);gap:20px}.tlM>div{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+  #vtT{grid-template-columns:minmax(0,1fr)}#vtT .acoes{grid-column:1;grid-row:auto;margin-top:10px}
+  .cm{height:auto}.cmG{display:block}.cmH{display:block}.cmT{gap:46px;padding:26px 0 0 28px}.cmC{width:160px;height:224px}.cmC .cmN b{font-size:22px!important}.cmD h2,.cmD h2.longo{font-size:26px;margin-bottom:8px}.cmS{margin:12px 0;gap:26px}.cmS b{font-size:22px}.cmE{margin-top:40px}.cmX{margin-top:14px!important}.cmW{margin-top:20px}.cmLs{overflow:visible}.cmI.on{transform:none}
+}
+@media (max-width:700px),(max-height:480px) and (max-width:1000px){.vista,#folha .papel,#gaveta{scrollbar-width:thin;scrollbar-color:#6b4f25 transparent}}
+.tkT .busca input{width:100%}
+/* o que só aparecia passando o mouse precisa estar à vista no toque */
+@media (hover:none){.des,.tiraG{opacity:1}}
 /* Seus decks: título, abas e barra, um embaixo do outro */
 @media (max-width:700px){#v-decks .cab{flex-wrap:wrap;gap:4px 20px}#v-decks .cab h1{flex:1 0 100%;font-size:30px}.dkA{margin:0;gap:28px}.dkA .modo{font-size:17px}#v-decks .barraD{flex:1 0 100%;justify-content:flex-start;gap:10px 14px}#v-decks .busca{flex:1 0 100%}#v-decks .busca input{width:100%}}

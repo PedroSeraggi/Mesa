@@ -217,7 +217,8 @@
   }
   const prompt0 = window.desenharPrompt; window.desenharPrompt = function(){ prompt0(); try { caixa(); html.classList.add('jnv'); } catch(e){ console.error('caixa nova:', e); P.limpaCanto(); html.classList.remove('jnv'); } };
   // quanto da largura da mão a caixa ocupa
-  window.folgaMao = ()=>{ const w = Math.round(Math.max(320, Math.min(452, innerWidth*.34))); html.style.setProperty('--ct', w+'px'); return w-22; }; folgaMao(); addEventListener('resize', folgaMao);
+  window.folgaMao = ()=>{ if (matchMedia('(max-width:700px),(max-height:480px)').matches) return 0;   // no celular a caixa não divide a largura com a mão
+    const w = Math.round(Math.max(320, Math.min(452, innerWidth*.34))); html.style.setProperty('--ct', w+'px'); return w-22; }; folgaMao(); addEventListener('resize', folgaMao);
 
   // ---------------- histórico
   const lateral0 = window.desenharLateral; let hAs = '';

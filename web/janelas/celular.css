@@ -1,0 +1,87 @@
+/* A partida no celular. Em pé: oponentes numa fila que desliza para o lado, a sua mesa embaixo, a pergunta do jogo e a mão, sem uma cobrir a outra.
+   Deitado: a mesa à esquerda e, numa coluna à direita, a pilha e a pergunta. As duas condições são as mesmas de toque.js. */
+.hsM::before{content:none}
+@media (max-width:700px),(max-height:480px){
+  #topo{gap:0 8px!important;padding:0 8px 0 12px!important}#logo{display:none}
+  #turnoInfo{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  #fases{flex:none!important}#fases .fp:not(.on){display:none}
+  #btnRoger{margin-left:42px;width:34px;height:34px;justify-content:center}#btnCfg{width:38px!important;height:38px!important}
+  #visoes{scrollbar-width:none}#visoes button{flex:none;white-space:nowrap}
+  #app{position:relative}
+
+  /* histórico: some da lateral e abre por cima da mesa, pelo botão da barra */
+  html.jnv #lateral{position:absolute;right:0;top:0;bottom:0;z-index:45;width:min(340px,88vw)}html.jnv #lateral.fechado{width:0}
+  html.jnv .hsM{position:fixed!important;right:98px;top:var(--hsT);width:38px;height:36px;padding:0!important;font-size:0!important;background:none!important;display:grid;place-items:center}
+  html.jnv .hsM::before{content:'';width:22px;height:22px;background:#c9b894;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+
+  /* cada jogador: cabeçalho numa linha só */
+  #mesa:not(.livre):not(.m3d){padding:0}
+  #mesa:not(.livre):not(.m3d) .cab{flex-wrap:nowrap;gap:4px 8px;padding:5px 8px 2px}#mesa:not(.livre):not(.m3d) .avatar{width:26px;height:26px;font-size:13px}
+  #mesa:not(.livre):not(.m3d) .nomeBloco{flex:1 1 0}#mesa:not(.livre):not(.m3d) .nomeJ{font-size:14px;max-width:none}#mesa:not(.livre):not(.m3d) .vida{font-size:22px;min-width:0}
+  .dcBtn{position:relative}.dcBtn::after{content:'';position:absolute;inset:-12px -6px}
+  #mesa:not(.livre):not(.m3d) .linha2{flex-wrap:nowrap;gap:4px}#mesa:not(.livre):not(.m3d) .campo{padding:6px 8px;gap:6px}
+  html.modoLimpo #mesa:not(.gigante):not(.livre):not(.m3d) .ladoCmd{padding:4px 6px;width:calc(var(--carta-w,58px)*.8 + 12px)}html.modoLimpo #mesa .rotCmdLado{display:none}
+
+  /* mão: a carta já não cresce sozinha sob o dedo; segurar mostra grande (toque.js) */
+  html.jnv #mao .maoCartas{right:0}
+  #mao.maoToque .maoCartas,#app.modo3d #mao.maoToque .maoCartas{transform:translateY(0)}
+  #mesa:is(.livre,.m3d){touch-action:none}
+  #hover{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(270px,70vw,calc(56dvh*.716));max-height:96dvh}
+
+  /* pilha pequena no canto; tocar nela abre a ordem de resolução */
+  #mesa~#pilhaF{margin-top:0!important;gap:3px}html.modoLimpo #pilhaF .monte{width:88px}html.modoLimpo #pilhaF .monte .carta{--w:88px!important;width:88px!important}#pilhaF .monte:hover .topoPilha{transform:none}
+  .alvosTopo{margin-top:0}.alvosTopo .rotAlvo,.alvoMini .carta{display:none!important}.listaAlvos{flex-direction:column;gap:3px}.alvoMini span{background:#0b0705d9;border:1px solid #6ea8d8;border-radius:6px;padding:1px 7px;font-size:12px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pilhaF .listaPilha{position:fixed!important;left:8px!important;right:auto!important;top:84px;width:min(340px,calc(100vw - 16px));max-width:none;max-height:56dvh;z-index:60}
+
+  #avisos{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;align-items:center}
+
+  /* a pergunta do jogo */
+  html.jnv .ct{z-index:29;padding:20px 12px 10px 18px;font-size:15.5px;line-height:1.25}html.jnv .ct::before{-webkit-mask:none;mask:none;background:#0b0705}html.jnv .ct .ctR{left:10px;top:4px}
+  .ct h4{font-size:17px}html.jnv .ctB{gap:6px 16px;margin-top:8px}.ct .jb{font-size:16px;padding:9px 20px 11px}html.jnv .ct .jb.ouro{font-size:17px;padding:10px 32px 12px 20px}
+  html.jnv .ct:has(.ctM){z-index:44}.ctM{position:fixed;right:8px;bottom:8px;max-height:92dvh;overflow:hidden auto;background:#0b0705;box-shadow:0 0 0 1px #e4c87433,0 10px 40px #000;padding:16px 26px 14px}.ctM::before{display:none}.ct .ctM button{padding:8px 0}
+
+  /* janelas de escolha */
+  .jnC{width:100vw;max-height:100dvh;padding:12px 14px;overflow:hidden auto}
+  .jnH{flex-wrap:wrap;gap:10px 20px;margin-bottom:12px}.jnH h2,.jnMeio h2{font-size:23px}.jnB{width:100%}.jnR{flex-wrap:wrap;gap:10px 16px;margin-top:14px}.jnR .esp{flex:0}
+  .jnG.muitas .jnL{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 14px}
+  .jnDu{width:100vw!important;max-height:100dvh;overflow:hidden auto;padding:12px 16px 0;gap:14px 26px;align-items:start}.jnDu .jnR{position:sticky;bottom:0;z-index:3;margin-top:8px!important;padding:8px 0 12px;background:#0b0705}.jn .jh{padding:9px 10px 10px 4px}.jnDu .jb.ouro{font-size:18px;padding:12px 32px 14px 24px}
+  .dsM{overflow:hidden auto;width:100%;flex:0 1 auto}.ds{touch-action:pan-y}.dsL{padding-top:30px}.dsT{margin:0 0 4px;gap:8px 16px}.znA{margin:0 0 8px;gap:4px 18px}
+  .mu h2{font-size:25px}.muS{font-size:16px;margin-top:4px}.mu .jb.ouro{font-size:18px;padding:12px 38px 14px 28px}
+  .cfM{height:auto!important;display:flex!important;flex-wrap:wrap;gap:4px 18px!important}.cfN{display:contents}.cfC{flex:1 0 100%;order:1;margin-top:8px}.cfD{flex:1 0 100%;order:2}.jn .cfN>.cfA{font-size:17px}.cfP{overflow-x:auto;grid-template-columns:auto repeat(7,minmax(46px,1fr))}.cr{grid-template-columns:minmax(80px,auto) minmax(0,1fr) 48px;gap:10px}
+}
+
+/* ---------- em pé */
+@media (max-width:700px) and (min-height:481px){
+  html{--hsT:4px}
+  #topo{height:80px!important;flex-wrap:wrap;align-content:flex-start}#topo>*{height:40px}#topo>#turnoInfo{line-height:40px}#topo>#fases{align-items:center}#topo>span{display:grid;place-items:center}
+  #visoes{order:9;flex:1 0 100%;height:36px!important;overflow:auto hidden;margin:0!important;justify-content:space-between}#visoes button{padding:6px 7px!important}
+  #app{height:calc(100% - 80px)}
+  #mesaWrap{order:0}#mao{order:2}html.jnv #app.modo3d #mao{margin-top:0}html.jnv #app.modo3d #mao:not(.aberta):not(.maoToque){height:calc(var(--alt)*.74)}
+  html.jnv .ct{position:relative!important;order:1;width:auto;min-height:112px;flex:none}
+  body:not(:has(.arrastando)) #mao:is(.aberta,.maoToque){height:calc(var(--alt) + 22px)}
+
+  #mesa:not(.livre):not(.m3d){grid-template-columns:repeat(var(--ops,1),86%)!important;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)!important;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}
+  #mesa:not(.livre):not(.m3d).umOp{grid-template-columns:minmax(0,1fr)!important}
+  #mesa:not(.livre):not(.m3d).umaFila{grid-template-rows:minmax(0,1fr)!important}
+  #mesa:not(.livre):not(.m3d)>.tab{grid-column:auto!important;grid-row:1!important;scroll-snap-align:start}
+  #mesa:not(.livre):not(.m3d)>.tab[data-eu]{grid-column:1/-1!important;grid-row:2!important;position:sticky;left:0;width:100vw;scroll-snap-align:none}
+  #mesa:not(.livre):not(.m3d).umaFila>.tab[data-eu]{grid-row:1!important}
+  #mesa:not(.livre):not(.m3d)~#pilhaF{top:4px!important;right:6px!important;transform:none!important}
+  .jnDu>img{width:min(150px,20vh)}.jnR .jb{padding-left:18px;padding-right:22px}.dsL{gap:40px 14px}.ds{width:calc(50% - 8px);max-width:150px}
+  .muL{--w:24vw!important;margin:22px 0 24px}.mu .jnR{flex-direction:column}
+}
+
+/* ---------- deitado */
+@media (max-height:480px){
+  html{--hsT:2px;--colCt:252px}
+  #topo{height:40px!important}#visoes{order:1}#btnRoger{order:2}#topo>span{order:3}#visoes button{padding:6px 7px!important}
+  #app{height:calc(100% - 40px)}#centro{padding-right:var(--colCt)}
+  html.jnv .ct{width:var(--colCt);max-height:100%;overflow:hidden auto;scrollbar-width:none}
+  #mesaWrap::after{content:'';position:absolute;left:100%;top:0;width:var(--colCt);height:100dvh;background:#0b0705;box-shadow:-1px 0 #ffffff10}
+  #mesa:not(.livre):not(.m3d)~#pilhaF,#mesa~#pilhaF{top:4px!important;right:auto!important;left:calc(100% + var(--colCt)/2 - 46px);transform:none!important}#pilhaF .listaPilha{top:44px;max-height:76dvh}
+  #mesa:not(.livre):not(.m3d) .cab{padding:2px 6px 0;gap:2px 5px}#mesa:not(.livre):not(.m3d) .vida{font-size:19px}#mesa:not(.livre):not(.m3d) :is(.avatar,.tag.vez,.tag.prio){display:none}#mesa:not(.livre):not(.m3d) .nomeJ{font-size:12.5px;letter-spacing:0}#mesa:not(.livre):not(.m3d) .stats .st{font-size:9.5px;padding:0 1px;gap:2px}#mesa:not(.livre):not(.m3d) .campo{padding:2px 6px;gap:3px}
+  .muL{--w:min(12.4vw,31vh)!important;flex-wrap:nowrap!important;margin:18px 0 16px!important}.mu .jnR{flex-wrap:nowrap}.mu h2{font-size:22px}.mu .jb{font-size:15px}.mu .jb.ouro{font-size:16px}
+  .jnDu:not(.so){grid-template-columns:auto minmax(0,1fr)}.jnDu>img{width:min(190px,48vh);margin:0;align-self:start;position:sticky;top:0}.jnH{flex-flow:row nowrap;align-items:center}.jnH>div:first-child{flex:1 1 auto}.jnB{width:min(320px,42vw)}.jnS{font-size:15px}.jnR{margin-top:8px}
+  .dsL{gap:34px 18px;flex-wrap:nowrap;overflow:auto hidden;width:100%;justify-content:safe center}.ds{width:22vh;flex:none;touch-action:pan-x}.dsN{margin-top:2px}.dsN input{width:52px;font-size:28px}.ds .jz{width:38px;height:38px}
+  .jnOc{display:none}.jnG{min-height:min(190px,48vh)}
+}
