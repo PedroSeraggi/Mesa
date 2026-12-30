@@ -523,6 +523,9 @@ html.modoLimpo #mesa:not(.m3d) .pmFx.pmArte{--veu:#0b070580}
 .ladoPilhas{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:8px 10px;border-left:1px solid var(--borda);background:#00000014}
 .ladoPilhas > div{position:relative;height:min(calc(var(--carta-w,92px)*1.05), 42%);aspect-ratio:63/88;border-radius:6%;flex:none}
 .pilhaGrim{box-shadow:calc(var(--camadas)*1px) calc(var(--camadas)*1px) 0 #1a1008,calc(var(--camadas)*1px + 1px) calc(var(--camadas)*1px + 2px) 6px #000b}
+/* topo do grimório à vista (Bolas's Citadel, Future Sight...): a carta fica virada para cima em cima da pilha */
+.ladoPilhas .pilhaGrim>.carta{position:absolute;inset:0;width:100%;height:100%;border-radius:6%}
+.cmd .topoGrim.naPilha{display:none}#mesa.gigante .cmd .topoGrim.naPilha{display:inline-flex}   /* no gigante a pilha não aparece */
 .pilhaGrim.vazia,.pilhaCem.vazia{border:1px dashed var(--borda2);box-shadow:none;display:grid;place-items:center;color:var(--txt3);font-size:10px}
 .pilhaCem{cursor:pointer;background:#120d09}
 .pilhaCem .topoCem{position:absolute;inset:0;border-radius:6%;background:center/cover;filter:saturate(.75) brightness(.85)}
@@ -6933,8 +6936,8 @@ const CORES = ['#C0982F','#B85742','#A487C4','#7FA063','#6f9fc4','#C4B393'];
 // conjurar (mão → pilha), resolver (pilha → campo), virar/desvirar, reorganizar a mão, cartas novas surgindo,
 // carta que transforma (gira mostrando a outra face) e o limpa-campo (3+ permanentes saindo de uma vez: uma onda as leva).
 const GIRO_VIRADA = 90;   // igual ao rotate de .slot.vir .carta
-// fora: as miniaturas do cabeçalho (jogáveis de zonas escondidas, topo revelado), que somem e voltam a cada prioridade
-const FLIP_ZONAS = '#mesa .carta[data-id]:not(.cmd .carta), #mao .carta[data-id], #pilhaF .topoPilha .carta[data-id]';
+// fora: a carta do topo do grimório e as miniaturas do cabeçalho (jogáveis de zonas escondidas), que somem e voltam a cada prioridade
+const FLIP_ZONAS = '#mesa .carta[data-id]:not(.cmd .carta, .pilhaGrim .carta), #mao .carta[data-id], #pilhaF .topoPilha .carta[data-id]';
 let flipAnt = null, flipPrimeiro = true;
 // posição da carta sem a animação em andamento (senão uma atualização no meio do deslize gera outro deslize)
 // e relativa à própria zona quando ela se move junto (a mão sobe e desce ao passar o mouse)
@@ -7877,11 +7880,11 @@ function arruma3(listas, fw, fh){
   return r;
 }
 const FACES3 = '<div class="s3"></div><div class="f3 fn"></div><div class="f3 fb"></div><div class="f3 fo"></div><div class="f3 fl"></div>';
-function pilha3(cls, dados, topo, q, cx, cy, w, titulo, cr){
+function pilha3(cls, dados, topo, q, cx, cy, w, titulo, cr, dica){
   const pos = `left:${(cx - w/2).toFixed(1)}px;top:${(cy - w*RAZ3/2).toFixed(1)}px;--carta-w:${w.toFixed(1)}px`, a = Math.max(5, Math.min(64, q*.95)).toFixed(1);
   const rot = `<div class="${cr}" style="left:${cx.toFixed(1)}px;top:${(cy + w*RAZ3/2 + 12).toFixed(1)}px">${titulo}</div>`;
   if (!q) return [`<div class="vazio3 ${cls}" ${dados} style="${pos};width:${w.toFixed(1)}px;height:${(w*RAZ3).toFixed(1)}px"></div>${rot}`, ''];
-  return [rot, `<div class="px3 ${cls}" ${dados} title="${titulo}: ${q}" style="${pos};--a:${a}px">${FACES3}${topo}<div class="num3">${q}</div></div>`];
+  return [rot, `<div class="px3 ${cls}" ${dados} title="${esc(dica || `${titulo}: ${q}`)}" style="${pos};--a:${a}px">${FACES3}${topo}<div class="num3">${q}</div></div>`];
 }
 const frase3 = (f, n)=> window.t ? window.t(f, {n}) : f.replace('{n}', n);   // frases com número, já na língua escolhida
 const nomeMonte3 = (p, c)=> p.id + '|' + c.nome + '|' + (c.criatura?1:0);
@@ -7910,7 +7913,7 @@ function zona3Html(p, o, i){
   if (!nC && !nE && cmds[0]){ const [x,y,w] = cmds[0]; chao += `<div class="vazio3" style="left:${px(x-w/2)};top:${px(y-w*RAZ3/2)};width:${px(w)};height:${px(w*RAZ3)}"></div>`; }
   if (cmds[0]){ const u = cmds[o.w >= 1100 ? cmds.length-1 : 0]; chao += `<div class="${cr}" style="left:${px(u[0])};top:${px(u[1] + u[2]*RAZ3/2 + 12)}">Comandante</div>`; }
   const cem = p.cemiterio||[], exi = p.exilio||[], sl = sleeve3(p.nome), face = c=>`<div class="t3z face3" style="background-image:url('${imgCarta(c)}')"></div>`;
-  [pilha3('pilhaGrim', `data-grim="${p.id}"`, `<div class="t3z">${sleeveHtml(sl)}</div>`, p.grimorio||0, ...cels[0], 'Grimório', cr),
+  [pilha3('pilhaGrim', `data-grim="${p.id}"`, `<div class="t3z">${P.topo ? cartaHtml(P.topo.c) : sleeveHtml(sl)}</div>`, p.grimorio||0, ...cels[0], 'Grimório', cr, P.topo && P.topo.dica),
    pilha3('pilhaCem', `data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}"`, cem.length ? face(cem[cem.length-1]).replace('face3', 'face3 topoCem') : '', cem.length, ...cels[1], 'Cemitério', cr),
    pilha3('exi3', `data-zona="exilio" data-dono="${p.id}"`, exi.length ? face(exi[exi.length-1]) : '', exi.length, ...cels[2], 'Exílio', cr)].forEach(([a,b])=>{ chao += a; altos += b; });
   // campo
@@ -8611,7 +8614,7 @@ document.addEventListener('click', ev=>{
 }, true);
 // cartas que você pode jogar mas que não estão em nenhuma zona visível
 // (ex.: topo do grimório com Bolas's Citadel, Future Sight...): o XMage manda só o id e o nome da jogada
-function jogaveisOcultos(){
+function ocultos(){   // {topo: a carta do topo do meu grimório que posso olhar, resto: jogáveis sem lugar na tela}
   const j = E.jogo, nomes = j.nomesJogaveis || {};
   const vistos = new Set();
   const add = l => (l||[]).forEach(c=>vistos.add(c.id));
@@ -8631,9 +8634,10 @@ function jogaveisOcultos(){
   const mesmoNome = (a, b) => { a = norm(a); b = norm(b); return !!a && !!b && (a === b || (a.length >= 12 && b.startsWith(a))); };
   const faces = c => [c.nome, c.nomeVerso, ...String(c.nome||'').split(' // ')].filter(Boolean);
   // carta que você está olhando no topo do grimório (Bolas's Citadel...): vem com edição e número, então tem a arte certa
-  let topo = null;
-  (j.zonas||[]).forEach(z=>{ if (z.topoOlhado && (z.cartas||[]).length) topo = z.cartas[0]; });
   const eu = j.jogadores.find(p=>p.eu);
+  let topo = (eu && eu.topoVisto) || null;
+  (j.zonas||[]).forEach(z=>{ if (!topo && z.topoOlhado && (z.cartas||[]).length) topo = z.cartas[0]; });
+  if (topo) vistos.add(topo.id);
   if (topo && eu && eu.topo && eu.topo.id === topo.id) topo = null;   // já aparece como topo revelado
   // nomes de tudo que já está à vista: o comandante na zona de comando, por exemplo, às vezes vem com outro id
   const nomesVistos = [];
@@ -8648,23 +8652,25 @@ function jogaveisOcultos(){
     const chave = doTopo ? 'topo' : norm(nome);
     if (!porNome.has(chave)) porNome.set(chave, {id, jogada, nome, doTopo});
   });
-  const quadro = (c, jogada, rotulo) => {
-    if (!cacheCartas.has(c.id)) cacheCartas.set(c.id, Object.assign({regras:[], tipo:''}, c));
-    const dica = jogada ? `Você pode jogar: ${esc(jogada)}` : 'Topo do seu grimório (você pode olhar)';
-    return `<div class="topoGrim jogavelOculto" title="${dica}">${cartaHtml(c,{w:'46px'})}<span>${rotulo}</span></div>`;
-  };
-  let html = '';
+  const r = {topo:null, resto:[]}, guarda = c => { if (!cacheCartas.has(c.id)) cacheCartas.set(c.id, Object.assign({regras:[], tipo:''}, c)); return c; };
   if (topo){
     const jog = porNome.get('topo');
     // o id clicado precisa ser um dos jogáveis (as faces de uma carta dupla têm ids próprios)
     const proprio = (j.jogaveis||[]).includes(topo.id) && nomes[topo.id];
     const id = proprio || !jog ? topo.id : jog.id;
     const jogada = proprio ? String(nomes[topo.id][0]||'') : jog && jog.jogada;
-    html += quadro(Object.assign({}, topo, {id, nome: topo.nome || (jog && jog.nome) || ''}), jogada, jogada ? 'jogar' : 'topo');
+    r.topo = {c: guarda(Object.assign({}, topo, {id, nome: topo.nome || (jog && jog.nome) || ''})), jogada};
   }
-  porNome.forEach((x, k)=>{ if (k !== 'topo') html += quadro({id:x.id, nome:x.nome, set:'', num:''}, x.jogada, 'jogar'); });
-  return html;
+  porNome.forEach((x, k)=>{ if (k !== 'topo') r.resto.push({c: guarda({id:x.id, nome:x.nome, set:'', num:''}), jogada:x.jogada}); });
+  return r;
 }
+// a carta à vista no topo do grimório de um jogador: revelada para todos (Future Sight) ou só para mim (Bolas's Citadel)
+function topoDe(p){
+  if (p.topo) return {c:p.topo, dica:'Topo do grimório (revelado)'};
+  const t = p.eu && ocultos().topo;
+  return t ? {c:t.c, jogada:t.jogada, dica: t.jogada ? `Você pode jogar: ${t.jogada}` : 'Topo do seu grimório (você pode olhar)'} : null;
+}
+const miniTopo = (x, dica, rotulo, cls) => `<div class="topoGrim jogavelOculto ${cls||''}" title="${esc(dica)}">${cartaHtml(x.c,{w:'46px'})}<span>${rotulo}</span></div>`;
 const PROT_PT = {white:'branco', blue:'azul', black:'preto', red:'vermelho', green:'verde', everything:'tudo', creatures:'criaturas', 'each color':'todas as cores', 'all colors':'todas as cores', 'monocolored':'monocoloridos', 'multicolored':'multicoloridos', instants:'mágicas instantâneas', sorceries:'feitiços', artifacts:'artefatos', enchantments:'encantamentos', 'the chosen color':'a cor escolhida', 'the chosen player':'o jogador escolhido'};
 // emblemas dos chefes da campanha (plugin da Mesa): arte própria e as regras em português ao passar o mouse
 const EMBLEMAS_CHEFE = {
@@ -8757,7 +8763,7 @@ function nivelAnel(p){
   return Math.max(1, Math.min(4, n));
 }
 function tabuleiro(p, estilo, partes){   // partes: só os pedaços, para a Mesa 3D arrumar do jeito dela
-  const alvos = alvosAtivos();
+  const alvos = alvosAtivos(), topo = topoDe(p);
   const pool = Object.entries(p.mana||{}).filter(([k,v])=>v>0);
   const simb = {WHITE:'W',BLUE:'U',BLACK:'B',RED:'R',GREEN:'G',COLORLESS:'C'};
   const marc = (p.marcadores||[]).filter(([n])=>!/poison|veneno/i.test(n||'')).map(([n,q])=>`<span class="tag">${esc(n)} ${q}</span>`).join('');
@@ -8767,7 +8773,7 @@ function tabuleiro(p, estilo, partes){   // partes: só os pedaços, para a Mesa
         <div class="tags">${p.ativo?'<span class="tag vez">Vez</span>':''}${p.prioridade?'<span class="tag prio">Prioridade</span>':''}${p.monarca?'<span class="tag">Monarca</span>':''}${p.iniciativa?'<span class="tag">Iniciativa</span>':''}${nivelAnel(p)?`<span class="tag anelTagJ" title="O Anel tentou este jogador ${nivelAnel(p)} vez(es)">${ICO.anel} Anel nível ${nivelAnel(p)}</span>`:''}${marc}</div></div>
       <div class="vidaBox">${pool.length?`<div class="pool${p.eu?' meu'+(E.prompt&&E.prompt.tipo==='mana'?' pagando':''):''}" ${p.eu?`data-dica="${esc(t('Mana flutuante: clique para usar'))}"`:''} title="Mana sobrando no pool: clique para usar">${pool.map(([k,v])=>`<span class="mn" ${p.eu?`data-mana="${k}"`:''} title="Usar mana do pool"><img src="https://svgs.scryfall.io/card-symbols/${simb[k]}.svg">${v}</span>`).join('')}</div>`:''}<div class="vida ${p.vida<=10?'baixa':''}">${p.vida}</div>${danoCmdHtml(p)}${venenoHtml(p)}</div>
       <div class="linha2">
-      <div class="cmd">${(p.comando||[]).filter(c=>!ehComandante(c) && !c.emblema).map(c=>cartaHtml(c,{w:'46px'})).join('')}${p.topo?`<div class="topoGrim" title="Topo do grimório (revelado)">${cartaHtml(p.topo,{w:'46px'})}<span>topo</span></div>`:''}${p.eu?jogaveisOcultos():''}</div>
+      <div class="cmd">${(p.comando||[]).filter(c=>!ehComandante(c) && !c.emblema).map(c=>cartaHtml(c,{w:'46px'})).join('')}${topo?miniTopo(topo, topo.dica, topo.jogada ? 'jogar' : 'topo', 'naPilha'):''}${p.eu?ocultos().resto.map(x=>miniTopo(x, `Você pode jogar: ${x.jogada}`, 'jogar')).join(''):''}</div>
       <div class="stats">
         <div class="st"><b>${p.mao}</b>mão</div>
         <div class="st"><b>${p.grimorio}</b>grimório</div>
@@ -8825,12 +8831,12 @@ function tabuleiro(p, estilo, partes){   // partes: só os pedaços, para a Mesa
   const ladoCmd = (cmds.length || embl.length) ? `<div class="ladoCmd">${cmds.length?`<div class="rotCmdLado">Comandante</div>${cmdsH.join('')}`:''}
     ${emblH.join('')}</div>` : '';
   const alvoJ = alvos.has(p.id) ? `<div class="faixaAlvoJog" data-jog="${p.id}">${ICO.alvo} ${window.LINGUA==='en'?'Click here to target':'Clique aqui para escolher'} <b>${esc(p.nome)}</b>${window.LINGUA==='en'?'':' como alvo'}</div>` : '';
-  if (partes) return {cab, alvoJ, alvo:alvos.has(p.id), cri, out, ter, anex, posJ, cmds:cmdsH, embl:emblH};
+  if (partes) return {cab, topo, alvoJ, alvo:alvos.has(p.id), cri, out, ter, anex, posJ, cmds:cmdsH, embl:emblH};
   // grimório (pilha com a sleeve do dono, mais alta quanto mais cartas) e cemitério (a última carta, virada para cima)
   const cemTopo = (p.cemiterio||[])[(p.cemiterio||[]).length - 1], nGrim = p.grimorio || 0, sl = sleeveDe(p.nome);
   const camadas = Math.min(6, Math.ceil(nGrim / 15));
   const pilhas = `<div class="ladoPilhas">
-      <div class="pilhaGrim ${nGrim?'':'vazia'}" data-grim="${p.id}" title="Grimório: ${nGrim} carta(s)" style="--camadas:${camadas}">${nGrim ? `${sleeveHtml(sl)}` : ''}<b>${nGrim}</b></div>
+      <div class="pilhaGrim ${nGrim?'':'vazia'}" data-grim="${p.id}" title="${topo ? esc(topo.dica) : `Grimório: ${nGrim} carta(s)`}" style="--camadas:${camadas}">${nGrim ? topo ? cartaHtml(topo.c) : sleeveHtml(sl) : ''}<b>${nGrim}</b></div>
       <div class="pilhaCem ${cemTopo?'':'vazia'}" data-cem="${p.id}" data-zona="cemiterio" data-dono="${p.id}" title="Cemitério: ${(p.cemiterio||[]).length} carta(s). Clique para ver.">${cemTopo ? `<div class="topoCem" style="background-image:url('${imgCarta(cemTopo)}')"></div>` : '<span>Cemitério</span>'}<b>${(p.cemiterio||[]).length}</b></div>
     </div>`;
   return `<div class="tab ${p.ativo?'ativo':''} ${p.saiu?'saiu':''} ${alvos.has(p.id)?'tabAlvo':''}" ${p.eu?'data-eu="1"':''} data-jog="${esc(p.nome)}" style="${estilo||''}">${cab}${alvoJ}<div class="corpoTab"><div class="campo">${corpo}</div>${ladoCmd}${pilhas}</div></div>`;
@@ -8919,7 +8925,7 @@ function indexarCartas(){
   cacheCartas.clear(); niveisDeCmd();
   const j=E.jogo; const add=l=>(l||[]).forEach(c=>cacheCartas.set(c.id,c));
   j.jogadores.forEach(p=>(p.campo||[]).forEach(c=>add(c.exilou)));
-  add(j.mao); add(j.pilha); j.jogadores.forEach(p=>{add(p.campo);add(p.cemiterio);add(p.exilio);add(p.comando);});
+  add(j.mao); add(j.pilha); j.jogadores.forEach(p=>{add(p.campo);add(p.cemiterio);add(p.exilio);add(p.comando);if (p.topo) add([p.topo]);if (p.topoVisto) add([Object.assign({regras:[], tipo:''}, p.topoVisto)]);});
   (j.zonas||[]).forEach(z=>add(z.cartas));
   if (E.prompt){ add(E.prompt.cartas); add(E.prompt.pilha1); add(E.prompt.pilha2); }
 }

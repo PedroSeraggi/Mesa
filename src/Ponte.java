@@ -4931,6 +4931,31 @@ public class Ponte implements MageClient {
     }
     final LigaExilio ligaExilio = new LigaExilio();
 
+    /**
+     * A carta do topo do meu grimório, com "você pode olhar a qualquer momento" (Bolas's Citadel, Radha...). O XMage a manda só em algumas
+     * atualizações e limpa logo depois: na hora de jogar ela já não vem. Fica lembrada enquanto quem deixa olhar estiver no meu campo e o
+     * grimório tiver o mesmo tanto de cartas; quando o topo muda, o XMage manda o novo.
+     */
+    static class TopoVisto {
+        private static final java.util.regex.Pattern OLHAR = java.util.regex.Pattern.compile("look at the top card of your library (at )?any time", java.util.regex.Pattern.CASE_INSENSITIVE);
+        private String jogo = "";
+        private int restam;
+        private Map<String, Object> carta;
+
+        /** agora: a que veio nesta atualização, ou null. naoLa: ids que já saíram do grimório (mão, campo, pilha...). Devolve a que a tela mostra, ou null */
+        Map<String, Object> ver(String jogo, Map<String, Object> agora, int grimorio, List<List<String>> regrasDoCampo, Set<String> naoLa) {
+            boolean pode = false;
+            for (List<String> rs : regrasDoCampo) if (rs != null) for (String r : rs) if (r != null && OLHAR.matcher(r).find()) pode = true;
+            if (!pode || !jogo.equals(this.jogo)) carta = null;
+            this.jogo = jogo;
+            if (!pode) return null;
+            if (agora != null) { carta = agora; restam = grimorio; }
+            else if (carta != null && (restam != grimorio || naoLa.contains(String.valueOf(carta.get("id"))))) carta = null;
+            return carta;
+        }
+    }
+    final TopoVisto topoVisto = new TopoVisto();
+
     Map<String, Object> mapearJogo(GameView g, boolean comJogaveis) {
         Map<String, Object> m = new LinkedHashMap<>();
         Map<UUID, Map<String, Object>> campoTodo = new LinkedHashMap<>();   // permanentes de todos, para ligar às cartas que exilaram
@@ -5033,6 +5058,7 @@ public class Ponte implements MageClient {
                 zonas.add(z);
             }
         }
+        Map<String, Object> topoAgora = null, zonaTopo = null;
         if (g.getLookedAt() != null) {
             for (LookedAtView r : g.getLookedAt()) {
                 Map<String, Object> z = new LinkedHashMap<>();
@@ -5059,9 +5085,23 @@ public class Ponte implements MageClient {
                 }
                 z.put("cartas", l);
                 if (r.getName() != null && r.getName().toLowerCase().startsWith("top card of")) z.put("topoOlhado", true);
+                if ("Top card of your library".equals(r.getName()) && l.size() == 1) { topoAgora = l.get(0); zonaTopo = z; }
                 zonas.add(z);
             }
         }
+        if (!assistindo && playerId != null) try {
+            for (PlayerView p : g.getPlayers()) {
+                if (!p.getPlayerId().equals(playerId)) continue;
+                List<List<String>> regras = new ArrayList<>();
+                Set<String> naoLa = new HashSet<>();
+                for (PermanentView x : p.getBattlefield().values()) { regras.add(x.getRules()); naoLa.add(x.getId().toString()); }
+                for (CardsView cv : Arrays.asList(g.getMyHand(), p.getGraveyard(), p.getExile(), g.getStack())) if (cv != null) naoLa.addAll(ids(cv.keySet()));
+                Map<String, Object> t = topoVisto.ver(String.valueOf(gameId), topoAgora, p.getLibraryCount(), regras, naoLa);
+                if (t == null) break;
+                for (Map<String, Object> j : jogadores) if (Boolean.TRUE.equals(j.get("eu"))) j.put("topoVisto", t);
+                if (zonaTopo != null) zonas.remove(zonaTopo);   // já aparece na pilha do grimório: não abre a janela
+            }
+        } catch (Exception e) { e.printStackTrace(); }
         // mãos que você pode ver (Telepathy, Glasses of Urza...)
         java.util.function.BiConsumer<String, SimpleCardsView> mao = (nome, cs) -> {
             if (cs == null || cs.isEmpty()) return;
