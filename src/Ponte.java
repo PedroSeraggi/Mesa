@@ -602,6 +602,7 @@ public class Ponte implements MageClient {
             m.put("jogo", jogo);
             m.put("prompt", prompt);
             m.put("log", new ArrayList<>(log));
+            { Estatisticas st = stats; if (st != null) m.put("danoCmd", st.danoDeCmd.lista()); }
             m.put("avisos", new ArrayList<>(avisos));
             m.put("resultado", resultado);
             if (JORNADA) m.put("jornada", lutaJornada);
@@ -1112,6 +1113,95 @@ public class Ponte implements MageClient {
     final Object travaPerfil = new Object();
     JsonObject perfil = null;
     // =====================================================================
+    /**
+     * Dano de comandante de cada um em cada um. O XMage escreve o total no histórico ("X did 8 combat damage to Y during the game")
+     * e nas regras da carta. Conta pelo id da carta: o nome muda quando ela se transforma ou vira cópia de outra.
+     */
+    static class DanoCmd {
+        static class Cmd {
+            String dono, nome, verso; final Set<String> ids = new HashSet<>();
+            boolean chama(String a, String b) { return nome.equals(a) || nome.equals(b) || verso != null && (verso.equals(a) || verso.equals(b)); }
+        }
+        static class Golpe { int turno, total; String id, carta, vitima; }
+        final List<Cmd> cmds = new ArrayList<>();
+        final List<Golpe> golpes = new ArrayList<>();
+        int turno = 0;
+
+        static final String MARCA = "<b>Commander</b>";
+        static final java.util.regex.Pattern LINHA = java.util.regex.Pattern.compile("^(?:<font[^>]*object_id='([^']+)'[^>]*>)?(.+?)(?: \\[\\w+\\])? did (\\d+) combat damage to (.+?) during the game");
+        static final java.util.regex.Pattern REGRA = java.util.regex.Pattern.compile("^Commander did (\\d+) combat damage to player (.+?)\\.$");
+        static final java.util.regex.Pattern VOLTOU = java.util.regex.Pattern.compile("Rolling back to start of turn (\\d+)");
+
+        static String limpo(String s) { return s.replaceAll("<[^>]+>", "").trim(); }
+
+        synchronized void linha(String bruta) {
+            java.util.regex.Matcher m;
+            if ((m = LINHA.matcher(bruta.trim())).find()) anota(m.group(1), limpo(m.group(2)), limpo(m.group(4)), Integer.parseInt(m.group(3)));
+            else if ((m = VOLTOU.matcher(bruta)).find()) { int t = Integer.parseInt(m.group(1)); golpes.removeIf(g -> g.turno >= t); turno = t; }
+        }
+
+        void anota(String id, String carta, String vitima, int total) {
+            Golpe g = new Golpe(); g.turno = turno; g.id = id; g.carta = carta; g.vitima = vitima; g.total = total; golpes.add(g);
+        }
+
+        /** Aprende quem é comandante de quem. Serve também para quem entrou no meio da partida e não tem o histórico. */
+        @SuppressWarnings("unchecked")
+        synchronized void foto(List<Map<String, Object>> js, int t) {
+            turno = t;
+            for (String zona : new String[]{"comando", "campo", "cemiterio", "exilio"}) for (Map<String, Object> p : js)
+                for (Object o : (List<Object>) p.getOrDefault(zona, Collections.emptyList())) {
+                    if (!(o instanceof Map)) continue;
+                    Map<String, Object> c = (Map<String, Object>) o;
+                    if (!(c.get("regras") instanceof List)) continue;
+                    List<Object> regras = (List<Object>) c.get("regras");
+                    if (regras.stream().noneMatch(r -> String.valueOf(r).startsWith(MARCA))) continue;
+                    Cmd cmd = acha(c, String.valueOf(p.get("nome")), zona.equals("comando"));
+                    if (cmd == null) continue;
+                    String id = String.valueOf(c.get("id")); cmd.ids.add(id);
+                    for (Object r : regras) {
+                        java.util.regex.Matcher m = REGRA.matcher(limpo(String.valueOf(r)));
+                        if (m.find() && Integer.parseInt(m.group(1)) > total(cmd, m.group(2))) anota(id, cmd.nome, m.group(2), Integer.parseInt(m.group(1)));
+                    }
+                }
+        }
+
+        Cmd acha(Map<String, Object> c, String jogador, boolean noComando) {
+            String id = String.valueOf(c.get("id")), nome = String.valueOf(c.get("nome")), verso = c.get("nomeVerso") == null ? null : String.valueOf(c.get("nomeVerso"));
+            for (Cmd x : cmds) if (x.ids.contains(id)) return x;
+            for (Cmd x : cmds) if (x.dono.equals(jogador) && x.chama(nome, verso)) return x;
+            if (!noComando) {   // pode estar com outro jogador, ou com o nome de uma carta copiada
+                for (Cmd x : cmds) if (x.chama(nome, verso)) return x;
+                List<Cmd> dele = new ArrayList<>(); for (Cmd x : cmds) if (x.dono.equals(jogador)) dele.add(x);
+                if (!dele.isEmpty()) return dele.size() == 1 ? dele.get(0) : null;
+            }
+            Cmd x = new Cmd(); x.dono = jogador;
+            boolean virada = Boolean.TRUE.equals(c.get("verso")) && verso != null;
+            x.nome = virada ? verso : nome; x.verso = virada ? nome : verso;
+            cmds.add(x); return x;
+        }
+
+        int total(Cmd c, String vitima) {
+            for (int i = golpes.size() - 1; i >= 0; i--) {
+                Golpe g = golpes.get(i);
+                if (g.vitima.equals(vitima) && (g.id != null && c.ids.contains(g.id) || g.id == null && c.chama(g.carta, null))) return g.total;
+            }
+            return 0;
+        }
+
+        /** [{dono, nome, em: {vítima: total}}] */
+        synchronized List<Map<String, Object>> lista() {
+            List<Map<String, Object>> r = new ArrayList<>();
+            for (Cmd c : cmds) {
+                Map<String, Object> m = new LinkedHashMap<>(); m.put("dono", c.dono); m.put("nome", c.nome);
+                Map<String, Integer> em = new LinkedHashMap<>();
+                for (Golpe g : golpes) { int n = total(c, g.vitima); if (n > 0) em.put(g.vitima, n); }
+                m.put("em", em); r.add(m);
+            }
+            return r;
+        }
+    }
+
+    // =====================================================================
     // Resumo da partida: a ponte lê o histórico ("X loses 3 life at combat from Y [id]", "TURN 5 for Z (40 - 38)"...)
     // e as fotos da mesa, e monta dano entre jogadores, eliminações, vida por turno e destaques.
     static class Estatisticas {
@@ -1126,6 +1216,7 @@ public class Ponte implements MageClient {
         List<Map<String, Object>> eliminacoes = new ArrayList<>();
         List<Map<String, Object>> vidaPorTurno = new ArrayList<>();
         Set<String> comandantes = new HashSet<>();
+        final DanoCmd danoDeCmd = new DanoCmd();
         Map<String, Set<String>> cmdsDe = new HashMap<>();       // jogador -> nomes dos comandantes dele
         Map<String, List<Map<String, Object>>> cmdCartas = new HashMap<>();   // jogador -> {nome, set, num} dos comandantes dele (os níveis de comandante contam por aqui)
         Map<String, Integer> taxa = new java.util.concurrent.ConcurrentHashMap<>();   // "jogador|comandante" -> vezes conjurado
@@ -1150,6 +1241,7 @@ public class Ponte implements MageClient {
         static void soma2(Map<String, Map<String, Integer>> m, String a, String b, int n) { m.computeIfAbsent(a, x -> new LinkedHashMap<>()).merge(b, n, Integer::sum); }
 
         void linha(String bruta) {
+            danoDeCmd.linha(bruta);
             String t = bruta.replaceAll("<[^>]+>", "").trim();
             java.util.regex.Matcher m;
             if ((m = TURNO.matcher(t)).find()) {
@@ -1212,6 +1304,7 @@ public class Ponte implements MageClient {
             if (js == null) return;
             if (ordem.isEmpty()) for (Map<String, Object> p : js) ordem.add((String) p.get("nome"));
             int t = jogo.get("turno") instanceof Number ? ((Number) jogo.get("turno")).intValue() : turno;
+            danoDeCmd.foto(js, t);
             // criaturas que saíram do campo: conta para o jogador do turno (se não era dele) ou para quem ela atacava
             Map<String, String> donoAgora = new HashMap<>(), atacandoAgora = new HashMap<>();
             for (Map<String, Object> p : js)
@@ -1237,6 +1330,7 @@ public class Ponte implements MageClient {
                 for (Object c : (List<Object>) p.getOrDefault("comando", Collections.emptyList()))
                     if (c instanceof Map) {
                         comandantes.add(String.valueOf(((Map<String, Object>) c).get("nome")));
+                        if (((Map<String, Object>) c).get("nomeVerso") != null) comandantes.add(String.valueOf(((Map<String, Object>) c).get("nomeVerso")));   // transformado, ataca com o nome do verso
                         if (!Boolean.TRUE.equals(((Map<String, Object>) c).get("emblema"))) cmdsDe.computeIfAbsent(nome, k -> new HashSet<>()).add(String.valueOf(((Map<String, Object>) c).get("nome")));
                         guardaCmd(nome, (Map<String, Object>) c);
                     }

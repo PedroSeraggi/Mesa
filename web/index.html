@@ -8277,7 +8277,7 @@ function verificarEntradaCmd(){
   const js = E.jogo.jogadores || [];
   const chave = js.map(j=>j.nome).sort().join('|');
   if (chave !== cmdChaveJogo){ cmdChaveJogo = chave; cmdVistos = null; cmdJaEntrou = new Set(); }
-  danoComandante();   // atualiza quem é comandante de quem
+  aprenderComandantes();
   const agora = [];
   for (const p of js) for (const c of (p.campo||[])) if (nomesComandantes.get(c.nome) === p.nome) agora.push([p, c]);
   const ids = new Set(agora.map(([p,c])=>c.id));
@@ -8562,30 +8562,18 @@ function infoCombate(){
   return {atk, blk};
 }
 
-// ---- dano de comandante: somado a partir do histórico ("X did N combat damage to Y") ----
+// ---- dano de comandante: a Ponte conta pelo id da carta (E.danoCmd), porque o nome muda quando ela se transforma ----
 const nomesComandantes = new Map();   // nome do comandante -> dono (vai sendo descoberto ao longo da partida)
 let danoCmdAberto = new Set();
 let cmdsDaPartida = null;   // seu id de jogador, que o XMage troca a cada partida
-function danoComandante(){
-  if (!E || !E.jogo) return {};
+function aprenderComandantes(){
+  if (!E || !E.jogo) return;
   // partida nova: esquece os comandantes da anterior (senão a lista de dano de comandante mostrava
   // comandantes de partidas antigas que nem estão nesta)
   const chave = (E.eu || '') + '|' + E.jogo.jogadores.map(p=>p.nome).sort().join('|');
   if (chave !== cmdsDaPartida){ cmdsDaPartida = chave; nomesComandantes.clear(); }
   for (const p of E.jogo.jogadores) for (const c of (p.comando||[])) if (c.nome && !c.habilidade && ehComandante(c) && !c.plano) nomesComandantes.set(c.nome, p.nome);
   for (const c of (E.cartoes||[])) for (const x of (c.cmds||[])) if (x.nome && !nomesComandantes.has(x.nome)) nomesComandantes.set(x.nome, c.nome || c.jogador);
-  const tot = {};
-  for (const l of (E.log||[])){
-    const m = semHtml(l.msg).match(/^(.+?)(?: \[\w+\])? did (\d+) combat damage to (.+?)\.?\s*$/);
-    if (!m || !nomesComandantes.has(m[1])) continue;
-    // o texto pode ter coisas depois do nome ("... during the game"): acha o jogador pelo começo
-    const pj = E.jogo.jogadores.slice().sort((x,y)=>y.nome.length-x.nome.length).find(x=>m[3].trim().startsWith(x.nome)); if (!pj) continue;
-    // o XMage escreve o TOTAL acumulado ("did 16 combat damage to Y during the game"), não o dano daquele
-    // combate: somar as linhas contava o mesmo dano várias vezes (ex.: 8 + 16 = 24 quando eram 16)
-    const alvo = pj.nome, t = (tot[alvo] = tot[alvo] || {});
-    t[m[1]] = /during the game/i.test(m[3]) ? +m[2] : (t[m[1]]||0) + (+m[2]);
-  }
-  return tot;
 }
 function venenoHtml(p){
   const m = (p.marcadores||[]).find(([n])=>/poison|veneno/i.test(n||'')); const q = m ? m[1] : 0;
@@ -8595,14 +8583,15 @@ function venenoHtml(p){
   return `<span class="venBox ${cls}" title="${lim === 15 ? 'Veneno do time: com 15 o time perde' : 'Marcadores de veneno: com 10 o jogador perde'}"><svg viewBox="0 0 16 16"><path d="M8 1C5 5 3 7.5 3 10a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/></svg>${q}/${lim}</span>`;
 }
 function danoCmdHtml(p){
-  const tot = (danoComandante()[p.nome]) || {};
-  const outros = [...nomesComandantes.entries()].filter(([n,dono])=>dono!==p.nome && !(p.comando||[]).some(c=>c.nome===n)).map(([n])=>n);
+  aprenderComandantes();
+  const vistos = E.danoCmd||[], outros = vistos.filter(c=>c.dono!==p.nome).map(c=>[c.nome, (c.em||{})[p.nome]||0]);
+  for (const [n, dono] of nomesComandantes) if (dono!==p.nome && !vistos.some(c=>c.nome===n.split(' // ')[0])) outros.push([n, 0]);   // ainda não apareceu na mesa
   if (!outros.length) return '';
-  const maior = Math.max(0, ...Object.values(tot));
+  const maior = Math.max(...outros.map(([,q])=>q));
   const cls = q => q>=18 ? 'perigo' : q>=15 ? 'alerta' : '';
   const aberto = danoCmdAberto.has(p.id);
   return `<button class="dcBtn ${cls(maior)}" data-dc="${p.id}" title="Dano de comandante recebido">${maior?`⚔${maior}`:'⚔'}<span>${aberto?'▴':'▾'}</span></button>
-    ${aberto?`<div class="dcLista"><div class="dcTit">Dano de comandante (21 = derrota)</div>${outros.map(n=>{ const q = tot[n]||0; return `<div class="dcLinha ${cls(q)}"><span>${esc(n)}</span><b>${q}/21</b></div><div class="dcBarra"><div style="width:${Math.min(100,q/21*100)}%"></div></div>`; }).join('')}</div>`:''}`;
+    ${aberto?`<div class="dcLista"><div class="dcTit">Dano de comandante (21 = derrota)</div>${outros.map(([n,q])=>{ return `<div class="dcLinha ${cls(q)}"><span>${esc(n)}</span><b>${q}/21</b></div><div class="dcBarra"><div style="width:${Math.min(100,q/21*100)}%"></div></div>`; }).join('')}</div>`:''}`;
 }
 document.addEventListener('click', ev=>{
   const b = ev.target.closest && ev.target.closest('[data-dc]'); if (!b) return;
