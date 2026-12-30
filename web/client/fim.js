@@ -45,8 +45,8 @@ MODULOS.push(C=>{
 
   // ================================================================ da mesa para o resultado
   const titulo = ()=>R.assistindo ? 'Fim da partida' : R.ganhou === null ? 'Fim de jogo' : R.ganhou ? 'Vitória' : 'Derrota';
-  // a conta do servidor chegou: o nível, o ouro e a campanha são lidos de novo (sem isso o mapa abriria como era antes da vitória)
-  const contou = x=>{ if (x && x.nivel) X.nivel = x.nivel; X.leSaldo(); R.lido = X.leCamp().then(r=>r && !r.erro ? r : X.leCamp()); };
+  // a conta do servidor chegou: o nível, o ouro, a campanha, o placar dos cartazes e o deck ganho são lidos de novo (sem isso o menu ficaria como era antes da vitória)
+  const contou = x=>{ if (x && x.nivel) X.nivel = x.nivel; X.leSaldo(); if (!R.camp) X.leEventos(true); if (x && (x.deckGanhoNome || x.natalPremio)) X.leDecks(); R.lido = X.leCamp().then(r=>r && !r.erro ? r : X.leCamp()); };
   async function termina(E){ if (ocupado || C.passando || C.lutando || R) return false; ocupado = true; let g = null; const res = E.resultado || {};
     try { const x = res.xp, m = partida(E); R = {...m, ganhou:m.assistindo || res.venceu === undefined ? null : !!res.venceu, camp:m.assistindo ? null : campDe(x), u:C.ultima, xpDe:x, g:premios(x), erro:res.xpErro ? X.limpo(res.xpErro) : ''}; comCmd(); if (x || R.erro) contou(x); parte = m.assistindo ? 'partida' : 'premios'; H.poe('vidro', true); if (anima()) g = await (festa() || golpe(!!R.ganhou)); await C.volta(()=>{ if (g) g.remove(); H.mesa(''); return monta(); }); } finally { if (g) g.remove(); H.mesa(''); ocupado = false; } if (R) conta(); return true; }
   // a conta do XP chega do servidor um pouco depois do fim da partida
@@ -112,7 +112,7 @@ MODULOS.push(C=>{
   addEventListener('resize', ()=>{ if (R && parte === 'dano' && $('.fmG')) liga($('.fmB')); });
 
   // ================================================================ a saída
-  function fechaFim(){ if (!R && !$('#fimP')) return; if (R && R.camp && R.ganhou && !R.lido) [3000,10000].forEach(ms=>setTimeout(X.leCamp, ms)); R = null; if (X.E && X.E.fase === 'fim') X.pega('/api/sair', {}, null); X.leSaldo(); X.lePerfil(); vez++; html.classList.remove('noFim'); const f = $('#fimP'); if (f) f.remove(); }
+  function fechaFim(){ if (!R && !$('#fimP')) return; if (R && R.ganhou && !R.lido) [3000,10000].forEach(ms=>setTimeout(R.camp ? X.leCamp : ()=>{ X.leEventos(true); X.leDecks(); }, ms)); R = null; if (X.E && X.E.fase === 'fim') X.pega('/api/sair', {}, null); X.leSaldo(); X.lePerfil(); vez++; html.classList.remove('noFim'); const f = $('#fimP'); if (f) f.remove(); }
   const sai = (dir, f)=>{ if (ocupado || C.passando || !R) return; pulou = true; return C.cruza(dir, f); };
   C.acoes.fimMenu = ()=>sai(-1, ()=>C.abreAba(est.aba === 'campanha' ? 'jogar' : est.aba));
   // quem clica antes de a vitória ser guardada espera por ela, até 6 s: o mapa precisa abrir já com a batalha vencida
