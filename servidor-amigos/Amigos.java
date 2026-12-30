@@ -807,7 +807,7 @@ public class Amigos {
             // cartas de pools antigos: não saem mais no booster, mas continuam na coleção de quem já tem
             if (p.has("legado")) for (JsonElement e : p.getAsJsonArray("legado")) { JsonObject c = e.getAsJsonObject();
                 String ra = str(c, "raridade"); c.addProperty("faixa", ra.equals("Mythic") ? "mitica" : ra.equals("Rare") ? "rara" : ra.equals("Uncommon") ? "incomum" : "comum");
-                cartaPorChave.putIfAbsent(chaveCarta(c), c); }
+                if (cartaPorChave.putIfAbsent(chaveCarta(c), c) == null) c.addProperty("legado", true); }
             // lendárias (criaturas que podem ser comandante), de qualquer raridade: um espaço garantido no booster
             JsonArray lend = new JsonArray();
             for (String r : new String[]{"incomum", "rara", "mitica"}) for (JsonElement e : p.getAsJsonArray(r)) if (!str(e.getAsJsonObject(), "lendaria").isEmpty()) lend.add(e);
@@ -913,14 +913,21 @@ public class Amigos {
             }
             case "usarVisual": { usarVisual(u, texto(c, "item", 30, "")); break; }
             case "cartasExatas": {   // o catálogo da carta exata: raras e míticas, e as do Abismo só depois do Krenko
-                todasAsCartas(); boolean ab = abismoAberto(u); List<Map<String, Object>> l = new ArrayList<>();
+                todasAsCartas(); boolean ab = abismoAberto(u); List<JsonObject> venda = new ArrayList<>(); Set<String> atuais = new HashSet<>();
                 for (JsonObject x : cartaPorChave.values()) {
-                    boolean doMundo2 = str(x, "mundo").equals("mundo2"); String f = str(x, "faixa");
-                    if ((doMundo2 && !ab) || !(f.equals("rara") || f.equals("mitica")) || str(x, "tipo").contains("Basic Land")) continue;
+                    String f = str(x, "faixa");
+                    if ((str(x, "mundo").equals("mundo2") && !ab) || !(f.equals("rara") || f.equals("mitica")) || str(x, "tipo").contains("Basic Land")) continue;
+                    venda.add(x); if (!x.has("legado")) atuais.add(str(x, "nome"));
+                }
+                Map<String, Integer> tenho = new HashMap<>();   // por nome: o deck só aceita uma cópia, seja de que edição for
+                for (Map.Entry<String, Integer> e : u.colecao.entrySet()) { JsonObject x = cartaPorChave.get(e.getKey()); if (x != null) tenho.merge(str(x, "nome"), e.getValue(), Integer::sum); }
+                List<Map<String, Object>> l = new ArrayList<>();
+                for (JsonObject x : venda) {
+                    if (x.has("legado") && atuais.contains(str(x, "nome"))) continue;   // a edição antiga só entra quando não há uma atual
                     Map<String, Object> m = new LinkedHashMap<>();
                     for (String k : new String[]{"nome", "set", "num", "cores", "tipo", "faixa"}) m.put(k, str(x, k));
-                    if (doMundo2) m.put("abismo", true);
-                    int q = u.colecao.getOrDefault(chaveCarta(x), 0); if (q > 0) m.put("tenho", q);
+                    if (str(x, "mundo").equals("mundo2")) m.put("abismo", true);
+                    int q = tenho.getOrDefault(str(x, "nome"), 0); if (q > 0) m.put("tenho", q);
                     l.add(m);
                 }
                 l.sort(Comparator.comparing(m -> (String) m.get("nome")));
