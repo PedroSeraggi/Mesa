@@ -174,6 +174,7 @@ h1.longo{font-size:calc(47*var(--u))}
 .elo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:url(pincel/risco2.webp) center/100% 100%;opacity:.55;transition:opacity .2s}.elo:hover{color:#fff0cc}.elo:hover::after{opacity:1}
 
 /* ---------- decks: as caixinhas 3D */
+.dkA{margin:0 auto 0 calc(20*var(--u));padding-bottom:calc(5*var(--u))}.dkA .modo{white-space:nowrap}#v-decks .cab{flex-wrap:wrap;row-gap:6px}#v-decks .barraD{margin-left:auto}#v-decks .busca input{width:min(230px,max(146px,24vw - 160px));text-overflow:ellipsis}
 .barraD{display:flex;align-items:center;gap:calc(16*var(--u));flex-wrap:wrap;justify-content:flex-end}
 .busca{display:flex;align-items:center;gap:8px;color:var(--txt3);position:relative;padding:0 6px 4px}
 .busca svg{width:17px;height:17px}.busca::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:7px;background:url(pincel/linha.webp) center/100% 100%}
